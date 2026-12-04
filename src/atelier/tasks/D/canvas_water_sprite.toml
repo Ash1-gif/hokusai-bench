@@ -1,5 +1,5 @@
 id = "canvas.water_sprite"
-version = 6
+version = 7
 suite = "D"
 title = "Auftrag: 16×16-Wassermonster auf der Leinwand"
 kind = "mcp"

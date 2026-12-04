@@ -1,5 +1,5 @@
 id = "anim.monster_blink"
-version = 1
+version = 2
 suite = "D"
 title = "Animation: Monster blinzelt und wippt (4 Frames, 32×32)"
 kind = "mcp"

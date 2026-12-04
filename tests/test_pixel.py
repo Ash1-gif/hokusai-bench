@@ -55,3 +55,13 @@ def test_extract_grid_from_answer():
 def test_render_png():
     png = pixel.render(GOOD, pixel.WATER_PALETTE, scale=2)
     assert png[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_empty_frame_and_block_do_not_pass():
+    from atelier import pixel as px
+    frame = ["K" * 16] + ["K" + "." * 14 + "K"] * 14 + ["K" * 16]
+    block = ["K" * 8] * 8
+    pal = px.WATER_PALETTE
+    assert px.grade_grid(frame, 16, 16, pal).score < 50
+    assert px.grade_grid(block, 16, 16, pal).score < 30
+    assert px.grade_grid(GOOD, 16, 16, pal).score >= 90

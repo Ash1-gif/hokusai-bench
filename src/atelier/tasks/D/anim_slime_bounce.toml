@@ -1,5 +1,5 @@
 id = "anim.slime_bounce"
-version = 1
+version = 2
 suite = "D"
 title = "Animation: hüpfender Wasserschleim (4 Frames, 16×16)"
 kind = "mcp"

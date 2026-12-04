@@ -203,6 +203,16 @@ def grade_grid(grid: list[str] | None, width: int, height: int, palette: dict[st
     if not 0.15 <= coverage <= 0.85:
         score *= 0.5
         notes.append(f"Füllgrad {coverage:.0%} unplausibel")
+    # A motif needs content inside the outline and some colors: an empty frame or a block of
+    # outline color met every rule above and scored 100 (seen with qwen3-4b, 2026-12-04).
+    inner = sum(1 for row in g for c in row if c not in (TRANSPARENT, outline))
+    if inner / n_filled < 0.25:
+        score *= 0.4
+        notes.append(f"kaum Inhalt: {inner / n_filled:.0%} der Pixel sind mehr als Umriss")
+    colors = len({c for row in g for c in row if c != TRANSPARENT})
+    if colors < 3:
+        score *= 0.7
+        notes.append(f"nur {colors} Farbe(n)")
     return RasterGrade(round(score, 1), parts, notes)
 
 
