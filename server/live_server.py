@@ -273,6 +273,9 @@ class Handler(BaseHTTPRequestHandler):
                                        "results. Never: user name, host name, file paths or keys.</p>"
                                        f"<p><code>{esc('/j/' + m.group(1))}</code></p>"), "text/html; charset=utf-8")
         if p == "/admin":
+            if not ADMIN_TOKEN:
+                return self.send(503, page("Not configured", "<p>Set <code>ADMIN_TOKEN</code> on the server "
+                                           "and redeploy.</p>"), "text/html; charset=utf-8")
             if not self.is_admin():
                 return self.send(200, LOGIN_HTML, "text/html; charset=utf-8")
             return self.send(200, (HERE / "dashboard.html").read_bytes(), "text/html; charset=utf-8",
@@ -419,8 +422,12 @@ LOGIN_HTML = page("Hokusai Bench Live · Admin",
 
 def main() -> None:
     if not ADMIN_TOKEN:
-        raise SystemExit("Set ADMIN_TOKEN (a long random string) before starting the server.")
-    init()
+        print("WARNING: ADMIN_TOKEN is not set: /admin stays locked. Set it in the environment and redeploy.",
+              flush=True)
+    try:
+        init()
+    except (OSError, sqlite3.Error) as exc:
+        raise SystemExit(f"Cannot write to DATA_DIR={DATA.resolve()}: {exc}. Mount a writable volume there.")
     port = int(os.environ.get("PORT", "8000"))
     srv = ThreadingHTTPServer(("0.0.0.0", port), Handler)
     srv.daemon_threads = True
