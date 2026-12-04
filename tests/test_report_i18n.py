@@ -34,3 +34,12 @@ def test_both_languages_written(tmp_path):
     assert "Type damage" in en and "tasks passed" in en and "Masterpiece" in en
     assert not i18n.MISSING, sorted(i18n.MISSING)
     assert i18n.lang() == "de"
+
+
+def test_report_language_follows_app(monkeypatch):
+    from atelier.report import default_lang
+
+    monkeypatch.delenv("ATELIER_LANG", raising=False)
+    assert default_lang({"report": {"lang": "de"}}) == "de"
+    monkeypatch.setenv("ATELIER_LANG", "en")
+    assert default_lang({"report": {"lang": "de"}}) == "en"

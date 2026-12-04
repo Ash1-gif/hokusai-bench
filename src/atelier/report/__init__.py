@@ -599,11 +599,20 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
     return "".join(out)
 
 
+def default_lang(cfg: dict[str, Any]) -> str:
+    """Report language: the app (ATELIER_LANG=en) opens report.html, so that one is English there;
+    the CLI follows [report] lang in bench.toml."""
+    import os
+
+    env = os.environ.get("ATELIER_LANG", "").lower()[:2]
+    lg = env if env in ("de", "en") else (cfg.get("report") or {}).get("lang", "de")
+    return lg if lg in ("de", "en") else "de"
+
+
 def write_report(run_dirs: list[Path], cfg: dict[str, Any], out_path: Path, language: str | None = None) -> Path:
     """Write the report in the main language to out_path and in the other language next to it
     (report.html + report.en.html, or report.html + report.de.html). Both link to each other."""
-    main = language or (cfg.get("report") or {}).get("lang", "de")
-    main = main if main in ("de", "en") else "de"
+    main = language or default_lang(cfg)
     other = "en" if main == "de" else "de"
     other_path = out_path.with_name(f"{out_path.stem}.{other}{out_path.suffix}")
     for lg, path, alt in ((main, out_path, other_path), (other, other_path, out_path)):

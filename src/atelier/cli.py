@@ -227,7 +227,9 @@ def finish_report(dirs: list[Path], cfg: dict, target: Path, open_browser: bool,
         if (d / "runs.jsonl").exists():
             write_csv(latest_versions(load_rows(d / "runs.jsonl"))[0], d / "summary.csv")
     write_report(dirs, cfg, target, lang)
-    other = "en" if (lang or (cfg.get("report") or {}).get("lang", "de")) == "de" else "de"
+    from atelier.report import default_lang
+
+    other = "en" if (lang or default_lang(cfg)) == "de" else "de"
     console.print(f"[bold]Vernissage:[/] {target}  [dim](+ {target.stem}.{other}{target.suffix})[/]")
     if open_browser:
         webbrowser.open(target.resolve().as_uri())
