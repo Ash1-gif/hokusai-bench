@@ -203,6 +203,9 @@ def _shade(hex_color: str, f: float) -> tuple[int, int, int]:
     return tuple(max(0, min(255, round(c * f))) for c in (r, g, b))  # type: ignore[return-value]
 
 
+FRAME_MARGIN = 0.5
+
+
 def render(scene: Scene, size: int = 512) -> bytes:
     """Isometric picture of the scene (front-right view, light from the top left)."""
     img = Image.new("RGB", (size, size), (238, 236, 230))
@@ -211,12 +214,15 @@ def render(scene: Scene, size: int = 512) -> bytes:
     def proj_raw(x: float, y: float, z: float) -> tuple[float, float]:
         return ((x - y) * C30, (x + y) * S30 - z)
 
-    pts = [proj_raw(x, y, 0) for x in (-4, 4) for y in (-4, 4)]
+    # Frame the shapes with a margin of ground, not the whole 8×8 stage: a small snowman fills the picture.
+    pts = [] if scene.shapes else [proj_raw(x, y, 0) for x in (-4, 4) for y in (-4, 4)]
     for s in scene.shapes:
         x0, y0, x1, y1 = s.footprint()
-        for x in (x0, x1):
-            for y in (y0, y1):
-                pts += [proj_raw(x, y, s.z), proj_raw(x, y, s.top)]
+        for x in (x0 - FRAME_MARGIN, x1 + FRAME_MARGIN):
+            for y in (y0 - FRAME_MARGIN, y1 + FRAME_MARGIN):
+                pts += [proj_raw(x, y, 0), proj_raw(x, y, s.top)]
+    # Never zoom in further than a 2×2 patch of ground.
+    pts += [proj_raw(x, y, 0) for x in (-1, 1) for y in (-1, 1)]
     minx, maxx = min(p[0] for p in pts), max(p[0] for p in pts)
     miny, maxy = min(p[1] for p in pts), max(p[1] for p in pts)
     scale = 0.84 * size / max(maxx - minx, maxy - miny, 1e-6)
