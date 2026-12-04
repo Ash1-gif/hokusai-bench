@@ -1,0 +1,23 @@
+id = "svg.weather_icon"
+version = 2
+suite = "F"
+title = "Design-Auftrag: Wetter-App-Icon (SVG)"
+kind = "chat"
+quick = true
+max_tokens = 3000
+grader = "svg_design"
+grader_args = { pass_score = 70, max_colors = 5, jury = "ein App-Icon für eine Wetter-App: Sonne hinter einer Wolke", requirements = [
+  { label = "Hintergrund-Fläche (mindestens halbe Fläche)", tag = ["rect", "circle", "path"], color = ["blue", "cyan", "purple", "black", "gray"], min_area = 0.5 },
+  { label = "Sonne (gelber/oranger Kreis)", tag = ["circle", "ellipse", "path"], color = ["yellow", "orange"] },
+  { label = "Wolke (weiß/grau)", tag = ["path", "ellipse", "circle", "rect"], color = ["white", "gray"] },
+  { label = "Sonne schaut hinter der Wolke hervor", back = { tag = ["circle", "ellipse", "path"], color = ["yellow", "orange"] }, front = { color = ["white", "gray"] } },
+] }
+prompt = """
+Gestalte ein App-Icon für eine Wetter-App als SVG: eine Sonne, die halb hinter einer Wolke hervorschaut,
+auf einer farbigen Hintergrund-Fläche (z. B. abgerundetes Quadrat in Blau).
+
+Regeln:
+- viewBox="0 0 100 100", höchstens 5 Farben, keine Schrift, keine Bilder, kein Skript.
+- Das Icon muss auch klein (32 × 32 Pixel) klar erkennbar sein: einfache, große Formen, kräftiger Kontrast.
+- Antworte nur mit dem SVG in einem Codeblock ```svg … ```.
+"""

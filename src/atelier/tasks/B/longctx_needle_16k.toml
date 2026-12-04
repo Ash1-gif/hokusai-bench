@@ -1,0 +1,12 @@
+id = "longctx.needle_16k"
+version = 1
+suite = "B"
+title = "Langer Kontext: Fakt in 16K Tokens"
+quick = false
+needs = ["ctx:20000"]
+max_tokens = 512
+builder = "needle"
+builder_args = { tokens = 16000, seed = 11, fact = "Notiz am Rand: Die Fähre nach Grauinsel legt immer um 6:45 Uhr an Steg 14 ab." }
+grader = "contains"
+grader_args = { all = ["6:45", "14"] }
+prompt = "Wann und an welchem Steg legt laut dem Dokument die Fähre nach Grauinsel ab? Antworte kurz."

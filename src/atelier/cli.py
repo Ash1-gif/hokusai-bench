@@ -1,0 +1,838 @@
+"""Command line: bench detect | tune | run | report | canvas | tasks | export | merge."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+import webbrowser
+from pathlib import Path
+from typing import Any
+
+from rich.console import Console
+from rich.table import Table
+
+from atelier import __version__
+from atelier.config import data_dir, expand, load_config
+from atelier.pixelfont import terminal_lines
+
+console = Console()
+
+EASEL = [
+    "  [#3b2f2a]▄▄▄▄▄▄▄[/]  ",
+    "  [#3b2f2a]█[/][#41a6f6]▄[/][#73eff7]▀[/][#b13e53]▄[/][#3b5dc9]▀▀[/][#3b2f2a]█[/]  ",
+    "  [#3b2f2a]█[/][#3b5dc9]▀▀[/][#f4f4f4]▄▄[/][#41a6f6]▀[/][#3b2f2a]█[/]  ",
+    "  [#3b2f2a]▀▀▀█▀▀▀[/]  ",
+    "  [#3b2f2a]▄▀ █ ▀▄[/]  ",
+]
+
+
+def banner() -> None:
+    lines = terminal_lines("ATELIER")
+    for i, line in enumerate(lines):
+        art = EASEL[i] if i < len(EASEL) else " " * 11
+        console.print(f"{art} [bold #3b5dc9]{line}[/]", highlight=False)
+    console.print(f"{EASEL[-1]} [dim]KI-Modelle als Künstler im Test · v{__version__}[/]", highlight=False)
+    console.print()
+
+
+def results_dir(cfg: dict) -> Path:
+    return expand(cfg["paths"]["results_dir"]).resolve()
+
+
+# -- detect -------------------------------------------------------------------------------
+def show_profile(profile: dict[str, Any]) -> None:
+    hw, pw, llama = profile["hardware"], profile["power"], profile.get("llama_cpp")
+    dev = (llama or {}).get("devices") or []
+    gpu = f"{dev[0]['name']}, {dev[0]['memory_total_mb'] / 1024:.1f} GB ({dev[0]['memory_free_mb'] / 1024:.1f} GB frei)" if dev else "–"
+    power = "Netzteil" if pw["on_ac_power"] else "Akku" if pw["on_ac_power"] is False else "unbekannt"
+    t = Table(show_header=False, box=None, pad_edge=False)
+    t.add_row("Gerät", f"{hw.get('device_model') or '–'} · {hw.get('cpu') or '–'} · {hw.get('ram_gb') or '?'} GB RAM")
+    t.add_row("GPU", gpu)
+    if profile.get("memory"):
+        t.add_row("Speicher", memory_line(profile["memory"]))
+    t.add_row("Strom", f"{power}, Profil {pw.get('power_profile') or '–'}")
+    t.add_row("Last", f"CPU {profile['load']['cpu_busy_percent']} %, Download {profile['load']['net_rx_mbit']} Mbit/s")
+    if llama:
+        t.add_row("llama.cpp", f"{llama['backend']} · Commit {llama['commit']} · "
+                  f"{'llama-server ✓' if llama['server'] else 'llama-server ✗'} {'llama-bench ✓' if llama['bench'] else 'llama-bench ✗'}")
+    else:
+        t.add_row("llama.cpp", "[yellow]nicht gefunden[/] (Pfad in bench.toml: [paths] llama_cpp_dirs)")
+    other = ", ".join(f"{k} ({(v.get('version') or '').strip()})" for k, v in profile["runtimes"].items()) or "–"
+    t.add_row("Weitere Laufzeiten", other)
+    srv = ", ".join(f"{s['kind']}:{s['port']} ({len(s['models'])} Modelle)" for s in profile["servers"]) or "keine"
+    t.add_row("Laufende Server", srv)
+    ag = profile["agents"]
+    t.add_row("Agenten (BYOA)", ag.get("skipped") or (", ".join(f"{k} {v['version'] or ''}" for k, v in ag.items()) or "keine"))
+    t.add_row("Werkzeuge", ", ".join(f"{k}" + (f" ({v['version']})" if v.get("version") != "builtin" else " (eingebaut)")
+                                     for k, v in profile["tools"].items()))
+    console.print(t)
+    console.print()
+    mt = Table(title=f"{len(profile['models'])} GGUF-Modelle", title_justify="left")
+    for col in ("Name", "Architektur", "Größe", "aktiv", "Quant", "Kontext", "Datei", "Vision"):
+        mt.add_column(col)
+    for m in profile["models"]:
+        mt.add_row(m["name"], m.get("architecture") or "–", f"{(m.get('params') or 0) / 1e9:.1f} B",
+                   f"{(m.get('active_params') or 0) / 1e9:.1f} B" if m.get("active_params") else "–",
+                   m.get("quant") or "–", f"{(m.get('context_length') or 0) // 1024} K",
+                   f"{m['file_size'] / 2**30:.1f} GB", "mmproj" if m.get("mmproj") else "–")
+    console.print(mt)
+    for p in profile.get("model_problems", []):
+        console.print(f"[yellow]Nicht lesbar:[/] {p['path']} ({p['error']})")
+    console.print(f"[dim]Erkennung in {profile['detect_seconds']} s · Geräte-Hash {profile['device_profile_hash']}[/]")
+
+
+def cmd_detect(args, cfg) -> int:
+    from atelier.detect import detect
+    from atelier.capabilities import CapabilityCache
+
+    profile = detect(cfg, offline=args.offline)
+    if args.json == "-":  # machine output for the app: profile, fit levels and RAM, nothing else
+        from atelier.capabilities import CapabilityCache as _C
+        known = {k.split("|")[1]: v for k, v in _C().data.items() if k.startswith("gguf|")}
+        for m in profile["models"]:
+            m["capabilities"] = known.get(m["path"])
+        _jsonl({"event": "profile", "profile": profile})
+        return 0
+    show_profile(profile)
+    cache = CapabilityCache()
+    known = {k.split("|")[1]: v for k, v in cache.data.items() if k.startswith("gguf|")}
+    if known:
+        console.print()
+        ct = Table(title="Bekannte Fähigkeiten (aus früheren Läufen)", title_justify="left")
+        for col in ("Modell", "Tools", "parallel", "JSON-Schema", "Vision", "Denken", "abschaltbar"):
+            ct.add_column(col)
+        yes = lambda v: "✓" if v else "–"  # noqa: E731
+        for m in profile["models"]:
+            c = known.get(m["path"])
+            if c:
+                ct.add_row(m["name"], yes(c.get("tools")), yes(c.get("parallel_tools")), yes(c.get("json_schema")),
+                           yes(c.get("vision")), yes(c.get("reasoning")), yes(c.get("reasoning_switchable")))
+        console.print(ct)
+    console.print("[dim]Fähigkeiten weiterer Modelle werden beim ersten `bench run` geprüft (je < 2000 Tokens).[/]")
+    if args.json:
+        Path(args.json).write_text(json.dumps(profile, indent=1, ensure_ascii=False))
+        console.print(f"Profil gespeichert: {args.json}")
+    return 0
+
+
+# -- run ------------------------------------------------------------------------------------
+def ask_autostart() -> bool:
+    path = data_dir() / "settings.json"
+    try:
+        settings = json.loads(path.read_text())
+    except (OSError, ValueError):
+        settings = {}
+    if "autostart_gguf" in settings:
+        return settings["autostart_gguf"]
+    answer = True
+    if sys.stdin.isatty():
+        reply = console.input("Lokale GGUF-Modelle selbst mit llama-server starten (eins nach dem anderen)? [J/n] ")
+        answer = reply.strip().lower() not in ("n", "nein", "no")
+    settings["autostart_gguf"] = answer
+    path.write_text(json.dumps(settings, indent=1))
+    return answer
+
+
+def cmd_run(args, cfg) -> int:
+    from atelier import offline as offline_mod
+    from atelier.detect import detect
+    from atelier.runner import (RunSettings, Session, artists_from_profile, filter_artists,
+                                latest_unfinished, new_run_dir)
+    from atelier.tasks import load_tasks, select
+
+    if args.agent:
+        console.print("[yellow]Mitgebrachte Agenten (--agent) folgen in Meilenstein 4.[/]")
+        return 2
+    rdir = results_dir(cfg)
+    all_tasks = load_tasks(cfg["tasks"].get("extra_dirs"))
+
+    if args.resume:
+        out = Path(args.resume) if isinstance(args.resume, str) else latest_unfinished(rdir)
+        if not out or not (out / "plan.json").exists():
+            console.print("[red]Kein unvollständiger Lauf gefunden.[/]")
+            return 1
+        plan = json.loads((out / "plan.json").read_text())
+        if plan.get("offline"):
+            offline_mod.enable()
+        profile = json.loads((out / "profile.json").read_text())
+        tasks = [t for t in all_tasks if t.id in plan["tasks"]]
+        artists = [a for a in artists_from_profile(profile) if a.name in plan["models"]]
+        settings = RunSettings(mode=plan["mode"], reasoning=plan["reasoning"], repetitions=plan["repetitions"],
+                               offline=plan.get("offline", False), force=plan.get("force", False),
+                               tune=plan.get("tune", "auto"), ignore_ram=plan.get("ignore_ram", False))
+        console.print(f"Setze fort: {out}")
+    else:
+        if args.offline:
+            offline_mod.enable()
+        tasks, mode = select(all_tasks, args.suite)
+        profile = detect(cfg, offline=args.offline)
+        artists = filter_artists(artists_from_profile(profile), args.models)
+        if args.models and not artists:
+            console.print(f"[red]Kein Modell passt zu '{args.models}'.[/] `bench detect` zeigt die Namen.")
+            return 1
+        if any(a.kind == "gguf" for a in artists) and not (args.yes or ask_autostart()):
+            artists = [a for a in artists if a.kind != "gguf"]
+        if not artists:
+            console.print("[red]Keine Künstler gefunden.[/] Modelle in ~/llm-bench/models ablegen oder einen Server starten.")
+            return 1
+        proto = cfg["protocol"]
+        reps = args.repetitions or (proto["repetitions_quick"] if mode == "quick" else proto["repetitions_full"])
+        reasoning = args.reasoning or ("off" if mode == "quick" else "both")
+        settings = RunSettings(mode=mode, reasoning=reasoning, repetitions=reps, offline=args.offline,
+                               force=args.force, ignore_ram=args.ignore_ram,
+                               tune="off" if args.no_tune else ("force" if args.retune else cfg["tuning"]["mode"]))
+        out = new_run_dir(rdir)
+        (out / "profile.json").write_text(json.dumps(profile, indent=1, ensure_ascii=False))
+        plan = {"started": time.strftime("%Y-%m-%d %H:%M"), "suite": args.suite, "mode": mode,
+                "reasoning": reasoning, "repetitions": reps, "offline": args.offline, "force": args.force,
+                "ignore_ram": args.ignore_ram,
+                "tune": settings.tune, "models": [a.name for a in artists], "tasks": [t.id for t in tasks],
+                "protocol": {k: v for k, v in cfg["protocol"].items() if k != "system_prompt"},
+                "system_prompt": cfg["protocol"]["system_prompt"], "finished": False, "atelier": __version__}
+        (out / "plan.json").write_text(json.dumps(plan, indent=1, ensure_ascii=False))
+        console.print(f"Sitzung: {len(artists)} Künstler × {len(tasks)} Aufträge · Suite {args.suite} · "
+                      f"{reps} Wdh. · Denken {reasoning}{' · OFFLINE' if args.offline else ''}")
+        console.print(f"[dim]Ordner: {out}[/]")
+
+    session = Session(cfg, profile, tasks, artists, settings, out, console)
+    try:
+        session.run()
+    except KeyboardInterrupt:
+        console.print("\n[yellow]Abgebrochen.[/] Fertige Versuche sind gespeichert. Weiter mit: bench run --resume")
+        plan["offline_proof"] = offline_mod.report() if settings.offline else None
+        (out / "plan.json").write_text(json.dumps(plan, indent=1, ensure_ascii=False))
+        return 130
+    if any(t.grader_args.get("jury") for t in tasks) and not args.no_jury:
+        from atelier.jury import run_jury
+
+        session.progress(phase="jury", done=session._total, total=session._total)
+        run_jury(out, cfg, profile, {t.id: t for t in tasks}, console, ignore_ram=settings.ignore_ram)
+    plan["finished"] = True
+    plan["finished_at"] = time.strftime("%Y-%m-%d %H:%M")
+    if settings.offline:
+        plan["offline_proof"] = offline_mod.report()
+    (out / "plan.json").write_text(json.dumps(plan, indent=1, ensure_ascii=False))
+    return finish_report([out], cfg, out / "report.html", open_browser=not args.no_open)
+
+
+def finish_report(dirs: list[Path], cfg: dict, target: Path, open_browser: bool, lang: str | None = None) -> int:
+    from atelier.report import write_report
+    from atelier.summary import load_rows, write_csv
+
+    from atelier.summary import latest_versions
+
+    for d in dirs:
+        if (d / "runs.jsonl").exists():
+            write_csv(latest_versions(load_rows(d / "runs.jsonl"))[0], d / "summary.csv")
+    write_report(dirs, cfg, target, lang)
+    other = "en" if (lang or (cfg.get("report") or {}).get("lang", "de")) == "de" else "de"
+    console.print(f"[bold]Vernissage:[/] {target}  [dim](+ {target.stem}.{other}{target.suffix})[/]")
+    if open_browser:
+        webbrowser.open(target.resolve().as_uri())
+    return 0
+
+
+def cmd_report(args, cfg) -> int:
+    rdir = results_dir(cfg)
+    dirs = [Path(d) for d in args.runs] if args.runs else []
+    if not dirs:
+        cands = sorted((p for p in rdir.iterdir() if (p / "runs.jsonl").exists()), reverse=True) if rdir.is_dir() else []
+        if not cands:
+            console.print("[red]Keine Läufe gefunden.[/]")
+            return 1
+        dirs = [cands[0]]
+    target = Path(args.output) if args.output else (dirs[0] / "report.html" if len(dirs) == 1 else rdir / "galerie.html")
+    return finish_report(dirs, cfg, target, open_browser=not args.no_open, lang=args.lang)
+
+
+def cmd_jury(args, cfg) -> int:
+    from atelier.jury import run_jury
+    from atelier.tasks import load_tasks
+
+    rdir = results_dir(cfg)
+    if args.run:
+        out = Path(args.run)
+    else:
+        cands = sorted((p for p in rdir.iterdir() if (p / "runs.jsonl").exists()), reverse=True) if rdir.is_dir() else []
+        if not cands:
+            console.print("[red]Keine Läufe gefunden.[/]")
+            return 1
+        out = cands[0]
+    profile = json.loads((out / "profile.json").read_text())
+    tasks = {t.id: t for t in load_tasks(cfg["tasks"].get("extra_dirs"))}
+    if args.provider == "codex":
+        from atelier.jury import judge_with_codex, pending
+
+        if json.loads((out / "plan.json").read_text()).get("offline"):
+            console.print("[red]Cloud-Jury ist für Offline-Läufe nicht erlaubt.[/]")
+            return 1
+        model = args.model or "gpt-6.2-sol"
+        console.print(f"[yellow]Hinweis: Bilder und Auftragstexte gehen an Codex ({model}), also in die Cloud.[/]")
+        n = judge_with_codex(out, pending(out, tasks, f"codex:{model}"), tasks, model, console)
+    else:
+        n = run_jury(out, cfg, profile, tasks, console, model_name=args.model, ignore_ram=args.ignore_ram)
+    console.print(f"Jury: {n} Bilder bewertet")
+    return finish_report([out], cfg, out / "report.html", open_browser=not args.no_open)
+
+
+# -- tune -----------------------------------------------------------------------------------
+def cmd_tune(args, cfg) -> int:
+    from atelier.detect import detect
+    from atelier.runner import artists_from_profile, filter_artists
+    from atelier import tuning
+
+    profile = detect(cfg)
+    llama = profile["llama_cpp"]
+    if not llama or not llama.get("bench"):
+        console.print("[red]llama-bench nicht gefunden.[/]")
+        return 1
+    artists = [a for a in filter_artists(artists_from_profile(profile), args.model) if a.kind == "gguf"]
+    if not artists:
+        console.print(f"[red]Kein lokales GGUF-Modell passt zu '{args.model}'.[/]")
+        return 1
+    store = tuning.TuningStore()
+    logs = data_dir() / "logs"
+    total = (llama.get("devices") or [{}])[0].get("memory_total_mb")
+    for a in artists:
+        console.rule(a.name)
+        res = tuning.tune(a.gguf, cfg, llama, logs, total, progress=lambda m: console.print(f"[dim]{m}[/]"))
+        store.put(tuning.model_key(a.gguf, llama, profile["device_profile_hash"]), res)
+        t = Table()
+        for col in ("-lm", "-ncmoe", "KV", "GPU-Grenze", "Prompt t/s", "Antwort t/s", "Zug s", ""):
+            t.add_column(col)
+        keys = ("load_mode", "ncmoe", "kv", "heap_percent")
+        for tr in res["trials"]:
+            best = all(tr.get(k) == res["chosen"].get(k) for k in keys)
+            t.add_row(tr["load_mode"], str(tr["ncmoe"]), tr.get("kv", "f16"),
+                      f"{tr['heap_percent']} %" if tr.get("heap_percent") else "Standard",
+                      f"{tr.get('pp_tps') or 0:.0f}" if tr.get("ok") else "–",
+                      f"{tr.get('tg_tps') or 0:.1f}" if tr.get("ok") else "–",
+                      f"{tr.get('turn_s'):.1f}" if tr.get("turn_s") else (tr.get("error") or "")[:40],
+                      "[green]gewählt[/]" if best else "")
+        console.print(t)
+        for note in res.get("notes") or []:
+            console.print(f"[yellow]{note}[/]")
+        console.print(f"Gewählt: [bold]{tuning.describe(res)}[/]")
+        console.print(f"[dim]Ziel: {res['objective']} · {res['seconds']} s[/]")
+    return 0
+
+
+# -- tasks / canvas / export ---------------------------------------------------------------
+def cmd_tasks(args, cfg) -> int:
+    from atelier.tasks import SUITES, load_tasks
+
+    if args.new:
+        target = Path(args.new)
+        if target.exists():
+            console.print(f"[red]{target} existiert schon.[/]")
+            return 1
+        target.write_text(TASK_TEMPLATE.replace("{id}", target.stem), encoding="utf-8")
+        console.print(f"Vorlage angelegt: {target}\nOrdner in bench.toml eintragen: [tasks] extra_dirs = [\"{target.parent}\"]")
+        return 0
+    t = Table()
+    for col in ("Suite", "Auftrag", "v", "quick", "braucht", "Prüfer", "Hash"):
+        t.add_column(col)
+    for task in load_tasks(cfg["tasks"].get("extra_dirs")):
+        t.add_row(f"{task.suite} · {SUITES[task.suite]}", f"{task.id}\n[dim]{task.title}[/]", str(task.version),
+                  "✓" if task.quick else "", ", ".join(task.needs) or "–", task.grader or task.kind, task.hash)
+    console.print(t)
+    return 0
+
+
+TASK_TEMPLATE = '''id = "custom.{id}"
+version = 1
+suite = "B"
+title = "Mein Auftrag"
+quick = false
+max_tokens = 1024
+grader = "keywords"            # oder "file:mein_pruefer.py" mit grade(task, outcome) -> Grade
+grader_args = { groups = [["beispiel"]] }
+prompt = """
+Hier steht der Auftrag an das Modell.
+"""
+'''
+
+
+def cmd_canvas(args, cfg) -> int:
+    from atelier.canvas.easel import serve_easel
+
+    return serve_easel(port=args.port, open_browser=not args.no_open)
+
+
+def cmd_mcp(args, cfg) -> int:
+    from atelier.canvas.mcp_server import main as mcp_main
+
+    mcp_main(args.workdir)
+    return 0
+
+
+# -- models ---------------------------------------------------------------------------------
+def memory_line(mem: dict) -> str:
+    def g(mb):
+        return f"{mb / 1024:.1f} GB" if mb else "?"
+    line = f"Arbeitsspeicher: {g(mem['ram_total_mb'])} ({g(mem['ram_available_mb'])} frei)"
+    if mem["unified"]:
+        return line + " · Grafik nutzt den Arbeitsspeicher mit"
+    return line + " · " + ", ".join(
+        f"{x['name']}: {g(x['vram_total_mb'])} VRAM" + (f" ({g(x['vram_free_mb'])} frei)" if x.get("vram_free_mb") else "")
+        for x in mem["gpus"])
+
+
+
+STATUS_TEXT = {"ok": "[green]✓ Referenz[/]", "unverified": "[yellow]vorhanden, Hash ungeprüft[/]",
+               "different": "[red]andere Datei[/]", "missing": "[dim]fehlt[/]"}
+FIT_STYLE = {"ok": "green", "tight": "yellow", "too_big": "red", "unknown": "dim"}
+
+
+def _gb(n: int) -> str:
+    return f"{n / 2**30:.1f} GB" if n >= 2**30 else f"{n / 2**20:.0f} MB"
+
+
+def _fit_cell(size: int, cfg: dict) -> str:
+    from atelier.models import FIT_TEXT, fit
+    f = fit(size, cfg)
+    return f"[{FIT_STYLE[f['level']]}]{FIT_TEXT[f['level']]}[/]"
+
+
+def _jsonl(obj: dict) -> None:
+    sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
+
+
+def cmd_models(args, cfg) -> int:
+    from atelier import hub, models
+
+    action = args.models_cmd or "list"
+    try:
+        if action in ("list", "verify"):
+            ref = models.reference_set()
+            emit = _jsonl if args.json else (lambda e: console.print(f"[dim]Prüfe Hash: {e['file']} …[/]")
+                                             if e["event"] == "hash" else None)
+            rows = models.reference_status(cfg, verify=action == "verify", emit=emit,
+                                           force=getattr(args, "all", False))
+            if args.json:
+                for r in rows:
+                    r["fit"] = models.fit(r["size"], cfg)
+                _jsonl({"event": "reference", "version": ref["version"], "hash": ref["hash"], "models": rows,
+                        "download_dir": str(models.download_dir(cfg)), "token": hub.token_status(),
+                        "memory": models.pc_memory()})
+                return 0
+            t = Table(title=f"Referenz-Modelle (Liste v{ref['version']} · {ref['hash']})", title_justify="left")
+            for col in ("ID", "Stufe", "Art", "Größe", "Passt", "Status", "Schnell"):
+                t.add_column(col)
+            for r in rows:
+                t.add_row(r["id"], r["tier"], r["kind"], _gb(r["size"]), _fit_cell(r["size"], cfg),
+                          STATUS_TEXT[r["status"]], "✓" if r["quick"] else "")
+            console.print(t)
+            console.print(memory_line(models.pc_memory()))
+            if any(r["status"] == "unverified" for r in rows):
+                console.print("[dim]`bench models verify` prüft vorhandene Dateien per SHA-256 (einmalig, dauert).[/]")
+            console.print(f"[dim]Laden: bench models pull <ID> · Ziel: {models.download_dir(cfg)}[/]")
+            return 0
+
+        if action == "search":
+            hits = hub.search(" ".join(args.query), limit=args.limit)
+            if args.json:
+                _jsonl({"event": "search", "results": hits})
+                return 0
+            t = Table(title=f"GGUF auf Hugging Face: {' '.join(args.query) or 'beliebteste'}", title_justify="left")
+            for col in ("Repo", "Downloads", "Likes", "Lizenz", "Stand", ""):
+                t.add_column(col)
+            for h in hits:
+                t.add_row(h["repo"], f"{h['downloads']:,}".replace(",", "."), str(h["likes"]), h["license"] or "–",
+                          h["updated"], "[red]gesperrt[/]" if h["gated"] else "")
+            console.print(t)
+            console.print("[dim]Dateien ansehen: bench models files <repo>[/]")
+            return 0
+
+        if action == "files":
+            info = hub.repo_info(args.repo, args.revision)
+            if args.json:
+                d = info.to_dict()
+                for f in d["files"]:
+                    f["fit"] = models.fit(f["size"], cfg)
+                _jsonl({"event": "files", **d})
+                return 0
+            t = Table(title=f"{info.repo} @ {info.revision[:10]} · Lizenz {info.license or '–'}"
+                      + (" · [red]gesperrt[/]" if info.gated else ""), title_justify="left")
+            for col in ("Datei", "Quant", "Teile", "Größe", "Passt", "Art"):
+                t.add_column(col)
+            for f in info.files:
+                t.add_row(Path(f.name).name, f.quant or "–", str(len(f.parts)), _gb(f.size),
+                          _fit_cell(f.size, cfg) if f.kind == "model" else "", f.kind)
+            console.print(t)
+            console.print(f"[dim]Laden: bench models pull {info.repo} --file <Quant oder Dateiname>[/]")
+            return 0
+
+        if action == "pull":
+            return _models_pull(args, cfg)
+
+        if action == "token":
+            return _models_token(args)
+    except hub.HubError as exc:
+        if args.json:
+            _jsonl({"event": "error", "message": str(exc)})
+        else:
+            console.print(f"[red]{exc}[/]")
+        return 1
+    except Exception as exc:  # network errors etc.
+        import httpx
+        if not isinstance(exc, httpx.HTTPError):
+            raise
+        msg = hub.tr("Netzwerkfehler", "Network error") + f": {exc}"
+        _jsonl({"event": "error", "message": msg}) if args.json else console.print(f"[red]{msg}[/]")
+        return 1
+    return 2
+
+
+def _models_token(args) -> int:
+    """Optional Hugging Face token: set (prompt or stdin, never as argument), remove, show status."""
+    import getpass
+
+    from atelier import hub
+
+    if args.remove:
+        hub.delete_token()
+    elif args.set:
+        if sys.stdin.isatty() and not args.json:
+            console.print("Token erstellen: huggingface.co/settings/tokens (Typ „Read“ reicht).")
+            token = getpass.getpass("Token (Eingabe bleibt unsichtbar): ")
+        else:
+            token = sys.stdin.readline()
+        hub.save_token(token)
+    st = hub.token_status()
+    if args.json:
+        _jsonl({"event": "token", **st})
+    elif st["set"]:
+        where = "Umgebungsvariable HF_TOKEN" if st["source"] == "env" else str(hub.token_path())
+        console.print(f"[green]Token aktiv[/] ({where}). Schnellere Downloads, gesperrte Repos nach Lizenz-Zustimmung.")
+    else:
+        console.print("Kein Token. Alles geht auch ohne; mit Token lädt Hugging Face schneller.\n"
+                      "[dim]Setzen: bench models token --set[/]")
+    if args.remove and st["source"] == "env" and not args.json:
+        console.print("[yellow]HF_TOKEN ist noch als Umgebungsvariable gesetzt.[/]")
+    return 0
+
+
+def _models_pull(args, cfg) -> int:
+    from rich.progress import BarColumn, DownloadColumn, Progress, TextColumn, TimeRemainingColumn, TransferSpeedColumn
+
+    from atelier import models
+
+    if args.json:
+        try:
+            rec = models.pull(cfg, args.source, args.file, args.revision, not args.no_mmproj,
+                              emit=_jsonl, offline=args.offline)
+        except models.Cancelled as exc:
+            _jsonl({"event": "cancelled", "message": str(exc)})
+            return 130
+        _jsonl({"event": "result", **rec})
+        return 0
+
+    with Progress(TextColumn("{task.description}"), BarColumn(), DownloadColumn(), TransferSpeedColumn(),
+                  TimeRemainingColumn(), console=console) as bar:
+        task = bar.add_task("Lade …", total=None)
+
+        def emit(e: dict) -> None:
+            if e["event"] == "start":
+                bar.console.print(f"{e['repo']} @ {e['revision'][:10]} → {e['folder']}/ ({_gb(e['size'])})")
+                bar.update(task, total=e["size"])
+            elif e["event"] == "progress" and e.get("phase") == "download":
+                bar.update(task, completed=e["done"], description=e["file"][:40])
+            elif e["event"] == "progress" and e.get("phase") == "hash":
+                bar.update(task, description=f"Prüfe {e['file'][:34]}")
+            elif e["event"] == "done":
+                bar.update(task, completed=bar.tasks[0].total)
+
+        try:
+            rec = models.pull(cfg, args.source, args.file, args.revision, not args.no_mmproj,
+                              emit=emit, offline=args.offline)
+        except (models.Cancelled, KeyboardInterrupt):
+            console.print("[yellow]Abgebrochen. Erneut `bench models pull` setzt den Download fort.[/]")
+            return 130
+    for f in rec["files"]:
+        console.print(f"[green]✓[/] {f['file']} · SHA-256 {f['sha256'][:12]}… geprüft")
+    console.print(f"Gespeichert in {rec['folder']}" + (" · zählt zum PC-Score" if rec["reference"] else ""))
+    console.print("[dim]Jetzt sichtbar in `bench detect`; schnellste Startoptionen: `bench tune <name>`.[/]")
+    return 0
+
+
+# -- llama.cpp ------------------------------------------------------------------------------
+def cmd_llama(args, cfg) -> int:
+    from rich.progress import BarColumn, DownloadColumn, Progress, TextColumn, TimeRemainingColumn, TransferSpeedColumn
+
+    from atelier import hub, llamacpp
+    from atelier.detect import llama_cpp
+
+    action = args.llama_cmd or "status"
+    if action == "status":
+        st = llamacpp.status()
+        found = llama_cpp(cfg)
+        st["active"] = {k: found.get(k) for k in ("server", "backend", "commit", "version", "managed", "devices")} \
+            if found else None
+        if args.json:
+            _jsonl({"event": "llama", **st})
+            return 0
+        console.print(f"Fester Build: [bold]{st['tag']}[/] · empfohlen für {st['os']} {st['arch']}: "
+                      f"[bold]{st['recommended'] or '–'}[/] (verfügbar: {', '.join(st['available']) or '–'})")
+        for r in st["installed"]:
+            console.print(f"  [green]✓[/] {r['tag']} {r['backend']} · {r['bin']}")
+        a = st["active"]
+        if a:
+            gpu = ", ".join(f"{d['backend']}: {d['name']}" for d in a["devices"]) or "nur CPU"
+            console.print(f"Aktiv: {'heruntergeladener Build' if a['managed'] else 'eigener Build'} "
+                          f"{a['version'] or ''} · {gpu}")
+        else:
+            console.print("[yellow]Kein llama.cpp gefunden. Laden mit: bench llama install[/]")
+        return 0
+    if action == "remove":
+        ok = llamacpp.remove(args.backend)
+        console.print("Entfernt." if ok else "Nichts zu entfernen.")
+        return 0
+
+    # install
+    if args.json:
+        try:
+            rec = llamacpp.install(args.backend, emit=_jsonl, offline=args.offline)
+        except (hub.HubError, RuntimeError, OSError) as exc:
+            _jsonl({"event": "error", "message": str(exc)})
+            return 1
+        _jsonl({"event": "result", **rec})
+        return 0
+    with Progress(TextColumn("{task.description}"), BarColumn(), DownloadColumn(), TransferSpeedColumn(),
+                  TimeRemainingColumn(), console=console) as bar:
+        task = bar.add_task("llama.cpp …", total=None)
+
+        def emit(e: dict) -> None:
+            if e["event"] == "start":
+                bar.console.print(f"llama.cpp {e['tag']} ({e['backend']}) · {_gb(e['size'])}")
+                bar.update(task, total=e["size"], description=e["file"][:40])
+            elif e["event"] == "progress":
+                bar.update(task, completed=e["done"])
+            elif e["event"] == "unpack":
+                bar.update(task, description="Entpacke …")
+
+        try:
+            rec = llamacpp.install(args.backend, emit=emit, offline=args.offline)
+        except KeyboardInterrupt:
+            console.print("[yellow]Abgebrochen. Erneut `bench llama install` setzt den Download fort.[/]")
+            return 130
+        except (hub.HubError, RuntimeError, OSError) as exc:
+            console.print(f"[red]{exc}[/]")
+            return 1
+    console.print(f"[green]✓[/] llama.cpp {rec['tag']} ({rec['backend']}) · SHA-256 geprüft · {rec['bin']}")
+    found = llama_cpp(cfg)
+    if found and found.get("devices"):
+        console.print("GPU: " + ", ".join(f"{d['backend']}: {d['name']}" for d in found["devices"]))
+    elif found:
+        console.print("[yellow]Keine GPU erkannt, llama.cpp rechnet auf der CPU. "
+                      "Grafiktreiber mit Vulkan-Unterstützung installieren.[/]")
+    return 0
+
+
+# -- score ----------------------------------------------------------------------------------
+TIER_STATUS = {"too_big": "passt nicht in den Speicher", "not_measured": "nicht gemessen (Modell fehlt)",
+               "incomplete": "Messung unvollständig"}
+
+
+def show_score(s: dict) -> None:
+    t = Table(title="PC-Score (Punkte, höher = schneller)", title_justify="left")
+    for col in ("Stufe", "Punkte", "Modelle (Punkte · Antwort t/s)"):
+        t.add_column(col)
+    for tier, v in s["tiers"].items():
+        t.add_row(tier, f"[bold]{v['score']:.0f}[/]" if v["score"] else f"[dim]{TIER_STATUS.get(v['status'], '–')}[/]",
+                  ", ".join(f"{mid} {m['score']:.0f} · {m['answer_tps']:.0f} t/s" if m["score"] else f"{mid} –"
+                            for mid, m in s["models"].items() if m["tier"] == tier))
+    console.print(t)
+    if s["overall"]:
+        extra = "" if s["complete"] else f" (unvollständig, fehlt: {', '.join(s['missing_tiers'])})"
+        console.print(f"Gesamt: [bold]{s['overall']:.0f}[/]{extra}")
+    else:
+        console.print("[yellow]Noch kein Gesamt-Score (keine Stufe gemessen).[/]")
+    if not s.get("comparable", True):
+        console.print("[yellow]Nicht gewertet:[/] " + "; ".join(s.get("warnings") or []))
+    for mid, why in (s.get("skipped") or {}).items():
+        console.print(f"[dim]{mid}: {dict(missing='nicht geladen (bench models pull ' + mid + ')', too_big='passt nicht', error='Fehler, siehe logs/').get(why, why)}[/]")
+
+
+def cmd_score(args, cfg) -> int:
+    from atelier import score
+
+    if args.last:
+        s = score.latest(cfg)
+        if args.json:
+            _jsonl({"event": "score", **(s or {}), "empty": s is None})
+        elif s:
+            show_score(s)
+        else:
+            console.print("Noch kein PC-Score gemessen: bench score")
+        return 0
+    ids = [x.strip() for x in args.models.split(",")] if args.models else None
+
+    def emit(e: dict) -> None:
+        if args.json:
+            _jsonl(e)
+            return
+        ev = e["event"]
+        if ev == "model":
+            console.print(f"[bold]{e['id']}[/] ({e['index'] + 1}/{e['count']}) · llama-bench …")
+            for w in e["warnings"]:
+                console.print(f"  [yellow]{w}[/]")
+        elif ev == "result":
+            console.print(f"  [cyan]⏱[/] {e['case']}: {e['tps']:.1f} t/s")
+        elif ev == "model_error":
+            console.print(f"  [red]✗ {e['message']}[/]")
+        elif ev == "cooldown":
+            console.print(f"[dim]Pause {e['seconds']} s[/]")
+        elif ev == "hash":
+            console.print(f"[dim]Prüfe {e['file']} …[/]")
+
+    try:
+        s = score.run(cfg, ids, quick=args.quick, emit=emit, cooldown_s=args.cooldown)
+    except RuntimeError as exc:
+        _jsonl({"event": "error", "message": str(exc)}) if args.json else console.print(f"[red]{exc}[/]")
+        return 1
+    if not args.json:
+        show_score(s)
+    return 0
+
+
+def cmd_later(name: str, milestone: str):
+    def run(args, cfg) -> int:
+        console.print(f"[yellow]`bench {name}` folgt in Meilenstein {milestone}.[/]")
+        return 2
+    return run
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="bench", description="Atelier: KI-Modelle als Künstler im Test")
+    p.add_argument("--config", help="Pfad zu bench.toml")
+    p.add_argument("--version", action="version", version=f"atelier {__version__}")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    d = sub.add_parser("detect", help="Hardware, Server, Modelle, Agenten erkennen")
+    d.add_argument("--offline", action="store_true")
+    d.add_argument("--json", help="Profil als JSON speichern ('-' = nur JSON auf stdout)")
+    d.set_defaults(fn=cmd_detect)
+
+    t = sub.add_parser("tune", help="Schnellste Startoptionen für ein GGUF-Modell suchen")
+    t.add_argument("model")
+    t.set_defaults(fn=cmd_tune)
+
+    r = sub.add_parser("run", help="Suiten ausführen")
+    r.add_argument("--suite", default="quick", help="quick | full | A,B,C | quick:A,E")
+    r.add_argument("--models", help="Komma-Liste, Teilstring reicht")
+    r.add_argument("--reasoning", choices=["on", "off", "both"])
+    r.add_argument("--repetitions", type=int)
+    r.add_argument("--offline", action="store_true", help="nur localhost-Verbindungen")
+    r.add_argument("--force", action="store_true", help="auch Aufträge mit fehlender Fähigkeit ausführen")
+    r.add_argument("--resume", nargs="?", const=True, help="letzten (oder angegebenen) Lauf fortsetzen")
+    r.add_argument("--agent", help="mitgebrachten Agenten testen (M4)")
+    r.add_argument("--no-tune", action="store_true", help="kein Auto-Tuning, llama.cpp-Standard")
+    r.add_argument("--no-jury", action="store_true", help="keine Jury-Bewertung der Bilder am Ende")
+    r.add_argument("--ignore-ram", action="store_true",
+                   help="Modell auch laden, wenn der freie RAM laut Prüfung nicht reicht (Risiko: Kernel beendet Programme)")
+    r.add_argument("--retune", action="store_true", help="Tuning neu ausführen")
+    r.add_argument("--yes", "-y", action="store_true", help="keine Rückfragen")
+    r.add_argument("--no-open", action="store_true", help="Bericht nicht im Browser öffnen")
+    r.set_defaults(fn=cmd_run)
+
+    rp = sub.add_parser("report", help="Vernissage aus einem oder mehreren Läufen erzeugen")
+    rp.add_argument("runs", nargs="*")
+    rp.add_argument("--output", "-o")
+    rp.add_argument("--no-open", action="store_true")
+    rp.add_argument("--lang", choices=["de", "en"], help="Hauptsprache des Berichts (die andere liegt daneben)")
+    rp.set_defaults(fn=cmd_report)
+
+    j = sub.add_parser("jury", help="Bilder eines Laufs von einem lokalen Bildmodell bewerten lassen")
+    j.add_argument("run", nargs="?", help="Ergebnisordner (Standard: neuester Lauf)")
+    j.add_argument("--provider", choices=["local", "codex"], default="local",
+                   help="local: lokales Bildmodell (Standard) · codex: Codex CLI, Cloud")
+    j.add_argument("--model", help="Jury-Modell (lokal: jury.model in bench.toml, sonst jury-qwen3-vl-8b; codex: gpt-6.2-sol)")
+    j.add_argument("--ignore-ram", action="store_true")
+    j.add_argument("--no-open", action="store_true")
+    j.set_defaults(fn=cmd_jury)
+
+    c = sub.add_parser("canvas", help="Live-Staffelei im Browser öffnen")
+    c.add_argument("--port", type=int, default=7777)
+    c.add_argument("--no-open", action="store_true")
+    c.set_defaults(fn=cmd_canvas)
+
+    m = sub.add_parser("mcp", help="Atelier-MCP-Server (stdio) für Agenten starten")
+    m.add_argument("--workdir", help="Ordner für Exporte")
+    m.set_defaults(fn=cmd_mcp)
+
+    tk = sub.add_parser("tasks", help="Aufträge auflisten oder Vorlage anlegen")
+    tk.add_argument("--new", help="neue Auftragsdatei aus Vorlage, z. B. meine_aufgabe.toml")
+    tk.set_defaults(fn=cmd_tasks)
+
+    mo = sub.add_parser("models", help="Modelle: Referenz-Liste, Hugging-Face-Suche, Download")
+    mo.add_argument("--json", action="store_true", help="Ausgabe als JSON-Zeilen (für die App)")
+    msub = mo.add_subparsers(dest="models_cmd")
+    msub.add_parser("list", help="Referenz-Modelle und ihr Stand auf diesem PC")
+    mv = msub.add_parser("verify", help="Vorhandene Referenz-Dateien per SHA-256 prüfen")
+    mv.add_argument("--all", action="store_true", help="alle Dateien neu prüfen, auch schon geprüfte")
+    ms = msub.add_parser("search", help="GGUF-Repos auf Hugging Face suchen")
+    ms.add_argument("query", nargs="*", help="leer = beliebteste GGUF-Modelle")
+    ms.add_argument("--limit", type=int, default=20)
+    mf = msub.add_parser("files", help="GGUF-Dateien eines Repos mit Größe und Ampel")
+    mf.add_argument("repo")
+    mf.add_argument("--revision", default="main")
+    mp = msub.add_parser("pull", help="Referenz-Modell (ID) oder Repo herunterladen")
+    mp.add_argument("source", help="Referenz-ID (bench models list) oder besitzer/repo")
+    mp.add_argument("--file", help="Quantisierung (z. B. Q4_K_M) oder Dateiname")
+    mp.add_argument("--revision", default="main")
+    mp.add_argument("--no-mmproj", action="store_true", help="Bild-Encoder (mmproj) nicht mitladen")
+    mp.add_argument("--offline", action="store_true")
+    mt = msub.add_parser("token", help="Optionalen Hugging-Face-Token setzen, entfernen oder anzeigen")
+    mt_g = mt.add_mutually_exclusive_group()
+    mt_g.add_argument("--set", action="store_true", help="Token eingeben (Abfrage oder stdin, nie als Argument)")
+    mt_g.add_argument("--remove", action="store_true", help="gespeicherten Token löschen")
+    mo.set_defaults(fn=cmd_models)
+
+    ll = sub.add_parser("llama", help="llama.cpp: festen Build herunterladen (Vulkan / Metal / CPU)")
+    ll.add_argument("--json", action="store_true", help="Ausgabe als JSON-Zeilen (für die App)")
+    lsub = ll.add_subparsers(dest="llama_cmd")
+    lsub.add_parser("status", help="Welcher llama.cpp-Build ist da und aktiv")
+    li = lsub.add_parser("install", help="Passenden Build laden und SHA-256 prüfen")
+    li.add_argument("--backend", choices=["vulkan", "metal", "cpu"], help="Standard: GPU-Build für diesen PC")
+    li.add_argument("--offline", action="store_true")
+    lr = lsub.add_parser("remove", help="Heruntergeladenen Build löschen")
+    lr.add_argument("--backend", choices=["vulkan", "metal", "cpu"], required=True)
+    ll.set_defaults(fn=cmd_llama)
+
+    sc = sub.add_parser("score", help="PC-Score mit den Referenz-Modellen messen")
+    sc.add_argument("--quick", action="store_true", help="nur das Schnell-Set (ein Modell je Stufe)")
+    sc.add_argument("--models", help="Referenz-IDs, Komma-Liste")
+    sc.add_argument("--last", action="store_true", help="letzten Score zeigen, nichts messen")
+    sc.add_argument("--json", action="store_true", help="Ausgabe als JSON-Zeilen (für die App)")
+    sc.add_argument("--cooldown", type=float, help=argparse.SUPPRESS)
+    sc.set_defaults(fn=cmd_score)
+
+    sub.add_parser("export", help="Lauf als .benchpack teilen (M3)").set_defaults(fn=cmd_later("export", "3"))
+    sub.add_parser("merge", help="Ergebnisse zusammenführen (M3)").set_defaults(fn=cmd_later("merge", "3"))
+    return p
+
+
+def _on_sigterm(signum, frame) -> None:
+    # Stop from the app (macOS/Linux) or `kill`: end like Ctrl+C, so finished attempts stay saved
+    # and llama-server is stopped.
+    raise KeyboardInterrupt
+
+
+def main(argv: list[str] | None = None) -> None:
+    import atexit
+    import signal
+
+    from atelier.server import stop_all
+
+    atexit.register(stop_all)
+    if hasattr(signal, "SIGTERM"):
+        signal.signal(signal.SIGTERM, _on_sigterm)
+    args = build_parser().parse_args(argv)
+    cfg = load_config(args.config)
+    if args.cmd not in ("mcp",) and getattr(args, "json", None) not in (True, "-"):
+        banner()
+    sys.exit(args.fn(args, cfg))

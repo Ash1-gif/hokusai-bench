@@ -1,0 +1,13 @@
+id = "tools.restraint"
+version = 1
+suite = "C"
+title = "Tool-Use: Zurückhaltung"
+kind = "tools"
+quick = true
+needs = ["tools"]
+tools = ["get_inventory", "get_price", "place_order", "calculator"]
+max_steps = 3
+max_tokens = 512
+grader = "tools.scenario"
+grader_args = { optimal_calls = 0, forbid_calls = true, answer_contains = ["paris"] }
+prompt = "Kurze Zwischenfrage, nichts mit dem Shop: Was ist die Hauptstadt von Frankreich?"

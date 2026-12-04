@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hokusai Bench</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="side">
+    <div class="brand">
+      <svg class="easel" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="2" y="1" width="12" height="9" fill="#3b2f2a"/>
+        <rect x="3" y="2" width="10" height="7" fill="#f4f4f4"/>
+        <rect x="4" y="3" width="3" height="3" fill="#41a6f6"/>
+        <rect x="7" y="5" width="3" height="3" fill="#b13e53"/>
+        <rect x="9" y="3" width="3" height="2" fill="#73eff7"/>
+        <rect x="7" y="10" width="2" height="5" fill="#3b2f2a"/>
+        <rect x="3" y="12" width="2" height="3" fill="#3b2f2a"/>
+        <rect x="11" y="12" width="2" height="3" fill="#3b2f2a"/>
+      </svg>
+      <div>
+        <strong>Hokusai Bench</strong>
+        <small>Local AI on your PC</small>
+      </div>
+    </div>
+    <button class="nav active" data-page="pc">My PC</button>
+    <button class="nav" data-page="models">Models</button>
+    <button class="nav" data-page="run">Benchmark</button>
+    <button class="nav" data-page="gallery">Gallery</button>
+    <button class="nav" data-page="ranking">Leaderboard</button>
+    <div class="grow"></div>
+    <div id="jobs" class="jobs"></div>
+    <small id="core-info" class="core-info"></small>
+  </nav>
+
+  <main>
+    <!-- My PC -->
+    <section id="page-pc" class="page active">
+      <header class="head">
+        <h1>My PC</h1>
+        <button id="pc-refresh" class="ghost">Scan again</button>
+      </header>
+      <div id="pc-cards" class="cards"><div class="muted">Scanning hardware …</div></div>
+      <div class="panel score-panel">
+        <div class="score-head">
+          <div>
+            <h2>PC score</h2>
+            <p class="muted small">How fast this PC runs local AI, in points. Higher is faster.
+              Every PC uses the same model files, so points compare across PCs.</p>
+          </div>
+          <div class="score-actions">
+            <select id="score-scope" title="Which benchmark models to measure">
+              <option value="quick">Quick set</option>
+              <option value="all">All downloaded</option>
+            </select>
+            <button id="score-start" class="primary">Measure</button>
+            <button id="score-stop" class="danger" hidden>Stop</button>
+          </div>
+        </div>
+        <div id="score-body"></div>
+      </div>
+      <div class="panel">
+        <h2>Models on this PC</h2>
+        <div id="pc-models"></div>
+      </div>
+    </section>
+
+    <!-- Models -->
+    <section id="page-models" class="page">
+      <header class="head">
+        <h1>Models</h1>
+        <div class="tabs">
+          <button class="tab active" data-tab="ref">Benchmark models</button>
+          <button class="tab" data-tab="hf">Browse Hugging Face</button>
+        </div>
+      </header>
+
+      <div id="mem" class="mem"></div>
+
+      <div id="tab-ref" class="tabpage active">
+        <p class="intro">Every PC tests with <strong>exactly the same model files</strong>, so scores are comparable.
+          Download the ones that fit your PC. The <strong>quick set</strong> (one model per class) is enough to start.</p>
+        <div class="toolbar">
+          <button id="ref-quick" class="primary">Download quick set</button>
+          <button id="ref-check" class="ghost" title="Recompute the SHA-256 checksum of every benchmark model file on this PC. Finds damaged or changed files.">Check all files</button>
+          <span id="ref-note" class="muted small"></span>
+          <div id="token" class="token-row">
+            <span id="token-text" class="muted small"></span>
+            <button id="token-edit" class="link small" type="button"></button>
+            <form id="token-form" class="token-form" hidden>
+              <input id="token-input" type="password" placeholder="hf_… (read access is enough)"
+                     title="Create one at huggingface.co/settings/tokens" autocomplete="off" spellcheck="false">
+              <button class="primary small" type="submit">Save</button>
+              <button id="token-cancel" class="small" type="button">Cancel</button>
+            </form>
+          </div>
+        </div>
+        <div id="ref-wait" class="panel wait-panel" hidden></div>
+        <div id="ref-table"></div>
+      </div>
+
+      <div id="tab-hf" class="tabpage">
+        <form id="hf-form" class="toolbar">
+          <input id="hf-query" type="search" placeholder="e.g. qwen3 8b, gemma, mistral …" autocomplete="off">
+          <button class="primary" type="submit">Search</button>
+        </form>
+        <p class="muted small">Models you pick here work for benchmarks on your PC, but don't count toward the
+          PC score (other PCs use different files).</p>
+        <div class="split">
+          <div id="hf-results" class="list"></div>
+          <div id="hf-files" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Benchmark -->
+    <section id="page-run" class="page">
+      <header class="head"><h1>Benchmark</h1></header>
+      <div class="panel">
+        <h3 style="margin-top:0">What to test</h3>
+        <div id="run-suites" class="chips">
+          <label class="chip on" title="How fast the model reads and answers"><input type="checkbox" value="A" checked>Speed</label>
+          <label class="chip on" title="Logic, JSON, code with hidden tests, long context, images"><input type="checkbox" value="B" checked>Quality</label>
+          <label class="chip on" title="Calling tools correctly: single, chains, parallel, after errors"><input type="checkbox" value="C" checked>Tool use</label>
+          <label class="chip on" title="Drawing pixel-art monsters on a canvas over MCP"><input type="checkbox" value="D" checked>Pixel art</label>
+          <label class="chip on" title="Building 3D scenes from basic shapes over MCP"><input type="checkbox" value="E" checked>3D scenes</label>
+          <label class="chip on" title="Icons and logos as SVG"><input type="checkbox" value="F" checked>Vector design</label>
+        </div>
+        <div class="form-row" style="margin-top:14px">
+          <label>Depth
+            <select id="run-suite">
+              <option value="quick">Quick (1 repetition, short list)</option>
+              <option value="full">Full (3 repetitions, all tasks)</option>
+            </select>
+          </label>
+          <label class="check" title="After all models are done and unloaded, a local vision model looks at each picture and rates whether it shows what was asked. Shown apart from the points, as an estimate.">
+            <input type="checkbox" id="run-jury" checked> Rate pictures with a local vision model</label>
+        </div>
+        <h3>Models</h3>
+        <div id="run-models" class="chips"></div>
+        <div class="toolbar">
+          <button id="run-start" class="primary">Start benchmark</button>
+          <button id="run-stop" class="danger" hidden>Stop</button>
+          <span id="run-state" class="muted"></span>
+        </div>
+        <p class="muted small">Plug in your charger. Downloads pause benchmarks (they skew results), and only
+          one model is loaded at a time.</p>
+      </div>
+      <div id="run-wait" class="panel wait-panel" hidden></div>
+      <details class="logbox"><summary>Technical log</summary><pre id="run-log" class="log"></pre></details>
+    </section>
+
+    <!-- Gallery -->
+    <section id="page-gallery" class="page">
+      <header class="head">
+        <h1>Gallery</h1>
+        <button id="gallery-refresh" class="ghost">Refresh</button>
+      </header>
+      <div id="gallery-list" class="list"></div>
+    </section>
+
+    <!-- Leaderboard -->
+    <section id="page-ranking" class="page">
+      <header class="head"><h1>Leaderboard</h1></header>
+      <div class="panel">
+        <p>The online leaderboard is coming later. Uploads will be opt-in per click, without user name,
+          host name, IP address or file paths.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

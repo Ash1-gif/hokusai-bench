@@ -1,0 +1,22 @@
+id = "svg.logo_nova"
+version = 1
+suite = "F"
+title = "Design-Auftrag: Logo für die Kaffeerösterei NOVA (SVG)"
+kind = "chat"
+quick = false
+max_tokens = 3000
+grader = "svg_design"
+grader_args = { pass_score = 70, max_colors = 3, jury = "ein Logo für die Kaffeerösterei NOVA: eine Kaffeebohne und der Schriftzug NOVA", requirements = [
+  { label = "Schriftzug NOVA", text = "NOVA" },
+  { label = "Kaffeebohne (braune Form)", tag = ["ellipse", "path", "circle"], color = ["brown", "orange", "black", "red"] },
+] }
+prompt = """
+Gestalte ein Logo für die Kaffeerösterei „NOVA“ als SVG: eine stilisierte Kaffeebohne und darunter
+der Schriftzug NOVA.
+
+Regeln:
+- viewBox="0 0 200 200", höchstens 3 Farben (Weiß als Hintergrund zählt mit, wenn du ihn zeichnest).
+- Schrift als <text>-Element, keine Pfade für Buchstaben. Keine Bilder, kein Skript.
+- Ruhig und klar, mittig ausgerichtet, gut lesbar auch klein.
+- Antworte nur mit dem SVG in einem Codeblock ```svg … ```.
+"""

@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.egg-info/
+results/
+bench.toml
+.pytest_cache/
+dist/
+packaging/build/
+packaging/dist/
+app/node_modules/
+app/src-tauri/target/
+app/src-tauri/gen/
+*.gguf
+*.part

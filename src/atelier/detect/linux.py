@@ -1,0 +1,155 @@
+"""Hardware and device state on Linux (/proc, /sys, powerprofilesctl)."""
+
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+import time
+from pathlib import Path
+from typing import Any
+
+
+def _read(path: str | Path) -> str | None:
+    try:
+        return Path(path).read_text().strip()
+    except OSError:
+        return None
+
+
+def hardware() -> dict[str, Any]:
+    cpu = None
+    cpuinfo = _read("/proc/cpuinfo") or ""
+    m = re.search(r"^model name\s*:\s*(.+)$", cpuinfo, re.M)
+    if m:
+        cpu = m.group(1).strip()
+    mem_kb = None
+    m = re.search(r"^MemTotal:\s*(\d+)", _read("/proc/meminfo") or "", re.M)
+    if m:
+        mem_kb = int(m.group(1))
+    gpus = []
+    for card in sorted(Path("/sys/class/drm").glob("card[0-9]")):
+        dev = card / "device"
+        vendor = _read(dev / "vendor")
+        total = _read(dev / "mem_info_vram_total")  # amdgpu only
+        gpus.append({
+            "card": card.name,
+            "vendor": {"0x8086": "Intel", "0x10de": "NVIDIA", "0x1002": "AMD"}.get(vendor or "", vendor),
+            "driver": Path(dev / "driver").resolve().name if (dev / "driver").exists() else None,
+            "vram_total_mb": int(total) // 2**20 if total and total.isdigit() else None,
+        })
+    return {
+        "device_model": _read("/sys/devices/virtual/dmi/id/product_name"),
+        "vendor": _read("/sys/devices/virtual/dmi/id/sys_vendor"),
+        "cpu": cpu,
+        "cpu_threads": cpuinfo.count("processor\t:") or None,
+        "ram_gb": round(mem_kb / 2**20, 1) if mem_kb else None,
+        "gpus_sysfs": gpus,
+    }
+
+
+def dedicated_gpus() -> list[dict[str, Any]]:
+    """GPUs with their own VRAM that sysfs reports (amdgpu). NVIDIA comes from nvidia-smi."""
+    out = []
+    for card in sorted(Path("/sys/class/drm").glob("card[0-9]")):
+        dev = card / "device"
+        total, used = _read(dev / "mem_info_vram_total"), _read(dev / "mem_info_vram_used")
+        if not (total and total.isdigit()) or int(total) < 2 * 2**30:  # APUs: small carve-out only
+            continue
+        name = _read(dev / "product_name") or "AMD GPU"
+        free = int(total) - int(used) if used and used.isdigit() else None
+        out.append({"name": name, "vram_total_mb": int(total) // 2**20,
+                    "vram_free_mb": free // 2**20 if free is not None else None})
+    return out
+
+
+def _meminfo_mb(key: str) -> int | None:
+    m = re.search(rf"^{key}:\s*(\d+)", _read("/proc/meminfo") or "", re.M)
+    return int(m.group(1)) // 1024 if m else None
+
+
+def mem_available_mb() -> int | None:
+    return _meminfo_mb("MemAvailable")
+
+
+def mem_total_mb() -> int | None:
+    return _meminfo_mb("MemTotal")
+
+
+def power() -> dict[str, Any]:
+    on_ac = None
+    battery = None
+    for supply in Path("/sys/class/power_supply").glob("*"):
+        kind = _read(supply / "type")
+        if kind == "Mains":
+            online = _read(supply / "online")
+            if online is not None:
+                on_ac = (on_ac or False) or online == "1"
+        elif kind == "Battery":
+            battery = {
+                "capacity_percent": _read(supply / "capacity"),
+                "status": _read(supply / "status"),
+            }
+    profile = None
+    if shutil.which("powerprofilesctl"):
+        try:
+            profile = subprocess.run(["powerprofilesctl", "get"], capture_output=True, text=True,
+                                     timeout=5).stdout.strip() or None
+        except (OSError, subprocess.SubprocessError):
+            pass
+    if profile is None and shutil.which("tuned-adm"):
+        try:
+            out = subprocess.run(["tuned-adm", "active"], capture_output=True, text=True, timeout=5).stdout
+            profile = out.split(":", 1)[-1].strip() or None
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return {"on_ac_power": on_ac, "battery": battery, "power_profile": profile}
+
+
+def _cpu_times() -> tuple[int, int]:
+    first = (_read("/proc/stat") or "cpu 0 0 0 0").splitlines()[0].split()[1:]
+    values = [int(v) for v in first]
+    idle = values[3] + (values[4] if len(values) > 4 else 0)
+    return sum(values), idle
+
+
+def _net_bytes() -> int:
+    total = 0
+    for line in (_read("/proc/net/dev") or "").splitlines()[2:]:
+        name, _, rest = line.partition(":")
+        if name.strip() == "lo" or not rest:
+            continue
+        total += int(rest.split()[0])  # received bytes
+    return total
+
+
+def load_sample(seconds: float = 1.0) -> dict[str, Any]:
+    """Measure background CPU load and network download rate over a short window."""
+    t1, i1 = _cpu_times()
+    n1 = _net_bytes()
+    time.sleep(seconds)
+    t2, i2 = _cpu_times()
+    n2 = _net_bytes()
+    busy = 100.0 * (1 - (i2 - i1) / max(1, t2 - t1))
+    return {
+        "cpu_busy_percent": round(busy, 1),
+        "net_rx_mbit": round((n2 - n1) * 8 / seconds / 1e6, 2),
+    }
+
+
+def energy_uj() -> int | None:
+    """Package energy counter (RAPL), if readable without root."""
+    value = _read("/sys/class/powercap/intel-rapl:0/energy_uj")
+    return int(value) if value and value.isdigit() else None
+
+
+def battery_energy_wh() -> float | None:
+    for supply in Path("/sys/class/power_supply").glob("BAT*"):
+        now = _read(supply / "energy_now")
+        if now and now.isdigit():
+            return int(now) / 1e6
+        charge = _read(supply / "charge_now")
+        volt = _read(supply / "voltage_now")
+        if charge and volt and charge.isdigit() and volt.isdigit():
+            return int(charge) * int(volt) / 1e12
+    return None

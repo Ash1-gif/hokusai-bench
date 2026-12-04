@@ -1,0 +1,224 @@
+"""Start and stop llama-server. Only one model is loaded at a time."""
+
+from __future__ import annotations
+
+import os
+import secrets
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+import httpx
+
+from atelier.detect.gguf import GGUFInfo
+
+
+class ServerError(RuntimeError):
+    pass
+
+
+# Servers started by this process; stopped on exit and on SIGTERM (see stop_all).
+_RUNNING: set["LlamaServer"] = set()
+_JOB: Any = None
+
+
+def stop_all() -> None:
+    for srv in list(_RUNNING):
+        try:
+            srv.stop()
+        except Exception:  # noqa: BLE001 - best effort while shutting down
+            pass
+
+
+def _die_with_parent() -> None:
+    """Linux: the kernel sends SIGKILL to the server when `bench` ends (prctl PR_SET_PDEATHSIG)."""
+    try:
+        import ctypes
+        import signal
+        ctypes.CDLL("libc.so.6", use_errno=True).prctl(1, signal.SIGKILL)
+    except Exception:  # noqa: BLE001 - not fatal, stop_all still runs on normal exit
+        pass
+
+
+def _windows_job_assign(proc: subprocess.Popen) -> None:
+    """Windows: a job object that kills its processes when its last handle closes (when `bench` ends)."""
+    global _JOB
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        if _JOB is None:
+            job = k32.CreateJobObjectW(None, None)
+
+            class BASIC(ctypes.Structure):
+                _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64),
+                            ("LimitFlags", wintypes.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
+                            ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
+                            ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD),
+                            ("SchedulingClass", wintypes.DWORD)]
+
+            class IO(ctypes.Structure):
+                _fields_ = [(n, ctypes.c_uint64) for n in ("r", "w", "o", "rb", "wb", "ob")]
+
+            class EXT(ctypes.Structure):
+                _fields_ = [("Basic", BASIC), ("Io", IO), ("ProcessMemoryLimit", ctypes.c_size_t),
+                            ("JobMemoryLimit", ctypes.c_size_t), ("PeakProcessMemoryUsed", ctypes.c_size_t),
+                            ("PeakJobMemoryUsed", ctypes.c_size_t)]
+
+            info = EXT()
+            info.Basic.LimitFlags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            k32.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info))  # Extended limits
+            _JOB = job
+        k32.AssignProcessToJobObject(_JOB, wintypes.HANDLE(int(proc._handle)))
+    except Exception:  # noqa: BLE001 - not fatal, stop_all still runs on normal exit
+        pass
+
+
+def free_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def server_args(model: GGUFInfo | dict, cfg: dict, tuned: dict | None, ctx: int,
+                vision: bool) -> list[str]:
+    info = model if isinstance(model, dict) else model.to_dict()
+    scfg = cfg["server"]
+    from atelier.models import needs_split
+
+    # A model larger than the graphics card's own memory: let llama.cpp's --fit (on by default)
+    # choose how many layers stay on the GPU, the rest runs from RAM. Unified memory: all on GPU.
+    ngl = "auto" if needs_split(int(info.get("file_size") or 0)) else str(scfg["ngl"])
+    args = ["-m", info["path"], "-ngl", ngl, "-fa", scfg["flash_attn"],
+            "-c", str(ctx), "-np", "1", "--no-webui", "--jinja"]
+    if scfg.get("cache_ram_mb") is not None:
+        args += ["--cache-ram", str(int(scfg["cache_ram_mb"]))]
+    if vision and info.get("mmproj"):
+        args += ["--mmproj", info["mmproj"]]
+    if tuned:
+        args += tuned.get("server_args", [])
+    override = cfg.get("models", {}).get(info["name"], {})
+    args += list(override.get("server_args", []))
+    args += list(scfg.get("extra_args", []))
+    return args
+
+
+class LlamaServer:
+    """Context manager around one llama-server process bound to 127.0.0.1 with a random key."""
+
+    def __init__(self, binary: str, args: list[str], log_path: Path, startup_timeout_s: float = 600,
+                 env: dict[str, str] | None = None):
+        self.env = dict(env or {})
+        self.binary = binary
+        self.args = args
+        self.log_path = log_path
+        self.startup_timeout_s = startup_timeout_s
+        self.port = free_port()
+        self.api_key = secrets.token_urlsafe(24)
+        self.proc: subprocess.Popen | None = None
+        self.load_seconds: float | None = None
+
+    @property
+    def base_url(self) -> str:
+        return f"http://127.0.0.1:{self.port}"
+
+    @property
+    def public_args(self) -> list[str]:
+        """Flags for the report: no key, no paths."""
+        out: list[str] = [f"{k}={v}" for k, v in self.env.items()]
+        skip = False
+        for a in self.args:
+            if skip:
+                skip = False
+                continue
+            if a in ("-m", "--mmproj"):
+                skip = True
+                if a == "--mmproj":
+                    out.append("--mmproj")
+                continue
+            out.append(a)
+        return out
+
+    def start(self) -> "LlamaServer":
+        """Start llama-server. It is tied to this process: if `bench` dies (also when killed hard,
+        e.g. Stop in the app), the server dies too, so no model stays loaded in memory."""
+        self.log_path.parent.mkdir(parents=True, exist_ok=True)
+        log = open(self.log_path, "wb")
+        cmd = [self.binary, *self.args, "--host", "127.0.0.1", "--port", str(self.port),
+               "--api-key", self.api_key]
+        kwargs: dict[str, Any] = {}
+        if sys.platform != "win32":
+            kwargs["start_new_session"] = True
+        if sys.platform.startswith("linux"):
+            kwargs["preexec_fn"] = _die_with_parent
+        t0 = time.perf_counter()
+        self.proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT,
+                                     env={**os.environ, **self.env}, **kwargs)
+        log.close()
+        _RUNNING.add(self)
+        if sys.platform == "win32":
+            _windows_job_assign(self.proc)
+        deadline = t0 + self.startup_timeout_s
+        with httpx.Client(timeout=2.0) as http:
+            while time.perf_counter() < deadline:
+                if self.proc.poll() is not None:
+                    raise ServerError(self._failure_hint())
+                try:
+                    if http.get(f"{self.base_url}/health").status_code == 200:
+                        self.load_seconds = time.perf_counter() - t0
+                        return self
+                except httpx.HTTPError:
+                    pass
+                time.sleep(0.5)
+        self.stop()
+        raise ServerError(f"llama-server nicht bereit nach {self.startup_timeout_s:.0f} s")
+
+    def _failure_hint(self) -> str:
+        try:
+            tail = self.log_path.read_text(errors="replace").splitlines()[-15:]
+        except OSError:
+            tail = []
+        text = "\n".join(tail)
+        hint = "llama-server beendet sich beim Start"
+        low = text.lower()
+        if "out of memory" in low or "failed to allocate" in low or "erroroutofdevicememory" in low:
+            hint += " (zu wenig GPU-Speicher)"
+        return f"{hint}. Letzte Zeilen:\n{text}"
+
+    def stop(self) -> None:
+        _RUNNING.discard(self)
+        if not self.proc or self.proc.poll() is not None:
+            return
+        self.proc.terminate()
+        try:
+            self.proc.wait(timeout=20)
+        except subprocess.TimeoutExpired:
+            self.proc.kill()
+            self.proc.wait(timeout=10)
+
+    def __enter__(self) -> "LlamaServer":
+        return self.start()
+
+    def __exit__(self, *exc) -> None:
+        self.stop()
+
+
+def start_with_ctx_fallback(binary: str, model: dict, cfg: dict, tuned: dict | None, vision: bool,
+                            log_path: Path, ctx_wanted: int | None = None) -> tuple[LlamaServer, int]:
+    """Start with the needed context; halve it on failure (down to 8192)."""
+    ctx = max(cfg["server"]["ctx_size"], ctx_wanted or 0)
+    ctx = min(ctx, model.get("context_length") or ctx)
+    last: Exception | None = None
+    while ctx >= 8192:
+        srv = LlamaServer(binary, server_args(model, cfg, tuned, ctx, vision), log_path,
+                          cfg["server"]["startup_timeout_s"], env=(tuned or {}).get("env"))
+        try:
+            return srv.start(), ctx
+        except ServerError as exc:
+            last = exc
+            ctx //= 2
+    raise ServerError(str(last))

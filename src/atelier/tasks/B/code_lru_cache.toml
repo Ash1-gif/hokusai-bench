@@ -1,0 +1,25 @@
+id = "code.lru_cache"
+version = 1
+suite = "B"
+title = "Code: LRU-Cache mit TTL und Threads"
+quick = true
+max_tokens = 4096
+max_tokens_reasoning = 12000
+grader = "python_tests"
+grader_args = { tests = "lru_cache_tests.py", must_contain = "class TTLLRUCache", timeout_s = 60 }
+prompt = """
+Schreibe in Python (nur Standardbibliothek) eine Klasse `TTLLRUCache` mit genau dieser Schnittstelle:
+
+- `TTLLRUCache(capacity: int, ttl: float, clock=time.monotonic)`
+  - `capacity < 1` oder `ttl <= 0` lösen `ValueError` aus.
+  - `clock` ist eine Funktion ohne Argumente, die die aktuelle Zeit in Sekunden liefert.
+- `put(key, value) -> None`: speichert oder überschreibt; setzt die Lebensdauer neu und macht den Eintrag
+  zum zuletzt benutzten. Ist der Cache voll, wird der am längsten nicht benutzte Eintrag entfernt.
+- `get(key, default=None)`: liefert den Wert, wenn vorhanden und nicht abgelaufen (Alter >= ttl gilt als
+  abgelaufen), und macht ihn zum zuletzt benutzten; sonst `default`. Abgelaufene Einträge werden entfernt.
+- `delete(key) -> bool`: entfernt den Eintrag; `True`, wenn er vorhanden war.
+- `__len__()`: Anzahl der nicht abgelaufenen Einträge.
+- Alle Methoden müssen threadsicher sein.
+
+Gib den vollständigen Code in genau einem ```python Codeblock aus.
+"""

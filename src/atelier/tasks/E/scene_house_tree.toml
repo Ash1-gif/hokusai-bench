@@ -1,0 +1,43 @@
+id = "scene.house_tree"
+version = 1
+suite = "E"
+title = "3D-Auftrag: Haus mit Baum"
+kind = "mcp"
+quick = false
+needs = ["tools"]
+tools = ["new_scene", "add_shape", "update_shape", "remove_shape", "list_scene", "check_scene", "render_scene", "submit_work"]
+max_steps = 18
+max_tokens = 3000
+timeout_s = 700
+grader = "scene3d"
+grader_args = { pass_score = 70, min_shapes = 5, max_shapes = 30, jury = "ein kleines Haus mit Dach und Tür, daneben ein Baum", requirements = [
+  { label = "Hauskörper (Quader)", kind = "box", min = 1 },
+  { label = "Dach (Pyramide, rot/braun/grau)", kind = ["pyramid", "cone", "box"], color = ["red", "brown", "gray", "darkgreen"], min = 1 },
+  { label = "Baumstamm (brauner Zylinder)", kind = "cylinder", color = "brown", min = 1 },
+  { label = "Baumkrone (grün)", kind = ["sphere", "cone"], color = ["green", "darkgreen"], min = 1 },
+], relations = [
+  { type = "on", label = "Dach auf dem Haus", upper = { kind = ["pyramid", "cone", "box"], color = ["red", "brown", "gray", "darkgreen"] }, lower = { kind = "box" } },
+  { type = "on", label = "Krone auf dem Stamm", upper = { kind = ["sphere", "cone"], color = ["green", "darkgreen"] }, lower = { kind = "cylinder", color = "brown" } },
+  { type = "attached", label = "Tür am Haus", part = { kind = "box", color = ["brown", "black", "darkgreen", "blue"] }, to = { kind = "box", color = ["white", "beige", "yellow", "gray", "pink", "lightblue"] } },
+  { type = "near", label = "Baum neben dem Haus", a = { kind = "cylinder", color = "brown" }, b = { kind = "box" }, max_dist = 6 },
+] }
+prompt = """
+Du baust im Atelier eine 3D-Szene mit den Bühnen-Werkzeugen.
+Auftrag: ein kleines Haus mit Dach und Tür, daneben ein Baum.
+- Haus: ein heller Quader (z. B. beige oder white) als Körper, darauf ein Dach (pyramid in red, brown oder gray).
+- Tür: ein schmaler dunkler Quader (brown), der vorne am Haus klebt.
+- Baum: ein brauner Zylinder als Stamm, darauf eine grüne Kugel oder ein grüner Kegel als Krone.
+
+So funktioniert die Bühne:
+- Koordinaten in Metern: x nach rechts, y nach hinten, z nach oben. Der Boden ist z = 0.
+- add_shape setzt eine Form mit der Mitte ihrer UNTERSEITE auf (x, y, z).
+  Steht eine Form auf einer anderen, ist ihr z die Oberkante der unteren (deren z + Höhe h).
+- Teile wie eine Tür dürfen seitlich an einer Form kleben (sie müssen sie berühren).
+- Der Betrachter schaut von vorne rechts, also aus Richtung +x und +y: die Vorderseite eines Hauses ist +x oder +y.
+Beispiel (ein anderes Motiv, nicht abschreiben): ein Brunnen
+  add_shape(kind="cylinder", x=0, y=0, z=0, w=2, h=0.6, color="gray")
+  add_shape(kind="cylinder", x=0, y=0, z=0.6, w=1.6, h=0.05, color="lightblue")
+
+Vorgehen: Formen setzen, mit check_scene prüfen, ob etwas schwebt, korrigieren (update_shape),
+dann submit_work mit einem kurzen Satz zur Szene. Ohne submit_work zählt die Szene nicht.
+"""

@@ -1,0 +1,7 @@
+id = "speed.llama_bench"
+version = 1
+suite = "A"
+title = "Tempo mit llama-bench (lokale GGUF)"
+kind = "speed"
+quick = true
+builder_args = { prompt_tokens = 4096, gen_tokens = 128, depths = [0, 8192] }

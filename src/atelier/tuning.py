@@ -1,0 +1,194 @@
+"""Auto-tuning for local GGUF models: find the fastest start options (M2).
+
+Each candidate is a short llama-bench run. The objective is the time of a typical agent
+turn: 4096 prompt tokens plus 256 answer tokens. The winner is stored per model file,
+device and llama.cpp version, and used for all later runs.
+
+Search in stages instead of the full grid:
+1. GPU memory limit × MoE offload (`-ncmoe`), load mode `none`, KV cache f16.
+   On shared-memory GPUs (Intel iGPU with Mesa ANV) the driver caps the GPU heap at 75 % of RAM.
+   `ANV_SYS_MEM_LIMIT` (percent) lifts that cap for the llama.cpp process only. Offloading experts
+   with -ncmoe saves no physical memory there, it only works around the cap, at a speed cost.
+2. Load mode (`-lm none` vs `mmap`) with the stage-1 winner.
+3. KV cache q8_0 vs f16: q8_0 halves the context memory and wins unless it costs > 3 % speed.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+from typing import Any, Callable
+
+from atelier.config import data_dir
+from atelier.detect import system
+from atelier.speed import llama_bench
+
+TUNING_VERSION = 2
+OBJECTIVE = "Zeit für 4096 Prompt-Tokens + 256 Antwort-Tokens"
+HEAP_ENV = "ANV_SYS_MEM_LIMIT"
+
+
+def turn_seconds(pp: float | None, tg: float | None) -> float | None:
+    if not pp or not tg:
+        return None
+    return 4096 / pp + 256 / tg
+
+
+def model_key(model: dict, llama: dict | None, device_hash: str) -> str:
+    mtime = int(Path(model["path"]).stat().st_mtime) if Path(model["path"]).exists() else 0
+    return (f"v{TUNING_VERSION}|{model['name']}|{model['file_size']}|{mtime}|"
+            f"{(llama or {}).get('commit')}|{device_hash}")
+
+
+class TuningStore:
+    def __init__(self) -> None:
+        self.path = data_dir() / "tuning.json"
+        try:
+            self.data = json.loads(self.path.read_text())
+        except (OSError, ValueError):
+            self.data = {}
+
+    def get(self, key: str) -> dict[str, Any] | None:
+        return self.data.get(key)
+
+    def put(self, key: str, value: dict[str, Any]) -> None:
+        self.data[key] = value
+        self.path.write_text(json.dumps(self.data, indent=1))
+
+
+def heap_candidates(model: dict, cfg: dict, llama: dict) -> tuple[list[int], list[str]]:
+    """GPU memory limits (percent of RAM; 0 = driver default) that are worth and safe to try."""
+    notes: list[str] = []
+    if not llama.get("anv_uma"):
+        return [0], notes
+    wanted = [int(p) for p in cfg["tuning"].get("heap_percent", [0, 85, 90])]
+    avail = system.mem_available_mb()
+    total = system.mem_total_mb()
+    need = model["file_size"] / 2**20 * 1.05
+    reserve = int(cfg["tuning"].get("ram_reserve_mb", 1536))
+    if total and need < 0.9 * 0.75 * total:
+        return [0], notes  # fits comfortably under the driver default: a higher limit cannot help
+    out = []
+    for p in wanted:
+        if p == 0:
+            out.append(0)
+            continue
+        if avail is not None and need + reserve > avail:
+            notes.append(f"{HEAP_ENV}={p} übersprungen: nur {avail / 1024:.1f} GB RAM frei, "
+                         f"Modell braucht {need / 1024:.1f} GB + {reserve / 1024:.1f} GB Reserve")
+            continue
+        if total and p * total / 100 < need:
+            notes.append(f"{HEAP_ENV}={p} übersprungen: Grenze zu klein für das Modell")
+            continue
+        out.append(p)
+    return out or [0], notes
+
+
+def tuned_env(heap: int) -> dict[str, str]:
+    return {HEAP_ENV: str(heap)} if heap else {}
+
+
+def flags_for(lm: str, ncmoe: int, kv: str, is_moe: bool) -> tuple[list[str], list[str]]:
+    bench = ["-lm", lm]
+    server = ["-lm", lm]
+    if is_moe:
+        bench += ["-ncmoe", str(ncmoe)]
+        server += ["--n-cpu-moe", str(ncmoe)]
+    if kv != "f16":
+        bench += ["-ctk", kv, "-ctv", kv]
+        server += ["-ctk", kv, "-ctv", kv]
+    return bench, server
+
+
+def tune(model: dict, cfg: dict, llama: dict, log_dir: Path, gpu_total_mb: int | None,
+         progress: Callable[[str], None] = lambda s: None) -> dict[str, Any]:
+    tcfg = cfg["tuning"]
+    is_moe = bool(model.get("is_moe"))
+    trials: list[dict[str, Any]] = []
+    t0 = time.perf_counter()
+    heaps, notes = heap_candidates(model, cfg, llama)
+    for n in notes:
+        progress(n)
+
+    def trial(lm: str, ncmoe: int, kv: str, heap: int) -> dict[str, Any]:
+        bench_args, _ = flags_for(lm, ncmoe, kv, is_moe)
+        label = " ".join(bench_args) + (f" {HEAP_ENV}={heap}" if heap else "")
+        progress(f"Tuning {model['name']}: {label}")
+        t: dict[str, Any] = {"load_mode": lm, "ncmoe": ncmoe, "kv": kv, "heap_percent": heap}
+        try:
+            res = llama_bench(llama["bench"], model, cfg, bench_args, prompt_tokens=2048, gen_tokens=64,
+                              depths=[0], reps=1, env=tuned_env(heap),
+                              log_path=log_dir / f"tune-{model['name']}-{lm}-{ncmoe}-{kv}-{heap}.log",
+                              timeout_s=900)
+            pp = next((r["tps"] for r in res if r["kind"] == "pp"), None)
+            tg = next((r["tps"] for r in res if r["kind"] == "tg"), None)
+            t.update(pp_tps=pp, tg_tps=tg, turn_s=turn_seconds(pp, tg), ok=True)
+        except Exception as exc:  # OOM or crash: this candidate does not fit
+            t.update(ok=False, error=str(exc)[:200])
+        trials.append(t)
+        return t
+
+    def best_of(ts: list[dict]) -> dict | None:
+        ok = [t for t in ts if t.get("turn_s")]
+        return min(ok, key=lambda t: t["turn_s"]) if ok else None
+
+    # Stage 1: memory limit × MoE offload.
+    ncmoe_values = sorted(set(int(n) for n in tcfg["ncmoe"])) if is_moe else [0]
+    stage1 = []
+    for heap in heaps:
+        best_here = None
+        for n in ncmoe_values:
+            t = trial("none", n, "f16", heap)
+            stage1.append(t)
+            if t.get("turn_s") is None:
+                continue  # did not fit: offload more
+            if best_here is not None and t["turn_s"] > best_here * 1.03:
+                break  # fits already; more offloading only costs speed
+            best_here = t["turn_s"] if best_here is None else min(best_here, t["turn_s"])
+    win = best_of(stage1)
+    if win is None:
+        raise RuntimeError("Tuning: keine Startoption lief erfolgreich (zu wenig Speicher?)")
+
+    # Stage 2: load mode.
+    for lm in tcfg["load_modes"]:
+        if lm != win["load_mode"]:
+            trial(lm, win["ncmoe"], "f16", win["heap_percent"])
+    win = best_of(trials)
+
+    # Stage 3: KV cache type (prefer the smaller cache unless it is clearly slower).
+    for kv in tcfg.get("kv_types", ["f16", "q8_0"]):
+        if kv != "f16":
+            t = trial(win["load_mode"], win["ncmoe"], kv, win["heap_percent"])
+            if t.get("turn_s") and t["turn_s"] <= win["turn_s"] * 1.03:
+                win = t
+
+    bench_args, server_args = flags_for(win["load_mode"], win["ncmoe"], win["kv"], is_moe)
+    return {
+        "chosen": {k: win[k] for k in ("load_mode", "ncmoe", "kv", "heap_percent", "pp_tps", "tg_tps")},
+        "bench_args": bench_args,
+        "server_args": server_args,
+        "env": tuned_env(win["heap_percent"]),
+        "objective": OBJECTIVE,
+        "notes": notes,
+        "trials": trials,
+        "seconds": round(time.perf_counter() - t0, 1),
+        "created": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "version": TUNING_VERSION,
+    }
+
+
+def describe(tuned: dict[str, Any] | None) -> str:
+    """One line for CLI and report."""
+    c = (tuned or {}).get("chosen")
+    if not c:
+        return (tuned or {}).get("objective") or "llama.cpp-Standard"
+    parts = [f"-lm {c['load_mode']}", f"-ncmoe {c['ncmoe']}", f"KV {c.get('kv', 'f16')}"]
+    if c.get("heap_percent"):
+        parts.append(f"{HEAP_ENV}={c['heap_percent']}")
+    return " · ".join(parts)
+
+
+def default_flags(model: dict) -> dict[str, Any]:
+    """Without tuning: llama.cpp defaults, stated as such in the report."""
+    return {"chosen": None, "bench_args": [], "server_args": [], "env": {}, "objective": "llama.cpp-Standard"}

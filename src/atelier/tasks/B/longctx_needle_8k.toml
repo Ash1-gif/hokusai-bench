@@ -1,0 +1,12 @@
+id = "longctx.needle_8k"
+version = 1
+suite = "B"
+title = "Langer Kontext: Fakt in 8K Tokens"
+quick = true
+needs = ["ctx:12000"]
+max_tokens = 512
+builder = "needle"
+builder_args = { tokens = 8000, seed = 7, fact = "Wichtig: Der Code für das Tor im Nordturm lautet 7319-LUMEN." }
+grader = "contains"
+grader_args = { all = ["7319", "lumen"] }
+prompt = "Wie lautet laut dem Dokument der Code für das Tor im Nordturm? Antworte nur mit dem Code."

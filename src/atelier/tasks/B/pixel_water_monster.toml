@@ -1,0 +1,28 @@
+id = "pixel.water_monster"
+version = 1
+suite = "B"
+title = "Pixel-Raster: 16×16-Wassermonster"
+quick = true
+max_tokens = 2048
+grader = "pixel_grid"
+grader_args = { width = 16, height = 16, outline = "K", symmetric = true, pass_score = 70 }
+prompt = """
+Zeichne ein niedliches Wassermonster als Pixel-Art im Raster 16×16.
+Verwende ausschließlich diese Zeichen (Palette):
+. = transparent
+K = Umriss (dunkel)
+D = Dunkelblau
+B = Blau
+L = Hellblau
+C = Cyan
+W = Weiß
+R = Rot
+
+Regeln:
+- Genau 16 Zeilen mit je genau 16 Zeichen, ohne Leerzeichen.
+- Das Monster ist links-rechts symmetrisch.
+- Das Monster hat einen geschlossenen Umriss aus K.
+- Keine einzelnen Streupixel.
+
+Gib das Raster in genau einem Codeblock (```) aus.
+"""

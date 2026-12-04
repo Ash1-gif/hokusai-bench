@@ -1,0 +1,62 @@
+import struct
+
+from atelier.detect import gguf
+
+
+def _s(text):
+    b = text.encode()
+    return struct.pack("<Q", len(b)) + b
+
+
+def write_gguf(path, arch="qwen35moe", experts=(8, 2)):
+    kv = [
+        (_s("general.architecture") + struct.pack("<I", 8) + _s(arch)),
+        (_s(f"{arch}.context_length") + struct.pack("<I", 4) + struct.pack("<I", 32768)),
+        (_s(f"{arch}.expert_count") + struct.pack("<I", 4) + struct.pack("<I", experts[0])),
+        (_s(f"{arch}.expert_used_count") + struct.pack("<I", 4) + struct.pack("<I", experts[1])),
+        (_s("tokenizer.ggml.tokens") + struct.pack("<I", 9) + struct.pack("<I", 8) + struct.pack("<Q", 3)
+         + _s("a") + _s("b") + _s("c")),
+        (_s("tokenizer.ggml.scores") + struct.pack("<I", 9) + struct.pack("<I", 6) + struct.pack("<Q", 3)
+         + struct.pack("<3f", 0, 0, 0)),
+    ]
+    tensors = [("blk.0.attn_q.weight", [10, 10]), ("blk.0.ffn_up_exps.weight", [10, 10, 8])]
+    body = b"GGUF" + struct.pack("<I", 3) + struct.pack("<Q", len(tensors)) + struct.pack("<Q", len(kv))
+    body += b"".join(kv)
+    for name, dims in tensors:
+        body += _s(name) + struct.pack("<I", len(dims)) + b"".join(struct.pack("<Q", d) for d in dims)
+        body += struct.pack("<I", 0) + struct.pack("<Q", 0)
+    path.write_bytes(body)
+
+
+def test_inspect_moe(tmp_path):
+    d = tmp_path / "my-model"
+    d.mkdir()
+    f = d / "My-Model-UD-Q4_K_XL.gguf"
+    write_gguf(f)
+    (d / "mmproj-F16.gguf").write_bytes(b"GGUF")
+    info = gguf.inspect(f)
+    assert info.name == "my-model"
+    assert info.quant == "UD-Q4_K_XL"
+    assert info.context_length == 32768
+    assert info.params == 100 + 800
+    assert info.active_params == 100 + 800 * 2 // 8
+    assert info.is_moe and info.mmproj.endswith("mmproj-F16.gguf")
+
+
+def test_find_models_skips_aux_and_bad(tmp_path):
+    d = tmp_path / "m"
+    d.mkdir()
+    write_gguf(d / "a-Q8_0.gguf")
+    (d / "mmproj-a.gguf").write_bytes(b"GGUF")
+    (d / "eagle3-a-Q8_0.gguf").write_bytes(b"GGUF")
+    (d / "broken-Q4_0.gguf").write_bytes(b"nope")
+    models, problems = gguf.find_models([tmp_path])
+    assert [m.name for m in models] == ["m"]
+    assert len(problems) == 1
+
+
+def test_quant_from_name():
+    assert gguf.quant_from_name("gpt-oss-20b-MXFP4.gguf") == "MXFP4"
+    assert gguf.quant_from_name("Qwen-UD-Q4_K_S.gguf") == "UD-Q4_K_S"
+    assert gguf.quant_from_name("x-IQ4_XS.gguf") == "IQ4_XS"
+    assert gguf.quant_from_name("x-Q4_0.gguf") == "Q4_0"

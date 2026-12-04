@@ -1,0 +1,187 @@
+import os
+import hashlib
+import json
+from pathlib import Path
+
+import httpx
+import pytest
+
+from atelier import hub, models
+from atelier.config import DEFAULTS
+
+
+def tree(*entries):
+    return [{"type": "file", "path": p, "size": s, "lfs": {"oid": h}} for p, s, h in entries]
+
+
+def test_group_files_joins_split_parts_and_sorts_models_first():
+    files = hub.group_files(tree(
+        ("mmproj-F16.gguf", 900, "m"),
+        ("big/Model-Q8_0-00002-of-00002.gguf", 50, "b"),
+        ("big/Model-Q8_0-00001-of-00002.gguf", 100, "a"),
+        ("Model-Q4_K_M.gguf", 70, "c"),
+        ("half/Other-00001-of-00003.gguf", 10, "x"),  # incomplete upload: skipped
+        ("README.md", 1, ""),
+    ))
+    assert [f.kind for f in files] == ["model", "model", "mmproj"]
+    split = files[1]
+    assert split.parts == ["big/Model-Q8_0-00001-of-00002.gguf", "big/Model-Q8_0-00002-of-00002.gguf"]
+    assert split.size == 150 and split.part_sizes == [100, 50] and split.sha256 == ["a", "b"]
+    assert split.quant == "Q8_0"
+
+
+def test_pick_file_prefers_q4_k_m_and_matches_quant():
+    info = hub.RepoInfo("o/r", "0" * 40, files=hub.group_files(tree(
+        ("M-Q2_K.gguf", 10, ""), ("M-Q4_K_M.gguf", 20, ""), ("M-UD-Q4_K_XL.gguf", 22, ""))))
+    assert hub.pick_file(info, None).name == "M-Q4_K_M.gguf"
+    assert hub.pick_file(info, "q2_k").name == "M-Q2_K.gguf"
+    assert hub.pick_file(info, "ud-q4_k_xl").name == "M-UD-Q4_K_XL.gguf"
+    with pytest.raises(hub.HubError):
+        hub.pick_file(info, "Q8_0")
+
+
+def test_repo_name_is_checked():
+    for bad in ("../etc", "nur-name", "a/../b"):
+        with pytest.raises(hub.HubError):
+            hub.check_repo(bad)
+    hub.check_repo("Qwen/Qwen3-4B-GGUF")
+
+
+def test_folder_name():
+    assert hub.folder_name("unsloth/Qwen3-1.7B-GGUF", "Q4_K_M") == "qwen3-1.7b-q4_k_m"
+
+
+def _serve(payload: bytes, honor_range: bool = True):
+    def handler(req: httpx.Request) -> httpx.Response:
+        rng = req.headers.get("range")
+        if rng and honor_range:
+            start = int(rng.split("=")[1].rstrip("-"))
+            return httpx.Response(206, content=payload[start:])
+        return httpx.Response(200, content=payload)
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+@pytest.mark.parametrize("honor_range", [True, False])
+def test_download_resumes_and_checks_hash(tmp_path, honor_range):
+    payload = bytes(range(256)) * 5000
+    sha = hashlib.sha256(payload).hexdigest()
+    dest = tmp_path / "m.gguf"
+    (tmp_path / "m.gguf.part").write_bytes(payload[:300_000])  # earlier, interrupted download
+    seen = []
+    digest = hub.download_file(_serve(payload, honor_range), "o/r", "rev", "m.gguf", dest, sha,
+                               len(payload), lambda d, t: seen.append(d))
+    assert digest == sha and dest.read_bytes() == payload
+    assert not (tmp_path / "m.gguf.part").exists()
+    if honor_range:
+        assert seen[0] > 300_000  # continued, did not start over
+
+
+def test_download_rejects_wrong_hash(tmp_path):
+    with pytest.raises(hub.HubError, match="SHA-256"):
+        hub.download_file(_serve(b"abc"), "o/r", "rev", "m.gguf", tmp_path / "m.gguf", "0" * 64, 3)
+    assert not (tmp_path / "m.gguf").exists() and not (tmp_path / "m.gguf.part").exists()
+
+
+def test_reference_set_is_complete():
+    ref = models.reference_set()
+    ids = [m.id for m in ref["models"]]
+    assert len(ids) == len(set(ids))
+    for m in ref["models"]:
+        assert len(m.sha256) == 64 and len(m.revision) == 40 and m.size > 0
+        assert m.tier in models.TIERS
+    assert {m.tier for m in ref["models"] if m.quick} == {"XS", "S", "M", "L"}
+
+
+def test_fit_levels():
+    cfg = DEFAULTS
+    assert models.fit(4 * 2**30, cfg, total_mb=32768)["level"] == "ok"
+    assert models.fit(30 * 2**30, cfg, total_mb=32768)["level"] == "tight"
+    assert models.fit(60 * 2**30, cfg, total_mb=32768)["level"] == "too_big"
+    assert models.fit(1, cfg, total_mb=0)["level"] == "unknown"
+
+
+def test_reference_status_uses_cached_hash(tmp_path, monkeypatch):
+    ref = models.reference_set()["models"][0]
+    folder = tmp_path / "models" / ref.id
+    folder.mkdir(parents=True)
+    f = folder / ref.file
+    with open(f, "wb") as fh:  # sparse file of the right size
+        fh.truncate(ref.size)
+    cfg = json.loads(json.dumps(DEFAULTS))
+    cfg["paths"]["model_dirs"] = [str(tmp_path / "models")]
+    cfg["paths"]["download_dir"] = str(tmp_path / "models")
+    row = next(r for r in models.reference_status(cfg) if r["id"] == ref.id)
+    assert row["status"] == "unverified"
+    models.hash_cache().put(f, ref.sha256)
+    row = next(r for r in models.reference_status(cfg) if r["id"] == ref.id)
+    assert row["status"] == "ok"
+    models.hash_cache().put(f, "0" * 64)
+    row = next(r for r in models.reference_status(cfg) if r["id"] == ref.id)
+    assert row["status"] == "different"
+
+
+def test_pull_refuses_offline():
+    with pytest.raises(hub.HubError, match="Offline"):
+        models.pull(DEFAULTS, "qwen3-4b", offline=True)
+
+
+def _whoami(status=200):
+    def handler(req):
+        assert req.headers["authorization"].startswith("Bearer hf_")
+        return httpx.Response(status, json={"auth": {"accessToken": {"role": "read"}}})
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def test_token_saved_private_and_used(monkeypatch):
+    monkeypatch.delenv("HF_TOKEN", raising=False)
+    tok = "hf_" + "a" * 30
+    assert hub.save_token(tok + "\n", _whoami())["role"] == "read"
+    path = hub.token_path()
+    assert path.read_text() == tok
+    if os.name == "posix":
+        assert path.stat().st_mode & 0o777 == 0o600
+    assert hub.token_status() == {"set": True, "source": "file"}
+    assert hub.client().headers["authorization"] == f"Bearer {tok}"
+    monkeypatch.setenv("HF_TOKEN", "hf_" + "b" * 30)
+    assert hub.get_token() == ("hf_" + "b" * 30, "env")
+    monkeypatch.delenv("HF_TOKEN")
+    assert hub.delete_token()
+    assert hub.token_status()["set"] is False
+    assert "authorization" not in hub.client().headers
+
+
+def test_token_rejected():
+    with pytest.raises(hub.HubError, match="hf_"):
+        hub.check_token("geheim")
+    with pytest.raises(hub.HubError, match="ungültig"):
+        hub.save_token("hf_" + "c" * 30, _whoami(401))
+    assert not hub.token_path().exists()
+
+
+def test_pick_file_without_wish_takes_best_fitting():
+    info = hub.RepoInfo("o/r", "0" * 40, files=hub.group_files(tree(
+        ("M-Q2_K.gguf", 10, ""), ("M-Q4_K_M.gguf", 40, ""), ("M-Q3_K_M.gguf", 25, ""), ("M-BF16.gguf", 5, ""))))
+    assert hub.pick_file(info, None, fits=lambda s: s <= 50).name == "M-Q4_K_M.gguf"
+    assert hub.pick_file(info, None, fits=lambda s: s <= 30).name == "M-Q3_K_M.gguf"
+    assert hub.pick_file(info, None, fits=lambda s: False).name == "M-Q2_K.gguf"
+
+
+def test_score_compute():
+    from atelier import score
+    fast = {"pp512@d0": 3000.0, "tg128@d0": 30.0, "pp512@d4096": 3000.0, "tg128@d4096": 30.0}
+    res = {"qwen3-1.7b": fast, "qwen3-4b": {**fast, "tg128@d4096": None}}
+    s = score.compute(res, {"qwen3-32b": "too_big"})
+    assert s["models"]["qwen3-1.7b"]["score"] == round(10 * (30 * 30 * 300 * 300) ** 0.25)  # 949
+    assert s["models"]["qwen3-4b"]["score"] is None
+    assert s["tiers"]["XS"]["score"] == 949 and s["tiers"]["S"]["status"] == "incomplete"
+    assert s["tiers"]["M"]["status"] == "not_measured" and s["tiers"]["XL"]["status"] == "too_big"
+    assert s["overall"] == 949 and not s["complete"] and s["missing_tiers"] == ["S", "M", "L"]
+
+
+def test_needs_split(monkeypatch):
+    from atelier import models
+    monkeypatch.setattr(models, "pc_memory", lambda: {"unified": False, "gpus": [{"vram_total_mb": 6144}]})
+    assert not models.needs_split(3 * 2**30)        # 3 GB model on a 6 GB card: all on the GPU
+    assert models.needs_split(5 * 2**30)            # 5 GB + buffers > 6 GB: split with RAM
+    monkeypatch.setattr(models, "pc_memory", lambda: {"unified": True, "gpus": []})
+    assert not models.needs_split(20 * 2**30) and models.dedicated_vram_mb() == 0

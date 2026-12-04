@@ -1,0 +1,565 @@
+"""`bench run`: send every task to every artist, grade, and store each attempt immediately."""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from rich.console import Console
+
+from atelier import capabilities as capmod
+from atelier import offline as offline_mod
+from atelier import speed, tuning
+from atelier.agent_loop import run_loop
+from atelier.client import ChatClient, ChatError
+from atelier.detect import state_snapshot, system
+from atelier.graders import Outcome, get_grader
+from atelier.mocktools import MockShop
+from atelier.server import ServerError, start_with_ctx_fallback
+from atelier.tasks import Task
+from atelier.tasks.builders import build_messages
+
+
+@dataclass
+class Artist:
+    """A model under test: a local GGUF file (started by us) or a model on a running server."""
+    name: str
+    kind: str                      # gguf | server
+    provider: str
+    quant: str | None = None
+    gguf: dict[str, Any] | None = None
+    base_url: str | None = None
+    model_id: str | None = None
+
+    @property
+    def cache_key(self) -> str:
+        if self.gguf:
+            return f"gguf|{self.gguf['path']}|{self.gguf['file_size']}"
+        return f"server|{self.base_url}|{self.model_id}"
+
+
+def artists_from_profile(profile: dict[str, Any]) -> list[Artist]:
+    out = [Artist(name=m["name"], kind="gguf", provider="llama.cpp", quant=m.get("quant"), gguf=m)
+           for m in profile["models"]]
+    for srv in profile.get("servers", []):
+        for mid in srv["models"]:
+            out.append(Artist(name=f"{mid}@{srv['kind']}", kind="server", provider=srv["kind"],
+                              base_url=srv["base_url"], model_id=mid))
+    return out
+
+
+def filter_artists(artists: list[Artist], spec: str | None) -> list[Artist]:
+    if not spec:
+        return artists
+    wanted = [w.strip().lower() for w in spec.split(",") if w.strip()]
+    picked = []
+    for w in wanted:
+        exact = [a for a in artists if a.name.lower() == w]
+        hits = exact or [a for a in artists if w in a.name.lower()]
+        for a in hits:
+            if a not in picked:
+                picked.append(a)
+    return picked
+
+
+class RunLog:
+    """runs.jsonl: one line per attempt, flushed and synced right away."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        self.done: set[str] = set()
+        if path.exists():
+            for line in path.read_text(encoding="utf-8").splitlines():
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue  # torn last line after a crash
+                self.done.add(row.get("attempt_key", ""))
+
+    def write(self, row: dict[str, Any]) -> None:
+        with open(self.path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+        self.done.add(row["attempt_key"])
+
+
+def attempt_key(model: str, task: Task, reasoning: str, attempt: int, case: str = "") -> str:
+    return f"{model}|{task.key}|{reasoning}|{attempt}|{case}"
+
+
+@dataclass
+class RunSettings:
+    mode: str                      # quick | full
+    reasoning: str                 # on | off | both
+    repetitions: int
+    offline: bool = False
+    force: bool = False
+    tune: str = "auto"             # auto | off | force
+    ignore_ram: bool = False       # start a model even if the RAM check says it does not fit
+    notes: list[str] = field(default_factory=list)
+
+
+class Session:
+    def __init__(self, cfg: dict, profile: dict, tasks: list[Task], artists: list[Artist],
+                 settings: RunSettings, out_dir: Path, console: Console):
+        self.cfg = cfg
+        self.profile = profile
+        self.tasks = tasks
+        self.artists = artists
+        self.s = settings
+        modes = 2 if settings.reasoning == "both" else 1
+        self._total = len(tasks) * len(artists) * settings.repetitions * modes
+        self._done_keys: set[tuple] = set()
+        self.out = out_dir
+        self.console = console
+        self.log = RunLog(out_dir / "runs.jsonl")
+        self.run_id = out_dir.name
+        self.caps_cache = capmod.CapabilityCache()
+        self.tune_store = tuning.TuningStore()
+        self.proto = cfg["protocol"]
+        (out_dir / "works").mkdir(parents=True, exist_ok=True)
+        (out_dir / "logs").mkdir(exist_ok=True)
+        self.meta_path = out_dir / "artists.json"
+        try:
+            self.meta = json.loads(self.meta_path.read_text())
+        except (OSError, ValueError):
+            self.meta = {}
+
+    # -- helpers -------------------------------------------------------------------------
+    def save_meta(self) -> None:
+        self.meta_path.write_text(json.dumps(self.meta, indent=1, ensure_ascii=False))
+
+    def base_row(self, artist: Artist, task: Task, state: dict, flags: list[str]) -> dict[str, Any]:
+        return {
+            "run_id": self.run_id,
+            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            "task_id": task.id, "task_version": task.version, "task_hash": task.hash,
+            "suite": task.suite, "task_title": task.title,
+            "model": artist.name, "provider": artist.provider, "quant": artist.quant,
+            "server_flags": " ".join(flags),
+            "temperature": self.proto["temperature"], "seed": self.proto["seed"],
+            "device_profile_hash": self.profile["device_profile_hash"],
+            "on_ac_power": state.get("on_ac_power"),
+            "comparable": state.get("comparable", True),
+            "offline": self.s.offline,
+            "cost_usd": 0.0 if artist.kind == "gguf" else None,
+        }
+
+    def progress(self, **event: Any) -> None:
+        """Machine-readable progress for the app (ATELIER_PROGRESS=1): one JSON line on stdout."""
+        if os.environ.get("ATELIER_PROGRESS") == "1":
+            print(json.dumps({"event": "run_progress", **event}, ensure_ascii=False), flush=True)
+
+    def emit(self, row: dict[str, Any]) -> None:
+        self.log.write(row)
+        key = (row.get("model"), row.get("task_id"), row.get("reasoning"), row.get("attempt"))
+        if key not in self._done_keys:
+            self._done_keys.add(key)
+            total = max(self._total, len(self._done_keys))
+            self.progress(done=len(self._done_keys), total=total, model=row.get("model"),
+                          task=row.get("task_title") or row.get("task_id"), status=row["status"],
+                          score=row.get("score"), passed=row.get("passed"))
+        status = row["status"]
+        label = f"{row['model']} · {row['task_id']}"
+        if row.get("case"):
+            label += f" · {row['case']}"
+        if row.get("reasoning"):
+            label += f" · Denken {row['reasoning']}"
+        if status == "ok" and row.get("score") is not None:
+            mark = "[green]✓[/]" if row.get("passed") else "[yellow]~[/]"
+            self.console.print(f"  {mark} {label}: {row['score']:.0f} Punkte  [dim]{row.get('grader_details', '')[:90]}[/]")
+        elif status == "ok":
+            tps = row.get("decode_tps") or row.get("prefill_tps")
+            self.console.print(f"  [cyan]⏱[/] {label}: {tps:.1f} t/s" if tps else f"  [cyan]⏱[/] {label}")
+        elif status == "unsupported":
+            self.console.print(f"  [dim]– {label}: nicht unterstützt ({row.get('grader_details')})[/]")
+        else:
+            self.console.print(f"  [red]✗ {label}: {status} – {row.get('grader_details', '')[:120]}[/]")
+
+    def reasoning_modes(self, caps: dict[str, Any]) -> list[tuple[str, str]]:
+        """(requested, effective) pairs for this model."""
+        wanted = ["on", "off"] if self.s.reasoning == "both" else [self.s.reasoning]
+        if not caps.get("reasoning"):
+            return [("off", "off")]
+        if not caps.get("reasoning_switchable"):
+            return [(w, "on" if w == "on" else "nicht abschaltbar") for w in wanted]
+        return [(w, w) for w in wanted]
+
+    # -- main loop -----------------------------------------------------------------------
+    def run(self) -> None:
+        for i, artist in enumerate(self.artists):
+            if i > 0 and self.proto["cooldown_s"] and self._has_work(artist):
+                self.console.print(f"[dim]Abkühlen: {self.proto['cooldown_s']} s[/]")
+                time.sleep(self.proto["cooldown_s"])
+            if not self._has_work(artist):
+                self.console.print(f"[dim]{artist.name}: schon fertig (fortgesetzt)[/]")
+                continue
+            self.console.rule(f"[bold]{artist.name}[/]")
+            self.progress(phase="model", model=artist.name, index=i, count=len(self.artists),
+                          done=len(self._done_keys), total=self._total)
+            try:
+                if artist.kind == "gguf":
+                    self.run_gguf(artist)
+                else:
+                    self.run_server(artist)
+            except ServerError as exc:
+                self.console.print(f"[red]{artist.name}: Server-Start fehlgeschlagen[/]\n{exc}")
+                self.meta.setdefault(artist.name, {})["error"] = str(exc).splitlines()[0]
+                self.save_meta()
+
+    def _has_work(self, artist: Artist) -> bool:
+        return not self.meta.get(artist.name, {}).get("finished")
+
+    def _tuned(self, artist: Artist) -> dict[str, Any]:
+        llama = self.profile["llama_cpp"]
+        key = tuning.model_key(artist.gguf, llama, self.profile["device_profile_hash"])
+        if self.s.tune == "off":
+            return tuning.default_flags(artist.gguf)
+        found = self.tune_store.get(key)
+        if found and self.s.tune != "force":
+            return found
+        if not llama.get("bench"):
+            return tuning.default_flags(artist.gguf)
+        total = (llama.get("devices") or [{}])[0].get("memory_total_mb")
+        self.console.print("[bold]Auto-Tuning[/] (einmalig pro Modell und llama.cpp-Version)")
+        result = tuning.tune(artist.gguf, self.cfg, llama, self.out / "logs", total,
+                             progress=lambda m: self.console.print(f"  [dim]{m}[/]"))
+        self.tune_store.put(key, result)
+        c = result["chosen"]
+        self.console.print(f"  gewählt: {tuning.describe(result)} "
+                           f"({c['pp_tps']:.0f} t/s Prompt, {c['tg_tps']:.1f} t/s Antwort)")
+        return result
+
+    def run_gguf(self, artist: Artist) -> None:
+        llama = self.profile["llama_cpp"]
+        if not llama or not llama.get("server"):
+            raise ServerError("llama-server nicht gefunden")
+        meta = self.meta.setdefault(artist.name, {})
+        tuned = self._tuned(artist)
+        meta["tuning"] = {k: tuned.get(k) for k in ("chosen", "objective", "server_args", "env", "notes", "seconds")}
+        state = state_snapshot(self.cfg)
+        chat_tasks = [t for t in self.tasks if not (t.kind == "speed" and t.id == "speed.llama_bench")]
+        # The image encoder (mmproj) is loaded only when a task in this session needs vision.
+        vision = bool(artist.gguf.get("mmproj")) and any("vision" in t.needs for t in chat_tasks)
+        need_mb = ram_need_mb(artist.gguf, vision, self.cfg)
+        avail = state.get("ram_available_mb")
+        if avail:  # a graphics card with its own memory holds part of the model
+            from atelier.models import dedicated_vram_mb
+            avail += dedicated_vram_mb()
+        if avail and need_mb > avail:
+            msg = (f"Zu wenig freier Speicher: {avail / 1024:.1f} GB frei (RAM + VRAM), {artist.name} braucht etwa "
+                   f"{need_mb / 1024:.1f} GB (Modell, Puffer und Reserve)")
+            if not self.s.ignore_ram:
+                state["warnings"].append(msg + " · übersprungen")
+                meta["state_before"] = state
+                meta["skipped"] = msg
+                meta["finished"] = True
+                self.save_meta()
+                self.console.print(f"[red]{msg}. Übersprungen, damit der Kernel keine Programme beendet.[/]\n"
+                                   "[dim]Andere Programme schließen oder mit --ignore-ram trotzdem starten.[/]")
+                return
+            state["warnings"].append(msg + " · trotzdem gestartet (--ignore-ram)")
+        meta["state_before"] = state
+        for w in state["warnings"]:
+            self.console.print(f"[yellow]Warnung: {w}[/]")
+        self.save_meta()
+
+        # Suite A with llama-bench runs before the server: never two models at once.
+        for task in self.tasks:
+            if task.kind == "speed" and task.id == "speed.llama_bench":
+                self.speed_llama_bench(artist, task, tuned, state)
+
+        if not chat_tasks:
+            meta["finished"] = True
+            self.save_meta()
+            return
+        self.console.print("[dim]Starte llama-server …[/]")
+        ctx_needed = max((int(n[4:]) + 2048 for t in chat_tasks for n in t.needs if n.startswith("ctx:")),
+                         default=0)
+        srv, ctx = start_with_ctx_fallback(llama["server"], artist.gguf, self.cfg, tuned, vision,
+                                           self.out / "logs" / f"server-{artist.name}.log", ctx_needed)
+        try:
+            meta["server_flags"] = srv.public_args
+            meta["ctx_size"] = ctx
+            meta["load_seconds"] = round(srv.load_seconds or 0, 1)
+            self.save_meta()
+            self.console.print(f"[dim]geladen in {srv.load_seconds:.0f} s, Kontext {ctx}[/]")
+            client = ChatClient(srv.base_url, srv.api_key, timeout_s=self.proto["task_timeout_s"])
+            self.run_tasks(artist, client, chat_tasks, srv.public_args, ctx, state, vision)
+        finally:
+            srv.stop()
+
+    def run_server(self, artist: Artist) -> None:
+        state = state_snapshot(self.cfg)
+        meta = self.meta.setdefault(artist.name, {})
+        meta["state_before"] = state
+        client = ChatClient(artist.base_url, model=artist.model_id, timeout_s=self.proto["task_timeout_s"])
+        props = client.props() or {}
+        ctx = (props.get("default_generation_settings") or {}).get("n_ctx")
+        tasks = [t for t in self.tasks if not (t.kind == "speed" and t.id == "speed.llama_bench")]
+        self.run_tasks(artist, client, tasks, [], ctx, state, vision=True)
+
+    def run_tasks(self, artist: Artist, client: ChatClient, tasks: list[Task], flags: list[str],
+                  ctx: int | None, state: dict, vision: bool) -> None:
+        meta = self.meta.setdefault(artist.name, {})
+        caps = self.caps_cache.get(artist.cache_key)
+        if caps is None or (vision and caps.get("vision") is False and artist.kind == "server"):
+            self.console.print("[dim]Prüfe Fähigkeiten …[/]")
+            caps = capmod.probe(client, vision_possible=vision, seed=self.proto["seed"])
+            self.caps_cache.put(artist.cache_key, caps)
+        caps = capmod.apply_overrides(caps, self.cfg, artist.name)
+        meta["capabilities"] = caps
+        self.save_meta()
+        if caps.get("error"):
+            self.console.print(f"[red]{caps['error']}[/]")
+            return
+        shown = ", ".join(k for k in ("tools", "parallel_tools", "json_schema", "vision", "reasoning")
+                          if caps.get(k))
+        self.console.print(f"[dim]Fähigkeiten: {shown or 'keine'}"
+                           f"{' · Denken abschaltbar' if caps.get('reasoning_switchable') else ''}[/]")
+
+        modes = self.reasoning_modes(caps)
+        warm_mode = "off" if caps.get("reasoning_switchable") else "default"
+        for _ in range(int(self.proto["warmup"])):
+            try:
+                client.chat([{"role": "user", "content": "Sag OK."}], max_tokens=16, reasoning=warm_mode)
+            except (ChatError, TimeoutError):
+                pass
+
+        energy0 = system.battery_energy_wh() if state.get("on_ac_power") is False else None
+        for task in tasks:
+            ok, why = capmod.needs_met(task.needs, caps, ctx)
+            if task.kind == "speed":
+                self.speed_server(artist, client, task, flags, state, caps, ok, why)
+                continue
+            for requested, effective in modes:
+                for attempt in range(1, self.s.repetitions + 1):
+                    key = attempt_key(artist.name, task, requested, attempt)
+                    if key in self.log.done:
+                        continue
+                    row = self.base_row(artist, task, state, flags)
+                    row.update(attempt=f"{attempt}/{self.s.repetitions}", attempt_key=key,
+                               reasoning=effective, reasoning_requested=requested)
+                    if not ok and not self.s.force:
+                        row.update(status="unsupported", score=None, passed=None, grader_details=why)
+                    else:
+                        self.execute(artist, client, task, effective, caps, row)
+                    self.emit(row)
+        if energy0 is not None:
+            e1 = system.battery_energy_wh()
+            if e1 is not None:
+                meta["energy_wh_est"] = round(energy0 - e1, 2)
+        meta["finished"] = True
+        self.save_meta()
+
+    # -- task execution ------------------------------------------------------------------
+    def execute(self, artist: Artist, client: ChatClient, task: Task, reasoning: str,
+                caps: dict, row: dict[str, Any]) -> None:
+        timeout = task.timeout_s or self.proto["task_timeout_s"]
+        deadline = time.perf_counter() + timeout
+        max_tokens = task.max_tokens_reasoning if reasoning != "off" else task.max_tokens
+        # Models that cannot switch reasoning off still get the request (gpt-oss: lowest effort).
+        req_reasoning = row.get("reasoning_requested") or reasoning
+        messages = build_messages(task, self.proto["system_prompt"])
+        t0 = time.perf_counter()
+        try:
+            if task.kind == "tools":
+                shop = MockShop()
+                loop = run_loop(client, messages, shop.schemas(task.tools), shop.execute,
+                                max_steps=task.max_steps, max_tokens=max_tokens,
+                                temperature=self.proto["temperature"], seed=self.proto["seed"],
+                                reasoning=req_reasoning, deadline=deadline)
+                final = loop.final
+                outcome = Outcome(content=final.content if final else "", reasoning=loop.reasoning_text,
+                                  tool_trace=[c.__dict__ for c in shop.calls],
+                                  final_turn_calls=loop.turn_calls,
+                                  mock_state={"orders": shop.orders, "stopped": loop.stopped})
+                row.update(prompt_tokens=loop.prompt_tokens, output_tokens=loop.output_tokens,
+                           ttft_s=loop.ttft_s, steps=loop.turns,
+                           decode_tps=_mean(loop.decode_tps), prefill_tps=_mean(loop.prefill_tps),
+                           tool_trace=[{k: v for k, v in c.__dict__.items()} for c in shop.calls])
+            elif task.kind == "mcp":
+                import tempfile
+
+                from atelier.mcp_bridge import run_mcp_task
+
+                with tempfile.TemporaryDirectory(prefix="atelier-werk-") as wd:
+                    loop, trace, grid = run_mcp_task(
+                        client, messages, task.tools, Path(wd), f"{artist.name} · {task.id}",
+                        palette=task.grader_args.get("palette", "water"),
+                        size=int(task.grader_args.get("width", 16)), max_steps=task.max_steps, max_tokens=max_tokens, temperature=self.proto["temperature"],
+                        seed=self.proto["seed"], reasoning=req_reasoning, deadline=deadline)
+                    submitted = (Path(wd) / "submitted.json").exists()
+                    try:
+                        scene_state = json.loads((Path(wd) / "scene.json").read_text())
+                    except (OSError, ValueError):
+                        scene_state = []
+                    if submitted:
+                        try:
+                            note = json.loads((Path(wd) / "submitted.json").read_text()).get("note", "")
+                            row["submitted_note"] = str(note)[:500]
+                        except (OSError, ValueError):
+                            pass
+                final = loop.final
+                outcome = Outcome(content=final.content if final else "", reasoning=loop.reasoning_text,
+                                  tool_trace=trace, final_turn_calls=loop.turn_calls,
+                                  mock_state={"grid": grid, "submitted": submitted, "stopped": loop.stopped,
+                                              "nudges": loop.nudges, "scene": scene_state})
+                calls = [t for t in trace if t["name"] != "(Erinnerung)"]
+                row.update(prompt_tokens=loop.prompt_tokens, output_tokens=loop.output_tokens,
+                           ttft_s=loop.ttft_s, steps=loop.turns, decode_tps=_mean(loop.decode_tps),
+                           prefill_tps=_mean(loop.prefill_tps), tool_trace=trace,
+                           tool_calls_total=len(calls), tool_calls_valid=sum(1 for t in calls if t.get("valid")),
+                           tool_errors=sum(1 for t in calls if not t.get("args_ok")),
+                           aborted=loop.stopped is not None, nudges=loop.nudges,
+                           canvas_grid=grid if not scene_state else None, scene=scene_state or None)
+            else:
+                fmt = None
+                if task.response_schema and caps.get("json_schema"):
+                    fmt = {"type": "json_schema",
+                           "json_schema": {"name": "antwort", "schema": task.response_schema, "strict": True}}
+                comp = client.chat(messages, max_tokens=max_tokens, temperature=self.proto["temperature"],
+                                   seed=self.proto["seed"], reasoning=req_reasoning, response_format=fmt,
+                                   deadline=deadline)
+                outcome = Outcome(content=comp.content, reasoning=comp.reasoning)
+                row.update(prompt_tokens=comp.prompt_tokens, output_tokens=comp.output_tokens,
+                           reasoning_tokens=comp.reasoning_tokens, ttft_s=comp.ttft_s,
+                           prefill_tps=comp.prefill_tps, decode_tps=comp.decode_tps,
+                           finish_reason=comp.finish_reason, used_response_format=bool(fmt))
+            row["total_s"] = round(time.perf_counter() - t0, 2)
+            grade = get_grader(task)(task, outcome)
+            row.update(status="ok", score=grade.score, passed=grade.passed, grader_details=grade.details,
+                       response=outcome.content, reasoning_content=outcome.reasoning[:20000],
+                       reasoning_chars=len(outcome.reasoning), errors=[])
+            row.update(grade.extra)
+            if row.get("reasoning_tokens") is None and outcome.reasoning:
+                row["reasoning_tokens_est"] = round(len(outcome.reasoning) / 3.6)
+            for name, data in grade.artifacts.items():
+                rel = Path("works") / f"{_safe(artist.name)}__{task.id}__{row['reasoning']}__{row['attempt'].split('/')[0]}.{name}"
+                (self.out / rel).write_bytes(data)
+                if name == "png" or not row.get("artifact"):  # picture shown in the report
+                    row["artifact"] = str(rel)
+                if name != "png":
+                    row.setdefault("artifacts", {})[name] = str(rel)
+        except TimeoutError as exc:
+            row.update(status="timeout", score=0.0, passed=False, total_s=round(time.perf_counter() - t0, 2),
+                       grader_details=f"Zeitlimit {timeout:.0f} s überschritten: gilt als nicht gelöst",
+                       errors=["timeout"])
+            partial = getattr(exc, "partial", None)
+            if partial is not None:
+                row.update(response=partial.content, reasoning_content=partial.reasoning[:20000],
+                           reasoning_chars=len(partial.reasoning), ttft_s=partial.ttft_s)
+        except (ChatError, OSError, ValueError) as exc:
+            row.update(status="error", score=None, passed=None, total_s=round(time.perf_counter() - t0, 2),
+                       grader_details=str(exc)[:300], errors=[str(exc)[:300]])
+
+    def speed_llama_bench(self, artist: Artist, task: Task, tuned: dict, state: dict) -> None:
+        llama = self.profile["llama_cpp"]
+        if any(k.startswith(f"{artist.name}|{task.key}|") for k in self.log.done):
+            return
+        a = task.builder_args
+        reps = self.s.repetitions
+        flags = [*(f"{k}={v}" for k, v in (tuned.get("env") or {}).items()),
+                 "-ngl", str(self.cfg["server"]["ngl"]), "-fa", self.cfg["server"]["flash_attn"],
+                 *tuned.get("bench_args", [])]
+        self.console.print("[dim]llama-bench läuft …[/]")
+        try:
+            results = speed.llama_bench(llama["bench"], artist.gguf, self.cfg, tuned.get("bench_args", []),
+                                        a["prompt_tokens"], a["gen_tokens"], a["depths"], reps,
+                                        self.out / "logs" / f"bench-{artist.name}.log", env=tuned.get("env"))
+        except Exception as exc:  # noqa: BLE001 - reported in the row
+            row = self.base_row(artist, task, state, flags)
+            row.update(attempt_key=attempt_key(artist.name, task, "-", 1, "all"), status="error",
+                       score=None, passed=None, grader_details=str(exc)[:300], case="all")
+            self.emit(row)
+            return
+        for r in results:
+            row = self.base_row(artist, task, state, flags)
+            row.update(attempt_key=attempt_key(artist.name, task, "-", 1, r["case"]), case=r["case"],
+                       attempt=f"{r['reps']} Wdh.", status="ok", score=None, passed=None,
+                       tps_stddev=r["tps_stddev"], measured_by="llama-bench")
+            row["prefill_tps" if r["kind"] == "pp" else "decode_tps"] = r["tps"]
+            self.emit(row)
+
+    def speed_server(self, artist: Artist, client: ChatClient, task: Task, flags: list[str],
+                     state: dict, caps: dict, ok: bool, why: str) -> None:
+        mode = "off" if caps.get("reasoning_switchable") else "default"
+        if task.id == "speed.stream":
+            cases = task.builder_args["cases"]
+            for case in cases:
+                for attempt in range(1, self.s.repetitions + 1):
+                    key = attempt_key(artist.name, task, "-", attempt, case)
+                    if key in self.log.done:
+                        continue
+                    row = self.base_row(artist, task, state, flags)
+                    row.update(attempt_key=key, case=case, attempt=f"{attempt}/{self.s.repetitions}",
+                               reasoning="off" if mode == "off" else "default", measured_by="stream")
+                    try:
+                        comp = speed.stream_case(client, case, self.cfg, mode)["completion"]
+                        row.update(status="ok", score=None, passed=None, ttft_s=comp.ttft_s,
+                                   prefill_tps=comp.prefill_tps,
+                                   decode_tps=comp.decode_tps, total_s=round(comp.total_s, 2),
+                                   prompt_tokens=comp.prompt_tokens, output_tokens=comp.output_tokens,
+                                   timings_source=comp.timings_source)
+                    except (ChatError, TimeoutError, OSError) as exc:
+                        row.update(status="error", score=None, passed=None, grader_details=str(exc)[:300])
+                    self.emit(row)
+        elif task.id == "speed.sustained":
+            key = attempt_key(artist.name, task, "-", 1, "sustained")
+            if key in self.log.done:
+                return
+            row = self.base_row(artist, task, state, flags)
+            row.update(attempt_key=key, case="sustained", attempt="1/1", measured_by="stream")
+            try:
+                a = task.builder_args
+                res = speed.sustained(client, a["seconds"], a["window_s"])
+                row.update(status="ok", score=None, passed=None, decode_tps=res["last_tps"],
+                           sustained=res, grader_details=f"{res['first_tps']} → {res['last_tps']} t/s "
+                                                         f"({res['drop_percent']} % Abfall)")
+            except Exception as exc:  # noqa: BLE001
+                row.update(status="error", score=None, passed=None, grader_details=str(exc)[:300])
+            self.emit(row)
+
+
+def ram_need_mb(model: dict, vision: bool, cfg: dict) -> float:
+    """RAM a local model needs: file, image encoder if used, buffers, and the reserve for the desktop."""
+    need = model["file_size"] / 2**20 * 1.05
+    if vision and model.get("mmproj"):
+        mm = Path(model["mmproj"])
+        need += mm.stat().st_size / 2**20 if mm.exists() else 1024
+    need += float(cfg["server"].get("overhead_mb", 2048))
+    need += float(cfg["tuning"].get("ram_reserve_mb", 1536))
+    return need
+
+
+def _mean(values: list[float]) -> float | None:
+    return sum(values) / len(values) if values else None
+
+
+def _safe(name: str) -> str:
+    return "".join(c if c.isalnum() or c in "-_." else "_" for c in name)
+
+
+def new_run_dir(results_dir: Path) -> Path:
+    d = results_dir / time.strftime("%Y-%m-%d_%H-%M-%S")
+    d.mkdir(parents=True, exist_ok=False)
+    return d
+
+
+def latest_unfinished(results_dir: Path) -> Path | None:
+    if not results_dir.is_dir():
+        return None
+    for d in sorted((p for p in results_dir.iterdir() if p.is_dir()), reverse=True):
+        plan = d / "plan.json"
+        if plan.exists() and not json.loads(plan.read_text()).get("finished"):
+            return d
+    return None
+
+
+def offline_proof() -> dict[str, Any]:
+    return offline_mod.report()

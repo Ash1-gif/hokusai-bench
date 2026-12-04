@@ -1,0 +1,61 @@
+id = "json.monsters"
+version = 1
+suite = "B"
+title = "JSON: 3 Monster nach Schema"
+quick = true
+needs = []
+max_tokens = 1500
+grader = "json_schema"
+prompt = """
+Erfinde genau 3 Monster für ein Pixel-Art-Rollenspiel. Antworte nur mit JSON nach diesem Schema:
+ein Objekt mit dem Feld "monsters", einer Liste aus genau 3 Objekten mit den Feldern
+"name" (Text), "type" (einer von "feuer", "wasser", "pflanze", "stein"),
+"hp" (ganze Zahl von 1 bis 500) und "attacks" (Liste aus 1 bis 4 Objekten mit "name" (Text)
+und "damage" (ganze Zahl von 0 bis 200)). Keine weiteren Felder.
+"""
+
+[response_schema]
+type = "object"
+additionalProperties = false
+required = ["monsters"]
+
+[response_schema.properties.monsters]
+type = "array"
+minItems = 3
+maxItems = 3
+
+[response_schema.properties.monsters.items]
+type = "object"
+additionalProperties = false
+required = ["name", "type", "hp", "attacks"]
+
+[response_schema.properties.monsters.items.properties.name]
+type = "string"
+minLength = 1
+
+[response_schema.properties.monsters.items.properties.type]
+enum = ["feuer", "wasser", "pflanze", "stein"]
+
+[response_schema.properties.monsters.items.properties.hp]
+type = "integer"
+minimum = 1
+maximum = 500
+
+[response_schema.properties.monsters.items.properties.attacks]
+type = "array"
+minItems = 1
+maxItems = 4
+
+[response_schema.properties.monsters.items.properties.attacks.items]
+type = "object"
+additionalProperties = false
+required = ["name", "damage"]
+
+[response_schema.properties.monsters.items.properties.attacks.items.properties.name]
+type = "string"
+minLength = 1
+
+[response_schema.properties.monsters.items.properties.attacks.items.properties.damage]
+type = "integer"
+minimum = 0
+maximum = 200

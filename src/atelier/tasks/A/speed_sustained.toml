@@ -1,0 +1,7 @@
+id = "speed.sustained"
+version = 1
+suite = "A"
+title = "Dauerlast: 5 Minuten generieren, Abfall der t/s"
+kind = "speed"
+quick = false
+builder_args = { seconds = 300, window_s = 30 }

@@ -1,0 +1,21 @@
+id = "logic.type_damage"
+version = 1
+suite = "B"
+title = "Logik: Typ-Schaden"
+quick = true
+max_tokens = 1024
+grader = "numbers"
+grader_args = { expected = [20, 60], marker = "ANTWORT:" }
+prompt = """
+In einem Monsterspiel gilt für Angriffe:
+- Feuer gegen Wasser: Der Schaden wird halbiert.
+- Wasser gegen Feuer: Der Schaden wird verdoppelt.
+- Alle anderen Kombinationen: normaler Schaden.
+
+Ein Feuermonster greift ein Wassermonster mit Grundschaden 40 an.
+Danach greift das Wassermonster das Feuermonster mit Grundschaden 30 an.
+
+Wie viel Schaden richtet jeder der beiden Angriffe an?
+Schreibe zum Schluss genau eine Zeile im Format:
+ANTWORT: <Schaden Feuer gegen Wasser>/<Schaden Wasser gegen Feuer>
+"""

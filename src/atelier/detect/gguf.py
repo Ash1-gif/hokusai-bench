@@ -1,0 +1,235 @@
+"""Read GGUF metadata and tensor shapes without loading the model."""
+
+from __future__ import annotations
+
+import re
+import struct
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any, BinaryIO
+
+_SCALARS = {
+    0: "<B", 1: "<b", 2: "<H", 3: "<h", 4: "<I", 5: "<i",
+    6: "<f", 7: "<?", 10: "<Q", 11: "<q", 12: "<d",
+}
+STRING, ARRAY = 8, 9
+
+# general.file_type (llama_ftype) -> name, fallback when the file name says nothing.
+FILE_TYPES = {
+    0: "F32", 1: "F16", 2: "Q4_0", 3: "Q4_1", 7: "Q8_0", 8: "Q5_0", 9: "Q5_1",
+    10: "Q2_K", 11: "Q3_K_S", 12: "Q3_K_M", 13: "Q3_K_L", 14: "Q4_K_S", 15: "Q4_K_M",
+    16: "Q5_K_S", 17: "Q5_K_M", 18: "Q6_K", 19: "IQ2_XXS", 20: "IQ2_XS", 23: "IQ3_XXS",
+    25: "IQ4_NL", 26: "IQ3_S", 30: "IQ4_XS", 32: "BF16", 38: "MXFP4",
+}
+
+QUANT_RE = re.compile(
+    r"(UD-)?(IQ\d_[A-Z0-9]+(?:_[A-Z0-9]+)?|Q\d_K(?:_[SMLX]{1,2})?|Q\d_\d|MXFP4|BF16|F16|F32)",
+    re.IGNORECASE,
+)
+SPLIT_RE = re.compile(r"-(\d{5})-of-(\d{5})\.gguf$")
+# Files that are not standalone chat models.
+AUX_WORDS = ("mmproj", "eagle", "draft", "mtp-", "dflash", "imatrix", "vocab")
+
+
+class GGUFError(ValueError):
+    pass
+
+
+@dataclass
+class GGUFInfo:
+    path: str
+    name: str
+    architecture: str | None = None
+    size_label: str | None = None
+    quant: str | None = None
+    context_length: int | None = None
+    params: int | None = None
+    active_params: int | None = None
+    expert_count: int | None = None
+    expert_used: int | None = None
+    block_count: int | None = None
+    file_size: int = 0
+    split_files: list[str] = field(default_factory=list)
+    mmproj: str | None = None
+    chat_template: bool = False
+
+    @property
+    def is_moe(self) -> bool:
+        return bool(self.expert_count and self.expert_count > 1)
+
+    def to_dict(self) -> dict[str, Any]:
+        d = asdict(self)
+        d["is_moe"] = self.is_moe
+        return d
+
+
+def _read(fh: BinaryIO, fmt: str):
+    size = struct.calcsize(fmt)
+    data = fh.read(size)
+    if len(data) != size:
+        raise GGUFError("unexpected end of file")
+    return struct.unpack(fmt, data)[0]
+
+
+def _read_str(fh: BinaryIO) -> str:
+    n = _read(fh, "<Q")
+    if n > 1 << 30:
+        raise GGUFError("string too long")
+    return fh.read(n).decode("utf-8", errors="replace")
+
+
+def _read_value(fh: BinaryIO, vtype: int, keep_arrays: bool):
+    if vtype in _SCALARS:
+        return _read(fh, _SCALARS[vtype])
+    if vtype == STRING:
+        return _read_str(fh)
+    if vtype == ARRAY:
+        itype = _read(fh, "<I")
+        count = _read(fh, "<Q")
+        if itype in _SCALARS and not keep_arrays:
+            fh.seek(struct.calcsize(_SCALARS[itype]) * count, 1)
+            return count
+        items = [_read_value(fh, itype, keep_arrays) for _ in range(count)]
+        return items if keep_arrays else count
+    raise GGUFError(f"unknown value type {vtype}")
+
+
+def read_header(path: Path) -> tuple[dict[str, Any], list[tuple[str, list[int]]]]:
+    """Return (metadata, [(tensor_name, shape)]). Large arrays are reduced to their length."""
+    with open(path, "rb") as raw:
+        import io
+
+        fh = io.BufferedReader(raw, buffer_size=1 << 20)
+        if fh.read(4) != b"GGUF":
+            raise GGUFError("not a GGUF file")
+        version = _read(fh, "<I")
+        if version < 2:
+            raise GGUFError(f"GGUF version {version} not supported")
+        n_tensors = _read(fh, "<Q")
+        n_kv = _read(fh, "<Q")
+        meta: dict[str, Any] = {}
+        for _ in range(n_kv):
+            key = _read_str(fh)
+            vtype = _read(fh, "<I")
+            meta[key] = _read_value(fh, vtype, keep_arrays=False)
+        tensors = []
+        for _ in range(n_tensors):
+            name = _read_str(fh)
+            n_dims = _read(fh, "<I")
+            dims = [_read(fh, "<Q") for _ in range(n_dims)]
+            _read(fh, "<I")  # ggml type
+            _read(fh, "<Q")  # offset
+            tensors.append((name, dims))
+    return meta, tensors
+
+
+def quant_from_name(filename: str) -> str | None:
+    m = QUANT_RE.search(filename)
+    if not m:
+        return None
+    return ((m.group(1) or "") + m.group(2)).upper().replace("UD-", "UD-")
+
+
+def is_aux_file(path: Path) -> bool:
+    low = path.name.lower()
+    return any(w in low for w in AUX_WORDS)
+
+
+def model_name_for(path: Path) -> str:
+    """Folder name if the file sits in its own model folder, else the file stem."""
+    stem = SPLIT_RE.sub("", path.name).removesuffix(".gguf")
+    for part in path.parts:
+        if part.startswith("models--"):  # Hugging Face cache: models--org--repo
+            return stem
+    parent = path.parent.name
+    if parent and parent not in ("models", "snapshots", "hub") and not re.fullmatch(r"[0-9a-f]{40}", parent):
+        return parent
+    return stem
+
+
+def inspect(path: Path) -> GGUFInfo:
+    path = Path(path)
+    meta, tensors = read_header(path)
+    parts = [path]
+    m = SPLIT_RE.search(path.name)
+    if m and int(m.group(2)) > 1:
+        total = int(m.group(2))
+        parts = [path.with_name(SPLIT_RE.sub(f"-{i:05d}-of-{total:05d}.gguf", path.name))
+                 for i in range(1, total + 1)]
+        for part in parts[1:]:
+            if part.exists():
+                tensors += read_header(part)[1]
+
+    arch = meta.get("general.architecture")
+    expert_count = meta.get(f"{arch}.expert_count")
+    expert_used = meta.get(f"{arch}.expert_used_count")
+    params = 0
+    expert_params = 0
+    for name, dims in tensors:
+        n = 1
+        for d in dims:
+            n *= d
+        params += n
+        if "_exps" in name:
+            expert_params += n
+    active = None
+    if expert_count and expert_used and expert_params:
+        active = params - expert_params + expert_params * expert_used // expert_count
+
+    quant = quant_from_name(path.name)
+    if quant is None and isinstance(meta.get("general.file_type"), int):
+        quant = FILE_TYPES.get(meta["general.file_type"])
+
+    mmproj = None
+    for cand in sorted(path.parent.glob("*.gguf")):
+        if "mmproj" in cand.name.lower():
+            mmproj = str(cand)
+            break
+
+    return GGUFInfo(
+        path=str(path),
+        name=model_name_for(path),
+        architecture=arch,
+        size_label=meta.get("general.size_label"),
+        quant=quant,
+        context_length=meta.get(f"{arch}.context_length"),
+        params=params or None,
+        active_params=active,
+        expert_count=expert_count,
+        expert_used=expert_used,
+        block_count=meta.get(f"{arch}.block_count"),
+        file_size=sum(p.stat().st_size for p in parts if p.exists()),
+        split_files=[str(p) for p in parts] if len(parts) > 1 else [],
+        mmproj=mmproj,
+        chat_template="tokenizer.chat_template" in meta,
+    )
+
+
+def find_models(dirs: list[Path]) -> tuple[list[GGUFInfo], list[dict[str, str]]]:
+    """Scan folders for chat-model GGUF files. Returns (models, problems)."""
+    found: list[GGUFInfo] = []
+    problems: list[dict[str, str]] = []
+    seen: set[Path] = set()
+    for base in dirs:
+        if not base.is_dir():
+            continue
+        for path in sorted(base.rglob("*.gguf")):
+            real = path.resolve()
+            if real in seen or is_aux_file(path):
+                continue
+            m = SPLIT_RE.search(path.name)
+            if m and int(m.group(1)) != 1:
+                continue
+            seen.add(real)
+            try:
+                found.append(inspect(path))
+            except (GGUFError, OSError) as exc:
+                problems.append({"path": str(path), "error": str(exc)})
+    # Unique names: two files in one folder get the quant as suffix.
+    counts: dict[str, int] = {}
+    for info in found:
+        counts[info.name] = counts.get(info.name, 0) + 1
+    for info in found:
+        if counts[info.name] > 1:
+            info.name = f"{info.name}-{(info.quant or Path(info.path).stem).lower()}"
+    return found, problems

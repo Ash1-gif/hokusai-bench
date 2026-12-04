@@ -1,0 +1,16 @@
+id = "tools.parallel"
+version = 1
+suite = "C"
+title = "Tool-Use: Zwei Aufrufe parallel"
+kind = "tools"
+quick = true
+needs = ["tools"]
+tools = ["get_inventory", "get_price", "place_order", "calculator"]
+max_steps = 5
+max_tokens = 1024
+grader = "tools.scenario"
+grader_args = { optimal_calls = 2, answer_contains = ["45", "30"], parallel = ["get_price", "get_price"] }
+prompt = """
+Du arbeitest im Shop einer Spielwelt. Was kosten ein Schwert und ein Schild jeweils?
+Frage beide Preise gleichzeitig in einem Schritt ab.
+"""

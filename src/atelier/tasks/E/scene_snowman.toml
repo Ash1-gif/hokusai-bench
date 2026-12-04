@@ -1,0 +1,40 @@
+id = "scene.snowman"
+version = 1
+suite = "E"
+title = "3D-Auftrag: Schneemann"
+kind = "mcp"
+quick = true
+needs = ["tools"]
+tools = ["new_scene", "add_shape", "update_shape", "remove_shape", "list_scene", "check_scene", "render_scene", "submit_work"]
+max_steps = 16
+max_tokens = 3000
+timeout_s = 600
+grader = "scene3d"
+grader_args = { pass_score = 70, min_shapes = 5, max_shapes = 25, jury = "ein Schneemann aus drei weißen Kugeln mit Augen und Nase", requirements = [
+  { label = "drei weiße Kugeln", kind = "sphere", color = "white", min = 3, max = 4 },
+  { label = "Nase (orange)", kind = ["cone", "sphere", "box", "cylinder"], color = "orange", min = 1 },
+  { label = "zwei Augen (schwarz)", kind = ["sphere", "box", "cylinder"], color = "black", min = 2 },
+], relations = [
+  { type = "stack", label = "Kugeln übereinander, nach oben kleiner", of = { kind = "sphere", color = "white" }, count = 3, decreasing = true },
+  { type = "attached", label = "Nase am Kopf", part = { color = "orange" }, to = { kind = "sphere", color = "white" } },
+  { type = "attached", label = "Augen am Kopf", part = { color = "black" }, to = { kind = "sphere", color = "white" } },
+] }
+prompt = """
+Du baust im Atelier eine 3D-Szene mit den Bühnen-Werkzeugen.
+Auftrag: ein Schneemann. Drei weiße Kugeln übereinander, unten die größte, oben die kleinste (der Kopf).
+Am Kopf zwei schwarze Augen und eine orange Nase.
+
+So funktioniert die Bühne:
+- Koordinaten in Metern: x nach rechts, y nach hinten, z nach oben. Der Boden ist z = 0.
+- add_shape setzt eine Form mit der Mitte ihrer UNTERSEITE auf (x, y, z).
+  Steht eine Form auf einer anderen, ist ihr z die Oberkante der unteren (deren z + Höhe).
+  Kugeln: Höhe = Durchmesser w. Kugeln dürfen etwas ineinander sinken.
+- Kleine Teile wie Augen dürfen seitlich an einer Form kleben (sie müssen sie berühren).
+- Der Betrachter schaut von vorne rechts, also aus Richtung +x und +y.
+Beispiel (ein anderes Motiv, nicht abschreiben): ein Pilz
+  add_shape(kind="cylinder", x=0, y=0, z=0, w=0.4, h=0.8, color="beige")
+  add_shape(kind="sphere", x=0, y=0, z=0.6, w=1.4, color="red")
+
+Vorgehen: Formen setzen, mit check_scene prüfen, ob etwas schwebt, korrigieren (update_shape),
+dann submit_work mit einem kurzen Satz zur Szene. Ohne submit_work zählt die Szene nicht.
+"""

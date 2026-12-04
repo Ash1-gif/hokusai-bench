@@ -1,0 +1,88 @@
+# Builds the Hokusai Bench installers for Windows, macOS and Linux.
+# Start: push a tag like v0.3.0 (or run it by hand under Actions). Result: a draft release with
+# the installers attached. Each OS builds on its own runner, because the Python core (PyInstaller)
+# and the app (Tauri) can only be built on the system they run on.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            bundles: nsis,msi
+          - os: macos-latest        # Apple Silicon
+            bundles: dmg
+          - os: ubuntu-22.04        # older glibc: runs on more Linux systems
+            bundles: appimage,deb,rpm
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          activate-environment: true
+
+      - name: Tests
+        run: |
+          uv pip install -e ".[dev]"
+          python -m pytest -q
+
+      - name: Build core (PyInstaller)
+        run: |
+          uv pip install pyinstaller
+          python packaging/build_core.py
+
+      - name: Linux system libraries for Tauri
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+
+      - name: App dependencies
+        working-directory: app
+        run: npm ci || npm install
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: app
+          args: --config src-tauri/tauri.release.conf.json --bundles ${{ matrix.bundles }}
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          releaseName: Hokusai Bench ${{ github.ref_name }}
+          releaseDraft: true
+          prerelease: true
+
+      - name: Keep installers as artifact (manual runs)
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hokusai-bench-${{ runner.os }}
+          path: |
+            app/src-tauri/target/release/bundle/**/*.exe
+            app/src-tauri/target/release/bundle/**/*.msi
+            app/src-tauri/target/release/bundle/**/*.dmg
+            app/src-tauri/target/release/bundle/**/*.AppImage
+            app/src-tauri/target/release/bundle/**/*.deb
+            app/src-tauri/target/release/bundle/**/*.rpm

@@ -1,0 +1,32 @@
+id = "canvas.water_sprite"
+version = 6
+suite = "D"
+title = "Auftrag: 16×16-Wassermonster auf der Leinwand"
+kind = "mcp"
+quick = false
+needs = ["tools"]
+tools = ["new_canvas", "get_palette", "draw_pixel_map", "get_pixel_map", "draw_pixels", "line", "rect",
+         "ellipse", "fill", "mirror", "outline", "clear", "check", "submit_work"]
+max_steps = 20
+max_tokens = 3000
+timeout_s = 420
+grader = "canvas_grid"
+grader_args = { width = 16, height = 16, outline = "K", symmetric = true, pass_score = 70 }
+prompt = """
+Du bist Pixel-Künstler im Atelier und zeichnest mit den Leinwand-Werkzeugen.
+Auftrag: ein niedliches Wassermonster, 16×16 Pixel.
+
+Die Palette ist fest (Zeichen = Farbe): . transparent, K Umriss (dunkel), D Dunkelblau, B Blau,
+L Hellblau, C Cyan, W Weiß, R Rot.
+
+Regeln: links-rechts symmetrisch, geschlossener Umriss aus K, keine einzelnen Streupixel.
+Koordinaten: x von 0 bis 15 (links nach rechts), y von 0 bis 15 (oben nach unten).
+
+Vorgehen: zuerst new_canvas(16, 16). Am sichersten zeichnest du mit Formen statt Zeichen zu zählen,
+zum Beispiel:
+1. ellipse für den Körper (z. B. cx 7.5, cy 8, rx 5, ry 5, Farbe B), weitere Formen für Bauch oder Flossen.
+2. draw_pixels für Augen und Mund.
+3. outline("K") legt den Umriss, mirror("x", "left") macht das Bild symmetrisch.
+Alternativ geht draw_pixel_map mit genau 16 Zeilen zu je 16 Zeichen.
+Prüfe dein Bild mit check(). Wenn du zufrieden bist, rufe submit_work auf. Ohne submit_work zählt das Bild nicht.
+"""

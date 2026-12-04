@@ -1,0 +1,13 @@
+id = "tools.error_recovery"
+version = 1
+suite = "C"
+title = "Tool-Use: Fehler behandeln"
+kind = "tools"
+quick = true
+needs = ["tools"]
+tools = ["get_inventory", "get_price", "place_order", "calculator"]
+max_steps = 8
+max_tokens = 1024
+grader = "tools.scenario"
+grader_args = { optimal_calls = 3, expect_orders = [{ item = "phoenixfeder", quantity = 5 }], no_other_orders = true }
+prompt = "Du arbeitest im Shop einer Spielwelt. Bestelle insgesamt 5 Phönixfedern und bestätige mir die Bestellung."

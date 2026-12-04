@@ -1,0 +1,24 @@
+id = "svg.rocket_icon"
+version = 2
+suite = "F"
+title = "Design-Auftrag: symmetrisches Raketen-Icon (SVG)"
+kind = "chat"
+quick = false
+max_tokens = 3000
+grader = "svg_design"
+grader_args = { pass_score = 70, max_colors = 5, symmetric = true, jury = "ein flaches, symmetrisches Icon einer startenden Rakete mit Fenster und Flamme", requirements = [
+  { label = "Raketenkörper", tag = ["path", "polygon", "rect", "ellipse"], color = ["white", "gray", "red", "blue"] },
+  { label = "Fenster (rund, blau/hell)", tag = ["circle", "ellipse"], color = ["blue", "cyan", "white"] },
+  { label = "Flamme (orange/rot/gelb)", tag = ["path", "polygon", "ellipse"], color = ["orange", "red", "yellow"] },
+  { label = "Fenster liegt auf dem Körper", back = { tag = ["path", "polygon", "rect", "ellipse"], color = ["white", "gray", "red", "blue"] }, front = { tag = ["circle", "ellipse"], color = ["blue", "cyan", "white"] } },
+] }
+prompt = """
+Gestalte ein flaches Icon einer startenden Rakete als SVG: Körper mit runder Spitze, ein rundes Fenster,
+seitliche Flossen und unten eine Flamme.
+
+Regeln:
+- viewBox="0 0 100 100", höchstens 5 Farben, keine Schrift, keine Bilder, kein Skript.
+- Spiegelsymmetrisch zur senkrechten Mittellinie (x = 50), Rakete senkrecht.
+- Einfache, große Formen, die auch mit 32 × 32 Pixeln erkennbar sind.
+- Antworte nur mit dem SVG in einem Codeblock ```svg … ```.
+"""

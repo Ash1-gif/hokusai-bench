@@ -1,0 +1,16 @@
+id = "tools.chain"
+version = 1
+suite = "C"
+title = "Tool-Use: Kette aus drei Aufrufen"
+kind = "tools"
+quick = true
+needs = ["tools"]
+tools = ["get_inventory", "get_price", "place_order", "calculator"]
+max_steps = 8
+max_tokens = 1024
+grader = "tools.scenario"
+grader_args = { optimal_calls = 3, answer_contains = ["50"], expect_orders = [{ item = "manatrank", quantity = 2 }], no_other_orders = true, expect_calls = [{ name = "get_inventory", args = { item = "manatrank" } }, { name = "get_price", args = { item = "manatrank" } }] }
+prompt = """
+Du arbeitest im Shop einer Spielwelt. Prüfe, wie viele Manatränke auf Lager sind, frage den Stückpreis ab
+und bestelle dann alle vorhandenen Manatränke. Nenne mir zum Schluss den Gesamtpreis der Bestellung in Gold.
+"""

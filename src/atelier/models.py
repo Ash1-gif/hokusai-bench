@@ -1,0 +1,313 @@
+"""Model catalog: reference set, local GGUF files, fit check and downloads.
+
+Shared by the CLI (`bench models …`) and the app. Every long step reports through `emit(event)`,
+a plain dict, so the CLI can draw a progress bar and the app gets JSON lines.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import time
+import tomllib
+from dataclasses import dataclass
+from importlib import resources
+from pathlib import Path
+from typing import Any, Callable
+
+from atelier import hub
+from atelier import offline as offline_mod
+from atelier.config import data_dir, expand
+from atelier.detect import memory, model_dirs
+from atelier.detect.gguf import SPLIT_RE, is_aux_file
+
+Emit = Callable[[dict[str, Any]], None]
+TIERS = ("XS", "S", "M", "L", "XL")
+
+
+def _noop(_: dict[str, Any]) -> None:
+    pass
+
+
+# -- reference set --------------------------------------------------------------------------
+@dataclass
+class RefModel:
+    id: str
+    tier: str
+    kind: str
+    repo: str
+    revision: str
+    file: str
+    sha256: str
+    size: int
+    license: str
+    quick: bool = False
+    mmproj: str | None = None
+    mmproj_sha256: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return dict(self.__dict__)
+
+
+def reference_set() -> dict[str, Any]:
+    """The reference list with its version and a hash over its content (reproducibility)."""
+    raw = resources.files("atelier").joinpath("reference_models.toml").read_bytes()
+    data = tomllib.loads(raw.decode())
+    models = [RefModel(**m) for m in data["model"]]
+    jury = [RefModel(**m) for m in data.get("jury", [])]
+    for m in models:
+        if m.tier not in TIERS:
+            raise ValueError(f"Referenz {m.id}: unbekannte Stufe {m.tier}")
+    return {"version": data["version"], "hash": hashlib.sha256(raw).hexdigest()[:12], "models": models,
+            "jury": jury}
+
+
+def all_references() -> list[RefModel]:
+    """Performance models and the jury (the jury does not count toward the PC score)."""
+    ref = reference_set()
+    return [*ref["models"], *ref["jury"]]
+
+
+def find_reference(key: str) -> RefModel | None:
+    key = key.lower()
+    for m in all_references():
+        if m.id == key:
+            return m
+    return None
+
+
+# -- local files ----------------------------------------------------------------------------
+def download_dir(cfg: dict) -> Path:
+    return expand(cfg["paths"].get("download_dir") or cfg["paths"]["model_dirs"][0])
+
+
+def hash_cache() -> hub.HashCache:
+    return hub.HashCache(data_dir() / "hashes.json")
+
+
+def local_files(cfg: dict) -> list[Path]:
+    """Chat-model GGUF files in all model folders (first part only for split files)."""
+    out: list[Path] = []
+    seen: set[Path] = set()
+    for base in model_dirs(cfg):
+        if not base.is_dir():
+            continue
+        for path in sorted(base.rglob("*.gguf")):
+            real = path.resolve()
+            if real in seen or is_aux_file(path):
+                continue
+            m = SPLIT_RE.search(path.name)
+            if m and int(m.group(1)) != 1:
+                continue
+            seen.add(real)
+            out.append(path)
+    return out
+
+
+def reference_status(cfg: dict, verify: bool = False, emit: Emit = _noop,
+                     force: bool = False) -> list[dict[str, Any]]:
+    """Each reference model: present?, and does its hash match?
+
+    Without verify only cached hashes are used (fast). With verify, files with the right name and
+    size are hashed once; the result is cached by path, size and mtime.
+    """
+    files = local_files(cfg)
+    by_name: dict[str, list[Path]] = {}
+    for f in files:
+        by_name.setdefault(f.name, []).append(f)
+    cache = hash_cache()
+    if force:  # check every file again, ignore remembered hashes
+        cache.data = {}
+    if verify:  # announce the work, so a progress bar can show the whole amount
+        todo = []
+        for ref in all_references():
+            for cand in by_name.get(Path(ref.file).name, []):
+                hit = cache.data.get(str(cand.resolve()))
+                size = cand.stat().st_size
+                if size == ref.size and not (hit and hit["size"] == size and hit["mtime"] == cand.stat().st_mtime):
+                    todo.append(size)
+        emit({"event": "verify_plan", "files": len(todo), "bytes": sum(todo)})
+    out = []
+    for ref in all_references():
+        row: dict[str, Any] = {**ref.to_dict(), "path": None, "status": "missing"}
+        for cand in by_name.get(Path(ref.file).name, []):
+            if cand.stat().st_size != ref.size:
+                row.update(path=str(cand), status="different")
+                continue
+            hit = cache.data.get(str(cand.resolve()))
+            fresh = hit and hit["size"] == ref.size and hit["mtime"] == cand.stat().st_mtime
+            if fresh:
+                digest = hit["sha256"]
+            elif verify:
+                emit({"event": "hash", "id": ref.id, "file": cand.name})
+                digest = cache.get(cand, lambda d, t, i=ref.id: emit(
+                    {"event": "progress", "id": i, "phase": "hash", "done": d, "total": t}))
+            else:
+                row.update(path=str(cand), status="unverified")
+                break
+            row.update(path=str(cand), status="ok" if digest == ref.sha256 else "different")
+            if row["status"] == "ok":
+                break
+        out.append(row)
+    return out
+
+
+# -- fit check ------------------------------------------------------------------------------
+_MEM_CACHE: dict[str, Any] = {}
+
+
+def pc_memory() -> dict[str, Any]:
+    """RAM and VRAM, read once per process (the fit check runs for many files)."""
+    if "mem" not in _MEM_CACHE:
+        _MEM_CACHE["mem"] = memory()
+    return _MEM_CACHE["mem"]
+
+
+def dedicated_vram_mb(fresh: bool = False) -> int:
+    """VRAM of graphics cards with their own memory (0 with unified memory)."""
+    mem = memory() if fresh else pc_memory()
+    if mem.get("unified"):
+        return 0
+    return sum(int(g.get("vram_free_mb") or g.get("vram_total_mb") or 0) for g in mem.get("gpus") or [])
+
+
+def needs_split(size_bytes: int, extra_mb: float = 1536) -> bool:
+    """True when a model does not fit completely into a dedicated GPU (layers must go to RAM).
+
+    extra_mb: context and compute buffers on the GPU. With unified memory there is nothing to split.
+    """
+    vram = dedicated_vram_mb()
+    return bool(vram) and size_bytes / 2**20 * 1.05 + extra_mb > vram
+
+
+def fit(size_bytes: int, cfg: dict, total_mb: int | None = None) -> dict[str, Any]:
+    """Does a model of this size fit into this PC? Estimate like the check before loading.
+
+    Capacity = RAM plus the VRAM of dedicated GPUs (llama.cpp splits layers between both). With
+    unified memory (integrated GPU, Apple Silicon) it is the RAM alone.
+    ok: fits · tight: only with swapping/mmap, slow · too_big: does not fit · unknown: RAM unknown.
+    """
+    need = size_bytes / 2**20 * 1.05
+    need += float(cfg["server"].get("overhead_mb", 2048)) + float(cfg["tuning"].get("ram_reserve_mb", 1536))
+    if total_mb is not None:
+        total = total_mb
+    else:
+        mem = pc_memory()
+        total = mem["ram_total_mb"]
+        if total:
+            total += sum(g["vram_total_mb"] or 0 for g in mem["gpus"])
+    if not total:
+        level = "unknown"
+    elif need <= total:
+        level = "ok"
+    elif need <= total * 1.3:
+        level = "tight"
+    else:
+        level = "too_big"
+    return {"level": level, "need_mb": round(need), "ram_mb": total}
+
+
+FIT_TEXT = {"ok": "passt", "tight": "knapp", "too_big": "zu groß", "unknown": "unbekannt"}
+
+
+# -- download -------------------------------------------------------------------------------
+class Cancelled(Exception):
+    pass
+
+
+def pull(cfg: dict, source: str, wanted: str | None = None, revision: str = "main",
+         mmproj: bool = True, emit: Emit = _noop, cancel: Callable[[], bool] | None = None,
+         offline: bool = False) -> dict[str, Any]:
+    """Download a reference model (by id) or a GGUF file from a HF repo.
+
+    Returns a record with folder, files and hashes. Reference models are checked against their
+    fixed SHA-256; other files against the hash HF reports for them.
+    """
+    if offline or offline_mod.report()["active"]:
+        raise hub.HubError(hub.tr("Offline-Modus: Download gesperrt", "Offline mode: downloads are blocked"))
+    ref = find_reference(source)
+    c = hub.client()
+    if ref:
+        info = hub.repo_info(ref.repo, ref.revision, c)
+        file = hub.pick_file(info, ref.file)
+        if file.sha256 != [ref.sha256]:
+            raise hub.HubError(hub.tr(
+                f"{ref.id}: Hash auf Hugging Face weicht von der Referenz ab, Download abgebrochen",
+                f"{ref.id}: the file on Hugging Face changed, download stopped"))
+        folder = download_dir(cfg) / ref.id
+    else:
+        info = hub.repo_info(source, revision, c)
+        if info.gated and not hub.get_token()[0]:
+            raise hub.HubError(hub.tr(f"{source} ist gesperrt: Lizenz auf Hugging Face akzeptieren und einen "
+                                      "Token hinterlegen (bench models token).",
+                                      f"{source} is gated: accept its license on Hugging Face and add a token."))
+        file = hub.pick_file(info, wanted, fits=lambda size: fit(size, cfg)["level"] == "ok")
+        folder = download_dir(cfg) / hub.folder_name(source, file.quant)
+
+    extra = []
+    if mmproj and file.kind == "model":
+        projs = [f for f in info.files if f.kind == "mmproj"]
+        if ref and ref.mmproj:
+            projs = [f for f in projs if f.name == ref.mmproj]
+            if not projs or projs[0].sha256 != [ref.mmproj_sha256]:
+                raise hub.HubError(hub.tr(f"{ref.id}: Bild-Encoder auf Hugging Face weicht ab, Download abgebrochen",
+                                          f"{ref.id}: the image encoder on Hugging Face changed, download stopped"))
+        # Prefer F16/BF16 image encoders, they are small and exact enough.
+        projs.sort(key=lambda f: (not any(q in f.name.upper() for q in ("F16", "BF16")), f.size))
+        if projs:
+            extra.append(projs[0])
+
+    todo = [file, *extra]
+    need = sum(f.size for f in todo)
+    folder.mkdir(parents=True, exist_ok=True)
+    have = sum((folder / Path(p).name).stat().st_size for f in todo for p in f.parts
+               if (folder / Path(p).name).exists())
+    have += sum((folder / (Path(p).name + ".part")).stat().st_size for f in todo for p in f.parts
+                if (folder / (Path(p).name + ".part")).exists())
+    free = hub.free_space(folder)
+    if need - have > free - 512 * 2**20:
+        raise hub.HubError(hub.tr(f"Zu wenig Platz: {need / 2**30:.1f} GB nötig, {free / 2**30:.1f} GB frei",
+                                  f"Not enough disk space: needs {need / 2**30:.1f} GB, {free / 2**30:.1f} GB free"))
+
+    emit({"event": "start", "repo": info.repo, "revision": info.revision, "file": file.name,
+          "size": need, "folder": folder.name, "reference": ref.id if ref else None})
+    cache = hash_cache()
+    done_bytes = 0
+    files_out = []
+    t0 = time.monotonic()
+    for f in todo:
+        for part, sha, size in zip(f.parts, f.sha256, f.part_sizes or [None] * len(f.parts)):
+            dest = folder / Path(part).name
+            if dest.exists() and (not size or dest.stat().st_size == size):
+                emit({"event": "verify", "file": dest.name})
+                digest = cache.get(dest, lambda d, t, n=dest.name: emit(
+                    {"event": "progress", "phase": "hash", "file": n, "done": d, "total": t}))
+                if not sha or digest == sha:
+                    files_out.append({"file": dest.name, "sha256": digest, "size": dest.stat().st_size})
+                    done_bytes += dest.stat().st_size
+                    continue
+                dest.unlink()
+            base = done_bytes
+
+            def prog(d: int, t: int, n: str = dest.name, base: int = base) -> None:
+                emit({"event": "progress", "phase": "download", "file": n, "done": base + d,
+                      "total": need, "file_done": d, "file_total": t,
+                      "rate": (base + d) / max(time.monotonic() - t0, 0.001)})
+
+            try:
+                digest = hub.download_file(c, info.repo, info.revision, part, dest, sha or None,
+                                           size, prog, cancel)
+            except KeyboardInterrupt as exc:
+                raise Cancelled(hub.tr("Download abgebrochen, wird beim nächsten Mal fortgesetzt",
+                                       "Download stopped, it resumes next time")) from exc
+            cache.put(dest, digest)
+            done_bytes += dest.stat().st_size
+            files_out.append({"file": dest.name, "sha256": digest, "size": dest.stat().st_size})
+
+    record = {
+        "repo": info.repo, "revision": info.revision, "license": info.license,
+        "reference": ref.id if ref else None, "reference_version": reference_set()["version"] if ref else None,
+        "files": files_out, "downloaded": time.strftime("%Y-%m-%dT%H:%M:%S"),
+    }
+    hub.write_source(folder, record)
+    emit({"event": "done", "folder": folder.name, "files": files_out})
+    return {**record, "folder": str(folder)}

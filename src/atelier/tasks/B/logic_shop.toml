@@ -1,0 +1,15 @@
+id = "logic.shop"
+version = 1
+suite = "B"
+title = "Logik: Händler-Rechnung"
+quick = false
+max_tokens = 1024
+grader = "numbers"
+grader_args = { expected = [48], marker = "ANTWORT:" }
+prompt = """
+Eine Heldin hat 120 Goldstücke. Sie kauft 3 Heiltränke zu je 18 Gold und ein Schwert für 45 Gold.
+Der Händler gibt auf den gesamten Einkauf 15 % Rabatt; der Rabatt wird auf ganze Goldstücke aufgerundet. Danach verkauft sie einen alten Schild für 12 Gold an den Händler.
+Wie viele Goldstücke hat sie am Ende?
+Schreibe zum Schluss genau eine Zeile im Format:
+ANTWORT: <Zahl>
+"""

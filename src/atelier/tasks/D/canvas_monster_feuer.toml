@@ -1,0 +1,44 @@
+id = "canvas.monster_feuer"
+version = 8
+suite = "D"
+title = "Auftrag: 32×32-Monster (Feuer)"
+kind = "mcp"
+quick = false
+needs = ["tools"]
+tools = ["new_canvas", "build_creature", "check", "submit_work"]
+max_steps = 12
+max_tokens = 3000
+timeout_s = 600
+grader = "canvas_grid"
+grader_args = { width = 32, height = 32, outline = "K", symmetric = true, symmetry = "shape", pass_score = 70, palette = "monster", motif = true, features = { ears = ["pointy"], tail = ["flame"], head = ["s", "m", "l"] }, type_colors = ["O", "Y", "R"], jury = "ein kleiner Feuer-Fuchs mit flammender Schwanzspitze und spitzen Ohren (Typ Feuer)" }
+prompt = """
+Du bist Pixel-Künstler im Atelier und zeichnest mit den Leinwand-Werkzeugen.
+Auftrag: ein kleiner Feuer-Fuchs mit flammender Schwanzspitze und spitzen Ohren. Typ: Feuer. Hauptfarben O und Y, Akzente R.
+
+Stil: wie die Kampf-Sprites klassischer Monster-Sammelspiele, aber ein eigenes, erfundenes Monster.
+Typisch dafür: großer Kopf und kleiner Körper (head l oder m, body s), große glänzende Augen (eyes shiny),
+farbige Wangen (pattern cheeks), ein klares Typ-Merkmal (Flamme, Blätter, Blitz, Wasser) und kräftige Farben.
+
+Vorgehen:
+1. Baue das Monster mit build_creature aus Teilen (die Leinwand 32×32 ist schon angelegt).
+   Wähle die Teile, die das Tier im Auftrag erkennbar machen. Teile-Katalog:
+   - body.shape: round (Kugel), oval (hoch), pear (unten breiter), wide (breit), dome (Glocke, für Quallen)
+   - head.size: none (Kopf = Körper) oder s/m/l (eigener Kopf, gut für Fuchs, Katze, Hund)
+   - ears: pointy (Fuchs, Katze), round (Maus, Bär), long (Hase), fins (Fisch, Robbe)
+   - eyes: shiny (glänzend, Standard), big, cute, angry, sleepy · mouth: smile, open, fangs, beak (Vogel)
+   - snout: small oder long (Fuchs, Robbe, Maulwurf), meist heller als der Körper
+   - belly: oval (heller Bauch) · arms: paws, flippers (Robbe), wings, leaves (Pflanze) · feet: paws, stubby
+   - tail: flame (Feuer), fluffy (Fuchs), bolt (Elektro), leaf (Pflanze), fish (Wasser)
+   - crest: spikes, leaves, flame, bolt, horns auf dem Kopf; leaves_back (Blätterkranz, Igel), spikes_back (Stacheln)
+   - pattern: cheeks (Wangen), spots, stripes, bolt · extra: bubble (Wasserblase über dem Kopf), flower, tentacles (Qualle),
+     bolt_tentacles (Blitz-Tentakel), sparks
+   Farben sind Palettenzeichen: B Blau, L Hellblau, C Cyan, D Dunkelblau, O Orange, Y Gelb, R Rot, G Grün,
+   H Dunkelgrün, N Braun, P Lila, A Grau, S Rosa, W Weiß. Akzentfarben für Bauch, Schnauze und Spitzen.
+   Beispiel für ein anderes Monster (Stein-Maulwurf, Typ Erde), nicht abschreiben:
+   build_creature(body={"shape": "wide", "size": "m", "color": "N"}, eyes={"style": "sleepy"},
+                  snout={"style": "long", "color": "S"}, arms={"style": "paws", "color": "A"},
+                  crest={"style": "spikes_back", "color": "A"}, feet={"style": "stubby", "color": "N"})
+2. Prüfe die Antwort (teile): Sind alle Merkmale aus dem Auftrag dabei? Sonst build_creature noch einmal.
+3. submit_work mit note: Name des Monsters, Typ und ein kurzer Satz dazu.
+Ohne submit_work zählt das Bild nicht.
+"""

@@ -1,0 +1,585 @@
+"""Creature kit: build a front-view monster sprite from named parts.
+
+Local models are good at filling a structured description and bad at placing hundreds of pixels.
+So the model only chooses parts ("body: pear, ears: pointy, tail: flame, …") and colors; this module
+places them on the canvas, in a fixed depth order, with shading, inner outlines and an outer outline.
+
+Coordinates are pixel indices; the creature is mirrored around the vertical middle (x = (w-1)/2), so
+every symmetric part is computed for the left side and mirrored. Tails sit on the right side.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Any
+
+OUTLINE = "K"
+SHADE = {"O": "R", "Y": "O", "G": "H", "B": "D", "L": "B", "C": "L", "S": "R", "W": "A", "R": "P",
+         "A": "D", "N": "P", "P": "D", "H": "D", "D": "P"}
+LIGHT = {"B": "L", "L": "C", "D": "B", "O": "Y", "R": "O", "H": "G", "P": "S", "N": "O", "A": "W"}
+
+COLORS = ["B", "L", "C", "D", "O", "Y", "R", "G", "H", "N", "P", "A", "S", "W"]
+
+# Allowed values, also used for the tool's JSON schema (llama.cpp turns enums into a grammar).
+OPTIONS: dict[str, dict[str, list[str]]] = {
+    "body": {"shape": ["round", "oval", "pear", "wide", "dome"], "size": ["s", "m", "l"]},
+    "head": {"size": ["none", "s", "m", "l"]},
+    "ears": {"style": ["none", "pointy", "round", "long", "fins"]},
+    "eyes": {"style": ["shiny", "big", "cute", "angry", "sleepy"]},
+    "mouth": {"style": ["smile", "open", "fangs", "beak", "none"]},
+    "snout": {"style": ["none", "small", "long"]},
+    "belly": {"style": ["none", "oval"]},
+    "arms": {"style": ["none", "paws", "flippers", "wings", "leaves"]},
+    "feet": {"style": ["none", "paws", "stubby"]},
+    "tail": {"style": ["none", "flame", "fluffy", "bolt", "leaf", "fish"]},
+    "crest": {"style": ["none", "spikes", "leaves", "flame", "bolt", "horns", "leaves_back", "spikes_back"]},
+    "pattern": {"style": ["none", "cheeks", "spots", "stripes", "bolt"]},
+    "extra": {"style": ["none", "bubble", "flower", "tentacles", "bolt_tentacles", "sparks"]},
+}
+
+DEFAULTS: dict[str, dict[str, str]] = {
+    "body": {"shape": "round", "size": "m", "color": "B"},
+    "head": {"size": "none", "color": ""},
+    "ears": {"style": "none", "color": "", "inner": ""},
+    "eyes": {"style": "shiny"},
+    "mouth": {"style": "smile"},
+    "snout": {"style": "none", "color": "W"},
+    "belly": {"style": "none", "color": "W"},
+    "arms": {"style": "none", "color": ""},
+    "feet": {"style": "none", "color": ""},
+    "tail": {"style": "none", "color": "", "tip": ""},
+    "crest": {"style": "none", "color": ""},
+    "pattern": {"style": "none", "color": "R"},
+    "extra": {"style": "none", "color": "C"},
+}
+
+# Parts that get their own outline where they lie in front of another part.
+SOLID = {"tail", "crest_back", "ears", "feet", "body", "arms", "head", "crest", "extra", "snout"}
+
+
+def json_schema() -> dict[str, Any]:
+    """Schema for the build_creature tool: every part optional, values from fixed lists."""
+    props: dict[str, Any] = {}
+    for part, opts in OPTIONS.items():
+        p: dict[str, Any] = {k: {"type": "string", "enum": v} for k, v in opts.items()}
+        for key in DEFAULTS[part]:
+            if key not in p:
+                p[key] = {"type": "string", "enum": COLORS}
+        props[part] = {"type": "object", "properties": p}
+    return {"type": "object", "properties": props, "required": ["body", "eyes"]}
+
+
+class SpecError(ValueError):
+    pass
+
+
+def normalize_spec(spec: dict[str, Any]) -> tuple[dict[str, dict[str, str]], list[str]]:
+    """Fill defaults, check values; unknown values become defaults with a note (no hard failure)."""
+    notes: list[str] = []
+    if not isinstance(spec, dict):
+        raise SpecError("Beschreibung muss ein Objekt sein, z. B. {\"body\": {...}, \"eyes\": {...}}")
+    out: dict[str, dict[str, str]] = {}
+    for part, defaults in DEFAULTS.items():
+        given = spec.get(part) or {}
+        if isinstance(given, str):  # "ears": "pointy"
+            given = {"style": given} if "style" in defaults else {"shape": given}
+        if not isinstance(given, dict):
+            given = {}
+        cur = dict(defaults)
+        for key, val in given.items():
+            if key not in defaults or val is None:  # MCP tool sends unset fields as None: keep the default
+                continue
+            val = str(val).strip()
+            allowed = OPTIONS.get(part, {}).get(key, COLORS)
+            if key in ("color", "inner", "tip"):
+                val = val[:1].upper()
+            if val and val not in allowed:
+                notes.append(f"{part}.{key}='{val}' unbekannt, nehme '{defaults[key] or 'Körperfarbe'}'")
+                continue
+            cur[key] = val
+        out[part] = cur
+    for part in spec:
+        if part not in DEFAULTS:
+            notes.append(f"Teil '{part}' gibt es nicht (erlaubt: {', '.join(DEFAULTS)})")
+    body_color = out["body"]["color"] or "B"
+    for part in ("head", "ears", "arms", "feet", "tail", "crest"):
+        if not out[part].get("color"):
+            out[part]["color"] = body_color
+    if not out["tail"]["tip"]:
+        out["tail"]["tip"] = {"flame": "Y", "fluffy": "W", "bolt": "Y"}.get(out["tail"]["style"], out["tail"]["color"])
+    return out, notes
+
+
+@dataclass
+class Frame:
+    """Where the face and body ended up, so later parts can attach."""
+    cx: float
+    bcy: float
+    brx: float
+    bry: float
+    btop: float
+    bbottom: float
+    fcy: float
+    fr: float
+    ftop: float
+
+
+class Painter:
+    def __init__(self, w: int, h: int):
+        self.w, self.h = w, h
+        self.px: dict[tuple[int, int], str] = {}
+        self.owner: dict[tuple[int, int], int] = {}
+        self.solid: dict[int, bool] = {}
+        self.z = 0
+
+    def layer(self, solid: bool) -> int:
+        self.z += 1
+        self.solid[self.z] = solid
+        return self.z
+
+    def put(self, x: int, y: int, c: str, z: int, mirror: bool = False) -> None:
+        for xx in ((x, self.w - 1 - x) if mirror else (x,)):
+            if 0 <= xx < self.w and 0 <= y < self.h:
+                self.px[(xx, y)] = c
+                self.owner[(xx, y)] = z
+
+    def mask_ellipse(self, cx: float, cy: float, rx: float, ry: float, angle: float = 0.0,
+                     taper: float = 0.0) -> list[tuple[int, int]]:
+        """Pixels inside an ellipse; taper > 0 narrows the top (pear)."""
+        out = []
+        ca, sa = math.cos(angle), math.sin(angle)
+        for y in range(int(cy - max(rx, ry)) - 1, int(cy + max(rx, ry)) + 2):
+            for x in range(int(cx - max(rx, ry)) - 1, int(cx + max(rx, ry)) + 2):
+                dx, dy = x - cx, y - cy
+                u, v = dx * ca + dy * sa, -dx * sa + dy * ca
+                rxx = rx
+                if taper:
+                    t = min(1.0, max(0.0, (v / ry + 1) / 2))
+                    rxx = rx * (1 - taper + taper * t)
+                if (u / rxx) ** 2 + (v / ry) ** 2 <= 1.0:
+                    out.append((x, y))
+        return out
+
+    def mask_poly(self, pts: list[tuple[float, float]]) -> list[tuple[int, int]]:
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        out = []
+        for y in range(int(min(ys)) - 1, int(max(ys)) + 2):
+            for x in range(int(min(xs)) - 1, int(max(xs)) + 2):
+                inside = False
+                j = len(pts) - 1
+                for i in range(len(pts)):
+                    xi, yi = pts[i]
+                    xj, yj = pts[j]
+                    if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi + 1e-9) + xi:
+                        inside = not inside
+                    j = i
+                if inside:
+                    out.append((x, y))
+        return out
+
+    def mask_stroke(self, pts: list[tuple[float, float]], r0: float, r1: float) -> list[tuple[int, int]]:
+        out: set[tuple[int, int]] = set()
+        steps = 24
+        for k in range(steps + 1):
+            t = k / steps
+            seg = t * (len(pts) - 1)
+            i = min(int(seg), len(pts) - 2)
+            f = seg - i
+            x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f
+            y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f
+            r = r0 + (r1 - r0) * t
+            out.update(self.mask_ellipse(x, y, r, r))
+        return sorted(out)
+
+    def fill(self, mask: list[tuple[int, int]], color: str, z: int, shade: bool = True,
+             mirror: bool = False, cy: float | None = None, ry: float | None = None) -> None:
+        """Fill with light from the top left, like handheld battle sprites.
+        shade=True: a two-pixel shadow crescent along the lower right edge and a small highlight spot
+        up left; False: only a one-pixel shadow rim on large parts. Shadows follow the part's own edge,
+        so they never cut across a face."""
+        if not mask:
+            return
+        copies = [mask]
+        if mirror:
+            copies.append([(self.w - 1 - x, y) for x, y in mask])
+        for pts in copies:
+            inside = set(pts)
+            ys = [q[1] for q in pts]
+            xs = [q[0] for q in pts]
+            cyy = cy if cy is not None else (min(ys) + max(ys)) / 2
+            ryy = ry if ry is not None else max(1.0, (max(ys) - min(ys) + 1) / 2)
+            cxx = (min(xs) + max(xs)) / 2
+            half = max(1.0, (max(xs) - min(xs) + 1) / 2)
+            big = len(pts) >= 12
+            hx, hy = cxx - 0.38 * half, cyy - 0.5 * ryy
+            hrx, hry = max(1.0, 0.26 * half), max(0.8, 0.2 * ryy)
+            for x, y in pts:
+                c = color
+                if shade:
+                    rim = any((x + dx, y + dy) not in inside for dx, dy in ((1, 1), (1, 2), (2, 1), (0, 2)))
+                    if rim and color in SHADE and (x - cxx) / half + (y - cyy) / ryy > -0.2:
+                        c = SHADE[color]
+                    elif ryy >= 4 and color in LIGHT and ((x - hx) / hrx) ** 2 + ((y - hy) / hry) ** 2 <= 1:
+                        c = LIGHT[color]
+                elif big and color in SHADE and (x + 1, y + 1) not in inside and (x - cxx) / half + (y - cyy) / ryy > 0.3:
+                    c = SHADE[color]
+                self.put(x, y, c, z)
+
+    def finish(self) -> list[str]:
+        # Inner outline: a solid part's edge pixel next to a solid part behind it becomes dark.
+        dark: list[tuple[int, int]] = []
+        for (x, y), z in self.owner.items():
+            if not self.solid.get(z):
+                continue
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                oz = self.owner.get((x + dx, y + dy))
+                if oz is not None and oz < z and self.solid.get(oz) and \
+                        self.px[(x + dx, y + dy)] != self.px[(x, y)]:
+                    dark.append((x, y))
+                    break
+        for p in dark:
+            self.px[p] = OUTLINE
+        # Outer outline around everything.
+        ring = set()
+        for (x, y) in list(self.px):
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q = (x + dx, y + dy)
+                if q not in self.px and 0 <= q[0] < self.w and 0 <= q[1] < self.h:
+                    ring.add(q)
+        for q in ring:
+            self.px[q] = OUTLINE
+        return ["".join(self.px.get((x, y), ".") for x in range(self.w)) for y in range(self.h)]
+
+
+def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], list[str]]:
+    """Spec -> (grid rows, notes)."""
+    s, notes = normalize_spec(spec)
+    k = min(w, h) / 32.0
+    p = Painter(w, h)
+    cx = (w - 1) / 2
+
+    # Geometry first (positions), drawing afterwards in depth order.
+    body, head = s["body"], s["head"]
+    brx, bry = {"s": (6.5, 6.0), "m": (8.5, 7.5), "l": (10.5, 9.0)}[body["size"]]
+    shape = body["shape"]
+    if shape == "oval":
+        brx, bry = brx * 0.85, bry * 1.12
+    elif shape == "wide":
+        brx, bry = brx * 1.15, bry * 0.85
+    has_head = head["size"] != "none"
+    if has_head:
+        brx, bry = brx * 0.8, bry * 0.78
+    brx, bry = brx * k, bry * k
+    bottom = (27.0 if s["feet"]["style"] == "none" else 26.0) * k
+    if s["extra"]["style"] in ("tentacles", "bolt_tentacles"):
+        bottom = 21.0 * k
+    bcy = bottom - bry
+    if shape == "dome":
+        bcy = bottom - bry * 0.4
+    btop = bcy - bry
+    if has_head:
+        hr = {"s": 5.0, "m": 6.5, "l": 8.0}[head["size"]] * k
+        fcy = btop + 2.5 * k - hr * 0.85
+        fcy = max(fcy, hr + 3 * k)
+        fr = hr
+        ftop = fcy - hr
+    else:
+        fr = min(brx, bry) * 0.9
+        fcy = bcy - bry * 0.28
+        ftop = btop
+    f = Frame(cx, bcy, brx, bry, btop, bottom, fcy, fr, ftop)
+
+    # --- behind the body ---
+    tail = s["tail"]
+    if tail["style"] != "none":
+        z = p.layer(True)
+        bx, by = cx + brx * 0.55, bcy + bry * 0.35
+        if tail["style"] in ("flame", "fluffy"):
+            right = min(cx + brx + 5.5 * k, w - 4.5 * k)
+            path = [(bx, by), (right - 1.0 * k, bcy + bry * 0.45), (right, bcy - bry * 0.35)]
+            r0, r1 = (2.4 * k, 2.0 * k) if tail["style"] == "flame" else (3.0 * k, 2.6 * k)
+            p.fill(p.mask_stroke(path, r0, r1), tail["color"], z, shade=False)
+            tx, ty = path[-1]
+            if tail["style"] == "flame":
+                # Teardrop flame: round base on the tail end, a tall middle tongue and a smaller side tongue.
+                fl: set[tuple[int, int]] = set(p.mask_ellipse(tx, ty, 2.8 * k, 2.6 * k))
+                fl.update(p.mask_poly([(tx - 2.6 * k, ty), (tx + 0.6 * k, ty - 7.0 * k), (tx + 2.6 * k, ty)]))
+                fl.update(p.mask_poly([(tx - 2.8 * k, ty + 0.5 * k), (tx - 3.4 * k, ty - 4.2 * k), (tx - 0.5 * k, ty - 1.5 * k)]))
+                fl = {q for q in fl if q[1] >= 1 and q[0] <= w - 2}
+                p.fill(sorted(fl), tail["tip"], z, shade=False)
+                inner = "Y" if tail["tip"] in ("O", "R") else ("W" if tail["tip"] == "Y" else "Y")
+                core = p.mask_poly([(tx - 1.3 * k, ty + 1.0 * k), (tx + 0.3 * k, ty - 3.6 * k), (tx + 1.4 * k, ty + 1.0 * k)])
+                p.fill(core, inner, z, shade=False)
+            else:
+                p.fill(p.mask_ellipse(tx, ty - 0.5 * k, 2.6 * k, 2.2 * k), tail["tip"], z, shade=False)
+        elif tail["style"] == "bolt":
+            pts = [(bx, by), (cx + brx + 3 * k, bcy + 0.5 * k), (cx + brx + 0.5 * k, bcy - 2 * k),
+                   (cx + brx + 4 * k, bcy - bry - 1 * k)]
+            m: set[tuple[int, int]] = set()
+            for a, b in zip(pts, pts[1:]):
+                m.update(p.mask_stroke([a, b], 1.2 * k, 1.2 * k))
+            p.fill(sorted(m), tail["tip"] or "Y", z, shade=False)
+        elif tail["style"] == "leaf":
+            m = p.mask_ellipse(cx + brx + 2 * k, bcy - bry * 0.3, 2.2 * k, 5 * k, angle=-0.6)
+            p.fill(m, tail["color"], z, shade=False)
+        elif tail["style"] == "fish":
+            m = p.mask_poly([(bx, by), (cx + brx + 5 * k, bcy - bry * 0.4), (cx + brx + 4 * k, bcy + bry * 0.8)])
+            p.fill(m, tail["color"], z, shade=False)
+
+    crest = s["crest"]
+    if crest["style"] in ("leaves_back", "spikes_back"):
+        z = p.layer(True)
+        for i, ang in enumerate((200, 225, 250, 272)):
+            a = math.radians(ang)
+            ex, ey = cx + math.cos(a) * brx, bcy + math.sin(a) * bry
+            nx, ny = math.cos(a), math.sin(a)
+            if crest["style"] == "leaves_back":
+                m = p.mask_ellipse(ex + nx * 2.2 * k, ey + ny * 2.2 * k, 1.7 * k, 3.6 * k,
+                                   angle=a - math.pi / 2)
+            else:
+                tip = (ex + nx * 5 * k, ey + ny * 5 * k)
+                tx, ty = -ny, nx
+                m = p.mask_poly([(ex + tx * 2.2 * k, ey + ty * 2.2 * k), tip, (ex - tx * 2.2 * k, ey - ty * 2.2 * k)])
+            c = crest["color"] if i % 2 == 0 else SHADE.get(crest["color"], crest["color"])
+            p.fill([q for q in m if q[0] <= cx], c, z, shade=False, mirror=True)
+
+    ears = s["ears"]
+    if ears["style"] != "none":
+        z = p.layer(True)
+        if ears["style"] == "pointy":
+            base = [(cx - fr * 0.95, fcy - fr * 0.35), (cx - fr * 0.2, fcy - fr * 0.9)]
+            apex = (cx - fr * 0.92, max(1.2 * k, fcy - fr * 1.65))
+            p.fill(p.mask_poly([base[0], apex, base[1]]), ears["color"], z, shade=False, mirror=True)
+            if not ears["inner"]:
+                ears["inner"] = LIGHT.get(ears["color"], "S")
+            if ears["inner"]:
+                gx = (base[0][0] + apex[0] + base[1][0]) / 3
+                gy = (base[0][1] + apex[1] + base[1][1]) / 3
+                inner = [(gx + (x - gx) * 0.45, gy + (y - gy) * 0.45 + 0.6 * k) for x, y in (base[0], apex, base[1])]
+                p.fill(p.mask_poly(inner), ears["inner"], z, shade=False, mirror=True)
+        elif ears["style"] == "round":
+            m = p.mask_ellipse(cx - fr * 0.68, fcy - fr * 0.82, fr * 0.36, fr * 0.36)
+            p.fill(m, ears["color"], z, shade=False, mirror=True)
+            if ears["inner"]:
+                p.fill(p.mask_ellipse(cx - fr * 0.68, fcy - fr * 0.82, fr * 0.17, fr * 0.17), ears["inner"], z,
+                       shade=False, mirror=True)
+        elif ears["style"] == "long":
+            m = p.mask_ellipse(cx - fr * 0.45, fcy - fr * 1.45, fr * 0.24, fr * 0.8, angle=-0.25)
+            p.fill(m, ears["color"], z, shade=False, mirror=True)
+            if ears["inner"]:
+                p.fill(p.mask_ellipse(cx - fr * 0.45, fcy - fr * 1.4, fr * 0.1, fr * 0.55, angle=-0.25),
+                       ears["inner"], z, shade=False, mirror=True)
+        elif ears["style"] == "fins":
+            m = p.mask_poly([(cx - fr * 0.8, fcy - fr * 0.45), (cx - fr * 1.5, fcy - fr * 0.6),
+                             (cx - fr * 0.85, fcy + fr * 0.3)])
+            p.fill(m, ears["color"], z, shade=False, mirror=True)
+
+    feet = s["feet"]
+    if feet["style"] != "none":
+        z = p.layer(True)
+        if feet["style"] == "paws":
+            m = p.mask_ellipse(cx - brx * 0.5, bottom + 0.6 * k, 2.6 * k, 1.8 * k)
+        else:
+            m = p.mask_ellipse(cx - brx * 0.45, bottom + 0.4 * k, 1.8 * k, 1.6 * k)
+        p.fill(m, feet["color"], z, shade=False, mirror=True)
+
+    # --- body ---
+    z = p.layer(True)
+    if shape == "dome":
+        m = [q for q in p.mask_ellipse(cx, bcy, brx, bry) if q[1] <= bcy + bry * 0.4]
+        bot = max(q[1] for q in m)
+        m = [q for q in m if not (q[1] == bot and int(q[0] - cx + 0.5) % 3 == 0)]  # scalloped hem
+    else:
+        m = p.mask_ellipse(cx, bcy, brx, bry, taper=0.35 if shape == "pear" else 0.0)
+    p.fill(m, body["color"], z, cy=bcy, ry=bry)
+
+    arms = s["arms"]
+    if arms["style"] != "none":
+        z = p.layer(True)
+        ax, ay = cx - brx * 0.92, bcy + bry * 0.05
+        if arms["style"] == "paws":
+            m = p.mask_ellipse(ax, ay + 1 * k, 1.9 * k, 2.2 * k)
+        elif arms["style"] == "flippers":
+            m = p.mask_ellipse(ax - 1.5 * k, ay + 2 * k, 1.6 * k, 3.6 * k, angle=0.7)
+        elif arms["style"] == "wings":
+            m = p.mask_poly([(ax + 1 * k, ay - 2 * k), (ax - 5 * k, ay - 5 * k), (ax - 3 * k, ay + 1 * k),
+                             (ax + 1 * k, ay + 2 * k)])
+        else:  # leaves
+            m = p.mask_ellipse(ax - 2 * k, ay + 1 * k, 1.6 * k, 3.4 * k, angle=0.9)
+        p.fill(m, arms["color"], z, shade=False, mirror=True)
+
+    if s["belly"]["style"] != "none":
+        z = p.layer(False)
+        m = p.mask_ellipse(cx, bcy + bry * 0.28, brx * 0.55, bry * 0.55)
+        p.fill(m, s["belly"]["color"], z, shade=False)
+
+    pat = s["pattern"]
+    if pat["style"] != "none":
+        z = p.layer(False)
+        body_px = {q for q, zz in p.owner.items() if p.px[q] != OUTLINE}
+        if pat["style"] == "cheeks":
+            pass  # drawn with the face, on top of the head
+        elif pat["style"] == "spots":
+            m = p.mask_ellipse(cx - brx * 0.55, bcy + bry * 0.1, 1.3 * k, 1.3 * k)
+            p.fill([q for q in m if q in body_px], pat["color"], z, shade=False, mirror=True)
+        elif pat["style"] == "stripes":
+            for yy in (int(bcy - bry * 0.1), int(bcy + bry * 0.25)):
+                for x in range(int(cx - brx), int(cx) + 1):
+                    if (x, yy) in body_px and abs(x - cx) > brx * 0.3:
+                        p.put(x, yy, pat["color"], z, mirror=True)
+        elif pat["style"] == "bolt":
+            pts = [(cx - 1.5 * k, bcy - 1 * k), (cx + 1 * k, bcy + 1.5 * k), (cx - 1 * k, bcy + 1.5 * k),
+                   (cx + 1.5 * k, bcy + 4 * k)]
+            mm: set[tuple[int, int]] = set()
+            for a, b in zip(pts, pts[1:]):
+                mm.update(p.mask_stroke([a, b], 0.6 * k, 0.6 * k))
+            p.fill([q for q in mm if q in body_px], pat["color"], z, shade=False)
+
+    if has_head:
+        z = p.layer(True)
+        p.fill(p.mask_ellipse(cx, fcy, fr, fr * 0.92), head["color"], z, cy=fcy, ry=fr * 0.92)
+
+    if crest["style"] not in ("none", "leaves_back", "spikes_back"):
+        z = p.layer(True)
+        top = ftop + 0.8 * k
+        c = crest["color"]
+        if crest["style"] == "spikes":
+            for dx, hgt in ((0.0, 4.5), (-fr * 0.45, 3.2)):
+                m = p.mask_poly([(cx + dx - 2 * k, top + 1.5 * k), (cx + dx, top - hgt * k), (cx + dx + 2 * k, top + 1.5 * k)])
+                p.fill([q for q in m if q[0] <= cx + 0.5], c, z, shade=False, mirror=True)
+        elif crest["style"] == "leaves":
+            m = p.mask_ellipse(cx - 2.2 * k, top - 2.5 * k, 1.6 * k, 3.4 * k, angle=-0.6)
+            p.fill(m, c, z, shade=False, mirror=True)
+        elif crest["style"] == "flame":
+            m = p.mask_poly([(cx - 3 * k, top + 1.5 * k), (cx - 2.5 * k, top - 2.5 * k), (cx - 1 * k, top - 1 * k),
+                             (cx, top - 5.5 * k), (cx + 1 * k, top - 1 * k), (cx + 2.5 * k, top - 2.5 * k),
+                             (cx + 3 * k, top + 1.5 * k)])
+            p.fill(m, c, z, shade=False)
+            p.fill(p.mask_ellipse(cx, top - 0.5 * k, 1.2 * k, 1.6 * k), LIGHT.get(c, "Y"), z, shade=False)
+        elif crest["style"] == "bolt":
+            pts = [(cx, top + 1 * k), (cx + 2 * k, top - 2 * k), (cx - 1 * k, top - 2.5 * k), (cx + 1 * k, top - 5.5 * k)]
+            mm = set()
+            for a, b in zip(pts, pts[1:]):
+                mm.update(p.mask_stroke([a, b], 0.9 * k, 0.9 * k))
+            p.fill(sorted(mm), c, z, shade=False)
+        elif crest["style"] == "horns":
+            m = p.mask_poly([(cx - fr * 0.55, top + 1 * k), (cx - fr * 0.75, top - 4 * k), (cx - fr * 0.2, top + 0.5 * k)])
+            p.fill(m, c, z, shade=False, mirror=True)
+
+    # --- face ---
+    eye_y = fcy - fr * 0.05
+    ex = max(2.5 * k, fr * 0.42)
+    snout = s["snout"]
+    mouth_y = eye_y + max(3.0 * k, fr * 0.5)
+    if snout["style"] != "none":
+        z = p.layer(False)
+        srx = fr * (0.42 if snout["style"] == "small" else 0.5)
+        sry = fr * (0.3 if snout["style"] == "small" else 0.38)
+        scy = eye_y + fr * 0.5
+        p.fill(p.mask_ellipse(cx, scy, srx, sry), snout["color"], z, shade=False)
+        ny = int(round(scy - sry + 0.5))
+        p.put(int(cx), ny, OUTLINE, z, mirror=True)
+        mouth_y = scy + sry * 0.35
+    z = p.layer(False)
+    lx = int(round(cx - ex))
+    ey = int(round(eye_y))
+    style = s["eyes"]["style"]
+    if style in ("big", "angry"):
+        for dx in (-1, 0, 1):
+            for dy in (-2, -1, 0, 1):
+                p.put(lx + dx, ey + dy, "W", z, mirror=True)
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            p.put(lx + dx, ey + dy, OUTLINE, z, mirror=True)
+        if style == "angry":
+            for dx, dy in ((-1, -4), (0, -3), (1, -3)):
+                p.put(lx + dx, ey + dy, OUTLINE, z, mirror=True)
+    elif style == "shiny":
+        # Dark oval eye, 2x4, with a white catch light on the upper left of both eyes (light from the left).
+        for dx in (0, 1):
+            for dy in (-2, -1, 0, 1):
+                p.put(lx + dx, ey + dy, OUTLINE, z, mirror=True)
+        p.put(lx, ey - 2, "W", z)
+        p.put(w - 2 - lx, ey - 2, "W", z)
+        p.put(lx + 1, ey + 1, "D", z, mirror=True)
+    elif style == "cute":
+        for dx in (0, 1):
+            for dy in (-1, 0, 1):
+                p.put(lx + dx, ey + dy, OUTLINE, z, mirror=True)
+        p.put(lx, ey - 1, "W", z, mirror=True)
+    else:  # sleepy
+        for dx in (-1, 0, 1):
+            p.put(lx + dx, ey, OUTLINE, z, mirror=True)
+        p.put(lx - 1, ey - 1, OUTLINE, z, mirror=True)
+
+    if pat["style"] == "cheeks":
+        cyc = ey + 2
+        for dx in (-2, -1):
+            p.put(lx + dx, cyc, pat["color"], z, mirror=True)
+    my = int(round(mouth_y))
+    mx = int(cx)  # left of the two middle columns
+    mstyle = s["mouth"]["style"]
+    if mstyle in ("smile", "fangs"):
+        p.put(mx, my, OUTLINE, z, mirror=True)
+        p.put(mx - 1, my - 1, OUTLINE, z, mirror=True)
+        if mstyle == "fangs":
+            p.put(mx - 1, my, "W", z, mirror=True)
+    elif mstyle == "open":
+        p.put(mx, my, "R", z, mirror=True)
+        p.put(mx, my + 1, "R", z, mirror=True)
+        p.put(mx - 1, my, OUTLINE, z, mirror=True)
+        p.put(mx, my - 1, OUTLINE, z, mirror=True)
+    elif mstyle == "beak":
+        p.put(mx, my - 1, "Y", z, mirror=True)
+        p.put(mx - 1, my - 1, "Y", z, mirror=True)
+        p.put(mx, my, "O", z, mirror=True)
+
+    # --- extras ---
+    ex_s = s["extra"]
+    if ex_s["style"] != "none":
+        c = ex_s["color"]
+        if ex_s["style"] == "bubble":
+            z = p.layer(True)
+            r = 3.6 * k
+            by = max(r + 1, ftop - r + 0.5 * k)
+            p.fill(p.mask_ellipse(cx, by, r, r), c, z, shade=False)
+            p.fill(p.mask_ellipse(cx - r * 0.4, by - r * 0.4, 0.9 * k, 0.9 * k), "W", z, shade=False)
+        elif ex_s["style"] == "flower":
+            z = p.layer(True)
+            fy = ftop - 1.2 * k
+            for dx, dy in ((-1.6, 0), (1.6, 0), (0, -1.6), (0, 1.2)):
+                p.fill(p.mask_ellipse(cx + dx * k, fy + dy * k, 1.3 * k, 1.3 * k), c, z, shade=False)
+            p.fill(p.mask_ellipse(cx, fy, 0.9 * k, 0.9 * k), "Y", z, shade=False)
+        elif ex_s["style"] in ("tentacles", "bolt_tentacles"):
+            z = p.layer(True)
+            for x0 in (cx - brx * 0.7, cx - brx * 0.25):
+                if ex_s["style"] == "tentacles":
+                    pts = [(x0, bottom - 1 * k), (x0 - 1.2 * k, bottom + 3 * k), (x0 + 0.5 * k, bottom + 6 * k),
+                           (x0 - 0.8 * k, bottom + 9 * k)]
+                else:
+                    pts = [(x0, bottom - 1 * k), (x0 - 2 * k, bottom + 3 * k), (x0 + 1 * k, bottom + 5 * k),
+                           (x0 - 1.5 * k, bottom + 9 * k)]
+                mm = set()
+                for a, b in zip(pts, pts[1:]):
+                    mm.update(p.mask_stroke([a, b], 0.9 * k, 0.7 * k))
+                p.fill(sorted(q for q in mm if q[0] <= cx), c, z, shade=False, mirror=True)
+        elif ex_s["style"] == "sparks":
+            # Small lightning sparks that grow out of the upper body sides (attached, no loose pixels).
+            z = p.layer(True)
+            a = math.radians(215)
+            sx, sy = cx + math.cos(a) * brx, bcy + math.sin(a) * bry
+            pts = [(sx + 0.5 * k, sy + 0.5 * k), (sx - 2.2 * k, sy - 1.2 * k), (sx - 1.2 * k, sy - 2.2 * k),
+                   (sx - 3.8 * k, sy - 3.8 * k)]
+            mm = set()
+            for a1, b1 in zip(pts, pts[1:]):
+                mm.update(p.mask_stroke([a1, b1], 0.7 * k, 0.7 * k))
+            p.fill(sorted(q for q in mm if q[0] <= cx), c, z, shade=False, mirror=True)
+
+    return p.finish(), notes
+
+
+def describe(spec: dict[str, Any]) -> str:
+    s, _ = normalize_spec(spec)
+    parts = [f"{k}={v.get('style') or v.get('shape') or v.get('size')}" for k, v in s.items()
+             if (v.get("style") or v.get("size")) not in ("none",)]
+    return ", ".join(parts)

@@ -1,0 +1,42 @@
+id = "scene.rocket"
+version = 1
+suite = "E"
+title = "3D-Auftrag: Rakete auf der Startrampe"
+kind = "mcp"
+quick = false
+needs = ["tools"]
+tools = ["new_scene", "add_shape", "update_shape", "remove_shape", "list_scene", "check_scene", "render_scene", "submit_work"]
+max_steps = 18
+max_tokens = 3000
+timeout_s = 700
+grader = "scene3d"
+grader_args = { pass_score = 70, min_shapes = 6, max_shapes = 30, jury = "eine Rakete mit Spitze, Fenster und Flossen auf einer Startrampe", requirements = [
+  { label = "Startrampe (flacher grauer Quader)", kind = ["box", "cylinder"], color = ["gray", "black"], min = 1 },
+  { label = "Raketenkörper (Zylinder)", kind = "cylinder", color = ["white", "red", "gray", "lightblue"], min = 1 },
+  { label = "Spitze (Kegel)", kind = "cone", min = 1 },
+  { label = "drei Flossen", kind = ["box", "pyramid"], color = ["red", "orange", "blue", "gray", "white"], min = 3 },
+  { label = "Fenster (blau)", kind = ["sphere", "cylinder", "box"], color = ["blue", "lightblue"], min = 1 },
+], relations = [
+  { type = "on", label = "Rakete steht auf der Rampe", upper = { kind = "cylinder", color = ["white", "red", "gray", "lightblue"] }, lower = { kind = ["box", "cylinder"], color = ["gray", "black"] } },
+  { type = "on", label = "Spitze auf dem Körper", upper = { kind = "cone" }, lower = { kind = "cylinder" } },
+  { type = "attached", label = "Fenster am Körper", part = { color = ["blue", "lightblue"] }, to = { kind = "cylinder" } },
+] }
+prompt = """
+Du baust im Atelier eine 3D-Szene mit den Bühnen-Werkzeugen.
+Auftrag: eine Rakete auf einer Startrampe.
+- Startrampe: flacher grauer Quader am Boden.
+- Rakete: hoher Zylinder als Körper, der auf der Rampe steht, oben ein Kegel als Spitze.
+- Mindestens drei Flossen (kleine Quader oder Pyramiden) unten am Körper, ein blaues Fenster am Körper.
+
+So funktioniert die Bühne:
+- Koordinaten in Metern: x nach rechts, y nach hinten, z nach oben. Der Boden ist z = 0.
+- add_shape setzt eine Form mit der Mitte ihrer UNTERSEITE auf (x, y, z).
+  Steht eine Form auf einer anderen, ist ihr z die Oberkante der unteren (deren z + Höhe h).
+- Kleine Teile dürfen seitlich an einer Form kleben (sie müssen sie berühren).
+Beispiel (ein anderes Motiv, nicht abschreiben): ein Leuchtturm
+  add_shape(kind="cylinder", x=0, y=0, z=0, w=1, h=4, color="white")
+  add_shape(kind="cone", x=0, y=0, z=4, w=1.2, h=0.8, color="red")
+
+Vorgehen: Formen setzen, mit check_scene prüfen, ob etwas schwebt, korrigieren (update_shape),
+dann submit_work mit einem kurzen Satz zur Szene. Ohne submit_work zählt die Szene nicht.
+"""
