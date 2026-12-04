@@ -25,7 +25,9 @@ def test_every_option_renders_on_palette():
 
 
 def test_shape_is_symmetric_without_tail():
-    for shape, head in itertools.product(creature.OPTIONS["body"]["shape"], ["none", "m"]):
+    # ghost ends in a wisp to one side on purpose, like a tail
+    shapes = [x for x in creature.OPTIONS["body"]["shape"] if x != "ghost"]
+    for shape, head in itertools.product(shapes, ["none", "m"]):
         grid, _ = creature.render({"body": {"shape": shape, "color": "O"}, "head": {"size": head},
                                    "ears": {"style": "pointy"}, "eyes": {"style": "shiny"}})
         assert _shape_symmetry(grid) > 0.97, (shape, head)
@@ -87,3 +89,15 @@ def test_unset_fields_from_mcp_keep_defaults():
                                         "head": {"size": "m", "color": None}, "ears": {"style": "pointy", "color": None,
                                                                                          "inner": None}})
     assert s["head"]["color"] == "O" and s["ears"]["color"] == "O" and not notes
+
+
+def test_new_parts_render_without_notes():
+    spec = {"body": {"shape": "ghost", "color": "L"}, "head": {"size": "m"}, "snout": {"style": "beak"},
+            "arms": {"style": "big_wings"}, "tail": {"style": "feather"}, "crest": {"style": "feathers"},
+            "pattern": {"style": "mask", "color": "D"}, "extra": {"style": "halo", "color": "Y"}}
+    grid, notes = creature.render(spec)
+    assert not notes and sum(ch != "." for row in grid for ch in row) > 150
+    for extra in ({"crest": {"style": "antennae"}, "extra": {"style": "shell"}}, {"crest": {"style": "crystals_back"}},
+                  {"tail": {"style": "long"}}):
+        grid, notes = creature.render({"body": {"shape": "wide"}, **extra})
+        assert not notes and all(len(r) == 32 for r in grid)

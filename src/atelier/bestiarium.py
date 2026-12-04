@@ -82,6 +82,16 @@ Schreibe name, animal, habitat, look, signature und lore auf {language}.
 Antworte nur mit dem JSON-Objekt."""
 
 ARTIST_TASK = "canvas.monster_frei"
+# Parts added for the bestiary (the benchmark prompts list the older catalog; the tool knows all).
+EXTRA_PARTS = """   Weitere Teile:
+   - body.shape: ghost (runder Kopf, unten ein Geister-Schweif) · snout: beak (Schnabel, Vogel, Eule)
+   - arms: big_wings (große Federflügel, Vogel, Fledermaus, Motte) · tail: feather (Federfächer), long (Echse, Ratte)
+   - crest: feathers (Federohren wie bei der Eule), antennae (Fühler, Insekt, Schnecke), crystals_back (Kristalle)
+   - pattern: mask (Augenmaske, Waschbär) · extra: shell (Schneckenhaus auf dem Rücken), halo (Lichtring über dem Kopf)"""
+DETAIL_STEP = """   Danach darfst du Details ergänzen, die der Baukasten nicht hat: ellipse, line oder draw_pixels mit
+   wenigen Pixeln (x, y von 0 bis 31). Übermale dabei nicht das Gesicht. Wenn ein Detail misslingt, rufe
+   build_creature erneut auf, das setzt das Bild zurück."""
+DETAIL_TOOLS = ["ellipse", "line", "draw_pixels", "get_pixel_map"]
 JURY_COLUMNS = {"jury_model": "TEXT", "jury_points": "INTEGER", "jury_recognizable": "INTEGER",
                 "jury_seen": "TEXT", "jury_reason": "TEXT"}  # prompt frame and grader come from this benchmark task
 
@@ -218,9 +228,12 @@ def artist_task(monster: dict[str, Any]) -> Any:
              f"Aussehen: {monster['look']} Erkennungsmerkmal: {monster['signature']}. "
              f"Hauptfarbe {main} ({COLORS.get(main, main)}), Akzent {accent} ({COLORS.get(accent, accent)}).")
     prompt = re.sub(r"^Auftrag:.*$", brief, base.prompt, count=1, flags=re.M)
+    prompt = prompt.replace("Farben sind Palettenzeichen:", EXTRA_PARTS + "\n   Farben sind Palettenzeichen:", 1)
+    prompt = prompt.replace("2. Prüfe die Antwort (teile)", DETAIL_STEP + "\n2. Prüfe die Antwort (teile)", 1)
     args = {**base.grader_args, "type_colors": sorted({main, accent}),
             "jury": f"{monster['look']} (Typ {monster['type']})", "jury_uses_note": False}
-    return dataclasses.replace(base, prompt=prompt, grader_args=args)
+    tools = base.tools + [t for t in DETAIL_TOOLS if t not in base.tools]
+    return dataclasses.replace(base, prompt=prompt, grader_args=args, tools=tools)
 
 
 def draw(client: Any, monster: dict[str, Any], system_prompt: str, seed: int) -> dict[str, Any]:

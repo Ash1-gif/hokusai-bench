@@ -354,12 +354,14 @@
     </div>
   </dialog>
 
-  <dialog id="mon-dlg" class="dlg mon-dlg">
-    <div id="mon-body"></div>
-    <div class="dlg-actions">
-      <button type="button" id="mon-remove" class="ghost">Remove from bestiary</button>
+  <dialog id="mon-dlg" class="dlg mon-dlg" aria-labelledby="mon-name">
+    <button type="button" id="mon-x" class="mon-x" aria-label="Close" autofocus>✕</button>
+    <div id="mon-body" class="mon-body"></div>
+    <div class="dlg-actions mon-actions">
+      <button type="button" id="mon-remove" class="ghost small">Remove from bestiary</button>
       <div class="grow"></div>
-      <button type="button" id="mon-close" class="primary">Close</button>
+      <button type="button" id="mon-prev" class="small" aria-label="Previous monster">‹ Prev</button>
+      <button type="button" id="mon-next" class="small" aria-label="Next monster">Next ›</button>
     </div>
   </dialog>
 

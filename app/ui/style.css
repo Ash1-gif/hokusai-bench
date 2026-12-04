@@ -397,12 +397,27 @@ tr.group .muted { font-weight: 400; }
 .mat img { width: 86%; height: 86%; object-fit: contain; image-rendering: pixelated; }
 .mon .nm { font-weight: 700; font-size: 15px; }
 .mon .row, .mon-detail .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.mon-dlg { width: min(760px, 94vw); }
-.mon-detail { display: grid; grid-template-columns: 260px 1fr; gap: 22px; }
-.mon-detail h2 { font-size: 24px; margin: 2px 0 8px; }
-.mon-detail .lore { font-style: italic; color: var(--ink2); margin: 12px 0; }
-.mon-detail .specs { padding: 0; }
-.mon-detail .spec { padding: 7px 0; grid-template-columns: 100px 1fr; }
+.mon-dlg { width: min(820px, 94vw); max-height: 88vh; padding: 0; overflow: hidden; }
+.mon-dlg[open] { display: flex; flex-direction: column; }
+.mon-x { position: absolute; top: 12px; right: 12px; z-index: 2; width: 32px; height: 32px; padding: 0; border-radius: 50%;
+  background: var(--surface); line-height: 1; font-size: 14px; }
+.mon-body { overflow: auto; padding: 24px 26px 18px; flex: 1; min-height: 0; }
+.mon-actions { margin: 0; padding: 12px 20px; border-top: 1px solid var(--line); background: var(--surface2); }
+.mon-detail { display: grid; grid-template-columns: 240px 1fr; gap: 26px; }
+.mon-left { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; gap: 10px; }
+.mon-scores { display: flex; gap: 6px; flex-wrap: wrap; }
+.mon-right { min-width: 0; padding-right: 28px; }
+.mon-detail h2 { font-size: 26px; margin: 2px 0 8px; letter-spacing: -.01em; }
+.mon-detail .lore { font-style: italic; color: var(--ink2); margin: 14px 0; font-size: 15px; }
+.facts { margin: 0; display: grid; gap: 0; }
+.fact { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.fact dt { color: var(--muted); }
+.fact dd { margin: 0; color: var(--ink); }
+.mon-jury { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--line); font-size: 13.5px; }
+.mon-jury .jh { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.mon-jury p { margin: 8px 0 0; color: var(--ink2); }
+.mon-jury summary { cursor: pointer; color: var(--accent); margin-top: 8px; font-size: 13px; }
+@media (max-width: 720px) { .mon-detail { grid-template-columns: 1fr; } .mon-left { position: static; } }
 .mat.big { border: 1px solid var(--line); }
 @media (prefers-color-scheme: dark) {
   .type { background: hsl(var(--hue) 40% 22%); color: hsl(var(--hue) 80% 80%); }

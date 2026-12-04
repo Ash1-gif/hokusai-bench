@@ -1154,26 +1154,56 @@ $("#bst-n").addEventListener("click", e => {
   bst.n = +b.dataset.n;
 });
 
-$("#bst-grid").addEventListener("click", e => {
-  const b = e.target.closest("[data-mon]");
-  if (!b) return;
-  const m = bst.list.find(x => x.id === +b.dataset.mon);
-  const row = (k, v) => v ? `<div class="spec"><dt>${k}</dt><dd>${esc(v)}</dd></div>` : "";
+function showMonster(id) {
+  const shown = (bst.list || []).filter(m => bst.filter === "all" || m.type_en === bst.filter);
+  const ix = shown.findIndex(x => x.id === id);
+  const m = shown[ix];
+  if (!m) return;
+  const fact = (k, v) => v ? `<div class="fact"><dt>${k}</dt><dd>${esc(v)}</dd></div>` : "";
+  const juryCls = m.jury_points >= 6 ? "ok" : m.jury_points >= 3 ? "tight" : "bad";
+  const jury = m.jury_points != null ? `<section class="mon-jury">
+      <div class="jh">${badge(juryCls, `Jury ${m.jury_points}/10`)}<span class="muted small">${m.jury_recognizable ? "Recognizable" : "Not recognizable"} ·
+        judged by ${esc(m.jury_model || "?")}${m.jury_model === m.artist ? " (its own drawing)" : ""} · an estimate, apart from the points</span></div>
+      ${m.jury_reason ? `<p>${esc(m.jury_reason)}</p>` : ""}
+      ${m.jury_seen ? `<details><summary>What the jury sees</summary><p>${esc(m.jury_seen)}</p></details>` : ""}
+    </section>` : "";
   $("#mon-body").innerHTML = `<div class="mon-detail" style="--hue:${TYPE_HUE[m.type_en] ?? 220}">
-    <div class="mat big">${m.img ? `<img src="${m.img}" alt="${esc(m.name)}">` : ""}</div>
-    <div><div class="muted small">#${String(m.id).padStart(3, "0")}</div><h2>${esc(m.name)}</h2>
-      <div class="row">${typeBadge(m.type_en)}${m.score != null ? badge(m.passed ? "ok" : "tight", `${Math.round(m.score)} points`,
-        "Canvas grader: size, palette, symmetry, outline, colors of the type") : ""}${m.jury_points != null
-        ? badge(m.jury_points >= 6 ? "ok" : m.jury_points >= 3 ? "tight" : "bad", `Jury ${m.jury_points}/10`,
-          "A local vision model judged whether the drawing matches the profile. An estimate, kept apart from the points." + (m.jury_model === m.artist ? " It judged its own work." : "")) : ""}</div>
-      <p class="lore">${esc(m.lore || "")}</p>
-      <dl class="specs">${row("Based on", m.animal)}${row("Habitat", m.habitat)}${row("Look", m.look)}${row("Signature", m.signature)}
-        ${row("Invented by", m.inventor)}${row("Drawn by", m.artist ? `${m.artist}${m.seconds ? ` in ${Math.round(m.seconds)} s` : ""}` : "")}${row("Artist's note", m.note)}${row("Jury sees", m.jury_seen)}${row("Jury says", m.jury_reason)}</dl>
+    <div class="mon-left">
+      <div class="mat big">${m.img ? `<img src="${m.img}" alt="${esc(m.name)}">` : `<span class="muted small">not drawn</span>`}</div>
+      <div class="mon-scores">${m.score != null ? badge(m.passed ? "ok" : "tight", `Grader ${Math.round(m.score)}`,
+        "Canvas grader: size, palette, symmetry, outline, colors of the type") : ""}</div>
+    </div>
+    <div class="mon-right">
+      <div class="muted small">#${String(m.id).padStart(3, "0")} · ${ix + 1} of ${shown.length}</div>
+      <h2 id="mon-name">${esc(m.name)}</h2>
+      <div class="row">${typeBadge(m.type_en)}${m.animal ? `<span class="muted small">based on ${esc(m.animal)}</span>` : ""}</div>
+      ${m.lore ? `<p class="lore">${esc(m.lore)}</p>` : ""}
+      <dl class="facts">${fact("Habitat", m.habitat)}${fact("Look", m.look)}${fact("Signature", m.signature)}
+        ${fact("Invented by", m.inventor)}${fact("Drawn by", m.artist ? `${m.artist}${m.seconds ? ` in ${Math.round(m.seconds)} s` : ""}` : "")}
+        ${fact("Artist's note", m.note)}</dl>
+      ${jury}
     </div></div>`;
   $("#mon-remove").dataset.id = m.id;
-  $("#mon-dlg").showModal();
+  $("#mon-prev").disabled = ix <= 0;
+  $("#mon-next").disabled = ix >= shown.length - 1;
+  $("#mon-prev").onclick = () => showMonster(shown[ix - 1]?.id);
+  $("#mon-next").onclick = () => showMonster(shown[ix + 1]?.id);
+  $("#mon-body").scrollTop = 0;
+  const dlg = $("#mon-dlg");
+  if (!dlg.open) dlg.showModal();
+  $("#mon-x").focus();
+}
+$("#bst-grid").addEventListener("click", e => {
+  const b = e.target.closest("[data-mon]");
+  if (b) showMonster(+b.dataset.mon);
 });
-$("#mon-close").addEventListener("click", () => $("#mon-dlg").close());
+$("#mon-x").addEventListener("click", () => $("#mon-dlg").close());
+// click on the dimmed background closes; arrow keys page through
+$("#mon-dlg").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+$("#mon-dlg").addEventListener("keydown", e => {
+  if (e.key === "ArrowRight" && !$("#mon-next").disabled) $("#mon-next").click();
+  if (e.key === "ArrowLeft" && !$("#mon-prev").disabled) $("#mon-prev").click();
+});
 $("#mon-remove").addEventListener("click", async () => {
   const id = $("#mon-remove").dataset.id;
   if (!confirm("Remove this monster from the bestiary? This cannot be undone.")) return;

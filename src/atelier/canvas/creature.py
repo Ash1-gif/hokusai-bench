@@ -23,19 +23,20 @@ COLORS = ["B", "L", "C", "D", "O", "Y", "R", "G", "H", "N", "P", "A", "S", "W"]
 
 # Allowed values, also used for the tool's JSON schema (llama.cpp turns enums into a grammar).
 OPTIONS: dict[str, dict[str, list[str]]] = {
-    "body": {"shape": ["round", "oval", "pear", "wide", "dome"], "size": ["s", "m", "l"]},
+    "body": {"shape": ["round", "oval", "pear", "wide", "dome", "ghost"], "size": ["s", "m", "l"]},
     "head": {"size": ["none", "s", "m", "l"]},
     "ears": {"style": ["none", "pointy", "round", "long", "fins"]},
     "eyes": {"style": ["shiny", "big", "cute", "angry", "sleepy"]},
     "mouth": {"style": ["smile", "open", "fangs", "beak", "none"]},
-    "snout": {"style": ["none", "small", "long"]},
+    "snout": {"style": ["none", "small", "long", "beak"]},
     "belly": {"style": ["none", "oval"]},
-    "arms": {"style": ["none", "paws", "flippers", "wings", "leaves"]},
+    "arms": {"style": ["none", "paws", "flippers", "wings", "leaves", "big_wings"]},
     "feet": {"style": ["none", "paws", "stubby"]},
-    "tail": {"style": ["none", "flame", "fluffy", "bolt", "leaf", "fish"]},
-    "crest": {"style": ["none", "spikes", "leaves", "flame", "bolt", "horns", "leaves_back", "spikes_back"]},
-    "pattern": {"style": ["none", "cheeks", "spots", "stripes", "bolt"]},
-    "extra": {"style": ["none", "bubble", "flower", "tentacles", "bolt_tentacles", "sparks"]},
+    "tail": {"style": ["none", "flame", "fluffy", "bolt", "leaf", "fish", "feather", "long"]},
+    "crest": {"style": ["none", "spikes", "leaves", "flame", "bolt", "horns", "leaves_back", "spikes_back",
+                        "feathers", "antennae", "crystals_back"]},
+    "pattern": {"style": ["none", "cheeks", "spots", "stripes", "bolt", "mask"]},
+    "extra": {"style": ["none", "bubble", "flower", "tentacles", "bolt_tentacles", "sparks", "shell", "halo"]},
 }
 
 DEFAULTS: dict[str, dict[str, str]] = {
@@ -106,6 +107,8 @@ def normalize_spec(spec: dict[str, Any]) -> tuple[dict[str, dict[str, str]], lis
     for part in ("head", "ears", "arms", "feet", "tail", "crest"):
         if not out[part].get("color"):
             out[part]["color"] = body_color
+    if out["snout"]["style"] == "beak" and "color" not in (spec.get("snout") or {}):
+        out["snout"]["color"] = "O"
     if not out["tail"]["tip"]:
         out["tail"]["tip"] = {"flame": "Y", "fluffy": "W", "bolt": "Y"}.get(out["tail"]["style"], out["tail"]["color"])
     return out, notes
@@ -323,11 +326,66 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
         elif tail["style"] == "leaf":
             m = p.mask_ellipse(cx + brx + 2 * k, bcy - bry * 0.3, 2.2 * k, 5 * k, angle=-0.6)
             p.fill(m, tail["color"], z, shade=False)
+        elif tail["style"] == "feather":
+            # A fan of three long feathers behind the lower right body.
+            for ang, ln in ((-0.25, 6.5), (0.25, 7.5), (0.75, 6.0)):
+                ex_ = bx + math.cos(ang) * ln * k
+                ey_ = by - math.sin(ang) * ln * k * 0.8
+                fm = p.mask_ellipse((bx + ex_) / 2, (by + ey_) / 2, ln * k / 2, 1.5 * k, angle=-ang)
+                p.fill([q for q in fm if q[0] <= w - 2], tail["color"], z, shade=False)
+                p.fill(p.mask_ellipse(ex_ - math.cos(ang) * 1.2 * k, ey_ + math.sin(ang) * k, 1.0 * k, 1.0 * k),
+                       tail["tip"], z, shade=False)
+        elif tail["style"] == "long":
+            right = min(cx + brx + 6 * k, w - 3 * k)
+            path = [(bx, by), (cx + brx + 3 * k, bcy + bry * 0.7), (right, bcy - bry * 0.1), (right - 1.5 * k, bcy - bry * 0.6)]
+            p.fill(p.mask_stroke(path, 1.5 * k, 0.7 * k), tail["color"], z, shade=False)
         elif tail["style"] == "fish":
             m = p.mask_poly([(bx, by), (cx + brx + 5 * k, bcy - bry * 0.4), (cx + brx + 4 * k, bcy + bry * 0.8)])
             p.fill(m, tail["color"], z, shade=False)
 
+    arms = s["arms"]
+    if arms["style"] == "big_wings":
+        # Large feathered wings behind the body, three feather tips along the lower edge.
+        z = p.layer(True)
+        sx, sy = cx - brx * 0.55, bcy - bry * 0.45
+        outer = max(1.0, cx - brx - 6 * k)
+        wing = p.mask_poly([(sx, sy - 0.5 * k), (outer + 2 * k, max(1.0, sy - 4.5 * k)), (outer, sy),
+                            (outer + 1.5 * k, sy + 3.5 * k), (sx, bcy + bry * 0.1)])
+        p.fill([q for q in wing if q[0] <= cx], arms["color"], z, shade=False, mirror=True)
+        tip = LIGHT.get(arms["color"], arms["color"])
+        for i in range(3):  # feather tips along the lower edge, lighter than the wing
+            fx = outer + 1.2 * k + i * 1.9 * k
+            fy = sy + 3.3 * k - i * 0.9 * k
+            p.fill(p.mask_ellipse(fx, fy, 0.9 * k, 1.4 * k), tip, z, shade=False, mirror=True)
+
+    ex_s = s["extra"]
+    if ex_s["style"] == "shell":
+        # Spiral shell on the back (upper right), like a snail.
+        z = p.layer(True)
+        r = max(4.5 * k, bry * 1.05)
+        scx, scy = min(cx + brx * 0.35, w - r - 2), max(r + 1, bcy - bry * 0.95)
+        p.fill(p.mask_ellipse(scx, scy, r, r), ex_s["color"], z, shade=True, cy=scy, ry=r)
+        spiral = [(scx + math.cos(t) * r * (0.85 - t / 14), scy + math.sin(t) * r * (0.85 - t / 14))
+                  for t in [i * 0.5 for i in range(0, 11)]]
+        mm: set[tuple[int, int]] = set()
+        for a1, b1 in zip(spiral, spiral[1:]):
+            mm.update(p.mask_stroke([a1, b1], 0.45 * k, 0.45 * k))
+        p.fill(sorted(mm), SHADE.get(ex_s["color"], OUTLINE), z, shade=False)
+
     crest = s["crest"]
+    if crest["style"] == "crystals_back":
+        z = p.layer(True)
+        for i, ang in enumerate((205, 235, 262)):
+            a = math.radians(ang)
+            ex, ey = cx + math.cos(a) * brx, bcy + math.sin(a) * bry
+            nx, ny = math.cos(a), math.sin(a)
+            tip = (ex + nx * (5.5 - i * 0.5) * k, ey + ny * (5.5 - i * 0.5) * k)
+            tx, ty = -ny, nx
+            m = p.mask_poly([(ex + tx * 1.8 * k, ey + ty * 1.8 * k), tip, (ex - tx * 1.8 * k, ey - ty * 1.8 * k)])
+            m = [q for q in m if q[0] <= cx]
+            p.fill(m, crest["color"], z, shade=False, mirror=True)
+            facet = [q for q in m if (q[0] - ex) * tx + (q[1] - ey) * ty > 0]
+            p.fill(facet, LIGHT.get(crest["color"], "W"), z, shade=False, mirror=True)
     if crest["style"] in ("leaves_back", "spikes_back"):
         z = p.layer(True)
         for i, ang in enumerate((200, 225, 250, 272)):
@@ -386,7 +444,14 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
 
     # --- body ---
     z = p.layer(True)
-    if shape == "dome":
+    if shape == "ghost":
+        # Round top, the lower half narrows into a wisp that curls to the right.
+        top_half = [q for q in p.mask_ellipse(cx, bcy, brx, bry) if q[1] <= bcy]
+        wisp = p.mask_poly([(cx - brx, bcy), (cx - brx * 0.75, bcy + bry * 0.6), (cx - brx * 0.2, bcy + bry * 0.85),
+                            (cx + brx * 0.4, bcy + bry * 0.75), (cx + brx * 1.15, bottom + 0.5 * k),
+                            (cx + brx * 0.95, bcy + bry * 0.2), (cx + brx, bcy)])
+        m = sorted(set(top_half) | set(wisp))
+    elif shape == "dome":
         m = [q for q in p.mask_ellipse(cx, bcy, brx, bry) if q[1] <= bcy + bry * 0.4]
         bot = max(q[1] for q in m)
         m = [q for q in m if not (q[1] == bot and int(q[0] - cx + 0.5) % 3 == 0)]  # scalloped hem
@@ -394,8 +459,7 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
         m = p.mask_ellipse(cx, bcy, brx, bry, taper=0.35 if shape == "pear" else 0.0)
     p.fill(m, body["color"], z, cy=bcy, ry=bry)
 
-    arms = s["arms"]
-    if arms["style"] != "none":
+    if arms["style"] not in ("none", "big_wings"):
         z = p.layer(True)
         ax, ay = cx - brx * 0.92, bcy + bry * 0.05
         if arms["style"] == "paws":
@@ -463,6 +527,17 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
             for a, b in zip(pts, pts[1:]):
                 mm.update(p.mask_stroke([a, b], 0.9 * k, 0.9 * k))
             p.fill(sorted(mm), c, z, shade=False)
+        elif crest["style"] == "feathers":
+            # Feather tufts at the top corners of the head, like an owl.
+            m = p.mask_poly([(cx - fr * 0.85, top + 2 * k), (cx - fr * 1.0, max(1.0, top - 3.8 * k)),
+                             (cx - fr * 0.35, top + 1 * k)])
+            p.fill(m, c, z, shade=False, mirror=True)
+        elif crest["style"] == "antennae":
+            ty_ = max(2.0 * k, top - 4.5 * k)
+            m = p.mask_stroke([(cx - fr * 0.25, top + 1 * k), (cx - fr * 0.55, ty_ + 1 * k)], 0.5 * k, 0.5 * k)
+            p.fill([q for q in m if q[0] <= cx], c, z, shade=False, mirror=True)
+            p.fill(p.mask_ellipse(cx - fr * 0.58, ty_, 1.2 * k, 1.2 * k), LIGHT.get(c, "Y"), z, shade=False,
+                   mirror=True)
         elif crest["style"] == "horns":
             m = p.mask_poly([(cx - fr * 0.55, top + 1 * k), (cx - fr * 0.75, top - 4 * k), (cx - fr * 0.2, top + 0.5 * k)])
             p.fill(m, c, z, shade=False, mirror=True)
@@ -472,7 +547,13 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
     ex = max(2.5 * k, fr * 0.42)
     snout = s["snout"]
     mouth_y = eye_y + max(3.0 * k, fr * 0.5)
-    if snout["style"] != "none":
+    if snout["style"] == "beak":
+        z = p.layer(True)
+        by0 = eye_y + 1.0 * k
+        m = p.mask_poly([(cx - 1.9 * k, by0), (cx + 1.9 * k, by0), (cx, by0 + 3.6 * k)])
+        p.fill(m, snout["color"], z, shade=False)
+        mouth_y = -100.0  # the beak is the mouth
+    elif snout["style"] != "none":
         z = p.layer(False)
         srx = fr * (0.42 if snout["style"] == "small" else 0.5)
         sry = fr * (0.3 if snout["style"] == "small" else 0.38)
@@ -484,6 +565,12 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
     z = p.layer(False)
     lx = int(round(cx - ex))
     ey = int(round(eye_y))
+    if pat["style"] == "mask":
+        face = {q for q in p.px if p.px[q] != OUTLINE}
+        for yy in range(ey - 2, ey + 2):
+            for xx in range(lx - 2, int(cx) + 1):
+                if (xx, yy) in face and abs(xx - cx) > 0.6:
+                    p.put(xx, yy, pat["color"], z, mirror=True)
     style = s["eyes"]["style"]
     if style in ("big", "angry"):
         for dx in (-1, 0, 1):
@@ -518,7 +605,7 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
             p.put(lx + dx, cyc, pat["color"], z, mirror=True)
     my = int(round(mouth_y))
     mx = int(cx)  # left of the two middle columns
-    mstyle = s["mouth"]["style"]
+    mstyle = s["mouth"]["style"] if mouth_y > 0 else "none"
     if mstyle in ("smile", "fangs"):
         p.put(mx, my, OUTLINE, z, mirror=True)
         p.put(mx - 1, my - 1, OUTLINE, z, mirror=True)
@@ -535,10 +622,16 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
         p.put(mx, my, "O", z, mirror=True)
 
     # --- extras ---
-    ex_s = s["extra"]
-    if ex_s["style"] != "none":
+    if ex_s["style"] not in ("none", "shell"):
         c = ex_s["color"]
-        if ex_s["style"] == "bubble":
+        if ex_s["style"] == "halo":
+            # A glowing ring resting on top of the head.
+            z = p.layer(True)
+            hy = max(2.0 * k, ftop - 0.8 * k)
+            ring = [q for q in p.mask_ellipse(cx, hy, fr * 0.7, 1.6 * k)
+                    if ((q[0] - cx) / (fr * 0.7 - 1.1 * k)) ** 2 + ((q[1] - hy) / max(0.5, 0.6 * k)) ** 2 > 1]
+            p.fill(ring, c, z, shade=False)
+        elif ex_s["style"] == "bubble":
             z = p.layer(True)
             r = 3.6 * k
             by = max(r + 1, ftop - r + 0.5 * k)
