@@ -1,5 +1,5 @@
 id = "canvas.monster_elektro"
-version = 10
+version = 11
 suite = "D"
 title = "Auftrag: 32×32-Monster (Elektro)"
 kind = "mcp"

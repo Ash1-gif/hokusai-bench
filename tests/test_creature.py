@@ -113,3 +113,11 @@ def test_animal_faces_render():
         grid, notes = creature.render({"body": {"shape": "round"}, "snout": {"style": snout},
                                        "pattern": {"style": "chevrons", "color": "W"}})
         assert not notes
+
+
+def test_mammal_parts_render():
+    for spec in ({"crest": {"style": "antlers"}, "head": {"size": "m"}}, {"pattern": {"style": "bands", "color": "D"}},
+                 {"arms": {"style": "long_arms"}}, {"arms": {"style": "claws"}},
+                 {"pattern": {"style": "whiskers", "color": "D"}, "head": {"size": "m"}}):
+        grid, notes = creature.render({"body": {"shape": "oval", "color": "N"}, **spec})
+        assert not notes and len(grid) == 32

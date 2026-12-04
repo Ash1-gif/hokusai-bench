@@ -1,5 +1,5 @@
 id = "canvas.monster_pflanze"
-version = 10
+version = 11
 suite = "D"
 title = "Auftrag: 32×32-Monster (Pflanze)"
 kind = "mcp"

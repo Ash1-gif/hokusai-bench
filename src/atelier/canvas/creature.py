@@ -30,12 +30,13 @@ OPTIONS: dict[str, dict[str, list[str]]] = {
     "mouth": {"style": ["smile", "open", "fangs", "beak", "none"]},
     "snout": {"style": ["none", "small", "long", "beak", "needle", "nose"]},
     "belly": {"style": ["none", "oval"]},
-    "arms": {"style": ["none", "paws", "flippers", "wings", "leaves", "big_wings", "folded_wings"]},
+    "arms": {"style": ["none", "paws", "flippers", "wings", "leaves", "big_wings", "folded_wings",
+                       "long_arms", "claws"]},
     "feet": {"style": ["none", "paws", "stubby"]},
     "tail": {"style": ["none", "flame", "fluffy", "bolt", "leaf", "fish", "feather", "long"]},
     "crest": {"style": ["none", "spikes", "leaves", "flame", "bolt", "horns", "leaves_back", "spikes_back",
-                        "feathers", "antennae", "crystals_back"]},
-    "pattern": {"style": ["none", "cheeks", "spots", "stripes", "bolt", "mask", "facial_disc", "chevrons"]},
+                        "feathers", "antennae", "crystals_back", "antlers"]},
+    "pattern": {"style": ["none", "cheeks", "spots", "stripes", "bolt", "mask", "facial_disc", "chevrons", "bands", "whiskers"]},
     "extra": {"style": ["none", "bubble", "flower", "tentacles", "bolt_tentacles", "sparks", "shell", "halo"]},
 }
 
@@ -495,9 +496,23 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
         elif arms["style"] == "wings":
             m = p.mask_poly([(ax + 1 * k, ay - 2 * k), (ax - 5 * k, ay - 5 * k), (ax - 3 * k, ay + 1 * k),
                              (ax + 1 * k, ay + 2 * k)])
+        elif arms["style"] == "long_arms":
+            # Long hanging arms down past the belly (sloth, ape), with a hooked hand.
+            m = p.mask_stroke([(ax + 0.5 * k, ay - 1 * k), (ax - 1.8 * k, ay + 4 * k), (ax - 1.5 * k, ay + 8 * k)],
+                              1.4 * k, 1.1 * k)
+            m = [q for q in m if q[1] < h - 1]
+        elif arms["style"] == "claws":
+            # Big flat digging paws with three light claws (mole).
+            m = p.mask_ellipse(ax - 0.8 * k, ay + 1.5 * k, 2.8 * k, 2.2 * k)
         else:  # leaves
             m = p.mask_ellipse(ax - 2 * k, ay + 1 * k, 1.6 * k, 3.4 * k, angle=0.9)
         p.fill(m, arms["color"], z, shade=False, mirror=True)
+        if arms["style"] in ("claws", "long_arms") and m:
+            bot = max(q[1] for q in m)
+            left = min(q[0] for q in m if q[1] >= bot - 1)
+            for i in range(3):
+                p.put(left + i * 2 if arms["style"] == "claws" else left + i, bot + 1,
+                      "W" if arms["style"] == "claws" else OUTLINE, z, mirror=True)
 
     if s["belly"]["style"] != "none":
         z = p.layer(False)
@@ -518,6 +533,12 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
                 for x in range(int(cx - brx), int(cx) + 1):
                     if (x, yy) in body_px and abs(x - cx) > brx * 0.3:
                         p.put(x, yy, pat["color"], z, mirror=True)
+        elif pat["style"] == "bands":
+            # Armor bands across the back (armadillo, pill bug): dark lines over the upper body.
+            for yy in (bcy - bry * 0.55, bcy - bry * 0.2, bcy + bry * 0.15, bcy + bry * 0.5):
+                for x in range(int(cx - brx), int(cx + brx) + 1):
+                    if (x, int(yy)) in body_px:
+                        p.put(x, int(yy), pat["color"], z)
         elif pat["style"] == "chevrons":
             # Small V marks on the chest, like owl feathers.
             for row, yy in enumerate((bcy + bry * 0.05, bcy + bry * 0.4)):
@@ -566,6 +587,15 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
             m = p.mask_poly([(cx - fr * 0.95, top + 2 * k), (cx - fr * 0.95, max(1.0, top - 4.2 * k)),
                              (cx - fr * 0.5, top + 1.2 * k)])
             p.fill(m, c, z, shade=False, mirror=True)
+        elif crest["style"] == "antlers":
+            # Branched antlers: a main beam up and out, with two tines (deer).
+            base = (cx - fr * 0.45, top + 1.2 * k)
+            tip = (cx - fr * 1.25, max(1.0, top - 7.0 * k))
+            mm: set[tuple[int, int]] = set(p.mask_stroke([base, tip], 0.9 * k, 0.6 * k))
+            for f in (0.4, 0.75):
+                bx_, by_ = base[0] + (tip[0] - base[0]) * f, base[1] + (tip[1] - base[1]) * f
+                mm.update(p.mask_stroke([(bx_, by_), (bx_ + 0.6 * k, by_ - 3.2 * k)], 0.7 * k, 0.6 * k))
+            p.fill(sorted(q for q in mm if q[0] <= cx - 1 and q[1] >= 1), c, z, shade=False, mirror=True)
         elif crest["style"] == "antennae":
             ty_ = max(2.0 * k, top - 4.5 * k)
             m = p.mask_stroke([(cx - fr * 0.25, top + 1 * k), (cx - fr * 0.55, ty_ + 1 * k)], 0.5 * k, 0.5 * k)
@@ -670,6 +700,13 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
     if beak_late:
         for q in beak_late[0]:
             p.put(q[0], q[1], beak_late[1], z)
+    if pat["style"] == "whiskers":
+        # Three whiskers on each side of the snout, reaching past the face (otter, cat, mouse).
+        wy = int(round(eye_y + max(2.5 * k, fr * 0.45)))
+        x0 = int(round(cx - fr * 0.35))
+        for dy in (-1, 0, 1):
+            for i in range(int(fr * 0.75) + 2):
+                p.put(x0 - i, wy + dy + (dy * i) // 4, pat["color"], z, mirror=True)
     if pat["style"] == "cheeks":
         cyc = ey + 2
         for dx in (-2, -1):

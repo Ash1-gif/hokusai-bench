@@ -95,6 +95,8 @@ EXTRA_PARTS = """   Weitere Teile:
    - eyes: owl (große runde Eulenaugen) · pattern: facial_disc (heller Gesichtsschleier), chevrons (Brustfedern)
    - arms: folded_wings (angelegte Flügel, sitzender Vogel) · snout: needle (langer dünner Schnabel, Kolibri),
      nose (große runde Nase, Maulwurf, Schwein)
+   - crest: antlers (Geweih, Hirsch) · arms: long_arms (lange Hängearme, Faultier), claws (Grabkrallen, Maulwurf)
+   - pattern: bands (Panzerbänder, Gürteltier), whiskers (Schnurrhaare, Otter, Katze, Maus)
    Zeige das Grundtier deutlich: ein Vogel braucht Schnabel und Flügel, eine Eule eyes owl, crest feathers und
    snout beak, ein Insekt Fühler, eine Schnecke das Haus."""
 DETAIL_STEP = """   Danach darfst du Details ergänzen, die der Baukasten nicht hat: ellipse, line oder draw_pixels mit
