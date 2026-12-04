@@ -49,15 +49,18 @@ def model_points(cases: dict[str, float]) -> float | None:
 
 
 def compute(results: dict[str, dict[str, float]], skipped: dict[str, str]) -> dict[str, Any]:
-    """Points from measured t/s per reference model and case.
+    """Points from measured t/s per model and case.
 
     results: {model_id: {case: tps}} · skipped: {model_id: reason}
+    Models outside the reference set (own downloads) get points with the same formula, tier "own".
+    They are shown, but never enter the class or overall score: other PCs use different files.
     """
     ref = {m.id: m for m in models_mod.reference_set()["models"]}
     per_model: dict[str, Any] = {}
     for mid, cases in results.items():
         pts = model_points(cases)
-        per_model[mid] = {"tier": ref[mid].tier, "tps": cases, "score": pts,
+        per_model[mid] = {"tier": ref[mid].tier if mid in ref else "own", "reference": mid in ref,
+                          "tps": cases, "score": pts,
                           "answer_tps": cases.get("tg128@d0"), "read_tps": cases.get("pp512@d0"),
                           "note": None if pts else "incomplete measurement"}
     tiers: dict[str, Any] = {}
@@ -86,7 +89,8 @@ def compute(results: dict[str, dict[str, float]], skipped: dict[str, str]) -> di
 
 
 def run(cfg: dict, ids: list[str] | None = None, quick: bool = False, emit: Emit = lambda e: None,
-        out_dir: Path | None = None, cooldown_s: float | None = None) -> dict[str, Any]:
+        out_dir: Path | None = None, cooldown_s: float | None = None, own: bool = False) -> dict[str, Any]:
+    """own: also measure every other local GGUF model (e.g. from Hugging Face), shown apart."""
     """Measure, write runs.jsonl and score.json into out_dir, return the summary."""
     from atelier.runner import RunLog, new_run_dir
 
@@ -108,6 +112,23 @@ def run(cfg: dict, ids: list[str] | None = None, quick: bool = False, emit: Emit
         else:
             todo.append((m, row["path"]))
 
+    # Own models: named in ids but not in the reference set, or all of them with own=True.
+    # A file with a reference name but other content ("different") counts as an own model.
+    ref_paths = {str(Path(r["path"]).resolve()) for r in status.values()
+                 if r.get("path") and r["status"] in ("ok", "unverified")}
+    ref_ids = {m.id for m in models_mod.all_references()}
+    for g in profile.get("models") or []:
+        if str(Path(g["path"]).resolve()) in ref_paths or g["name"] in ref_ids:
+            continue
+        if not (own or (ids and g["name"] in ids)):
+            continue
+        if models_mod.fit(int(g.get("file_size") or 0), cfg)["level"] == "too_big":
+            skipped[g["name"]] = "too_big"
+            continue
+        todo.append((models_mod.RefModel(id=g["name"], tier="own", kind="own", repo="", revision="",
+                                         file=Path(g["path"]).name, sha256="", size=int(g.get("file_size") or 0),
+                                         license=""), g["path"]))
+
     out = out_dir or new_run_dir(expand(cfg["paths"]["results_dir"]).resolve())
     (out / "logs").mkdir(parents=True, exist_ok=True)
     (out / "profile.json").write_text(json.dumps(profile, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -128,7 +149,8 @@ def run(cfg: dict, ids: list[str] | None = None, quick: bool = False, emit: Emit
             "run_id": out.name, "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "task_id": "score.llama_bench", "task_version": PROTOCOL["version"], "suite": "PC",
             "task_title": "PC score (llama-bench, fixed settings)",
-            "model": m.id, "provider": "llama.cpp", "quant": None, "reference": m.id, "sha256": m.sha256,
+            "model": m.id, "provider": "llama.cpp", "quant": None,
+            "reference": m.id if m.tier != "own" else None, "sha256": m.sha256 or None,
             "server_flags": f"-ngl {PROTOCOL['ngl']} -fa 1", "device_profile_hash": profile["device_profile_hash"],
             "on_ac_power": state.get("on_ac_power"), "comparable": state["comparable"] and not any(
                 "Download" in w for w in state["warnings"]),
@@ -169,12 +191,28 @@ def run(cfg: dict, ids: list[str] | None = None, quick: bool = False, emit: Emit
 
 
 def latest(cfg: dict) -> dict[str, Any] | None:
+    """Newest PC score with reference results, plus the newest points of each own model.
+
+    A run that measured only own models must not hide the last real PC score.
+    """
     root = expand(cfg["paths"]["results_dir"]).resolve()
+    main: dict[str, Any] | None = None
+    own: dict[str, Any] = {}
     for d in sorted(root.glob("*/score.json"), reverse=True):
         try:
             data = json.loads(d.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if data.get("protocol") == PROTOCOL["version"]:
-            return {**data, "folder": d.parent.name}
-    return None
+        if data.get("protocol") != PROTOCOL["version"]:
+            continue
+        for mid, m in data["models"].items():
+            if m.get("tier") == "own" and mid not in own:
+                own[mid] = {**m, "folder": d.parent.name}
+        if main is None and any(m.get("tier") != "own" for m in data["models"].values()):
+            main = {**data, "folder": d.parent.name}
+    if main is None and not own:
+        return None
+    if main is None:
+        main = {**compute({}, {}), "folder": None}
+    main["models"] = {**{k: v for k, v in main["models"].items() if v.get("tier") != "own"}, **own}
+    return main

@@ -232,8 +232,13 @@ function renderScore(progress, pct = null) {
   const total = s.overall
     ? `<div class="score-total"><small>Overall</small><div class="big">${Math.round(s.overall)}</div><small>${s.complete ? "all classes" : "partial: " + s.missing_tiers.join(", ") + " missing"}</small></div>`
     : `<div class="score-total"><small>Overall</small><div class="big">–</div><small>nothing measured</small></div>`;
+  const own = Object.entries(s.models || {}).filter(([, m]) => m.tier === "own");
+  const ownHTML = own.length ? `<div class="own-scores"><h3>Your own models</h3>
+    <p class="muted small">Same formula, shown apart: other PCs have different files, so these don't count toward the overall score.</p>
+    <div class="score-row">${own.map(([id, m]) => `<div class="tiercard own" title="${esc(id)}"><div class="t">${esc(id)}</div>
+      <div class="v">${m.score ? Math.round(m.score) : "–"}</div><div class="s">${m.answer_tps ? `answers ~${Math.round(m.answer_tps)} tokens/s` : "incomplete"}</div></div>`).join("")}</div></div>` : "";
   const warn = s.comparable === false ? `<div class="score-note warn">Not comparable: ${esc((s.warnings || []).join("; "))}</div>` : "";
-  box.innerHTML = `<div class="score-row">${total}${tiers}</div>${warn}
+  box.innerHTML = `<div class="score-row">${total}${tiers}</div>${ownHTML}${warn}
     <div class="score-note muted small">Measured ${esc((s.created || "").replace("T", " "))}. 100 points ≈ an answer speed of 10 tokens/s.
       XS–XL are model size classes, from small models to very large ones.</div>`;
 }
@@ -242,6 +247,7 @@ $("#score-start").addEventListener("click", () => {
   if (busy("pull:")) return toast("Wait for downloads to finish first: they skew the results.", true);
   const args = ["score", "--json"];
   if ($("#score-scope").value === "quick") args.push("--quick");
+  if ($("#score-scope").value === "own") args.push("--own");
   $("#score-start").hidden = true;
   $("#score-stop").hidden = false;
   renderScore("Checking model files …");
@@ -412,7 +418,7 @@ function renderReference() {
         act = `<button class="small" data-verify title="This file is already on your PC. Check it once so it counts toward the PC score.">Found · check it</button>`;
       else {
         const other = m.status === "different"
-          ? `<span class="muted small" title="A file with this name is on your PC, but it's a different version. It works, but doesn't count toward the PC score.">other version found</span>` : "";
+          ? `<span class="muted small" title="A file with this name is on your PC, but it's a different version. You can still benchmark it as your own model; it just doesn't count toward the overall PC score.">other version found</span>` : "";
         act = `<div class="row-act">${other}<button class="small ${m.fit.level === "too_big" ? "" : "primary"}" data-pull="${esc(m.id)}">Download</button></div>`;
       }
       const kindText = { moe: "Mixture of experts", vision: "Vision model + image encoder" }[m.kind] || "Dense";
@@ -469,7 +475,7 @@ $("#ref-check").addEventListener("click", () => {
     if (code !== 0) return toast("Check failed.", true);
     const rows = state.reference?.models || [];
     const ok = rows.filter(m => m.status === "ok").length, bad = rows.filter(m => m.status === "different").length;
-    toast(`Checked: ${ok} file${ok === 1 ? "" : "s"} OK` + (bad ? `, ${bad} different (won't count toward the PC score)` : "") + ".");
+    toast(`Checked: ${ok} file${ok === 1 ? "" : "s"} OK` + (bad ? `, ${bad} other version (measured as your own model)` : "") + ".");
   });
 });
 $("#ref-quick").addEventListener("click", () => {

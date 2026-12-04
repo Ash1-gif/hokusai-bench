@@ -227,3 +227,5 @@ tr.group .tier { margin-right: 6px; }
 .recent b.ok { color: #3a9d5d; } .recent b.warn { color: #c98a1b; }
 .logbox { margin-top: 12px; } .logbox summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 .card.llama button { margin-top: 8px; }
+.own-scores { margin-top: 16px; } .own-scores h3 { margin: 0 0 2px; font-size: 14px; }
+.tiercard.own .t { font-size: 11px; overflow-wrap: anywhere; }

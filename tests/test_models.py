@@ -185,3 +185,12 @@ def test_needs_split(monkeypatch):
     assert models.needs_split(5 * 2**30)            # 5 GB + buffers > 6 GB: split with RAM
     monkeypatch.setattr(models, "pc_memory", lambda: {"unified": True, "gpus": []})
     assert not models.needs_split(20 * 2**30) and models.dedicated_vram_mb() == 0
+
+
+def test_score_own_models_apart():
+    from atelier import score
+    fast = {"pp512@d0": 3000.0, "tg128@d0": 30.0, "pp512@d4096": 3000.0, "tg128@d4096": 30.0}
+    s = score.compute({"qwen3-1.7b": fast, "my-hf-model": fast}, {})
+    assert s["models"]["my-hf-model"]["tier"] == "own" and s["models"]["my-hf-model"]["score"] == 949
+    assert not s["models"]["my-hf-model"]["reference"]
+    assert s["tiers"]["XS"]["models"] == 1 and s["overall"] == 949  # own model not in the total

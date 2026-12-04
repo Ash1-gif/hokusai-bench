@@ -20,6 +20,7 @@ Umgesetzt (2026-12-04):
 | Warten (2026-12-04) | Große Fortschrittsbalken für Lauf, PC-Score, Downloads; dazu wechselnde Zitate (nur mit belegter Quelle) von KI-Pionieren und Künstlern und kurze Tipps |
 | Installer (2026-12-04) | GitHub Actions baut je System (Windows NSIS/MSI, macOS DMG arm64, Linux AppImage/deb/rpm). Der Python-Kern wird mit PyInstaller zu einem Ordner gepackt (`packaging/build_core.py`, PyInstaller nur Build-Werkzeug) und als Ressource `core/` mitgeliefert. Der Einstieg `packaging/entry.py` fängt `-m atelier.canvas.mcp_server` und Sandbox-Skripte ab. Noch ohne Code-Signierung: Windows SmartScreen und macOS Gatekeeper warnen beim ersten Start |
 | llama-server-Lebensdauer (2026-12-04) | Server stirbt mit `bench` (Linux PDEATHSIG, Windows Job-Objekt, sonst SIGTERM-Handler + atexit); Stop in der App sendet erst SIGTERM |
+| Eigene Modelle (2026-12-04) | Keine harte Sperre: Modelle von Hugging Face (oder Referenz-Namen mit anderem Inhalt) laufen im Artist-Benchmark und im PC-Score (`bench score --own` / `--models <name>`). Punkte nach derselben Formel, Stufe „own“, getrennt angezeigt; Gesamt-Score nur aus Referenzdateien |
 | App-Name (2026-12-04) | App heißt **Hokusai Bench**; CLI-Alias `hokusai-bench` ist da. Paket heißt noch `atelier`, Umbenennung nach Markenprüfung |
 | Oberfläche | Echtes Desktop-Fenster mit **Tauri (Rust)**; Python-Kern läuft als mitgelieferter Hintergrundprozess |
 | App-Sprache (2026-12-04) | App-Oberfläche auf Englisch; CLI und Doku bleiben Deutsch |

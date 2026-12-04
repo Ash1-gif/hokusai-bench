@@ -646,6 +646,11 @@ def show_score(s: dict) -> None:
                   ", ".join(f"{mid} {m['score']:.0f} · {m['answer_tps']:.0f} t/s" if m["score"] else f"{mid} –"
                             for mid, m in s["models"].items() if m["tier"] == tier))
     console.print(t)
+    own = {mid: m for mid, m in s["models"].items() if m["tier"] == "own"}
+    if own:
+        console.print("[bold]Eigene Modelle[/] [dim](gleiche Formel, zählen nicht zum Gesamt: andere PCs haben andere Dateien)[/]")
+        for mid, m in own.items():
+            console.print(f"  {mid}: " + (f"[bold]{m['score']:.0f}[/] · {m['answer_tps']:.0f} t/s" if m["score"] else "–"))
     if s["overall"]:
         extra = "" if s["complete"] else f" (unvollständig, fehlt: {', '.join(s['missing_tiers'])})"
         console.print(f"Gesamt: [bold]{s['overall']:.0f}[/]{extra}")
@@ -690,7 +695,7 @@ def cmd_score(args, cfg) -> int:
             console.print(f"[dim]Prüfe {e['file']} …[/]")
 
     try:
-        s = score.run(cfg, ids, quick=args.quick, emit=emit, cooldown_s=args.cooldown)
+        s = score.run(cfg, ids, quick=args.quick, emit=emit, cooldown_s=args.cooldown, own=args.own)
     except RuntimeError as exc:
         _jsonl({"event": "error", "message": str(exc)}) if args.json else console.print(f"[red]{exc}[/]")
         return 1
@@ -805,7 +810,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     sc = sub.add_parser("score", help="PC-Score mit den Referenz-Modellen messen")
     sc.add_argument("--quick", action="store_true", help="nur das Schnell-Set (ein Modell je Stufe)")
-    sc.add_argument("--models", help="Referenz-IDs, Komma-Liste")
+    sc.add_argument("--models", help="Referenz-IDs oder Namen eigener Modelle, Komma-Liste")
+    sc.add_argument("--own", action="store_true", help="auch alle eigenen Modelle messen (getrennt ausgewiesen)")
     sc.add_argument("--last", action="store_true", help="letzten Score zeigen, nichts messen")
     sc.add_argument("--json", action="store_true", help="Ausgabe als JSON-Zeilen (für die App)")
     sc.add_argument("--cooldown", type=float, help=argparse.SUPPRESS)

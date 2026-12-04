@@ -25,6 +25,7 @@ Local AI is becoming practical on ordinary laptops, but the numbers people share
 - Fixed reference models in five size classes (XS to XL), every file checked by SHA-256, measured with a fixed protocol.
 - Absolute points with no "reference PC = 100": **100 points ≈ 10 tokens/s answer speed**. A good laptop is not the ceiling.
 - Missing classes are shown as "doesn't fit" or "not measured", never as 0.
+- Any model you download from Hugging Face can be measured too. It gets points with the same formula, shown apart from the overall score, since other PCs have different files.
 
 **Artist benchmark: which model is good at what?**
 

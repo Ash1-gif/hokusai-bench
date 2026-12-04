@@ -52,7 +52,8 @@
           <div class="score-actions">
             <select id="score-scope" title="Which benchmark models to measure">
               <option value="quick">Quick set</option>
-              <option value="all">All downloaded</option>
+              <option value="all">All benchmark models</option>
+              <option value="own">Benchmark + my own models</option>
             </select>
             <button id="score-start" class="primary">Measure</button>
             <button id="score-stop" class="danger" hidden>Stop</button>
@@ -105,8 +106,8 @@
           <input id="hf-query" type="search" placeholder="e.g. qwen3 8b, gemma, mistral …" autocomplete="off">
           <button class="primary" type="submit">Search</button>
         </form>
-        <p class="muted small">Models you pick here work for benchmarks on your PC, but don't count toward the
-          PC score (other PCs use different files).</p>
+        <p class="muted small">Every model you download here can be used in benchmarks and gets its own speed
+          points. Only the benchmark models count toward the overall PC score, because every PC has exactly the same files.</p>
         <div class="split">
           <div id="hf-results" class="list"></div>
           <div id="hf-files" class="list"></div>
