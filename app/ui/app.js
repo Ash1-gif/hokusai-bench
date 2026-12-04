@@ -1137,7 +1137,8 @@ function renderBestiary() {
       <span class="no">#${String(m.id).padStart(3, "0")}</span>
       <span class="mat">${m.img ? `<img src="${m.img}" alt="${esc(m.name)}">` : `<span class="muted small">${m.status === "failed" ? "drawing failed" : "not drawn yet"}</span>`}</span>
       <span class="nm">${esc(m.name)}</span>
-      <span class="row">${typeBadge(m.type_en)}<span class="muted small">${esc(m.animal || "")}</span></span>
+      <span class="row">${typeBadge(m.type_en)}<span class="muted small">${esc(m.animal || "")}</span>
+        ${m.jury_points != null ? `<span class="jury ${m.jury_points >= 6 ? "good" : m.jury_points >= 3 ? "mid" : "low"}" title="Picture jury: does the drawing match the profile?">${m.jury_points}/10</span>` : ""}</span>
     </button>`).join("")
     : `<div class="panel empty"><b>No monsters yet</b>Pick an inventor and an artist above and press <strong>Discover</strong>.</div>`;
 }
@@ -1162,10 +1163,12 @@ $("#bst-grid").addEventListener("click", e => {
     <div class="mat big">${m.img ? `<img src="${m.img}" alt="${esc(m.name)}">` : ""}</div>
     <div><div class="muted small">#${String(m.id).padStart(3, "0")}</div><h2>${esc(m.name)}</h2>
       <div class="row">${typeBadge(m.type_en)}${m.score != null ? badge(m.passed ? "ok" : "tight", `${Math.round(m.score)} points`,
-        "Canvas grader: size, palette, symmetry, outline, colors of the type") : ""}</div>
+        "Canvas grader: size, palette, symmetry, outline, colors of the type") : ""}${m.jury_points != null
+        ? badge(m.jury_points >= 6 ? "ok" : m.jury_points >= 3 ? "tight" : "bad", `Jury ${m.jury_points}/10`,
+          "A local vision model judged whether the drawing matches the profile. An estimate, kept apart from the points." + (m.jury_model === m.artist ? " It judged its own work." : "")) : ""}</div>
       <p class="lore">${esc(m.lore || "")}</p>
       <dl class="specs">${row("Based on", m.animal)}${row("Habitat", m.habitat)}${row("Look", m.look)}${row("Signature", m.signature)}
-        ${row("Invented by", m.inventor)}${row("Drawn by", m.artist ? `${m.artist}${m.seconds ? ` in ${Math.round(m.seconds)} s` : ""}` : "")}${row("Artist's note", m.note)}</dl>
+        ${row("Invented by", m.inventor)}${row("Drawn by", m.artist ? `${m.artist}${m.seconds ? ` in ${Math.round(m.seconds)} s` : ""}` : "")}${row("Artist's note", m.note)}${row("Jury sees", m.jury_seen)}${row("Jury says", m.jury_reason)}</dl>
     </div></div>`;
   $("#mon-remove").dataset.id = m.id;
   $("#mon-dlg").showModal();
@@ -1201,6 +1204,9 @@ $("#bst-go").addEventListener("click", () => {
     if (e.phase === "invented") feed.unshift(`<b>#${String(e.id).padStart(3, "0")} ${esc(e.name)}</b> ${typeBadge(bstTypeEn(e.type))} ${esc(e.lore)}`);
     if (e.phase === "draw") { status(`${esc(e.model)} draws ${esc(e.name)} (${e.index + 1} of ${e.count}) …`); bstEasel.start(); }
     if (e.phase === "drawn") feed.unshift(`<b class="ok">✓ ${esc(e.name)}</b> drawn · ${Math.round(e.score)} points · ${Math.round(e.seconds)} s`);
+    if (e.phase === "load" && e.role === "jury") status(`Picture jury ${esc(e.model)} checks the drawings …`);
+    if (e.phase === "judged") feed.unshift(`<b>${esc(e.name)}</b> jury ${e.points}/10${e.recognizable ? " · recognizable" : ""}`);
+    if (e.phase === "jury_skipped") feed.unshift(`<span class="muted">Jury skipped: ${esc(e.message)}</span>`);
     if (e.phase.endsWith("failed")) feed.unshift(`<b class="warn">✗</b> ${esc(e.message || "failed")}`);
     if (j) { j.text = $("#bst-status").textContent; renderJobs(); }
     $("#bst-new").innerHTML = feed.slice(0, 8).map(x => `<li>${x}</li>`).join("");

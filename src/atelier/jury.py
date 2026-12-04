@@ -95,9 +95,9 @@ def pending(run_dir: Path, tasks: dict[str, Any], jury_model: str | None = None)
     return out
 
 
-def _sprite_for_jury(path: Path) -> bytes:
+def _sprite_for_jury(path: Path | bytes) -> bytes:
     """Scale up with hard pixel edges on a light background, so a vision model sees the shapes."""
-    im = Image.open(path).convert("RGBA")
+    im = Image.open(io.BytesIO(path) if isinstance(path, bytes) else path).convert("RGBA")
     scale = max(1, 384 // max(im.size))
     big = im.resize((im.width * scale, im.height * scale), Image.NEAREST)
     bg = Image.new("RGBA", (big.width + 32, big.height + 32), (240, 236, 226, 255))
@@ -115,6 +115,21 @@ def subject_of(task: Any, row: dict[str, Any]) -> str:
     return subject
 
 
+def judge_image(client: ChatClient, png: Path | bytes, subject: str, suite: str = "D", seed: int = 42) -> dict[str, Any]:
+    """One verdict: status ok with punkte (0–10), erkennbar, beschreibung, begruendung; or status error."""
+    contest, picture = KINDS.get(suite, KINDS["D"])
+    msg = image_message(PROMPT.format(contest=contest, subject=subject, picture=picture), _sprite_for_jury(png))
+    try:
+        comp = client.chat([msg], max_tokens=700, temperature=0.0, seed=seed, reasoning="off",
+                           response_format={"type": "json_schema", "json_schema": {"name": "jury", "schema": SCHEMA}})
+        data = json.loads(comp.content)
+        pts = max(0, min(10, int(data["punkte"])))
+        return {"status": "ok", "punkte": pts, "score": pts * 10.0, "erkennbar": bool(data["erkennbar"]),
+                "beschreibung": str(data["beschreibung"])[:600], "begruendung": str(data["begruendung"])[:600]}
+    except (ChatError, TimeoutError, ValueError, KeyError, TypeError) as exc:
+        return {"status": "error", "error": str(exc)[:300]}
+
+
 def judge_all(client: ChatClient, run_dir: Path, rows: list[dict[str, Any]], tasks: dict[str, Any],
               jury_model: str, console: Console, seed: int = 42) -> int:
     n = 0
@@ -127,26 +142,14 @@ def judge_all(client: ChatClient, run_dir: Path, rows: list[dict[str, Any]], tas
 
             live.state("jury", f"picture jury · {r['model']} · {r['task_id']}", i, len(rows), session=run_dir.name)
             task = tasks[r["task_id"]]
-            contest, picture = KINDS.get(task.suite, KINDS["D"])
-            msg = image_message(PROMPT.format(contest=contest, subject=subject_of(task, r), picture=picture),
-                                _sprite_for_jury((run_dir / r["artifact"]).with_suffix(".png")))
             t0 = time.perf_counter()
             verdict: dict[str, Any] = {
                 "attempt_key": r["attempt_key"], "model": r["model"], "task_id": r["task_id"],
                 "task_version": r["task_version"], "jury_model": jury_model, "jury_version": JURY_VERSION,
                 "self_judged": r["model"] == jury_model, "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
             }
-            try:
-                comp = client.chat([msg], max_tokens=700, temperature=0.0, seed=seed, reasoning="off",
-                                   response_format={"type": "json_schema",
-                                                    "json_schema": {"name": "jury", "schema": SCHEMA}})
-                data = json.loads(comp.content)
-                pts = max(0, min(10, int(data["punkte"])))
-                verdict.update(status="ok", punkte=pts, score=pts * 10.0, erkennbar=bool(data["erkennbar"]),
-                               beschreibung=str(data["beschreibung"])[:600],
-                               begruendung=str(data["begruendung"])[:600])
-            except (ChatError, TimeoutError, ValueError, KeyError, TypeError) as exc:
-                verdict.update(status="error", error=str(exc)[:300])
+            verdict.update(judge_image(client, (run_dir / r["artifact"]).with_suffix(".png"),
+                                       subject_of(task, r), task.suite, seed))
             verdict["seconds"] = round(time.perf_counter() - t0, 1)
             fh.write(json.dumps(verdict, ensure_ascii=False) + "\n")
             fh.flush()
@@ -163,34 +166,19 @@ def run_jury(run_dir: Path, cfg: dict, profile: dict, tasks: dict[str, Any], con
     """Load the jury model (local GGUF with image encoder) and judge all pending sprites."""
     from atelier import tuning
     from atelier.detect import system
-    from atelier.runner import artists_from_profile, filter_artists, ram_need_mb
+    from atelier.runner import ram_need_mb
 
-    name = model_name or cfg.get("jury", {}).get("model", "jury-qwen3-vl-8b")
     rows = pending(run_dir, tasks)
     if not rows:
         return 0
-    found = [a for a in filter_artists(artists_from_profile(profile), name) if a.kind == "gguf"]
-    artist = next((a for a in found if a.gguf.get("mmproj")), None)
-    from atelier.models import dedicated_vram_mb
-
-    avail_mb = (system.mem_available_mb() or 0) + dedicated_vram_mb()
-    too_big = artist is not None and avail_mb and ram_need_mb(artist.gguf, True, cfg) > avail_mb
-    if (artist is None or too_big) and not model_name:
-        # The configured jury is missing or does not fit right now: take the largest local vision
-        # model that fits into the free RAM (the artists are already unloaded).
-        vision = [a for a in artists_from_profile(profile) if a.kind == "gguf" and a.gguf.get("mmproj")
-                  and (not avail_mb or ram_need_mb(a.gguf, True, cfg) <= avail_mb)]
-        fallback = max(vision, key=lambda a: a.gguf["file_size"], default=None)
-        if fallback:
-            console.print(f"[dim]Jury „{name}“ {'passt gerade nicht' if too_big else 'nicht gefunden'}, "
-                          f"nehme {fallback.name}.[/]")
-            artist = fallback
+    artist = pick_jury(cfg, profile, console, model_name)
     if artist is None:
-        console.print(f"[yellow]Jury übersprungen: kein lokales Bildmodell (GGUF mit mmproj) gefunden.[/]")
         return 0
     llama = profile.get("llama_cpp") or {}
     need = ram_need_mb(artist.gguf, True, cfg)
-    avail = avail_mb
+    from atelier.models import dedicated_vram_mb
+
+    avail = (system.mem_available_mb() or 0) + dedicated_vram_mb()
     if avail and need > avail and not ignore_ram:
         console.print(f"[yellow]Jury übersprungen: {avail / 1024:.1f} GB RAM frei, {artist.name} braucht etwa "
                       f"{need / 1024:.1f} GB. Später mit: bench jury {run_dir}[/]")
@@ -209,6 +197,33 @@ def run_jury(run_dir: Path, cfg: dict, profile: dict, tasks: dict[str, Any], con
         return judge_all(client, run_dir, rows, tasks, artist.name, console, cfg["protocol"]["seed"])
     finally:
         srv.stop()
+
+
+def pick_jury(cfg: dict, profile: dict, console: Console, model_name: str | None = None) -> Any:
+    """The configured jury model, or the largest local vision model that fits into free RAM."""
+    from atelier.detect import system
+    from atelier.runner import artists_from_profile, filter_artists, ram_need_mb
+
+    name = model_name or cfg.get("jury", {}).get("model", "jury-qwen3-vl-8b")
+    found = [a for a in filter_artists(artists_from_profile(profile), name) if a.kind == "gguf"]
+    artist = next((a for a in found if a.gguf.get("mmproj")), None)
+    from atelier.models import dedicated_vram_mb
+
+    avail_mb = (system.mem_available_mb() or 0) + dedicated_vram_mb()
+    too_big = artist is not None and avail_mb and ram_need_mb(artist.gguf, True, cfg) > avail_mb
+    if (artist is None or too_big) and not model_name:
+        # The configured jury is missing or does not fit right now: take the largest local vision
+        # model that fits into the free RAM (the artists are already unloaded).
+        vision = [a for a in artists_from_profile(profile) if a.kind == "gguf" and a.gguf.get("mmproj")
+                  and (not avail_mb or ram_need_mb(a.gguf, True, cfg) <= avail_mb)]
+        fallback = max(vision, key=lambda a: a.gguf["file_size"], default=None)
+        if fallback:
+            console.print(f"[dim]Jury „{name}“ {'passt gerade nicht' if too_big else 'nicht gefunden'}, "
+                          f"nehme {fallback.name}.[/]")
+            artist = fallback
+    if artist is None:
+        console.print(f"[yellow]Jury übersprungen: kein lokales Bildmodell (GGUF mit mmproj) gefunden.[/]")
+    return artist
 
 
 # -- Cloud jury through a BYOA agent (Codex CLI) -------------------------------------------------

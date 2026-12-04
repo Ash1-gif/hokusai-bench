@@ -81,7 +81,9 @@ Beschreibe ein niedliches, gut zeichenbares Monster (32×32 Pixel, Kampf-Sprite-
 Schreibe name, animal, habitat, look, signature und lore auf {language}.
 Antworte nur mit dem JSON-Objekt."""
 
-ARTIST_TASK = "canvas.monster_frei"  # prompt frame and grader come from this benchmark task
+ARTIST_TASK = "canvas.monster_frei"
+JURY_COLUMNS = {"jury_model": "TEXT", "jury_points": "INTEGER", "jury_recognizable": "INTEGER",
+                "jury_seen": "TEXT", "jury_reason": "TEXT"}  # prompt frame and grader come from this benchmark task
 
 
 # -- database ------------------------------------------------------------------------------------
@@ -102,12 +104,16 @@ def connect(path: Path | None = None) -> sqlite3.Connection:
         created TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'invented',
         score REAL, passed INTEGER, grader_details TEXT, note TEXT, seconds REAL,
         grid TEXT, png BLOB, timeline TEXT)""")
+    have = {r[1] for r in con.execute("PRAGMA table_info(monsters)")}
+    for col, typ in JURY_COLUMNS.items():  # added later: older files get the columns on first open
+        if col not in have:
+            con.execute(f"ALTER TABLE monsters ADD COLUMN {col} {typ}")
     return con
 
 
 def all_monsters(con: sqlite3.Connection, with_png: bool = True) -> list[dict[str, Any]]:
     cols = "*" if with_png else ("id, name, type, animal, habitat, look, signature, main_color, accent_color, lore, "
-                                 "inventor, artist, created, status, score, passed, note, seconds")
+                                 "inventor, artist, created, status, score, passed, note, seconds, " + ", ".join(JURY_COLUMNS))
     return [dict(r) for r in con.execute(f"SELECT {cols} FROM monsters ORDER BY id")]
 
 
@@ -261,7 +267,8 @@ def save_drawing(con: sqlite3.Connection, monster_id: int, artist: str, res: dic
 # -- serving a model (never two at once) ---------------------------------------------------------
 
 @contextlib.contextmanager
-def serve(artist: Any, cfg: dict[str, Any], profile: dict[str, Any], log_dir: Path) -> Iterator[Any]:
+def serve(artist: Any, cfg: dict[str, Any], profile: dict[str, Any], log_dir: Path,
+          vision: bool = False) -> Iterator[Any]:
     from atelier import tuning
     from atelier.client import ChatClient
     from atelier.server import ServerError, start_with_ctx_fallback
@@ -275,7 +282,7 @@ def serve(artist: Any, cfg: dict[str, Any], profile: dict[str, Any], log_dir: Pa
     key = tuning.model_key(artist.gguf, llama, profile["device_profile_hash"])
     tuned = tuning.TuningStore().get(key) or tuning.default_flags(artist.gguf)
     log_dir.mkdir(parents=True, exist_ok=True)
-    srv, _ = start_with_ctx_fallback(llama["server"], artist.gguf, cfg, tuned, False,
+    srv, _ = start_with_ctx_fallback(llama["server"], artist.gguf, cfg, tuned, vision,
                                      log_dir / f"bestiarium-{artist.name}.log")
     try:
         yield ChatClient(srv.base_url, srv.api_key, timeout_s=600)
@@ -283,8 +290,51 @@ def serve(artist: Any, cfg: dict[str, Any], profile: dict[str, Any], log_dir: Pa
         srv.stop()
 
 
+def jury_subject(m: dict[str, Any]) -> str:
+    return (f"{m['name']}, ein selbst erfundenes Monster vom Typ {m['type']} (beruht auf: {m['animal']}). "
+            f"Aussehen: {m['look']} Erkennungsmerkmal: {m['signature']}")
+
+
+def judge(cfg: dict[str, Any], profile: dict[str, Any], ids: list[int] | None,
+          emit: Callable[[dict[str, Any]], None]) -> int:
+    """Let the local vision jury say whether each picture matches its profile (an estimate, kept apart
+    from the grader points). Only drawn monsters without a verdict, or the given ids."""
+    from rich.console import Console
+
+    from atelier.jury import judge_image, pick_jury
+
+    con = connect()
+    q = "SELECT * FROM monsters WHERE png IS NOT NULL"
+    rows = [dict(r) for r in con.execute(q + (" AND jury_points IS NULL" if ids is None else ""))]
+    if ids is not None:
+        rows = [r for r in rows if r["id"] in ids]
+    if not rows:
+        return 0
+    jury = pick_jury(cfg, profile, Console(quiet=True))
+    if jury is None:
+        emit({"event": "bestiarium", "phase": "jury_skipped", "message": "no local vision model (GGUF with mmproj)"})
+        return 0
+    emit({"event": "bestiarium", "phase": "load", "role": "jury", "model": jury.name})
+    n = 0
+    with serve(jury, cfg, profile, data_dir() / "logs", vision=True) as client:
+        for i, m in enumerate(rows):
+            emit({"event": "bestiarium", "phase": "judge", "index": i, "count": len(rows), "id": m["id"], "name": m["name"]})
+            v = judge_image(client, m["png"], jury_subject(m), "D", cfg["protocol"]["seed"])
+            if v["status"] != "ok":
+                emit({"event": "bestiarium", "phase": "judge_failed", "id": m["id"], "message": v.get("error", "")})
+                continue
+            con.execute("UPDATE monsters SET jury_model=?, jury_points=?, jury_recognizable=?, jury_seen=?, "
+                        "jury_reason=? WHERE id=?", (jury.name, v["punkte"], int(v["erkennbar"]), v["beschreibung"],
+                                                    v["begruendung"], m["id"]))
+            con.commit()
+            n += 1
+            emit({"event": "bestiarium", "phase": "judged", "id": m["id"], "name": m["name"], "points": v["punkte"],
+                  "recognizable": v["erkennbar"], "seen": v["beschreibung"], "self_judged": jury.name == m["artist"]})
+    return n
+
+
 def discover(cfg: dict[str, Any], profile: dict[str, Any], inventor: Any, artist: Any, count: int,
-             emit: Callable[[dict[str, Any]], None], seed: int | None = None) -> list[int]:
+             emit: Callable[[dict[str, Any]], None], seed: int | None = None, with_jury: bool = True) -> list[int]:
     """Invent `count` monsters with one model, then draw them with the other (or the same)."""
     from atelier import capabilities as capmod
     from atelier.client import ChatError
@@ -335,6 +385,8 @@ def discover(cfg: dict[str, Any], profile: dict[str, Any], inventor: Any, artist
         emit({"event": "bestiarium", "phase": "load", "role": "artist", "model": artist.name})
         with serve(artist, cfg, profile, log_dir) as client:
             draw_all(client)
+    if with_jury and ids:  # last, after the artist is unloaded
+        judge(cfg, profile, ids, emit)
     return ids
     emit({"event": "bestiarium", "phase": "load", "role": "artist", "model": artist.name})
     with serve(artist, cfg, profile, log_dir) as client:
@@ -364,3 +416,67 @@ def as_json(m: dict[str, Any]) -> dict[str, Any]:
     out["img"] = "data:image/png;base64," + base64.b64encode(m["png"]).decode() if m.get("png") else None
     out["has_timeline"] = bool(m.get("timeline"))
     return out
+
+
+# -- page ----------------------------------------------------------------------------------------
+
+TYPE_HUE = {"Feuer": 18, "Wasser": 205, "Pflanze": 130, "Elektro": 50, "Eis": 190, "Erde": 30, "Stein": 35,
+            "Luft": 175, "Gift": 285, "Geist": 260, "Metall": 220, "Licht": 45, "Schatten": 250, "Kristall": 315,
+            "Traum": 330}
+
+PAGE_CSS = """
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;max-width:1180px;margin:0 auto;padding:0 24px 40px}
+.mon{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+.mat{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;background:radial-gradient(circle at 50% 60%,hsl(var(--hue) 70% 93%),var(--surface2) 70%)}
+.mat img{width:86%;height:86%;object-fit:contain;image-rendering:pixelated}
+.no{color:var(--muted);font-weight:700;font-size:12px}
+.mon h3{margin:8px 0 4px;font-size:18px}
+.type{display:inline-block;font-size:12px;font-weight:700;padding:1px 9px;border-radius:999px;background:hsl(var(--hue) 70% 92%);color:hsl(var(--hue) 60% 30%)}
+.lore{font-style:italic;color:var(--ink2);font-size:14px;margin:8px 0}
+.facts{font-size:13px;color:var(--ink2);margin:0}
+.facts b{color:var(--ink)}
+.pts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pill{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--surface2);border:1px solid var(--line)}
+.seen{font-size:12.5px;color:var(--muted);margin-top:6px}
+"""
+
+
+def render_page(monsters: list[dict[str, Any]]) -> str:
+    import base64
+    import html as h
+
+    from atelier.report.style import CSS
+
+    en = os.environ.get("ATELIER_LANG", "").startswith("en")
+    t = (lambda de, e: e) if en else (lambda de, e: de)
+    cards = []
+    for m in monsters:
+        img = (f'<img src="data:image/png;base64,{base64.b64encode(m["png"]).decode()}" alt="{h.escape(m["name"])}">'
+               if m.get("png") else f'<span class="no">{t("nicht gezeichnet", "not drawn")}</span>')
+        typ = TYPES_EN.get(m["type"], m["type"]) if en else m["type"]
+        pts = []
+        if m.get("score") is not None:
+            pts.append(f'<span class="pill" title="{t("Raster-Prüfer: Größe, Palette, Symmetrie, Umriss, Typfarben", "Canvas grader")}">'
+                       f'{t("Prüfer", "Grader")} {m["score"]:.0f}</span>')
+        if m.get("jury_points") is not None:
+            own = t(" · eigenes Werk", " · own work") if m.get("jury_model") == m.get("artist") else ""
+            pts.append(f'<span class="pill" title="{t("Schätzung eines lokalen Bildmodells", "Estimate of a local vision model")}">'
+                       f'{t("Jury", "Jury")} {m["jury_points"]}/10{" ✓" if m.get("jury_recognizable") else ""}{own}</span>')
+        seen = (f'<div class="seen">{t("Jury sieht", "Jury sees")}: {h.escape(m["jury_seen"] or "")}</div>'
+                if m.get("jury_seen") else "")
+        cards.append(f'''<article class="mon" style="--hue:{TYPE_HUE.get(m["type"], 220)}">
+<div class="mat">{img}</div><div class="no">#{m["id"]:03d}</div><h3>{h.escape(m["name"])}</h3>
+<span class="type">{h.escape(typ)}</span>
+<p class="lore">{h.escape(m.get("lore") or "")}</p>
+<p class="facts"><b>{t("Tier", "Animal")}:</b> {h.escape(m.get("animal") or "–")}<br>
+<b>{t("Lebensraum", "Habitat")}:</b> {h.escape(m.get("habitat") or "–")}<br>
+<b>{t("Merkmal", "Signature")}:</b> {h.escape(m.get("signature") or "–")}<br>
+<b>{t("Erfunden von", "Invented by")}:</b> {h.escape(m.get("inventor") or "–")} · <b>{t("gezeichnet von", "drawn by")}:</b> {h.escape(m.get("artist") or "–")}</p>
+<div class="pts">{"".join(pts)}</div>{seen}</article>''')
+    title = t("Bestiarium", "Bestiary")
+    empty = f'<p class="note">{t("Noch leer. bench bestiarium new --inventor MODELL", "Empty. bench bestiarium new --inventor MODEL")}</p>'
+    return (f'<!DOCTYPE html><html lang="{"en" if en else "de"}"><head><meta charset="utf-8">'
+            f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>'
+            f'<style>{CSS}{PAGE_CSS}</style></head><body><header class="hero"><h1>{title}</h1>'
+            f'<p>{len(monsters)} {t("Monster, erfunden und gezeichnet von lokalen Modellen", "monsters, invented and drawn by local models")}</p></header>'
+            f'<div class="dex">{"".join(cards) or empty}</div></body></html>')

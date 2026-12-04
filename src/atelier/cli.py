@@ -298,7 +298,15 @@ def cmd_bestiarium(args, cfg) -> int:
         console.print(f"#{args.id:03d} entfernt.")
         return 0
 
-    # new
+    if action == "page":
+        out = Path(args.output) if args.output else data_dir() / "bestiarium.html"
+        out.write_text(bst.render_page(bst.all_monsters(bst.connect())), encoding="utf-8")
+        console.print(f"Bestiarium: {out}")
+        if not args.no_open:
+            webbrowser.open(out.resolve().as_uri())
+        return 0
+
+    # new / jury
     from atelier.detect import detect
     from atelier.runner import artists_from_profile, filter_artists
 
@@ -311,28 +319,45 @@ def cmd_bestiarium(args, cfg) -> int:
             raise SystemExit(f"Kein Modell passt zu '{spec}' ({role}). `bench detect` zeigt die Namen.")
         return found[0]
 
-    inventor = one(args.inventor, "Erfinder")
-    artist = one(args.artist or args.inventor, "Künstler")
-
     def emit(e: dict) -> None:
         if args.json:
             print(json.dumps(e, ensure_ascii=False), flush=True)
             return
         ph = e["phase"]
         if ph == "load":
-            console.print(f"[dim]Lade {e['model']} ({'Erfinder' if e['role'] == 'inventor' else 'Künstler'}) …[/]")
+            role = {"inventor": "Erfinder", "artist": "Künstler", "jury": "Jury"}[e["role"]]
+            console.print(f"[dim]Lade {e['model']} ({role}) …[/]")
         elif ph == "invented":
             console.print(f"  [bold]#{e['id']:03d} {e['name']}[/] ({e['type']}): {e['lore']}")
         elif ph == "draw":
             console.print(f"  [dim]zeichne {e['name']} …[/]")
         elif ph == "drawn":
             console.print(f"  [green]✓[/] {e['name']}: {e['score']:.0f} Punkte in {e['seconds']:.0f} s")
+        elif ph == "judged":
+            own = " (eigenes Werk)" if e.get("self_judged") else ""
+            console.print(f"  Jury · {e['name']}: {e['points']}/10{' · erkennbar' if e['recognizable'] else ''}{own}"
+                          f"\n    [dim]sieht: {e['seen'][:160]}[/]")
+        elif ph == "jury_skipped":
+            console.print(f"[yellow]Jury übersprungen: {e['message']}[/]")
         elif ph.endswith("failed"):
             console.print(f"  [red]✗ {e.get('message', '')}[/]")
 
     from atelier.server import ServerError
+
+    if action == "jury":
+        try:
+            n = bst.judge(cfg, profile, args.ids or None, emit)
+        except ServerError as exc:
+            console.print(f"[red]{str(exc).splitlines()[0]}[/]")
+            return 1
+        if not args.json:
+            console.print(f"{n} Bild(er) bewertet.")
+        return 0
+    inventor = one(args.inventor, "Erfinder")
+    artist = one(args.artist or args.inventor, "Künstler")
+
     try:
-        ids = bst.discover(cfg, profile, inventor, artist, args.count, emit, seed=args.seed)
+        ids = bst.discover(cfg, profile, inventor, artist, args.count, emit, seed=args.seed, with_jury=not args.no_jury)
     except ServerError as exc:
         msg = str(exc).splitlines()[0]
         print(json.dumps({"event": "error", "message": msg})) if args.json else console.print(f"[red]{msg}[/]")
@@ -1090,6 +1115,13 @@ def build_parser() -> argparse.ArgumentParser:
     bn.add_argument("--count", type=int, default=1)
     bn.add_argument("--seed", type=int, help="für wiederholbare Ideen (Standard: zufällig)")
     bn.add_argument("--json", action="store_true")
+    bn.add_argument("--no-jury", action="store_true", help="Bilder nicht von der lokalen Bild-Jury prüfen lassen")
+    bj = bsub.add_parser("jury", help="Bild-Jury: passt das Bild zum Steckbrief? (ohne IDs: alle ohne Urteil)")
+    bj.add_argument("ids", nargs="*", type=int)
+    bj.add_argument("--json", action="store_true")
+    bp = bsub.add_parser("page", help="Bestiarium als HTML-Seite im Browser öffnen")
+    bp.add_argument("--output", "-o")
+    bp.add_argument("--no-open", action="store_true")
     br = bsub.add_parser("remove", help="Ein Monster entfernen")
     br.add_argument("id", type=int)
     be.set_defaults(fn=cmd_bestiarium, json=False)
