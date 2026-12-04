@@ -108,11 +108,12 @@ def _linux_procs() -> list[dict[str, Any]]:
 
 def _windows_procs() -> list[dict[str, Any]]:
     """Apps with a window (MainWindowHandle) plus all their same-name processes."""
-    ps = ("Get-Process | Select-Object Id,ProcessName,WorkingSet64,MainWindowTitle,"
+    ps = ("[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; "
+          "Get-Process | Select-Object Id,ProcessName,WorkingSet64,MainWindowTitle,"
           "@{n='Win';e={$_.MainWindowHandle -ne 0}},@{n='Desc';e={$_.Description}} | ConvertTo-Json -Compress")
     try:
         raw = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True,
-                             timeout=30, creationflags=0x08000000).stdout
+                             encoding="utf-8", errors="replace", timeout=30, creationflags=0x08000000).stdout
         data = json.loads(raw or "[]")
     except (OSError, ValueError, subprocess.SubprocessError):
         return []

@@ -56,7 +56,10 @@ def run_python(files: dict[str, str], entry: str, timeout_s: float = 60, mem_mb:
     with tempfile.TemporaryDirectory(prefix="atelier-sandbox-") as tmp:
         for name, content in files.items():
             Path(tmp, name).write_text(content, encoding="utf-8")
-        cmd = [sys.executable, "-E", "-s", "-B", entry]
+        # -X utf8: the model's prints must not crash on a cp1252 pipe (Windows). The packaged core
+        # sets UTF-8 itself (packaging/entry.py) and does not take -X.
+        utf8 = [] if getattr(sys, "frozen", False) else ["-X", "utf8"]
+        cmd = [sys.executable, *utf8, "-E", "-s", "-B", entry]
         isolated = netns_available()
         if isolated:
             cmd = ["unshare", "-rn", *cmd]
@@ -66,7 +69,8 @@ def run_python(files: dict[str, str], entry: str, timeout_s: float = 60, mem_mb:
         if sys.platform != "win32":
             kwargs["preexec_fn"] = _limits(mem_mb, int(timeout_s) + 5)
         try:
-            p = subprocess.run(cmd, cwd=tmp, env=env, capture_output=True, text=True,
+            p = subprocess.run(cmd, cwd=tmp, env=env, capture_output=True, text=True, encoding="utf-8",
+                               errors="replace",
                                timeout=timeout_s, **kwargs)
             return SandboxResult(p.returncode, p.stdout[-20000:], p.stderr[-5000:], False, isolated)
         except subprocess.TimeoutExpired as exc:

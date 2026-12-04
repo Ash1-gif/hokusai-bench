@@ -118,7 +118,17 @@ async fn bench_json(core: State<'_, Core>, args: Vec<String>) -> Result<Vec<Valu
 
 fn pump<R: std::io::Read + Send + 'static>(app: AppHandle, job: String, stream: &'static str, reader: R) {
     std::thread::spawn(move || {
-        for line in BufReader::new(reader).lines().map_while(Result::ok) {
+        // Read raw lines and decode lossily: with lines() one invalid UTF-8 byte ended the loop,
+        // nobody drained the pipe any more and the core blocked on its next write.
+        let mut reader = BufReader::new(reader);
+        let mut buf = Vec::new();
+        loop {
+            buf.clear();
+            match reader.read_until(b'\n', &mut buf) {
+                Ok(0) | Err(_) => break,
+                Ok(_) => {}
+            }
+            let line = String::from_utf8_lossy(&buf).trim_end_matches(['\r', '\n']).to_string();
             let parsed = serde_json::from_str::<Value>(&line).ok().filter(|v| v.is_object());
             let _ = app.emit("bench://line", Line { job: job.clone(), stream, json: parsed, text: line });
         }

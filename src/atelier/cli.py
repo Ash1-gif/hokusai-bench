@@ -867,6 +867,13 @@ def main(argv: list[str] | None = None) -> None:
     import atexit
     import signal
 
+    # Pipes on Windows default to cp1252: the banner and model answers would crash the CLI.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
     from atelier.server import stop_all
 
     atexit.register(stop_all)

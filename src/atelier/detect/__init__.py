@@ -41,7 +41,8 @@ DEVICE_RE = re.compile(r"^\s*([A-Za-z]+)(\d+):\s*(.+?)\s*\((\d+) MiB, (\d+) MiB 
 
 def _run(cmd: list[str], timeout: float = 15) -> str:
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=timeout)
         return (p.stdout or "") + (p.stderr or "")
     except (OSError, subprocess.SubprocessError):
         return ""

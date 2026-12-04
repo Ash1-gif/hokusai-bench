@@ -10,7 +10,19 @@ import runpy
 import sys
 
 
+def utf8_stdio() -> None:
+    """Write stdout/stderr as UTF-8. The packaged core ignores PYTHONIOENCODING (PyInstaller runs
+    isolated from PYTHON* variables), so on Windows it would fall back to cp1252 and fail on the
+    banner's block characters and on many model answers."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def main() -> None:
+    utf8_stdio()
     args = sys.argv[1:]
     if args[:1] == ["-m"] and len(args) >= 2:
         sys.argv = [args[1], *args[2:]]

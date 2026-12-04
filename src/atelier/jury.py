@@ -252,7 +252,7 @@ def judge_with_codex(run_dir: Path, rows: list[dict[str, Any]], tasks: dict[str,
             }
             try:
                 proc = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                                      timeout=timeout_s)
+                                      encoding="utf-8", errors="replace", timeout=timeout_s)
                 if proc.returncode != 0 or not out_file.exists():
                     raise ValueError(f"codex exit {proc.returncode}: {(proc.stderr or proc.stdout)[-300:]}")
                 data = json.loads(out_file.read_text(encoding="utf-8"))
