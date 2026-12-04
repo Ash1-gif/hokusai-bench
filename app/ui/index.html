@@ -164,8 +164,23 @@
     <!-- Leaderboard -->
     <section id="page-ranking" class="page">
       <header class="head"><h1>Leaderboard</h1></header>
+      <div class="panel live-panel">
+        <h2>Live link</h2>
+        <p class="muted small">Got an invite link from a friend? Connect, and your downloads, benchmark progress and
+          results are sent live to their server. Sent: hardware (CPU, GPU, RAM), model names, progress, results and
+          reports. Never: your user name, host name, file paths or keys.</p>
+        <div id="live-off" class="live-form">
+          <input id="live-link" type="url" placeholder="https://…/j/…" spellcheck="false">
+          <input id="live-name" type="text" placeholder="Your name (shown to the server owner)" maxlength="40">
+          <button id="live-join" class="primary">Connect</button>
+        </div>
+        <div id="live-on" class="live-on" hidden>
+          <span id="live-text"></span>
+          <button id="live-leave" class="ghost">Disconnect</button>
+        </div>
+      </div>
       <div class="panel">
-        <p>The online leaderboard is coming later. Uploads will be opt-in per click, without user name,
+        <p>The public online leaderboard is coming later. Uploads will be opt-in per click, without user name,
           host name, IP address or file paths.</p>
       </div>
     </section>

@@ -245,3 +245,9 @@ tr.group .tier { margin-right: 6px; }
 .prep-app { flex-direction: row !important; text-align: left; font-size: 13.5px; color: inherit; }
 .prep-app input, .prep .check input { margin: 0; width: auto; }
 .prep .check { flex-direction: row !important; align-items: center; gap: 8px; margin-top: 10px; }
+
+.live-form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.live-form #live-link { flex: 2 1 320px; }
+.live-form #live-name { flex: 1 1 200px; }
+.live-on { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
+.live-on::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #38a169; box-shadow: 0 0 0 3px #38a16933; }

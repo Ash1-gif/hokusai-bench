@@ -175,9 +175,22 @@ class Session:
         """Machine-readable progress for the app (ATELIER_PROGRESS=1): one JSON line on stdout."""
         if os.environ.get("ATELIER_PROGRESS") == "1":
             print(json.dumps({"event": "run_progress", **event}, ensure_ascii=False), flush=True)
+        from atelier import live
+
+        if live.active():
+            phase = event.get("phase") or "run"
+            what = " · ".join(str(x) for x in (event.get("model"), event.get("task")) if x)
+            text = {"model": f"loading {event.get('model')}", "jury": "picture jury"}.get(phase, what)
+            if event.get("status") and event.get("status") != "ok":
+                text += f" ({event['status']})"
+            live.state("benchmark" if phase in ("run", "model") else phase, text, event.get("done"),
+                       event.get("total"), session=self.run_id)
 
     def emit(self, row: dict[str, Any]) -> None:
         self.log.write(row)
+        from atelier import live
+
+        live.send("row", self.run_id, **row)
         key = (row.get("model"), row.get("task_id"), row.get("reasoning"), row.get("attempt"))
         if key not in self._done_keys:
             self._done_keys.add(key)

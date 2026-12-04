@@ -194,7 +194,7 @@ $("#pc-cards").addEventListener("click", e => {
     if (json.event === "start") { j.total = json.size; j.text = `${gb(json.size)} · starting`; }
     if (json.event === "progress") { j.done = json.done; j.total = json.total; j.text = `${gb(json.done)} of ${gb(json.total)}`; }
     if (json.event === "unpack") j.text = "unpacking …";
-    if (json.event === "error") j.error = json.message;
+    if (json.event === "error") j.error = (json.source ? json.source + ": " : "") + json.message;
     renderJobs(); renderProfile();
   }, ({ code }, j) => {
     if (code === 0) { toast("AI engine installed."); loadProfile(); }
@@ -276,7 +276,7 @@ function startScore() {
     }
     if (json.event === "cooldown") renderScore(`Short pause so the PC cools down (${json.seconds} s) …`, pct());
     if (json.event === "score") { state.score = json; }
-    if (json.event === "error") j.error = json.message;
+    if (json.event === "error") j.error = (json.source ? json.source + ": " : "") + json.message;
     renderJobs();
   }, ({ code, cancelled }, j) => {
     $("#score-start").hidden = false;
@@ -394,13 +394,29 @@ function rerenderModels() {
   renderFiles();
 }
 
-/** Download a benchmark model (by id) or a Hugging Face repo (optionally one file). */
-function pull(key, label, args, onDone) {
+const QUICK = "quick";
+
+/** Job that shows a reference model's progress: its own download or the quick-set queue. */
+function refJob(id) {
+  const own = state.jobs[pullJob(id)];
+  if (own) return { job: own, key: pullJob(id) };
+  const q = state.jobs[pullJob(QUICK)];
+  if (!q?.queue?.includes(id)) return null;
+  if (q.current === id) return { job: q, key: pullJob(QUICK) };
+  return { job: { done: 0, total: 0, text: q.finished?.includes(id) ? "done ✓" : "queued" }, key: pullJob(QUICK) };
+}
+
+/** Download a benchmark model (by id) or a Hugging Face repo (optionally one file).
+ *  queue: several reference ids in one core process (quick set). */
+function pull(key, label, args, onDone, queue) {
   if (busy("run") || busy("score")) return toast("Downloads are paused while a measurement runs (they skew the results).", true);
   const job = pullJob(key);
   startJob(job, label, ["models", "--json", "pull", ...args], ({ json }) => {
     const j = state.jobs[job];
     if (!json || !j) return;
+    if (queue && !j.queue) { j.queue = queue; j.finished = []; }
+    if (json.event === "item") { j.current = json.source; j.done = 0; j.total = 0; j.text = "starting …"; }
+    if (json.event === "result" && j.finished) j.finished.push(json.source);
     if (json.event === "start") {
       j.total = json.size;
       j.text = `${gb(json.size)} · starting`;
@@ -410,7 +426,7 @@ function pull(key, label, args, onDone) {
       j.text = `${gb(json.done)} of ${gb(json.total)} · ${mbs(json.rate)}`;
     }
     if (json.event === "progress" && json.phase === "hash") j.text = "checking file …";
-    if (json.event === "error") j.error = json.message;
+    if (json.event === "error") j.error = (json.source ? json.source + ": " : "") + json.message;
     renderJobs();
     rerenderModels();
   }, ({ code, cancelled }, j) => {
@@ -467,9 +483,9 @@ function renderReference() {
     if (!rows.length) continue;
     html += `<tr class="group"><td colspan="4"><span class="tier">${tier}</span> ${esc(TIERS[tier])}</td></tr>`;
     for (const m of rows) {
-      const job = state.jobs[pullJob(m.id)];
+      const rj = refJob(m.id);
       let act;
-      if (job) act = `<div class="row-act">${progressCell(job)}${cancelBtn(pullJob(m.id))}</div>`;
+      if (rj) act = `<div class="row-act">${progressCell(rj.job)}${cancelBtn(rj.key)}</div>`;
       else if (m.status === "ok") act = badge("ok", "Ready ✓", m.tier === "jury"
         ? "Downloaded and verified. Rates pictures after each benchmark." : "Downloaded and verified. Counts toward the PC score.");
       else if (m.status === "unverified")
@@ -537,10 +553,12 @@ $("#ref-check").addEventListener("click", () => {
   });
 });
 $("#ref-quick").addEventListener("click", () => {
-  const todo = quickTodo();
-  // One after the other: each download gets the full bandwidth and stays resumable.
-  const next = i => i < todo.length && pull(todo[i].id, todo[i].id, [todo[i].id], code => code === 0 && next(i + 1));
-  next(0);
+  const todo = quickTodo().filter(m => !state.jobs[pullJob(m.id)]);
+  if (!todo.length) return;
+  // One core process downloads the whole queue, one model after the other (full bandwidth, resumable).
+  // The window must not drive the queue: Windows throttles it in the background and the queue stalled.
+  const ids = todo.map(m => m.id);
+  pull(QUICK, `Quick set (${ids.length})`, ids, null, ids);
 });
 
 // -- Hugging Face token (optional) -----------------------------------------------------------
@@ -807,3 +825,31 @@ invoke("app_info").then(i => {
 });
 renderFiles();
 loadProfile();
+
+// -- Live link (invite from a friend's server) ------------------------------------------------
+function renderLive(st) {
+  $("#live-off").hidden = !!st?.active;
+  $("#live-on").hidden = !st?.active;
+  if (st?.active) $("#live-text").textContent =
+    `Connected to ${new URL(st.server).host} as “${st.name}”. Progress and results are sent live.`;
+}
+async function loadLive() {
+  try { renderLive((await invoke("bench_json", { args: ["live", "--json", "status"] })).at(-1)); } catch { renderLive(null); }
+}
+$("#live-join").addEventListener("click", async () => {
+  const link = $("#live-link").value.trim(), name = $("#live-name").value.trim();
+  if (!link) return toast("Paste the invite link first.", true);
+  const b = $("#live-join");
+  b.disabled = true; b.textContent = "Connecting …";
+  try {
+    const st = (await invoke("bench_json", { args: ["live", "--json", "join", link, ...(name ? ["--name", name] : [])] })).at(-1);
+    renderLive(st);
+    toast("Connected. Your progress is now shared live.");
+  } catch (e) { toast(String(e), true); }
+  b.disabled = false; b.textContent = "Connect";
+});
+$("#live-leave").addEventListener("click", async () => {
+  try { renderLive((await invoke("bench_json", { args: ["live", "--json", "leave"] })).at(-1)); toast("Disconnected. Nothing is sent any more."); }
+  catch (e) { toast(String(e), true); }
+});
+loadLive();

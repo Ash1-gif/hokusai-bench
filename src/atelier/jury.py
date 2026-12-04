@@ -123,6 +123,9 @@ def judge_all(client: ChatClient, run_dir: Path, rows: list[dict[str, Any]], tas
             if os.environ.get("ATELIER_PROGRESS") == "1":
                 print(json.dumps({"event": "run_progress", "phase": "jury", "done": i, "total": len(rows),
                                   "model": r["model"], "task": r["task_id"]}), flush=True)
+            from atelier import live
+
+            live.state("jury", f"picture jury · {r['model']} · {r['task_id']}", i, len(rows), session=run_dir.name)
             task = tasks[r["task_id"]]
             contest, picture = KINDS.get(task.suite, KINDS["D"])
             msg = image_message(PROMPT.format(contest=contest, subject=subject_of(task, r), picture=picture),
