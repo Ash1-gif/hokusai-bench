@@ -68,8 +68,32 @@ def _meminfo_mb(key: str) -> int | None:
     return int(m.group(1)) // 1024 if m else None
 
 
+# Memory the kernel lists nowhere else (drivers, firmware buffers, zram) on an idle PC.
+_UNLISTED_BASELINE_MB = 2048
+
+
+def gpu_pool_mb(meminfo: str | None = None) -> int:
+    """Pages a TTM graphics driver (xe, amdgpu, radeon, nouveau) keeps in its pool after a GPU program ends.
+
+    The kernel hands them back under memory pressure, but MemAvailable does not count them:
+    after llama-bench on a shared-memory GPU, MemAvailable can be 10 GB too low.
+    Estimate: memory in no /proc/meminfo bucket, minus a fixed baseline.
+    """
+    if meminfo is None:
+        if not Path("/sys/module/ttm").exists():
+            return 0
+        meminfo = _read("/proc/meminfo") or ""
+    v = {k: int(n) for k, n in re.findall(r"^(\w+):\s*(\d+)", meminfo, re.M)}
+    if "MemTotal" not in v:
+        return 0
+    listed = sum(v.get(k, 0) for k in ("MemFree", "Active", "Inactive", "Unevictable", "Slab",
+                                        "KernelStack", "PageTables", "SecPageTables", "Percpu"))
+    return max(0, (v["MemTotal"] - listed) // 1024 - _UNLISTED_BASELINE_MB)
+
+
 def mem_available_mb() -> int | None:
-    return _meminfo_mb("MemAvailable")
+    avail = _meminfo_mb("MemAvailable")
+    return avail + gpu_pool_mb() if avail is not None else None
 
 
 def mem_total_mb() -> int | None:

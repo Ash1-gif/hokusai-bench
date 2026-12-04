@@ -46,3 +46,15 @@ def test_apps_group_and_protect():
     assert [a["name"] for a in got] == ["chrome"] and got[0]["rss_mb"] == 1300 and got[0]["pids"] == [1, 2]
     assert apps.is_protected("RustDesk.exe") and apps.is_protected("systemd-journald")
     assert apps.close_apps(["explorer"])[0]["ok"] is False  # protected: refused
+
+
+def test_linux_gpu_pool_counts_unlisted_memory():
+    from atelier.detect import linux
+
+    # 32 GB total, 15 GB listed in buckets: 17 GB unlisted, 2 GB baseline -> 15 GB in the driver pool.
+    meminfo = ("MemTotal: 32768000 kB\nMemFree: 4096000 kB\nActive: 6144000 kB\nInactive: 4096000 kB\n"
+               "Unevictable: 0 kB\nSlab: 1024000 kB\nKernelStack: 0 kB\nPageTables: 0 kB\n")
+    assert linux.gpu_pool_mb(meminfo) == (32768000 - 15360000) // 1024 - 2048
+    # Everything listed: no pool, never negative.
+    assert linux.gpu_pool_mb("MemTotal: 1000 kB\nMemFree: 1000 kB\n") == 0
+    assert linux.gpu_pool_mb("") == 0
