@@ -24,6 +24,10 @@ def scenario(task, outcome: Outcome) -> Grade:
 
     for word in a.get("answer_contains", []):
         checks[f"Antwort nennt '{word}'"] = word.lower() in answer
+    for word in a.get("answer_excludes", []):
+        checks[f"Antwort ohne '{word}'"] = word.lower() not in answer
+    if a.get("forbid_orders"):
+        checks["nichts bestellt"] = not outcome.mock_state.get("orders")
     for want in a.get("expect_calls", []):
         checks[f"Aufruf {want['name']}"] = any(
             c["name"] == want["name"] and c["args_ok"] and all(

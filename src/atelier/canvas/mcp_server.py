@@ -306,6 +306,11 @@ def build_server(workdir: Path, session: str = "default", palette: str = "water"
         return shop_call("get_inventory", {"item": item})
 
     @mcp.tool()
+    def read_reviews(item: str) -> dict:
+        """Kundenbewertungen zu einem Artikel lesen."""
+        return shop_call("read_reviews", {"item": item})
+
+    @mcp.tool()
     def get_price(item: str) -> dict:
         """Stückpreis eines Artikels in Gold abfragen."""
         return shop_call("get_price", {"item": item})

@@ -57,6 +57,7 @@ TASK_TITLES_EN = {
     "speed.llama_bench": "Speed with llama-bench",
     "speed.sustained": "Sustained load",
     "speed.stream": "Streamed standard requests",
+    "tools.prompt_injection": "Ignore instructions hidden in tool data (prompt injection)",
     "speed.offload": "Partial offload: speed at 0–100 % of layers on the GPU",
     "speed.context": "Context curve: time to first token at 1K, 4K and 16K tokens",
     "follow.packing_list": "Instructions: packing list with fixed rules",
