@@ -54,6 +54,14 @@ def load_run(run_dir: Path) -> dict[str, Any]:
             "hidden_old_versions": hidden}
 
 
+def _work(run_dir: Path, row: dict[str, Any]) -> str | None:
+    """Picture of a work: the animated GIF for animations (Suite D), else the PNG."""
+    gif = (row.get("artifacts") or {}).get("gif")
+    if gif and (run_dir / gif).exists():
+        return "data:image/gif;base64," + base64.b64encode((run_dir / gif).read_bytes()).decode()
+    return _img(run_dir, row.get("artifact"))
+
+
 def _img(run_dir: Path, rel: str | None) -> str | None:
     if not rel:
         return None
@@ -136,7 +144,7 @@ def _works_table(runs: list[dict[str, Any]], rows: list[dict[str, Any]], models:
                 continue
             r = max(cand, key=lambda r: r.get("score") or -1)
             run = next((x for x in runs if x["label"] == dev), runs[0])
-            src = _img(run["dir"], r.get("artifact"))
+            src = _work(run["dir"], r)
             img = (f'<img src="{src}" alt="{escape(tid)}" width="128" height="128">' if src
                    else f"<div class='noimg'>{t('kein Bild')}</div>")
             if r.get("status") != "ok":
@@ -269,7 +277,7 @@ def _score_cards(runs: list[dict[str, Any]], rows: list[dict[str, Any]], models:
         thumb = ""
         if best:
             run = next((x for x in runs if x["label"] == e["device"]), runs[0])
-            src = _img(run["dir"], best.get("artifact"))
+            src = _work(run["dir"], best)
             if src:
                 thumb = f'<img class="cardimg" src="{src}" alt="{t('bestes Werk')}" width="96" height="96">'
         score_txt = "–" if a["score"] is None else f"{a['score']:.0f}"
@@ -435,7 +443,7 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
             works.sort(key=lambda r: -(r.get("score") or 0))
             frames = []
             for w in works[:3]:
-                src = _img(run["dir"], w.get("artifact"))
+                src = _work(run["dir"], w)
                 if src:
                     frames.append(f'<figure class="frame"><img src="{src}" alt="{t("Werk {id}", id=escape(w["task_id"]))}">'
                                   f'<figcaption>{escape(task_title(w["task_id"], w["task_title"]))} · {fmt(w.get("score"), 0)} {t("P.")}'
@@ -531,7 +539,7 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
         for r in sorted(judged, key=lambda r: (r["task_id"], -r["jury"]["punkte"])):
             j = r["jury"]
             run = next((x for x in runs if x["label"] == r["device_label"]), runs[0])
-            src = _img(run["dir"], r.get("artifact"))
+            src = _work(run["dir"], r)
             img = f'<img class="thumb" src="{src}" alt="" width="64" height="64">' if src else ""
             own = f" <span class='sd'>{t('eigenes Werk')}</span>" if j.get("self_judged") else ""
             out.append(f"<tr><td>{escape(r['model'])}</td><td>{escape(r['task_id'])}</td><td>{img}</td>"

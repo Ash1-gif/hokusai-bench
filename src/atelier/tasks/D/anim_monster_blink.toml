@@ -1,5 +1,5 @@
 id = "anim.monster_blink"
-version = 2
+version = 3
 suite = "D"
 title = "Animation: Monster blinzelt und wippt (4 Frames, 32×32)"
 kind = "mcp"
@@ -14,24 +14,19 @@ grader_args = { width = 32, height = 32, frames = 4, outline = "K", symmetric = 
 prompt = """
 Du bist Pixel-Künstler im Atelier und animierst mit den Leinwand-Werkzeugen.
 Auftrag: eine Leerlauf-Animation (idle) für ein eigenes, niedliches Monster. 32×32 Pixel, genau 4 Frames als Schleife.
-Das Monster wippt leicht auf und ab und blinzelt in einem Frame.
+Das Monster atmet oder wippt sanft und blinzelt in genau einem Frame.
 
 Werkzeuge:
 - build_creature zeichnet ein ganzes Monster aus Teilen und ersetzt das Bild im gewählten Frame.
-  Beispiel (nicht abschreiben): build_creature(body={"shape": "round", "size": "m", "color": "O"},
-  eyes={"style": "shiny"}, ears={"style": "pointy", "color": "O"}, tail={"style": "flame", "color": "Y"})
-  Augen-Stile: shiny, big, cute, angry, sleepy. sleepy sieht aus wie geschlossene Augen.
-- frames("add") kopiert den aktuellen Frame und wählt die Kopie. frames("select", index) wählt einen Frame.
-- shift(dx, dy) verschiebt das Bild im gewählten Frame (dy = -1 heißt ein Pixel nach oben).
+  Teile: body (shape round/oval/pear/wide/dome, size, color), head, ears, eyes (style shiny/big/cute/angry/sleepy),
+  mouth, snout, belly, arms, feet, tail, crest, pattern, extra. Farben sind Palettenzeichen
+  (B L C D O Y R G H N P A S W, Umriss K).
+- frames verwaltet die Frames (list, add kopiert den aktuellen und wählt die Kopie, select, delete).
+- shift(dx, dy) verschiebt das Bild im gewählten Frame.
+- check_animation(4) bewertet die Schleife wie der Prüfer.
 
-Regeln: in allen Frames dasselbe Monster (gleiche Teile und Farben), nur die Augen dürfen sich ändern.
-Bewegung klein halten (1 Pixel). Der vierte Frame führt sauber zurück zum ersten.
-
-Vorgehen:
-1. Frame 1 mit build_creature anlegen.
-2. frames("add"), dann shift(0, -1).
-3. frames("add"), dann build_creature mit denselben Teilen, nur eyes sleepy, und shift(0, -1).
-4. frames("add"), dann build_creature wieder mit den normalen Augen und shift(0, 1) (ein Pixel tiefer als Frame 1).
-5. check_animation(4) prüft die Schleife wie der Prüfer. Danach submit_work mit note: Name des Monsters.
+Anforderungen: in allen Frames dasselbe Monster, nur kleine Unterschiede zwischen aufeinanderfolgenden Frames,
+und der letzte Frame muss flüssig in den ersten übergehen. Plane den Ablauf selbst.
+Gib die Animation mit submit_work ab (note: Name des Monsters und der Ablauf in einem Satz).
 Ohne submit_work zählt die Animation nicht.
 """
