@@ -194,3 +194,62 @@ def test_score_own_models_apart():
     assert s["models"]["my-hf-model"]["tier"] == "own" and s["models"]["my-hf-model"]["score"] == 949
     assert not s["models"]["my-hf-model"]["reference"]
     assert s["tiers"]["XS"]["models"] == 1 and s["overall"] == 949  # own model not in the total
+
+
+def _serve_ranges(payload: bytes, honor_range: bool = True, fail_once: set | None = None):
+    """Mock CDN with closed ranges (bytes=a-b). fail_once: piece starts that error on the first try."""
+    fails = set(fail_once or ())
+    seen: list[str] = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        rng = req.headers.get("range")
+        seen.append(rng or "")
+        if rng and honor_range:
+            a, _, b = rng.split("=")[1].partition("-")
+            a, b = int(a), int(b) if b else len(payload) - 1
+            if a in fails:
+                fails.discard(a)
+                raise httpx.ReadError("connection reset")
+            return httpx.Response(206, content=payload[a:b + 1])
+        return httpx.Response(200, content=payload)
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    return client, seen
+
+
+@pytest.fixture
+def small_pieces(monkeypatch):
+    monkeypatch.setattr(hub, "PIECE", 1000)
+    monkeypatch.setattr(hub, "PARALLEL_MIN", 2000)
+
+
+def test_parallel_download_in_pieces(tmp_path, small_pieces):
+    payload = bytes(range(256)) * 40  # 10 240 bytes = 11 pieces
+    sha = hashlib.sha256(payload).hexdigest()
+    c, seen = _serve_ranges(payload, fail_once={3000})
+    hashed = []
+    digest = hub.download_file(c, "o/r", "rev", "m.gguf", tmp_path / "m.gguf", sha, len(payload),
+                               connections=4, hash_progress=lambda d, t: hashed.append(d))
+    assert digest == sha and (tmp_path / "m.gguf").read_bytes() == payload
+    assert sum(1 for r in seen if r) >= 11 and hashed
+    assert not list(tmp_path.glob("*.part*"))
+
+
+def test_parallel_download_resumes_from_state(tmp_path, small_pieces):
+    payload = bytes(range(256)) * 40
+    sha = hashlib.sha256(payload).hexdigest()
+    part = tmp_path / "m.gguf.part"
+    part.write_bytes(payload[:2500])
+    (tmp_path / "m.gguf.part.json").write_text(json.dumps(
+        {"size": len(payload), "piece": 1000, "done": {"0": 1000, "1": 1000, "2": 500}}))
+    c, seen = _serve_ranges(payload)
+    assert hub.download_file(c, "o/r", "rev", "m.gguf", tmp_path / "m.gguf", sha, len(payload),
+                             connections=3) == sha
+    assert "bytes=0-999" not in seen and "bytes=2500-2999" in seen
+
+
+def test_parallel_download_falls_back_without_range(tmp_path, small_pieces):
+    payload = bytes(range(256)) * 40
+    sha = hashlib.sha256(payload).hexdigest()
+    c, _ = _serve_ranges(payload, honor_range=False)
+    assert hub.download_file(c, "o/r", "rev", "m.gguf", tmp_path / "m.gguf", sha, len(payload)) == sha
+    assert (tmp_path / "m.gguf").read_bytes() == payload

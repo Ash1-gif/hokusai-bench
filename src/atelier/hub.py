@@ -11,6 +11,7 @@ import json
 import os
 import re
 import shutil
+import threading
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -114,7 +115,7 @@ def save_token(token: str, c: httpx.Client | None = None) -> dict[str, Any]:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.unlink(missing_ok=True)
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, "w") as fh:
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
         fh.write(token)
     return info
 
@@ -343,16 +344,56 @@ def free_space(path: Path) -> int:
 
 
 # -- download -------------------------------------------------------------------------------
+# Parallel download: the Hugging Face CDN limits the speed per connection (measured at home:
+# 1.6 MB/s per connection from HF while the same line gave 22 MB/s elsewhere). Big files are
+# fetched in pieces over several connections at once.
+CONNECTIONS = 8
+PIECE = 64 << 20
+PARALLEL_MIN = 2 * PIECE
+PIECE_RETRIES = 4
+
+
+class _NoRange(Exception):
+    """The server ignores Range requests: fall back to one connection."""
+
+
 def download_file(c: httpx.Client, repo: str, revision: str, name: str, dest: Path,
                   expected_sha: str | None, expected_size: int | None,
                   progress: Progress | None = None, cancel: Callable[[], bool] | None = None,
-                  url: str | None = None) -> str:
+                  url: str | None = None, connections: int = CONNECTIONS,
+                  hash_progress: Progress | None = None) -> str:
     """Download one file to dest. Resumes from dest.part, checks size and SHA-256, returns the hash.
 
     The .part file stays on errors and interrupts, so the next call continues where it stopped.
+    Files of known size from PARALLEL_MIN on load in pieces over several connections; which pieces
+    are done is kept in dest.part.json. A .part without that file (older, single-connection
+    download) is continued over one connection.
     """
     part = dest.with_name(dest.name + ".part")
+    state = dest.with_name(dest.name + ".part.json")
     url = url or f"{HF}/{repo}/resolve/{revision}/{name}"
+    legacy = part.exists() and not state.exists()
+    if connections > 1 and expected_size and expected_size >= PARALLEL_MIN and not legacy:
+        try:
+            _download_pieces(c, url, part, state, expected_size, connections, progress, cancel)
+        except _NoRange:
+            part.unlink(missing_ok=True)
+            state.unlink(missing_ok=True)
+        else:
+            size = part.stat().st_size
+            if size != expected_size:
+                state.unlink(missing_ok=True)
+                raise HubError(tr(f"{name}: Größe {size} statt {expected_size} Bytes, Download erneut starten",
+                                  f"{name}: size {size} instead of {expected_size} bytes, please download again"))
+            digest = sha256_file(part, hash_progress)
+            state.unlink(missing_ok=True)
+            if expected_sha and digest != expected_sha:
+                part.unlink(missing_ok=True)
+                raise HubError(tr(f"{name}: SHA-256 stimmt nicht (erwartet {expected_sha[:12]}…, erhalten "
+                                  f"{digest[:12]}…). Datei verworfen.",
+                                  f"{name}: checksum mismatch, file discarded. Please download again."))
+            os.replace(part, dest)
+            return digest
     h = hashlib.sha256()
     have = part.stat().st_size if part.exists() else 0
     if expected_size and have > expected_size:
@@ -406,6 +447,127 @@ def download_file(c: httpx.Client, repo: str, revision: str, name: str, dest: Pa
                           f"{name}: checksum mismatch, file discarded. Please download again."))
     os.replace(part, dest)
     return digest
+
+
+def _download_pieces(c: httpx.Client, url: str, part: Path, state_path: Path, size: int, connections: int,
+                     progress: Progress | None, cancel: Callable[[], bool] | None) -> None:
+    """Fetch [0, size) in PIECE-sized ranges over `connections` threads into part (written in place)."""
+    n_pieces = (size + PIECE - 1) // PIECE
+    done: dict[int, int] = {}
+    try:
+        saved = json.loads(state_path.read_text(encoding="utf-8"))
+        if saved.get("size") == size and saved.get("piece") == PIECE and part.exists():
+            done = {int(k): int(v) for k, v in saved.get("done", {}).items()}
+    except (OSError, ValueError):
+        pass
+    if not done:
+        part.unlink(missing_ok=True)
+    part.touch()
+    have = part.stat().st_size
+    # Bytes of a piece beyond the end of the file never reached the disk: count only what is there.
+    done = {i: min(v, max(0, have - i * PIECE)) for i, v in done.items()}
+
+    def length(i: int) -> int:
+        return min(PIECE, size - i * PIECE)
+
+    todo = [i for i in range(n_pieces) if done.get(i, 0) < length(i)]
+    lock = threading.Lock()
+    stop = threading.Event()
+    errors: list[BaseException] = []
+
+    def save_state() -> None:
+        with lock:
+            data = {"size": size, "piece": PIECE, "done": {str(k): v for k, v in done.items() if v}}
+        tmp = state_path.with_name(state_path.name + ".tmp")
+        tmp.write_text(json.dumps(data), encoding="utf-8")
+        os.replace(tmp, state_path)
+
+    def fetch(i: int, fh: Any) -> None:
+        start = i * PIECE + done.get(i, 0)
+        end = i * PIECE + length(i) - 1
+        with c.stream("GET", url, headers={"Range": f"bytes={start}-{end}"}) as r:
+            if r.status_code in (401, 403):
+                raise HubError(_denied("Datei"))
+            if r.status_code == 200:
+                raise _NoRange
+            r.raise_for_status()
+            fh.seek(start)
+            unsaved = 0
+            for chunk in r.iter_bytes(CHUNK):
+                if stop.is_set():
+                    break
+                chunk = chunk[: end + 1 - fh.tell()]
+                fh.write(chunk)
+                unsaved += len(chunk)
+                if unsaved >= 4 * CHUNK:
+                    fh.flush()
+                    with lock:
+                        done[i] = done.get(i, 0) + unsaved
+                    unsaved = 0
+                if fh.tell() > end:
+                    break
+            fh.flush()
+            with lock:
+                done[i] = done.get(i, 0) + unsaved
+
+    def worker() -> None:
+        with open(part, "r+b") as fh:
+            while not stop.is_set():
+                with lock:
+                    if not todo:
+                        return
+                    i = todo.pop(0)
+                for attempt in range(PIECE_RETRIES):
+                    try:
+                        fetch(i, fh)
+                        if done.get(i, 0) >= length(i) or stop.is_set():
+                            break
+                    except (_NoRange, HubError) as exc:
+                        errors.append(exc)
+                        stop.set()
+                        return
+                    except (httpx.HTTPError, OSError) as exc:
+                        if attempt == PIECE_RETRIES - 1:
+                            errors.append(exc)
+                            stop.set()
+                            return
+                        time.sleep(1 + 2 * attempt)
+                else:
+                    if done.get(i, 0) < length(i):
+                        errors.append(HubError(f"Teil {i} unvollständig"))
+                        stop.set()
+                        return
+
+    threads = [threading.Thread(target=worker, daemon=True) for _ in range(min(connections, len(todo)))]
+    for t in threads:
+        t.start()
+    cancelled = False
+    try:
+        while any(t.is_alive() for t in threads):
+            if cancel and cancel():
+                cancelled = True
+                stop.set()
+            for t in threads:
+                t.join(0.25)
+            if progress:
+                with lock:
+                    got = sum(done.values())
+                progress(got, size)
+            save_state()
+    except KeyboardInterrupt:
+        cancelled = True
+        stop.set()
+        for t in threads:
+            t.join(5)
+    save_state()
+    if cancelled:
+        raise KeyboardInterrupt
+    if errors:
+        exc = errors[0]
+        if isinstance(exc, (_NoRange, HubError)):
+            raise exc
+        raise HubError(tr(f"Download unterbrochen ({type(exc).__name__}), wird beim nächsten Mal fortgesetzt",
+                          f"Download interrupted ({type(exc).__name__}), it resumes next time")) from exc
 
 
 def write_source(folder: Path, record: dict[str, Any]) -> None:

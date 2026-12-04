@@ -273,7 +273,7 @@ def pull(cfg: dict, source: str, wanted: str | None = None, revision: str = "mai
     cache = hash_cache()
     done_bytes = 0
     files_out = []
-    t0 = time.monotonic()
+    window: list[tuple[float, int]] = []
     for f in todo:
         for part, sha, size in zip(f.parts, f.sha256, f.part_sizes or [None] * len(f.parts)):
             dest = folder / Path(part).name
@@ -287,15 +287,24 @@ def pull(cfg: dict, source: str, wanted: str | None = None, revision: str = "mai
                     continue
                 dest.unlink()
             base = done_bytes
+            window.clear()
 
             def prog(d: int, t: int, n: str = dest.name, base: int = base) -> None:
+                # Speed over the last ~5 s: bytes from earlier sessions (resume) do not count.
+                now = time.monotonic()
+                window.append((now, base + d))
+                while len(window) > 2 and now - window[0][0] > 5:
+                    window.pop(0)
+                (t_a, b_a), (t_b, b_b) = window[0], window[-1]
                 emit({"event": "progress", "phase": "download", "file": n, "done": base + d,
                       "total": need, "file_done": d, "file_total": t,
-                      "rate": (base + d) / max(time.monotonic() - t0, 0.001)})
+                      "rate": (b_b - b_a) / (t_b - t_a) if t_b > t_a else 0.0})
 
             try:
-                digest = hub.download_file(c, info.repo, info.revision, part, dest, sha or None,
-                                           size, prog, cancel)
+                digest = hub.download_file(
+                    c, info.repo, info.revision, part, dest, sha or None, size, prog, cancel,
+                    hash_progress=lambda d, t, n=dest.name: emit(
+                        {"event": "progress", "phase": "hash", "file": n, "done": d, "total": t}))
             except KeyboardInterrupt as exc:
                 raise Cancelled(hub.tr("Download abgebrochen, wird beim nächsten Mal fortgesetzt",
                                        "Download stopped, it resumes next time")) from exc
