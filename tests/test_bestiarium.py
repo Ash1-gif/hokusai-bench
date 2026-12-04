@@ -78,3 +78,14 @@ def test_improve_keeps_the_better_picture(tmp_path, monkeypatch):
     assert rows[ids[1]]["png"] == b"old" and rows[ids[1]]["jury_points"] == 3 and rows[ids[1]]["retries"] == 1
     # already retried monsters are not picked again without explicit ids
     assert bst.improve(cfg, {}, Model(), None, lambda e: None) == 0
+
+
+def test_color_fix_follows_the_look():
+    b = {**BRIEF, "look": "Kleine runde Eule mit leuchtend weißen Federn.", "main_color": "B", "accent_color": "L"}
+    assert bst.color_fix(b) and b["main_color"] == "W"
+    b = {**BRIEF, "look": "Hellblauer Körper mit weißem Bauch.", "main_color": "B", "accent_color": "W"}
+    assert bst.color_fix(b) is None and b["main_color"] == "B"  # blue family is fine
+    b = {**BRIEF, "look": "Runder Körper, große Fühler.", "main_color": "Y"}
+    assert bst.color_fix(b) is None  # no color named: keep
+    b = {**BRIEF, "look": "Ein Brot mit Augen.", "main_color": "G", "accent_color": "G"}
+    assert bst.color_fix(b) is None  # "Brot" is no "rot"

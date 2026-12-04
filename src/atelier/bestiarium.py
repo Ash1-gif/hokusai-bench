@@ -75,7 +75,8 @@ Beschreibe ein niedliches, gut zeichenbares Monster (32×32 Pixel, Kampf-Sprite-
 - habitat: wo es lebt (ein kurzer Satz)
 - look: wie es aussieht, nur sichtbare Merkmale (Körperform, Kopf, Ohren, Schwanz, Muster)
 - signature: das eine Merkmal, an dem man es sofort erkennt
-- main_color, accent_color: Palettenzeichen ({colors})
+- main_color, accent_color: Palettenzeichen ({colors}). main_color ist die Farbe, die in look den
+  größten Teil des Körpers bedeckt; beide Farben müssen zu look passen.
 - lore: zwei kurze Sätze über sein Verhalten
 
 Schreibe name, animal, habitat, look, signature und lore auf {language}.
@@ -170,6 +171,38 @@ def parse_brief(text: str) -> dict[str, Any]:
     return data
 
 
+# Color words in a profile text -> palette chars (German and English). Families: a text that says
+# "hellblau" is fine with any blue. Word starts only, so "Brot" is no "rot".
+COLOR_WORDS = [
+    (r"hellblau|light blue|himmelblau", "L", "BLCD"), (r"dunkelblau|dark blue|navy|nachtblau", "D", "BLCD"),
+    (r"türkis|cyan|aqua|tuerkis", "C", "BLCD"), (r"blau|blue", "B", "BLCD"),
+    (r"dunkelgrün|dark green|moosgrün|smaragd|emerald", "H", "GH"), (r"grün|green", "G", "GH"),
+    (r"weiß|weiss|white|schneeweiß", "W", "W"), (r"silb|silver|grau|grey|gray|metall", "A", "AW"),
+    (r"orange", "O", "OYR"), (r"gelb|yellow|gold", "Y", "YO"), (r"rot\b|rote|roten|roter|red|scharlach|purpur", "R", "RS"),
+    (r"braun|brown", "N", "N"), (r"lila|violett|purple|violet", "P", "P"), (r"rosa|pink", "S", "SR"),
+]
+
+
+def color_fix(brief: dict[str, Any]) -> str | None:
+    """The inventor sometimes writes "white feathers" and picks blue as the main color; the artist then
+    follows the color and the jury marks the picture down. If the look names colors and neither picked
+    color is of a named family, the main color becomes the first named one. Returns a note, or None."""
+    text = f"{brief.get('look', '')} {brief.get('signature', '')}".lower()
+    named: list[tuple[int, str, str]] = []
+    for pat, char, family in COLOR_WORDS:
+        for m in re.finditer(r"\b(?:" + pat + ")", text):
+            named.append((m.start(), char, family))
+    if not named:
+        return None
+    named.sort()
+    families = "".join(f for _, _, f in named)
+    if brief["main_color"] in families or brief["accent_color"] in families:
+        return None
+    old = brief["main_color"]
+    brief["main_color"] = named[0][1]
+    return f"Hauptfarbe {old} passte nicht zum Aussehen, jetzt {brief['main_color']}"
+
+
 def novelty_problem(con: sqlite3.Connection, brief: dict[str, Any]) -> str | None:
     if con.execute("SELECT 1 FROM monsters WHERE name = ?", (brief["name"],)).fetchone():
         return f"Name {brief['name']} gibt es schon"
@@ -200,6 +233,7 @@ def invent(client: Any, con: sqlite3.Connection, rng: random.Random, json_schema
             last = getattr(exc, "message", str(exc))[:160]
             continue
         brief["type"] = type_  # the type is ours, for an even spread
+        color_fix(brief)
         problem = novelty_problem(con, brief)
         if problem:
             last = problem
