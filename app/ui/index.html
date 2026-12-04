@@ -24,11 +24,16 @@
         <small>Local AI on your PC</small>
       </div>
     </div>
-    <button class="nav active" data-page="pc">My PC</button>
-    <button class="nav" data-page="models">Models</button>
-    <button class="nav" data-page="run">Benchmark</button>
-    <button class="nav" data-page="gallery">Gallery</button>
-    <button class="nav" data-page="ranking">Leaderboard</button>
+    <button class="nav active" data-page="pc">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>My PC</button>
+    <button class="nav" data-page="models">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg>Models</button>
+    <button class="nav" data-page="run">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M10 2h4"/></svg>Benchmark</button>
+    <button class="nav" data-page="gallery">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Gallery</button>
+    <button class="nav" data-page="ranking">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Leaderboard</button>
     <div class="grow"></div>
     <div id="jobs" class="jobs"></div>
     <small id="core-info" class="core-info"></small>
@@ -38,18 +43,21 @@
     <!-- My PC -->
     <section id="page-pc" class="page active">
       <header class="head">
-        <h1>My PC</h1>
+        <div>
+          <h1>My PC</h1>
+          <p class="lead">What this computer can do with local AI.</p>
+        </div>
         <button id="pc-refresh" class="ghost">Scan again</button>
       </header>
-      <div id="pc-cards" class="cards"><div class="muted">Scanning hardware …</div></div>
-      <div class="panel score-panel">
-        <div class="score-head">
+      <div id="pc-hero" class="hero-card"><div class="muted">Scanning hardware …</div></div>
+
+      <div class="panel">
+        <div class="panel-head">
           <div>
             <h2>PC score</h2>
-            <p class="muted small">How fast this PC runs local AI, in points. Higher is faster.
-              Every PC uses the same model files, so points compare across PCs.</p>
+            <p class="desc">How fast this PC runs local AI. Every PC measures the same model files, so points compare across PCs.</p>
           </div>
-          <div class="score-actions">
+          <div class="actions">
             <select id="score-scope" title="Which benchmark models to measure">
               <option value="quick">Quick set</option>
               <option value="all">All benchmark models</option>
@@ -61,8 +69,14 @@
         </div>
         <div id="score-body"></div>
       </div>
+
       <div class="panel">
-        <h2>Models on this PC</h2>
+        <div class="panel-head">
+          <div>
+            <h2>Models on this PC</h2>
+            <p class="desc">Found in your models folder. Get more under <a href="#" data-goto="models">Models</a>.</p>
+          </div>
+        </div>
         <div id="pc-models"></div>
       </div>
     </section>
@@ -70,7 +84,10 @@
     <!-- Models -->
     <section id="page-models" class="page">
       <header class="head">
-        <h1>Models</h1>
+        <div>
+          <h1>Models</h1>
+          <p class="lead">Benchmark models for a fair PC score, or any GGUF model from Hugging Face.</p>
+        </div>
         <div class="tabs">
           <button class="tab active" data-tab="ref">Benchmark models</button>
           <button class="tab" data-tab="hf">Browse Hugging Face</button>
@@ -80,34 +97,45 @@
       <div id="mem" class="mem"></div>
 
       <div id="tab-ref" class="tabpage active">
-        <p class="intro">Every PC tests with <strong>exactly the same model files</strong>, so scores are comparable.
-          Download the ones that fit your PC. The <strong>quick set</strong> (one model per class) is enough to start.</p>
-        <div class="toolbar">
-          <button id="ref-quick" class="primary">Download quick set</button>
-          <button id="ref-check" class="ghost" title="Recompute the SHA-256 checksum of every benchmark model file on this PC. Finds damaged or changed files.">Check all files</button>
-          <span id="ref-note" class="muted small"></span>
-          <div id="token" class="token-row">
-            <span id="token-text" class="muted small"></span>
-            <button id="token-edit" class="link small" type="button"></button>
-            <form id="token-form" class="token-form" hidden>
-              <input id="token-input" type="password" placeholder="hf_… (read access is enough)"
-                     title="Create one at huggingface.co/settings/tokens" autocomplete="off" spellcheck="false">
-              <button class="primary small" type="submit">Save</button>
-              <button id="token-cancel" class="small" type="button">Cancel</button>
-            </form>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Same files on every PC</h2>
+              <p class="desc">Download the ones that fit. The <strong>quick set</strong> (one model per class) is enough to start.</p>
+            </div>
+            <div class="actions">
+              <button id="ref-check" class="ghost" title="Recompute the SHA-256 checksum of every benchmark model file on this PC. Finds damaged or changed files.">Check all files</button>
+              <button id="ref-quick" class="primary">Download quick set</button>
+            </div>
           </div>
+          <div class="toolbar">
+            <span id="ref-note" class="muted small"></span>
+            <div id="token" class="token-row">
+              <span id="token-text" class="muted small"></span>
+              <button id="token-edit" class="link small" type="button"></button>
+              <form id="token-form" class="token-form" hidden>
+                <input id="token-input" type="password" placeholder="hf_… (read access is enough)"
+                       title="Create one at huggingface.co/settings/tokens" autocomplete="off" spellcheck="false">
+                <button class="primary small" type="submit">Save</button>
+                <button id="token-cancel" class="small" type="button">Cancel</button>
+              </form>
+            </div>
+          </div>
+          <div id="ref-wait" class="wait-panel" hidden></div>
+          <div id="ref-table"></div>
         </div>
-        <div id="ref-wait" class="panel wait-panel" hidden></div>
-        <div id="ref-table"></div>
       </div>
 
       <div id="tab-hf" class="tabpage">
-        <form id="hf-form" class="toolbar">
-          <input id="hf-query" type="search" placeholder="e.g. qwen3 8b, gemma, mistral …" autocomplete="off">
-          <button class="primary" type="submit">Search</button>
-        </form>
-        <p class="muted small">Every model you download here can be used in benchmarks and gets its own speed
-          points. Only the benchmark models count toward the overall PC score, because every PC has exactly the same files.</p>
+        <div class="panel">
+          <form id="hf-form" class="searchbar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input id="hf-query" type="search" placeholder="Search models, e.g. qwen3 8b, gemma, mistral …" autocomplete="off">
+            <button class="primary" type="submit">Search</button>
+          </form>
+          <p class="desc">Every model you download can be benchmarked and gets its own speed points. Only benchmark
+            models count toward the overall PC score, because every PC has exactly the same files.</p>
+        </div>
         <div class="split">
           <div id="hf-results" class="list"></div>
           <div id="hf-files" class="list"></div>
@@ -117,77 +145,138 @@
 
     <!-- Benchmark -->
     <section id="page-run" class="page">
-      <header class="head"><h1>Benchmark</h1></header>
-      <div class="panel">
-        <h3 style="margin-top:0">What to test</h3>
-        <div id="run-suites" class="chips">
-          <label class="chip on" title="How fast the model reads and answers"><input type="checkbox" value="A" checked>Speed</label>
-          <label class="chip on" title="Logic, JSON, code with hidden tests, long context, images"><input type="checkbox" value="B" checked>Quality</label>
-          <label class="chip on" title="Calling tools correctly: single, chains, parallel, after errors"><input type="checkbox" value="C" checked>Tool use</label>
-          <label class="chip on" title="Drawing pixel-art monsters on a canvas over MCP"><input type="checkbox" value="D" checked>Pixel art</label>
-          <label class="chip on" title="Building 3D scenes from basic shapes over MCP"><input type="checkbox" value="E" checked>3D scenes</label>
-          <label class="chip on" title="Icons and logos as SVG"><input type="checkbox" value="F" checked>Vector design</label>
+      <header class="head">
+        <div>
+          <h1>Benchmark</h1>
+          <p class="lead">Give your models the same tasks and compare speed, quality and art.</p>
         </div>
-        <div class="form-row" style="margin-top:14px">
-          <label>Depth
-            <select id="run-suite">
-              <option value="quick">Quick (short list, 1 repetition)</option>
-              <option value="standard" selected>Standard (all tasks, 1 repetition)</option>
-              <option value="full">Full (all tasks, 3 repetitions, thinking on and off)</option>
-            </select>
-          </label>
+      </header>
+
+      <div id="run-setup">
+        <div class="panel">
+          <div class="step"><span class="num">1</span><h2>What to test</h2></div>
+          <div id="run-suites" class="tiles">
+            <label class="tile on"><input type="checkbox" value="A" checked>
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg><b>Speed</b><small>Reading and answering speed, long context</small></label>
+            <label class="tile on"><input type="checkbox" value="B" checked>
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3Z"/></svg><b>Quality</b><small>Logic, JSON, code with hidden tests</small></label>
+            <label class="tile on"><input type="checkbox" value="C" checked>
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5Z"/></svg><b>Tool use</b><small>Single calls, chains, errors, injection</small></label>
+            <label class="tile on"><input type="checkbox" value="D" checked>
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v8H4zM8 4v4M16 4v4M7 16v4M17 16v4"/><path d="M9 11h.01M15 11h.01"/></svg><b>Pixel art</b><small>Monsters and animations on a canvas</small></label>
+            <label class="tile on"><input type="checkbox" value="E" checked>
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg><b>3D scenes</b><small>Scenes built from basic shapes</small></label>
+            <label class="tile on"><input type="checkbox" value="F" checked>
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19 7-7 3 3-7 7-3-3Z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5ZM2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg><b>Vector design</b><small>Icons and logos as SVG</small></label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="step"><span class="num">2</span><h2>How deep</h2></div>
+          <div id="run-depth" class="depth">
+            <label class="opt"><input type="radio" name="depth" value="quick">
+              <b>Quick</b><small>Short task list, once each</small><span class="eta">~10 min per model</span></label>
+            <label class="opt on"><input type="radio" name="depth" value="standard" checked>
+              <b>Standard</b><small>All tasks, once each, thinking off</small><span class="eta">~45 min per model</span></label>
+            <label class="opt"><input type="radio" name="depth" value="full">
+              <b>Full</b><small>All tasks, 3 repetitions, thinking on and off</small><span class="eta">several hours per model</span></label>
+          </div>
           <label class="check" title="After all models are done and unloaded, a local vision model looks at each picture and rates whether it shows what was asked. Shown apart from the points, as an estimate.">
-            <input type="checkbox" id="run-jury" checked> Rate pictures with a local vision model</label>
+            <input type="checkbox" id="run-jury" checked> Rate pictures with a local vision model afterwards</label>
         </div>
-        <h3>Models</h3>
-        <div id="run-models" class="chips"></div>
-        <div class="toolbar">
-          <button id="run-start" class="primary">Start benchmark</button>
+
+        <div class="panel">
+          <div class="step"><span class="num">3</span><h2>Which models</h2>
+            <button id="run-all" class="link small" type="button">Select all</button></div>
+          <div id="run-models" class="pick"></div>
+        </div>
+
+        <div id="run-wait" class="panel wait-panel" hidden></div>
+        <div class="startbar">
+          <div>
+            <strong id="run-summary">Pick at least one model</strong>
+            <div class="muted small">Plug in your charger. Only one model is loaded at a time; downloads pause benchmarks.</div>
+          </div>
+          <span id="run-state" class="muted small"></span>
           <button id="run-stop" class="danger" hidden>Stop</button>
-          <span id="run-state" class="muted"></span>
+          <button id="run-start" class="primary big">Start benchmark</button>
         </div>
-        <p class="muted small">Plug in your charger. Downloads pause benchmarks (they skew results), and only
-          one model is loaded at a time.</p>
       </div>
-      <div id="run-wait" class="panel wait-panel" hidden></div>
       <details class="logbox"><summary>Technical log</summary><pre id="run-log" class="log"></pre></details>
     </section>
 
     <!-- Gallery -->
     <section id="page-gallery" class="page">
       <header class="head">
-        <h1>Gallery</h1>
+        <div>
+          <h1>Gallery</h1>
+          <p class="lead">Every session with its artists, best works and duels.</p>
+        </div>
         <button id="gallery-refresh" class="ghost">Refresh</button>
       </header>
-      <div id="gallery-list" class="list"></div>
+      <div id="gallery-list" class="runs"></div>
     </section>
 
     <!-- Leaderboard -->
     <section id="page-ranking" class="page">
-      <header class="head"><h1>Leaderboard</h1></header>
-      <div class="panel live-panel">
-        <h2>Live link</h2>
-        <p class="muted small">Got an invite link from a friend? Connect, and your downloads, benchmark progress and
-          results are sent live to their server. Sent: hardware (CPU, GPU, RAM), model names, progress, results and
-          reports. Never: your user name, host name, file paths or keys.</p>
-        <div id="live-off" class="live-form">
-          <input id="live-link" type="url" placeholder="https://…/j/…" spellcheck="false">
-          <input id="live-name" type="text" placeholder="Your name (shown to the server owner)" maxlength="40">
-          <button id="live-join" class="primary">Connect</button>
+      <header class="head">
+        <div>
+          <h1>Leaderboard</h1>
+          <p class="lead">Your models ranked, from every session on this PC.</p>
         </div>
-        <div id="live-on" class="live-on" hidden>
-          <span id="live-text"></span>
-          <button id="live-leave" class="ghost">Disconnect</button>
+        <div class="tabs" id="board-tabs">
+          <button class="tab active" data-board="local">This PC</button>
+          <button class="tab" data-board="live">Live link</button>
         </div>
+      </header>
+
+      <div id="board-local">
+        <div class="filters">
+          <div class="seg" id="board-depth">
+            <button class="on" data-depth="deep">Standard &amp; Full</button>
+            <button data-depth="quick">Quick</button>
+          </div>
+          <div class="seg" id="board-area">
+            <button class="on" data-area="all">Overall</button>
+            <button data-area="A">Speed</button>
+            <button data-area="B">Quality</button>
+            <button data-area="C">Tools</button>
+            <button data-area="D">Pixel art</button>
+            <button data-area="E">3D</button>
+            <button data-area="F">Vector</button>
+          </div>
+        </div>
+        <div id="board-table"></div>
+        <p class="desc">Newest session per model and thinking mode. Quick uses fewer tasks than Standard and Full,
+          so the two are ranked apart. Models that were not tested in every area are marked
+          <span class="badge tight">partial</span>; in the overall ranking, models tested in more areas come first.</p>
       </div>
-      <div class="panel">
-        <p>The public online leaderboard is coming later. Uploads will be opt-in per click, without user name,
-          host name, IP address or file paths.</p>
+
+      <div id="board-live" hidden>
+        <div class="panel live-panel">
+          <div class="panel-head"><div><h2>Live link</h2>
+            <p class="desc">Got an invite link from a friend? Connect, and your downloads, benchmark progress and
+              results are sent live to their server. Sent: hardware (CPU, GPU, RAM), model names, progress, results and
+              reports. Never: your user name, host name, file paths or keys.</p></div></div>
+          <div id="live-off" class="live-form">
+            <input id="live-link" type="url" placeholder="https://…/j/…" spellcheck="false">
+            <input id="live-name" type="text" placeholder="Your name (shown to the server owner)" maxlength="40">
+            <button id="live-join" class="primary">Connect</button>
+          </div>
+          <div id="live-on" class="live-on" hidden>
+            <span id="live-text"></span>
+            <button id="live-leave" class="ghost">Disconnect</button>
+          </div>
+        </div>
+        <div class="panel muted-panel">
+          <p class="desc">A public online leaderboard is planned. Uploads will be opt-in per click, without user
+            name, host name, IP address or file paths.</p>
+        </div>
       </div>
     </section>
   </main>
 
-  <dialog id="prep" class="prep">
+  <dialog id="prep" class="dlg">
     <h2 id="prep-title">Before we start</h2>
     <p class="small">For fair, comparable numbers your PC should do nothing else while it is measured.</p>
     <ul class="prep-checks small">
@@ -197,11 +286,29 @@
     </ul>
     <div id="prep-apps"></div>
     <label class="check small"><input type="checkbox" id="prep-skip"> Don't ask again until the app restarts</label>
-    <div class="prep-actions">
+    <div class="dlg-actions">
       <button type="button" id="prep-cancel">Cancel</button>
       <div class="grow"></div>
       <button type="button" id="prep-start">Start anyway</button>
       <button type="button" id="prep-close" class="primary" hidden>Close apps and start</button>
+    </div>
+  </dialog>
+
+  <dialog id="duel-dlg" class="dlg">
+    <h2>Start a duel</h2>
+    <p class="small muted">Two artists, same task, replayed side by side on one clock. Recorded one after the other,
+      because a GPU runs only one model at a time. Blind until you vote.</p>
+    <div class="field"><span>Task</span><select id="duel-task"></select></div>
+    <div class="duel-pick">
+      <div class="field"><span>Artist A</span><select id="duel-a"></select></div>
+      <span class="vs">VS</span>
+      <div class="field"><span>Artist B</span><select id="duel-b"></select></div>
+    </div>
+    <label class="check small"><input type="checkbox" id="duel-names"> Show names right away (not blind)</label>
+    <div class="dlg-actions">
+      <button type="button" id="duel-cancel">Cancel</button>
+      <div class="grow"></div>
+      <button type="button" id="duel-go" class="primary">Open duel</button>
     </div>
   </dialog>
 

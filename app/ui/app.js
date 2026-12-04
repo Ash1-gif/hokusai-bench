@@ -53,7 +53,7 @@ function show(page) {
   $$(".nav").forEach(b => b.classList.toggle("active", b.dataset.page === page));
   $$(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + page));
   if (page === "models" && !state.reference) loadReference();
-  if (page === "gallery") loadGallery();
+  if (page === "gallery" || page === "ranking") loadGallery();
   if (page === "run") renderRunModels();
 }
 $$(".nav").forEach(b => b.addEventListener("click", () => show(b.dataset.page)));
@@ -61,8 +61,8 @@ document.addEventListener("click", e => {
   const a = e.target.closest("[data-goto]");
   if (a) { e.preventDefault(); show(a.dataset.goto); }
 });
-$$(".tab").forEach(b => b.addEventListener("click", () => {
-  $$(".tab").forEach(x => x.classList.toggle("active", x === b));
+$$("#page-models .tab").forEach(b => b.addEventListener("click", () => {
+  $$("#page-models .tab").forEach(x => x.classList.toggle("active", x === b));
   $$(".tabpage").forEach(p => p.classList.toggle("active", p.id === "tab-" + b.dataset.tab));
   if (b.dataset.tab === "hf" && !state.hfLoaded) searchHF("");
 }));
@@ -129,7 +129,7 @@ const fmtTime = s => s < 60 ? `${Math.max(1, Math.round(s))} s` : `${Math.round(
 
 // -- My PC ---------------------------------------------------------------------------------
 async function loadProfile() {
-  $("#pc-cards").innerHTML = `<div class="muted">Scanning hardware …</div>`;
+  $("#pc-hero").innerHTML = `<div class="muted">Scanning hardware …</div>`;
   try {
     const [res] = await bench(["detect", "--json", "-"]);
     state.profile = res.profile;
@@ -138,7 +138,7 @@ async function loadProfile() {
     renderMemory();
     if (state.score === undefined) loadScore();
   } catch (e) {
-    $("#pc-cards").innerHTML = `<div class="panel">${esc(e)}</div>`;
+    $("#pc-hero").innerHTML = `<div class="muted">${esc(e)}</div>`;
   }
 }
 
@@ -146,29 +146,40 @@ function renderProfile() {
   const p = state.profile, hw = p.hardware, pw = p.power, ll = p.llama_cpp;
   const mem = p.memory || { gpus: [], unified: true };
   const dev = ll?.devices?.[0];
-  const power = pw.on_ac_power === true ? "Plugged in" : pw.on_ac_power === false ? "On battery" : "Unknown";
-  const cards = [
-    ["Device", hw.device_model || "–", hw.vendor || ""],
-    ["Processor", hw.cpu || "–", hw.cpu_threads ? `${hw.cpu_threads} threads` : ""],
-    ["Memory (RAM)", mem.ram_total_mb ? gbm(mem.ram_total_mb) : "–", mem.ram_available_mb ? `${gbm(mem.ram_available_mb)} free right now` : ""],
-    ["Graphics", dev ? dev.name : (mem.gpus[0]?.name || osGpu(hw) || "Unknown until the AI engine is installed"),
-      mem.unified ? "No own VRAM · shares system RAM"
-        : mem.gpus.map(g => `${gbm(g.vram_total_mb)} VRAM` + (g.vram_free_mb != null ? `, ${gbm(g.vram_free_mb)} free` : "")).join(" · ")],
-    ["AI engine (llama.cpp)", ll ? (ll.backend === "CPU" ? "CPU only" : ll.backend) : "Not installed",
-      ll ? (ll.managed ? "Installed by Hokusai Bench" : "Your own build") + ` · ${ll.version || "?"}` : "", "llama"],
-    ["Power", power, pw.power_profile ? `Profile: ${pw.power_profile}` : ""],
-  ];
-  $("#pc-cards").innerHTML = cards.map(([l, v, s, kind]) =>
-    `<div class="card ${kind || ""}"><div class="label">${esc(l)}</div><div class="value">${esc(v)}</div><div class="sub">${esc(s)}</div>
-      ${kind === "llama" ? llamaAction(ll) : ""}</div>`).join("");
-
+  const gpuName = dev ? dev.name : (mem.gpus[0]?.name || osGpu(hw) || "Unknown until the AI engine is installed");
+  const vram = mem.unified ? "No own VRAM, shares system RAM"
+    : mem.gpus.map(g => `${gbm(g.vram_total_mb)} VRAM` + (g.vram_free_mb != null ? `, ${gbm(g.vram_free_mb)} free` : "")).join(" · ");
+  const power = pw.on_ac_power === true ? ["good", "Plugged in"] : pw.on_ac_power === false ? ["warn", "On battery"] : ["", "Power unknown"];
+  const engine = ll ? ["good", `${ll.backend === "CPU" ? "CPU only" : ll.backend} engine ready`] : ["warn", "AI engine missing"];
+  const profileOk = !pw.power_profile || /perform/i.test(pw.power_profile);
+  const pill = ([cls, text]) => `<span class="pill ${cls}"><span class="dot"></span>${esc(text)}</span>`;
+  const spec = (label, value, sub, extra = "") =>
+    `<div class="spec"><dt>${esc(label)}</dt><dd>${esc(value)}${sub ? `<small>${esc(sub)}</small>` : ""}${extra}</dd></div>`;
   const models = p.models || [];
-  $("#pc-models").innerHTML = models.length ? `<table>
-    <tr><th>Name</th><th>Architecture</th><th>Parameters</th><th>Quantization</th><th>File size</th><th>Images</th></tr>
-    ${models.map(m => `<tr><td><strong>${esc(m.name)}</strong></td><td>${esc(m.architecture || "–")}</td>
+  $("#pc-hero").innerHTML = `
+    <div class="device">
+      <div class="kicker">This PC</div>
+      <div class="name">${esc(hw.device_model || hw.cpu || "Your PC")}</div>
+      <div class="chips">${pill(power)}${pill(engine)}${pw.power_profile ? pill([profileOk ? "good" : "warn", `Profile: ${pw.power_profile}`]) : ""}</div>
+      <div id="hero-score" class="hero-score">${heroScore()}</div>
+      <div class="foot muted small">${models.length} model${models.length === 1 ? "" : "s"} on disk ·
+        ${mem.unified ? "graphics share the system RAM, so RAM limits model size" : "models load into graphics memory"}</div>
+    </div>
+    <dl class="specs">
+      ${spec("Processor", hw.cpu || "–", hw.cpu_threads ? `${hw.cpu_threads} threads` : "")}
+      ${spec("Memory", mem.ram_total_mb ? gbm(mem.ram_total_mb) + " RAM" : "–", mem.ram_available_mb ? `${gbm(mem.ram_available_mb)} free right now` : "")}
+      ${spec("Graphics", gpuName, vram)}
+      ${spec("AI engine", ll ? `llama.cpp · ${ll.backend === "CPU" ? "CPU only" : ll.backend}` : "Not installed",
+        ll ? (ll.managed ? "Installed by Hokusai Bench" : "Your own build") + ` · ${ll.version || "?"}` : "", llamaAction(ll))}
+      ${spec("Maker", hw.vendor || "–", "")}
+    </dl>`;
+
+  $("#pc-models").innerHTML = models.length ? `<div class="tablewrap"><table>
+    <thead><tr><th>Name</th><th>Architecture</th><th>Parameters</th><th>Quantization</th><th>File size</th><th>Images</th></tr></thead>
+    <tbody>${models.map(m => `<tr><td class="mname">${esc(m.name)}</td><td>${esc(m.architecture || "–")}</td>
       <td class="num">${m.params ? (m.params / 1e9).toFixed(1) + " B" : "–"}${m.active_params ? ` <span class="muted">(${(m.active_params / 1e9).toFixed(1)} active)</span>` : ""}</td>
-      <td>${esc(m.quant || "–")}</td><td class="num">${gb(m.file_size)}</td><td>${m.mmproj ? "✓" : "–"}</td></tr>`).join("")}
-  </table>` : `<p class="muted">No models yet. Get some under <a href="#" data-goto="models">Models</a>.</p>`;
+      <td>${esc(m.quant || "–")}</td><td class="num">${gb(m.file_size)}</td><td>${m.mmproj ? badge("ok", "yes") : `<span class="muted">–</span>`}</td></tr>`).join("")}
+    </tbody></table></div>` : `<div class="empty"><b>No models yet</b>Get some under <a href="#" data-goto="models">Models</a>.</div>`;
 }
 $("#pc-refresh").addEventListener("click", loadProfile);
 
@@ -181,11 +192,14 @@ function llamaAction(ll) {
   const job = state.jobs["llama"];
   if (job) return progressCell(job);
   if (ll?.managed) return "";
+  return `<div style="margin-top:8px">${llamaButton(ll)}</div>`;
+}
+function llamaButton(ll) {
   const why = ll ? "Same engine as every other PC, so results compare fairly."
     : "Needed to run models. About 40 MB, uses your graphics card through Vulkan (Metal on Mac).";
   return `<button id="llama-install" class="small ${ll ? "" : "primary"}" title="${esc(why)}">${ll ? "Use standard engine" : "Install engine"}</button>`;
 }
-$("#pc-cards").addEventListener("click", e => {
+$("#pc-hero").addEventListener("click", e => {
   if (!e.target.closest("#llama-install")) return;
   if (busy("run") || busy("score")) return toast("Wait until the measurement is done.", true);
   startJob("llama", "AI engine", ["llama", "--json", "install"], ({ json }) => {
@@ -226,11 +240,18 @@ async function loadScore() {
   renderScore();
 }
 
+function heroScore() {
+  const s = state.score;
+  if (!s?.overall) return `<span>No PC score yet · measure it below</span>`;
+  return `<b>${Math.round(s.overall)}</b><span>PC score${s.complete ? "" : " · partial"}</span>`;
+}
+
 function renderScore(progress, pct = null) {
+  if ($("#hero-score")) $("#hero-score").innerHTML = heroScore();
   const box = $("#score-body"), s = state.score;
   if (progress) { box.innerHTML = waitHTML("Measuring this PC", pct, progress); return; }
   if (!s) {
-    box.innerHTML = `<div class="score-note muted">No score yet. Download the quick set under
+    box.innerHTML = `<div class="empty"><b>No score yet</b>Download the quick set under
       <a href="#" data-goto="models">Models</a>, then press <strong>Measure</strong>. Takes a few minutes; plug in your charger.</div>`;
     return;
   }
@@ -489,11 +510,11 @@ function renderReference() {
     ? `Download quick set (${todo.length} ${todo.length === 1 ? "model" : "models"} · ${gb(todo.reduce((s, m) => s + m.size, 0))})`
     : "Quick set ready ✓";
 
-  let html = `<table class="ref"><tr><th>Model</th><th>Download</th><th>Fits your PC?</th><th></th></tr>`;
+  let html = `<div class="tablewrap"><table class="ref"><thead><tr><th>Model</th><th>Download</th><th>Fits your PC?</th><th></th></tr></thead><tbody>`;
   for (const tier of Object.keys(TIERS)) {
     const rows = ref.models.filter(m => m.tier === tier);
     if (!rows.length) continue;
-    html += `<tr class="group"><td colspan="4"><span class="tier">${tier}</span> ${esc(TIERS[tier])}</td></tr>`;
+    html += `<tr class="group"><td colspan="4"><span class="tier">${tier}</span><span class="muted">${esc(TIERS[tier])}</span></td></tr>`;
     for (const m of rows) {
       const rj = refJob(m.id);
       let act;
@@ -508,14 +529,14 @@ function renderReference() {
         act = `<div class="row-act">${other}<button class="small ${m.fit.level === "too_big" ? "" : "primary"}" data-pull="${esc(m.id)}">Download</button></div>`;
       }
       const kindText = { moe: "Mixture of experts", vision: "Vision model + image encoder" }[m.kind] || "Dense";
-      html += `<tr><td><strong>${esc(m.id)}</strong>${m.quick ? " " + badge("ref", "Quick set", "One model per class plus the jury. Enough for a first PC score.") : ""}
-          <div class="muted small">${kindText} · ${esc(m.license)} license</div></td>
+      html += `<tr><td><span class="mname">${esc(m.id)}</span>${m.quick ? " " + badge("ref", "Quick set", "One model per class plus the jury. Enough for a first PC score.") : ""}
+          <div class="msub">${kindText} · ${esc(m.license)} license</div></td>
         <td class="num">${gb(m.size)}</td>
         <td>${fitBadge(m.fit)}</td>
         <td class="act">${act}</td></tr>`;
     }
   }
-  $("#ref-table").innerHTML = html + "</table>";
+  $("#ref-table").innerHTML = html + "</tbody></table></div>";
 }
 
 $("#ref-table").addEventListener("click", e => {
@@ -740,13 +761,31 @@ function renderRunModels() {
   const models = state.profile?.models || [];
   const box = $("#run-models");
   const chosen = new Set($$("input:checked", box).map(i => i.value));
-  box.innerHTML = models.length ? models.map(m => `<label class="chip ${chosen.has(m.name) ? "on" : ""}">
-    <input type="checkbox" value="${esc(m.name)}" ${chosen.has(m.name) ? "checked" : ""}>${esc(m.name)}
-    <span class="muted small">${gb(m.file_size)}</span></label>`).join("")
-    : `<span class="muted">No models found.</span>`;
+  box.innerHTML = models.length ? models.map(m => `<label class="${chosen.has(m.name) ? "on" : ""}">
+    <input type="checkbox" value="${esc(m.name)}" ${chosen.has(m.name) ? "checked" : ""}>
+    <span class="nm" title="${esc(m.name)}">${esc(m.name)}</span><span class="sz">${gb(m.file_size)}</span></label>`).join("")
+    : `<div class="empty"><b>No models found</b>Download one under <a href="#" data-goto="models">Models</a>.</div>`;
+  runSummary();
 }
-$("#run-models").addEventListener("change", e => e.target.closest(".chip")?.classList.toggle("on", e.target.checked));
-$("#run-suites").addEventListener("change", e => e.target.closest(".chip")?.classList.toggle("on", e.target.checked));
+
+const DEPTH_MIN = { quick: 10, standard: 45, full: 240 };
+function runDepth() { return $("#run-depth input:checked")?.value || "standard"; }
+function runSummary() {
+  const n = $$("#run-models input:checked").length, k = $$("#run-suites input:checked").length;
+  const min = n * DEPTH_MIN[runDepth()] * (k / 6 * .8 + .2);
+  $("#run-summary").textContent = !n ? "Pick at least one model"
+    : !k ? "Pick at least one test"
+    : `${n} model${n === 1 ? "" : "s"} · ${k} of 6 tests · ${runDepth()} · about ${min < 90 ? Math.round(min / 5) * 5 + " min" : (min / 60).toFixed(1) + " h"}`;
+}
+$("#run-models").addEventListener("change", e => { e.target.closest("label")?.classList.toggle("on", e.target.checked); runSummary(); });
+$("#run-suites").addEventListener("change", e => { e.target.closest(".tile")?.classList.toggle("on", e.target.checked); runSummary(); });
+$("#run-depth").addEventListener("change", () => { $$("#run-depth .opt").forEach(o => o.classList.toggle("on", $("input", o).checked)); runSummary(); });
+$("#run-all").addEventListener("click", () => {
+  const boxes = $$("#run-models input"), all = boxes.every(b => b.checked);
+  boxes.forEach(b => { b.checked = !all; b.closest("label").classList.toggle("on", !all); });
+  $("#run-all").textContent = all ? "Select all" : "Select none";
+  runSummary();
+});
 
 $("#run-start").addEventListener("click", () => {
   if (!$$("#run-models input:checked").length) return toast("Pick at least one model.", true);
@@ -760,7 +799,7 @@ function startRun() {
   if (busy("pull:")) return toast("Wait for downloads to finish first: they skew the results.", true);
   const suites = $$("#run-suites input:checked").map(i => i.value);
   if (!suites.length) return toast("Pick at least one test.", true);
-  const depth = $("#run-suite").value;
+  const depth = runDepth();
   const all = suites.length === 6;
   const suiteArg = depth === "full" ? (all ? "full" : suites.join(","))
     : (all ? depth : depth + ":" + suites.join(","));
@@ -771,6 +810,7 @@ function startRun() {
   $("#run-start").hidden = true;
   $("#run-stop").hidden = false;
   $("#run-state").textContent = "running …";
+  $$("#run-setup > .panel:not(#run-wait)").forEach(x => x.hidden = true);
   const wait = $("#run-wait");
   const t0 = Date.now();
   const last = [];
@@ -808,24 +848,199 @@ function startRun() {
     if (atEnd) log.scrollTop = log.scrollHeight;
   }, ({ code, cancelled }) => {
     wait.hidden = true;
+    $$("#run-setup > .panel:not(#run-wait)").forEach(x => x.hidden = false);
     $("#run-start").hidden = false;
     $("#run-stop").hidden = true;
     $("#run-state").textContent = cancelled ? "stopped (finished attempts are saved)" : code === 0 ? "done" : `exited with code ${code}`;
-    if (code === 0) { toast("Benchmark done. The report is in the gallery."); loadGallery(); }
+    if (code === 0) { toast("Benchmark done. See it in the gallery."); loadGallery(); }
   });
 }
 $("#run-stop").addEventListener("click", () => invoke("bench_cancel", { job: "run" }));
 
 // -- Gallery -------------------------------------------------------------------------------
-async function loadGallery() {
-  const runs = await invoke("list_runs");
-  $("#gallery-list").innerHTML = runs.length ? runs.map(r => `<div class="item">
-      <div><div class="name">${r.is_score ? "PC score" : "Run"} ${esc(r.name)}</div><div class="meta">${r.is_score ? "Speed of this PC" : r.has_report ? "Report ready" : "No report yet"}</div></div>
-      ${r.has_report ? `<button class="small" data-open="${esc(r.path)}">Open report</button>` : ""}
-    </div>`).join("") : `<div class="muted">No runs yet.</div>`;
+const AREA_NAMES = { A: "Speed", B: "Quality", C: "Tool use", D: "Pixel art", E: "3D scenes", F: "Vector design" };
+const TIER_EN = { "Meisterwerk": "Masterpiece", "Galerie-reif": "Gallery-ready", "Skizze": "Sketch", "Entwurf": "Draft" };
+const MODE_EN = { on: "thinking on", off: "thinking off" };
+const DEPTH_EN = { quick: "Quick", standard: "Standard", full: "Full" };
+
+function areaBars(e) {
+  return `<div class="areas">${Object.keys(AREA_NAMES).map(a => {
+    const v = e.areas?.[a];
+    return v == null ? `<i class="na" title="${AREA_NAMES[a]}: not tested"></i>`
+      : `<i style="--h:${Math.max(4, v)}%" title="${AREA_NAMES[a]}: ${Math.round(v)}"></i>`;
+  }).join("")}</div>`;
 }
+function whenText(r) {
+  const [d, t] = (r.started || r.name.replace(/_/, " ").replace(/-(\d\d)-(\d\d)$/, ":$1")).split(" ");
+  const date = new Date(d + "T00:00");
+  const day = isNaN(date) ? d : date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  return `${day}${t ? " · " + t : ""}`;
+}
+
+async function loadRuns() {
+  try {
+    const lines = await bench(["runs", "--json"]);
+    state.runs = lines.find(l => l.event === "runs")?.runs || [];
+  } catch (e) { toast(String(e), true); state.runs = state.runs || []; }
+  return state.runs;
+}
+
+async function loadGallery() {
+  const box = $("#gallery-list");
+  if (!state.runs) box.innerHTML = `<div class="panel muted">Loading sessions …</div>`;
+  await loadRuns();
+  renderGallery();
+  renderBoard();
+}
+
+function renderGallery() {
+  const box = $("#gallery-list"), runs = state.runs || [];
+  if (!runs.length) {
+    box.innerHTML = `<div class="panel empty"><b>No sessions yet</b>Start one under <a href="#" data-goto="run">Benchmark</a>.</div>`;
+    return;
+  }
+  box.innerHTML = runs.map((r, i) => {
+    if (r.kind === "score") return `<div class="run compact"><div class="run-head"><span class="badge ref">PC score</span>
+      <span class="when">${esc(whenText(r))}</span><span class="sub">Speed of this PC · see My PC</span></div></div>`;
+    const status = !r.finished ? badge("tight", "incomplete", "Stopped before the end. Finished attempts are saved; the numbers cover what ran.")
+      : badge("ok", "finished");
+    const artists = r.entries.length ? r.entries.map(e => `<div class="artist">
+        <div class="an" title="${esc(e.model)}">${esc(e.model)}<small>${esc(MODE_EN[e.mode])}</small></div>
+        <div class="sc">${e.score == null ? "–" : Math.round(e.score)}</div>
+        ${areaBars(e)}
+        <div class="meta">${e.decode_tps ? `${Math.round(e.decode_tps)} tok/s · ` : ""}${e.tasks_passed ?? 0}/${e.tasks_total ?? 0} passed${e.timeouts ? ` · ${e.timeouts} timeouts` : ""}</div>
+      </div>`).join("") : `<div class="muted small">No scored tasks yet.</div>`;
+    const thumbs = r.works.length ? `<div class="thumbs">${r.works.map(w => `<div class="thumb" title="${esc(w.title)} · ${esc(w.model)}">
+        <div class="mat"><img src="${w.img}" alt="${esc(w.title)}"></div><small>${esc(w.title)}</small></div>`).join("")}</div>` : "";
+    const duelPages = r.duel_pages.map(d => `<button class="link small" data-open="${esc(d.path)}">Duel: ${esc(d.task)}</button>`).join(" · ");
+    return `<article class="run">
+      <div class="run-head">
+        <span class="when">${esc(whenText(r))}</span>${status}
+        <span class="badge plain">${esc(DEPTH_EN[r.mode] || r.suite || "–")}</span>
+        <span class="sub">${r.attempts} attempts · ${esc(r.device)}</span>
+        <div class="actions">
+          ${r.duels.length ? `<button class="small" data-duel="${i}" title="Replay two artists side by side">Duel</button>` : ""}
+          ${r.report ? `<button class="small primary" data-open="${esc(r.report)}">Open report</button>`
+            : `<button class="small" data-report="${i}" title="Builds the report from the finished attempts">Create report</button>`}
+        </div>
+      </div>
+      <div class="run-body"><div class="artists">${artists}</div>${thumbs}</div>
+      ${duelPages ? `<div class="run-foot"><span class="muted">Duels:</span> ${duelPages}</div>` : ""}
+    </article>`;
+  }).join("");
+}
+
 $("#gallery-refresh").addEventListener("click", loadGallery);
-$("#gallery-list").addEventListener("click", e => {
+$("#gallery-list").addEventListener("click", async e => {
+  const open = e.target.closest("[data-open]");
+  if (open) return invoke("open_report", { path: open.dataset.open }).catch(err => toast(String(err), true));
+  const rep = e.target.closest("[data-report]");
+  if (rep) {
+    const r = state.runs[+rep.dataset.report];
+    rep.disabled = true; rep.textContent = "Creating …";
+    try {
+      await bench(["report", r.dir, "--no-open"]);
+      await loadGallery();
+      const fresh = state.runs.find(x => x.name === r.name);
+      if (fresh?.report) invoke("open_report", { path: fresh.report });
+    } catch (err) { toast(String(err), true); rep.disabled = false; rep.textContent = "Create report"; }
+    return;
+  }
+  const d = e.target.closest("[data-duel]");
+  if (d) openDuel(state.runs[+d.dataset.duel]);
+});
+
+// -- Duel ----------------------------------------------------------------------------------
+let duelRun = null;
+const artistLabel = a => { const [m, mode] = a.split("@"); return `${m} · ${MODE_EN[mode] || mode}`; };
+function fillDuelArtists() {
+  const d = duelRun.duels.find(x => x.task === $("#duel-task").value) || duelRun.duels[0];
+  const opts = d.artists.map(a => `<option value="${esc(a)}">${esc(artistLabel(a))}</option>`).join("");
+  $("#duel-a").innerHTML = opts; $("#duel-b").innerHTML = opts;
+  $("#duel-a").selectedIndex = 0; $("#duel-b").selectedIndex = Math.min(1, d.artists.length - 1);
+}
+function openDuel(run) {
+  duelRun = run;
+  $("#duel-task").innerHTML = run.duels.map(d => `<option value="${esc(d.task)}">${esc(d.title)}</option>`).join("");
+  fillDuelArtists();
+  $("#duel-dlg").showModal();
+}
+$("#duel-task").addEventListener("change", fillDuelArtists);
+$("#duel-cancel").addEventListener("click", () => $("#duel-dlg").close());
+$("#duel-go").addEventListener("click", async () => {
+  const a = $("#duel-a").value, b = $("#duel-b").value;
+  if (a === b) return toast("Pick two different artists.", true);
+  const go = $("#duel-go");
+  go.disabled = true; go.textContent = "Preparing …";
+  try {
+    const args = ["duel", duelRun.dir, "--task", $("#duel-task").value, "--models", `${a},${b}`, "--no-open", "--json", "--lang", "en"];
+    if ($("#duel-names").checked) args.push("--names");
+    const res = (await bench(args)).find(l => l.path);
+    await invoke("open_report", { path: res.path });
+    $("#duel-dlg").close();
+    loadGallery();
+  } catch (err) { toast(String(err), true); }
+  go.disabled = false; go.textContent = "Open duel";
+});
+
+// -- Leaderboard ---------------------------------------------------------------------------
+const board = { depth: "deep", area: "all" };
+$$("#board-tabs .tab").forEach(b => b.addEventListener("click", () => {
+  $$("#board-tabs .tab").forEach(x => x.classList.toggle("active", x === b));
+  $("#board-local").hidden = b.dataset.board !== "local";
+  $("#board-live").hidden = b.dataset.board !== "live";
+}));
+for (const [id, key] of [["#board-depth", "depth"], ["#board-area", "area"]]) {
+  $(id).addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    $$(id + " button").forEach(x => x.classList.toggle("on", x === b));
+    board[key] = b.dataset[key];
+    renderBoard();
+  });
+}
+
+function renderBoard() {
+  const box = $("#board-table");
+  if (!state.runs) { box.innerHTML = `<div class="panel muted">Loading …</div>`; return; }
+  // newest session per (device, model, thinking mode); runs come newest first
+  const seen = new Map();
+  for (const r of state.runs) {
+    if (r.kind !== "run" || (board.depth === "quick") !== (r.mode === "quick")) continue;
+    for (const e of r.entries) {
+      const key = `${r.device}|${e.model}|${e.mode}`;
+      if (!seen.has(key)) seen.set(key, { ...e, run: r });
+    }
+  }
+  const val = e => board.area === "all" ? e.score : e.areas?.[board.area];
+  const full = e => Object.keys(AREA_NAMES).every(a => e.areas?.[a] != null);
+  let rows = [...seen.values()].filter(e => val(e) != null);
+  // Overall: more areas tested ranks first, so one lucky task cannot top the board.
+  const tested = e => Object.keys(AREA_NAMES).filter(a => e.areas?.[a] != null).length;
+  rows.sort((x, y) => (board.area === "all" ? tested(y) - tested(x) : 0) || val(y) - val(x));
+  if (!rows.length) {
+    box.innerHTML = `<div class="panel empty"><b>Nothing to rank yet</b>${board.area === "all" ? "" : AREA_NAMES[board.area] + " was not tested in these sessions. "}
+      Run a benchmark with this depth under <a href="#" data-goto="run">Benchmark</a>.</div>`;
+    return;
+  }
+  const devices = new Set(rows.map(e => e.run.device));
+  box.innerHTML = `<div class="board"><table><thead><tr><th class="rank">#</th><th>Model</th><th>${board.area === "all" ? "Score" : esc(AREA_NAMES[board.area])}</th>
+    <th title="Speed · Quality · Tool use · Pixel art · 3D scenes · Vector design">Areas</th><th>Answers</th><th>Tasks</th><th>Session</th></tr></thead><tbody>
+    ${rows.map((e, i) => {
+      const v = val(e), partial = board.area === "all" && !full(e);
+      return `<tr class="${i < 3 ? "top" + (i + 1) : ""}${partial ? " partial" : ""}">
+        <td class="rank">${i + 1}</td>
+        <td><div class="mname">${esc(e.model)}</div><div class="msub">${esc(MODE_EN[e.mode])}${e.quant ? " · " + esc(e.quant) : ""}${devices.size > 1 ? " · " + esc(e.run.device) : ""}</div></td>
+        <td><div class="scorecell"><b>${Math.round(v)}</b><div class="bar"><i style="width:${Math.min(100, v)}%"></i></div>
+          ${partial ? badge("tight", "partial", "Not tested in: " + Object.keys(AREA_NAMES).filter(a => e.areas?.[a] == null).map(a => AREA_NAMES[a]).join(", "))
+            : board.area === "all" && e.tier ? badge("plain", TIER_EN[e.tier] || e.tier) : ""}</div></td>
+        <td>${areaBars(e)}</td>
+        <td class="num">${e.decode_tps ? Math.round(e.decode_tps) + " tok/s" : "–"}</td>
+        <td class="num">${e.tasks_passed ?? 0}/${e.tasks_total ?? 0}</td>
+        <td class="num">${e.run.report ? `<button class="link small" data-open="${esc(e.run.report)}">${esc(whenText(e.run))}</button>` : esc(whenText(e.run))}</td></tr>`;
+    }).join("")}</tbody></table></div>`;
+}
+$("#board-table").addEventListener("click", e => {
   const b = e.target.closest("[data-open]");
   if (b) invoke("open_report", { path: b.dataset.open }).catch(err => toast(String(err), true));
 });
