@@ -228,7 +228,7 @@ def judge_with_codex(run_dir: Path, rows: list[dict[str, Any]], tasks: dict[str,
     with tempfile.TemporaryDirectory(prefix="atelier-jury-") as td, \
             (run_dir / JURY_FILE).open("a", encoding="utf-8") as fh:
         tmp = Path(td)
-        (tmp / "schema.json").write_text(json.dumps(schema))
+        (tmp / "schema.json").write_text(json.dumps(schema), encoding="utf-8")
         for r in rows:
             task = tasks[r["task_id"]]
             img = tmp / "werk.png"
@@ -255,7 +255,7 @@ def judge_with_codex(run_dir: Path, rows: list[dict[str, Any]], tasks: dict[str,
                                       timeout=timeout_s)
                 if proc.returncode != 0 or not out_file.exists():
                     raise ValueError(f"codex exit {proc.returncode}: {(proc.stderr or proc.stdout)[-300:]}")
-                data = json.loads(out_file.read_text())
+                data = json.loads(out_file.read_text(encoding="utf-8"))
                 pts = max(0, min(10, int(data["punkte"])))
                 verdict.update(status="ok", punkte=pts, score=pts * 10.0, erkennbar=bool(data["erkennbar"]),
                                beschreibung=str(data["beschreibung"])[:600],

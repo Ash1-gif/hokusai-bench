@@ -45,7 +45,7 @@ class TuningStore:
     def __init__(self) -> None:
         self.path = data_dir() / "tuning.json"
         try:
-            self.data = json.loads(self.path.read_text())
+            self.data = json.loads(self.path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             self.data = {}
 
@@ -54,7 +54,7 @@ class TuningStore:
 
     def put(self, key: str, value: dict[str, Any]) -> None:
         self.data[key] = value
-        self.path.write_text(json.dumps(self.data, indent=1))
+        self.path.write_text(json.dumps(self.data, indent=1), encoding="utf-8")
 
 
 def heap_candidates(model: dict, cfg: dict, llama: dict) -> tuple[list[int], list[str]]:

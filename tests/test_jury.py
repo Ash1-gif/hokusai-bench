@@ -30,7 +30,7 @@ def _run_dir(tmp_path: Path) -> tuple[Path, dict]:
     row = {"attempt_key": "m|k|off|1|", "model": "gptoss", "task_id": t.id, "task_version": t.version,
            "artifact": "works/a.png", "submitted_note": "Glutfuchs, Feuer"}
     old = dict(row, attempt_key="m|old", task_version=t.version - 1)
-    (tmp_path / "runs.jsonl").write_text(json.dumps(old) + "\n" + json.dumps(row) + "\n")
+    (tmp_path / "runs.jsonl").write_text(json.dumps(old) + "\n" + json.dumps(row) + "\n", encoding="utf-8")
     return tmp_path, tasks
 
 

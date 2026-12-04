@@ -112,7 +112,7 @@ def cmd_detect(args, cfg) -> int:
         console.print(ct)
     console.print("[dim]Fähigkeiten weiterer Modelle werden beim ersten `bench run` geprüft (je < 2000 Tokens).[/]")
     if args.json:
-        Path(args.json).write_text(json.dumps(profile, indent=1, ensure_ascii=False))
+        Path(args.json).write_text(json.dumps(profile, indent=1, ensure_ascii=False), encoding="utf-8")
         console.print(f"Profil gespeichert: {args.json}")
     return 0
 
@@ -121,7 +121,7 @@ def cmd_detect(args, cfg) -> int:
 def ask_autostart() -> bool:
     path = data_dir() / "settings.json"
     try:
-        settings = json.loads(path.read_text())
+        settings = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         settings = {}
     if "autostart_gguf" in settings:
@@ -131,7 +131,7 @@ def ask_autostart() -> bool:
         reply = console.input("Lokale GGUF-Modelle selbst mit llama-server starten (eins nach dem anderen)? [J/n] ")
         answer = reply.strip().lower() not in ("n", "nein", "no")
     settings["autostart_gguf"] = answer
-    path.write_text(json.dumps(settings, indent=1))
+    path.write_text(json.dumps(settings, indent=1), encoding="utf-8")
     return answer
 
 
@@ -153,10 +153,10 @@ def cmd_run(args, cfg) -> int:
         if not out or not (out / "plan.json").exists():
             console.print("[red]Kein unvollständiger Lauf gefunden.[/]")
             return 1
-        plan = json.loads((out / "plan.json").read_text())
+        plan = json.loads((out / "plan.json").read_text(encoding="utf-8"))
         if plan.get("offline"):
             offline_mod.enable()
-        profile = json.loads((out / "profile.json").read_text())
+        profile = json.loads((out / "profile.json").read_text(encoding="utf-8"))
         tasks = [t for t in all_tasks if t.id in plan["tasks"]]
         artists = [a for a in artists_from_profile(profile) if a.name in plan["models"]]
         settings = RunSettings(mode=plan["mode"], reasoning=plan["reasoning"], repetitions=plan["repetitions"],
@@ -184,14 +184,14 @@ def cmd_run(args, cfg) -> int:
                                force=args.force, ignore_ram=args.ignore_ram,
                                tune="off" if args.no_tune else ("force" if args.retune else cfg["tuning"]["mode"]))
         out = new_run_dir(rdir)
-        (out / "profile.json").write_text(json.dumps(profile, indent=1, ensure_ascii=False))
+        (out / "profile.json").write_text(json.dumps(profile, indent=1, ensure_ascii=False), encoding="utf-8")
         plan = {"started": time.strftime("%Y-%m-%d %H:%M"), "suite": args.suite, "mode": mode,
                 "reasoning": reasoning, "repetitions": reps, "offline": args.offline, "force": args.force,
                 "ignore_ram": args.ignore_ram,
                 "tune": settings.tune, "models": [a.name for a in artists], "tasks": [t.id for t in tasks],
                 "protocol": {k: v for k, v in cfg["protocol"].items() if k != "system_prompt"},
                 "system_prompt": cfg["protocol"]["system_prompt"], "finished": False, "atelier": __version__}
-        (out / "plan.json").write_text(json.dumps(plan, indent=1, ensure_ascii=False))
+        (out / "plan.json").write_text(json.dumps(plan, indent=1, ensure_ascii=False), encoding="utf-8")
         console.print(f"Sitzung: {len(artists)} Künstler × {len(tasks)} Aufträge · Suite {args.suite} · "
                       f"{reps} Wdh. · Denken {reasoning}{' · OFFLINE' if args.offline else ''}")
         console.print(f"[dim]Ordner: {out}[/]")
@@ -202,7 +202,7 @@ def cmd_run(args, cfg) -> int:
     except KeyboardInterrupt:
         console.print("\n[yellow]Abgebrochen.[/] Fertige Versuche sind gespeichert. Weiter mit: bench run --resume")
         plan["offline_proof"] = offline_mod.report() if settings.offline else None
-        (out / "plan.json").write_text(json.dumps(plan, indent=1, ensure_ascii=False))
+        (out / "plan.json").write_text(json.dumps(plan, indent=1, ensure_ascii=False), encoding="utf-8")
         return 130
     if any(t.grader_args.get("jury") for t in tasks) and not args.no_jury:
         from atelier.jury import run_jury
@@ -213,7 +213,7 @@ def cmd_run(args, cfg) -> int:
     plan["finished_at"] = time.strftime("%Y-%m-%d %H:%M")
     if settings.offline:
         plan["offline_proof"] = offline_mod.report()
-    (out / "plan.json").write_text(json.dumps(plan, indent=1, ensure_ascii=False))
+    (out / "plan.json").write_text(json.dumps(plan, indent=1, ensure_ascii=False), encoding="utf-8")
     return finish_report([out], cfg, out / "report.html", open_browser=not args.no_open)
 
 
@@ -260,12 +260,12 @@ def cmd_jury(args, cfg) -> int:
             console.print("[red]Keine Läufe gefunden.[/]")
             return 1
         out = cands[0]
-    profile = json.loads((out / "profile.json").read_text())
+    profile = json.loads((out / "profile.json").read_text(encoding="utf-8"))
     tasks = {t.id: t for t in load_tasks(cfg["tasks"].get("extra_dirs"))}
     if args.provider == "codex":
         from atelier.jury import judge_with_codex, pending
 
-        if json.loads((out / "plan.json").read_text()).get("offline"):
+        if json.loads((out / "plan.json").read_text(encoding="utf-8")).get("offline"):
             console.print("[red]Cloud-Jury ist für Offline-Läufe nicht erlaubt.[/]")
             return 1
         model = args.model or "gpt-6.2-sol"

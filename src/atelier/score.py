@@ -110,7 +110,7 @@ def run(cfg: dict, ids: list[str] | None = None, quick: bool = False, emit: Emit
 
     out = out_dir or new_run_dir(expand(cfg["paths"]["results_dir"]).resolve())
     (out / "logs").mkdir(parents=True, exist_ok=True)
-    (out / "profile.json").write_text(json.dumps(profile, indent=1, ensure_ascii=False))
+    (out / "profile.json").write_text(json.dumps(profile, indent=1, ensure_ascii=False), encoding="utf-8")
     log = RunLog(out / "runs.jsonl")
     cooldown = cfg["protocol"]["cooldown_s"] if cooldown_s is None else cooldown_s
     emit({"event": "plan", "models": [m.id for m, _ in todo], "skipped": skipped, "folder": out.name})
@@ -163,7 +163,7 @@ def run(cfg: dict, ids: list[str] | None = None, quick: bool = False, emit: Emit
                 "gpu": (llama.get("devices") or [{}])[0].get("name"), "backend": llama.get("backend")},
         reference_list=models_mod.reference_set()["version"],
     )
-    (out / "score.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False))
+    (out / "score.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
     emit({"event": "score", **summary, "folder": out.name})
     return summary
 
@@ -172,7 +172,7 @@ def latest(cfg: dict) -> dict[str, Any] | None:
     root = expand(cfg["paths"]["results_dir"]).resolve()
     for d in sorted(root.glob("*/score.json"), reverse=True):
         try:
-            data = json.loads(d.read_text())
+            data = json.loads(d.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
         if data.get("protocol") == PROTOCOL["version"]:

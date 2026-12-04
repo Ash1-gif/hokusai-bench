@@ -24,9 +24,14 @@ def _limits(mem_mb: int, cpu_s: int):  # pragma: no cover - runs in child
     def apply() -> None:
         import resource
 
-        resource.setrlimit(resource.RLIMIT_AS, (mem_mb * 2**20, mem_mb * 2**20))
-        resource.setrlimit(resource.RLIMIT_CPU, (cpu_s, cpu_s))
-        resource.setrlimit(resource.RLIMIT_FSIZE, (50 * 2**20, 50 * 2**20))
+        # macOS refuses RLIMIT_AS (and may refuse others): each limit is applied where the system
+        # allows it; the time limit in run_python still holds everywhere.
+        for name, value in (("RLIMIT_AS", mem_mb * 2**20), ("RLIMIT_DATA", mem_mb * 2**20),
+                            ("RLIMIT_CPU", cpu_s), ("RLIMIT_FSIZE", 50 * 2**20)):
+            try:
+                resource.setrlimit(getattr(resource, name), (value, value))
+            except (AttributeError, ValueError, OSError):
+                pass
     return apply
 
 

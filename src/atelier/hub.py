@@ -87,7 +87,7 @@ def get_token() -> tuple[str | None, str | None]:
     if env:
         return env, "env"
     try:
-        tok = token_path().read_text().strip()
+        tok = token_path().read_text(encoding="utf-8").strip()
     except OSError:
         return None, None
     return (tok, "file") if tok else (None, None)
@@ -300,7 +300,7 @@ class HashCache:
     def __init__(self, path: Path):
         self.path = path
         try:
-            self.data: dict[str, Any] = json.loads(path.read_text())
+            self.data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             self.data = {}
 
@@ -323,7 +323,7 @@ class HashCache:
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self.data, indent=0))
+        tmp.write_text(json.dumps(self.data, indent=0), encoding="utf-8")
         os.replace(tmp, self.path)
 
 
@@ -409,11 +409,11 @@ def download_file(c: httpx.Client, repo: str, revision: str, name: str, dest: Pa
 
 
 def write_source(folder: Path, record: dict[str, Any]) -> None:
-    (folder / SOURCE_FILE).write_text(json.dumps(record, indent=1, ensure_ascii=False))
+    (folder / SOURCE_FILE).write_text(json.dumps(record, indent=1, ensure_ascii=False), encoding="utf-8")
 
 
 def read_source(folder: Path) -> dict[str, Any] | None:
     try:
-        return json.loads((folder / SOURCE_FILE).read_text())
+        return json.loads((folder / SOURCE_FILE).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None

@@ -137,7 +137,7 @@ def test_token_saved_private_and_used(monkeypatch):
     tok = "hf_" + "a" * 30
     assert hub.save_token(tok + "\n", _whoami())["role"] == "read"
     path = hub.token_path()
-    assert path.read_text() == tok
+    assert path.read_text(encoding="utf-8") == tok
     if os.name == "posix":
         assert path.stat().st_mode & 0o777 == 0o600
     assert hub.token_status() == {"set": True, "source": "file"}

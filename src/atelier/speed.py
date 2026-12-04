@@ -31,7 +31,7 @@ def llama_bench(binary: str, model: dict, cfg: dict, bench_args: list[str], prom
         p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=log, timeout=timeout_s,
                            env={**os.environ, **(env or {})})
     if p.returncode != 0:
-        tail = log_path.read_text(errors="replace").splitlines()[-6:]
+        tail = log_path.read_text(errors="replace", encoding="utf-8").splitlines()[-6:]
         raise RuntimeError("llama-bench fehlgeschlagen: " + " | ".join(tail))
     data = json.loads(p.stdout.decode() or "[]")
     out = []

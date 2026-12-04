@@ -63,7 +63,7 @@ def build_server(workdir: Path, session: str = "default", palette: str = "water"
     def publish(c: Canvas) -> None:
         data = {**c.state(), "session": session, "time": time.time()}
         tmp = easel_path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(data))
+        tmp.write_text(json.dumps(data), encoding="utf-8")
         os.replace(tmp, easel_path)
 
     canvas.listeners.append(publish)
@@ -74,7 +74,7 @@ def build_server(workdir: Path, session: str = "default", palette: str = "water"
 
     def save_scene(sc: scene3d.Scene) -> None:
         tmp = workdir / "scene.tmp"
-        tmp.write_text(json.dumps(sc.state()))
+        tmp.write_text(json.dumps(sc.state()), encoding="utf-8")
         os.replace(tmp, workdir / "scene.json")
 
     scene.listeners.append(save_scene)
@@ -269,7 +269,7 @@ def build_server(workdir: Path, session: str = "default", palette: str = "water"
         (workdir / "submitted.png").write_bytes(canvas.png())
         (workdir / "submitted.json").write_text(json.dumps(
             {"grid": canvas.get_pixel_map(), "palette": canvas.palette, "note": note[:500],
-             "steps": len(canvas.history)}, ensure_ascii=False))
+             "steps": len(canvas.history)}, ensure_ascii=False), encoding="utf-8")
         return {"ok": True, "message": "Werk abgegeben."}
 
     # Mock shop tools for Suite C (same answers as the built-in loop).

@@ -87,7 +87,7 @@ def installed() -> list[dict[str, Any]]:
         info = d / "build.json"
         if d.is_dir() and info.exists():
             try:
-                data = json.loads(info.read_text())
+                data = json.loads(info.read_text(encoding="utf-8"))
             except ValueError:
                 continue
             bd = bin_dir(d)
@@ -168,7 +168,7 @@ def install(backend: str | None = None, emit: Emit = lambda e: None,
     tmp.rename(folder)
     (folder / "build.json").write_text(json.dumps(
         {"tag": meta["tag"], "backend": b.backend, "os": b.os, "arch": b.arch, "file": b.file,
-         "sha256": b.sha256, "list_version": meta["version"]}, indent=1))
+         "sha256": b.sha256, "list_version": meta["version"]}, indent=1), encoding="utf-8")
     archive.unlink(missing_ok=True)
     bd = bin_dir(folder)
     emit({"event": "done", "backend": b.backend, "tag": meta["tag"], "bin": str(bd)})

@@ -118,7 +118,7 @@ class CapabilityCache:
     def __init__(self) -> None:
         self.path = data_dir() / "capabilities.json"
         try:
-            self.data = json.loads(self.path.read_text())
+            self.data = json.loads(self.path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             self.data = {}
 
@@ -132,7 +132,7 @@ class CapabilityCache:
         if caps.get("error"):
             return
         self.data[key] = caps
-        self.path.write_text(json.dumps(self.data, indent=1))
+        self.path.write_text(json.dumps(self.data, indent=1), encoding="utf-8")
 
 
 def needs_met(needs: list[str], caps: dict[str, Any], ctx: int | None) -> tuple[bool, str]:

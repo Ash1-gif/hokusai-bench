@@ -8,8 +8,8 @@ from atelier.report import i18n, write_report
 def _fake_run(d):
     (d / "profile.json").write_text(json.dumps({
         "hardware": {"device_model": "Testgerät", "cpu": "x", "ram_gb": 32}, "device_profile_hash": "abcdef12",
-        "power": {"on_ac_power": True, "power_profile": "balanced"}, "llama_cpp": {"devices": [{}]}}))
-    (d / "plan.json").write_text(json.dumps({"suite": "quick", "reasoning": "off", "finished": True}))
+        "power": {"on_ac_power": True, "power_profile": "balanced"}, "llama_cpp": {"devices": [{}]}}), encoding="utf-8")
+    (d / "plan.json").write_text(json.dumps({"suite": "quick", "reasoning": "off", "finished": True}), encoding="utf-8")
     base = {"model": "m1", "provider": "llama.cpp", "quant": "Q4", "reasoning": "off", "attempt": 1,
             "task_version": 1, "task_hash": "h", "kind": "chat"}
     rows = [
@@ -20,15 +20,15 @@ def _fake_run(d):
         dict(base, suite="C", task_id="tools.single", task_title="Tool-Use: Einzelaufruf", status="unsupported",
              attempt_key="a3"),
     ]
-    (d / "runs.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    (d / "runs.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
 
 
 def test_both_languages_written(tmp_path):
     _fake_run(tmp_path)
     i18n.MISSING.clear()
     write_report([tmp_path], {}, tmp_path / "report.html")
-    de = (tmp_path / "report.html").read_text()
-    en = (tmp_path / "report.en.html").read_text()
+    de = (tmp_path / "report.html").read_text(encoding="utf-8")
+    en = (tmp_path / "report.en.html").read_text(encoding="utf-8")
     assert "lang='de'" in de and 'href="report.en.html"' in de
     assert "lang='en'" in en and 'href="report.html"' in en
     assert "Type damage" in en and "tasks passed" in en and "Masterpiece" in en

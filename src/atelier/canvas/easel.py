@@ -91,4 +91,4 @@ def serve_easel(port: int = 7777, open_browser: bool = True) -> int:
 
 
 def demo_state() -> dict:
-    return json.loads(state_file().read_text()) if state_file().exists() else {}
+    return json.loads(state_file().read_text(encoding="utf-8")) if state_file().exists() else {}

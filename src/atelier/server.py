@@ -179,7 +179,7 @@ class LlamaServer:
 
     def _failure_hint(self) -> str:
         try:
-            tail = self.log_path.read_text(errors="replace").splitlines()[-15:]
+            tail = self.log_path.read_text(errors="replace", encoding="utf-8").splitlines()[-15:]
         except OSError:
             tail = []
         text = "\n".join(tail)

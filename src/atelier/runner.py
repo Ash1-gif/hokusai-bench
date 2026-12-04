@@ -126,13 +126,13 @@ class Session:
         (out_dir / "logs").mkdir(exist_ok=True)
         self.meta_path = out_dir / "artists.json"
         try:
-            self.meta = json.loads(self.meta_path.read_text())
+            self.meta = json.loads(self.meta_path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             self.meta = {}
 
     # -- helpers -------------------------------------------------------------------------
     def save_meta(self) -> None:
-        self.meta_path.write_text(json.dumps(self.meta, indent=1, ensure_ascii=False))
+        self.meta_path.write_text(json.dumps(self.meta, indent=1, ensure_ascii=False), encoding="utf-8")
 
     def base_row(self, artist: Artist, task: Task, state: dict, flags: list[str]) -> dict[str, Any]:
         return {
@@ -396,12 +396,12 @@ class Session:
                         seed=self.proto["seed"], reasoning=req_reasoning, deadline=deadline)
                     submitted = (Path(wd) / "submitted.json").exists()
                     try:
-                        scene_state = json.loads((Path(wd) / "scene.json").read_text())
+                        scene_state = json.loads((Path(wd) / "scene.json").read_text(encoding="utf-8"))
                     except (OSError, ValueError):
                         scene_state = []
                     if submitted:
                         try:
-                            note = json.loads((Path(wd) / "submitted.json").read_text()).get("note", "")
+                            note = json.loads((Path(wd) / "submitted.json").read_text(encoding="utf-8")).get("note", "")
                             row["submitted_note"] = str(note)[:500]
                         except (OSError, ValueError):
                             pass
@@ -556,7 +556,7 @@ def latest_unfinished(results_dir: Path) -> Path | None:
         return None
     for d in sorted((p for p in results_dir.iterdir() if p.is_dir()), reverse=True):
         plan = d / "plan.json"
-        if plan.exists() and not json.loads(plan.read_text()).get("finished"):
+        if plan.exists() and not json.loads(plan.read_text(encoding="utf-8")).get("finished"):
             return d
     return None
 

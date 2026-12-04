@@ -240,7 +240,7 @@ def project_score(grp: list[dict], mode: str, entry: dict, weights: dict[str, fl
 def write_csv(rows: list[dict[str, Any]], path: Path) -> None:
     table = task_table(rows)
     if not table:
-        path.write_text("")
+        path.write_text("", encoding="utf-8")
         return
     with open(path, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(table[0]))

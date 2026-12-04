@@ -12,7 +12,7 @@ from typing import Any
 
 def _read(path: str | Path) -> str | None:
     try:
-        return Path(path).read_text().strip()
+        return Path(path).read_text(encoding="utf-8").strip()
     except OSError:
         return None
 
