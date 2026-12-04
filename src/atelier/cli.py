@@ -269,6 +269,82 @@ def cmd_report(args, cfg) -> int:
     return finish_report(dirs, cfg, target, open_browser=not args.no_open, lang=args.lang)
 
 
+def cmd_runs(args, cfg) -> int:
+    from atelier import gallery
+
+    runs = gallery.list_runs(results_dir(cfg), cfg, thumbs=args.thumbs)
+    if args.json:
+        print(json.dumps({"event": "runs", "runs": runs}, ensure_ascii=False))
+        return 0
+    table = Table(title="Sitzungen")
+    for col in ("Ordner", "Tiefe", "Künstler", "Versuche", "Bericht"):
+        table.add_column(col)
+    for r in runs:
+        arts = ", ".join(f"{e['model']}@{e['mode']} {e['score']:.0f}" if e["score"] is not None else e["model"]
+                         for e in r["entries"]) or ("PC-Score" if r["kind"] == "score" else "–")
+        table.add_row(r["name"], r["mode"] or "–", arts, str(r["attempts"]), "✓" if r["report"] else "")
+    console.print(table)
+    return 0
+
+
+def cmd_duel(args, cfg) -> int:
+    from atelier import duel
+    from atelier.report import load_run
+
+    rdir = results_dir(cfg)
+    dirs = [Path(d) for d in args.runs]
+    if not dirs:
+        cands = sorted((p for p in rdir.iterdir() if (p / "runs.jsonl").exists()), reverse=True) if rdir.is_dir() else []
+        dirs = cands[:1]
+    if not dirs:
+        console.print("[red]Keine Läufe gefunden.[/]")
+        return 1
+    runs = [load_run(d) for d in dirs]
+    by_task = duel.candidates(runs)
+    if not args.task:
+        if args.json:
+            print(json.dumps({t: sorted({f"{c['model']}@{c['mode']}" for c in cs}) for t, cs in by_task.items()},
+                             ensure_ascii=False))
+            return 0
+        if not by_task:
+            console.print("Kein Auftrag mit mindestens zwei Künstlern. Duelle brauchen Bild-Aufträge "
+                          "(Suiten D, E, F) von zwei Modellen oder Denken an und aus.")
+            return 1
+        table = Table(title="Mögliche Duelle")
+        table.add_column("Auftrag")
+        table.add_column("Künstler (Modell@Denken)")
+        for t, cs in sorted(by_task.items()):
+            table.add_row(t, ", ".join(sorted({f"{c['model']}@{c['mode']}" for c in cs})))
+        console.print(table)
+        console.print("[dim]Beispiel: bench duel --task canvas.monster_feuer --models gptoss@on,gptoss@off[/]")
+        return 0
+    cs = by_task.get(args.task)
+    if not cs:
+        console.print(f"[red]Für '{args.task}' gibt es keine zwei Künstler.[/] `bench duel` zeigt, was geht.")
+        return 1
+    specs = [s.strip() for s in (args.models or "").split(",") if s.strip()]
+    if not specs:
+        specs = [f"{c['run']}:{c['model']}@{c['mode']}" for c in cs[:2]]
+    try:
+        sides = duel.pick(cs, specs)
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/]")
+        return 1
+    lang = args.lang or duel.lang_default()
+    from atelier.report.i18n import TASK_TITLES_EN
+    title = sides[0]["row"].get("task_title") or args.task
+    task = {"id": args.task, "title": TASK_TITLES_EN.get(args.task, title) if lang == "en" else title}
+    target = Path(args.output) if args.output else dirs[0] / f"duel-{args.task}.html"
+    target.write_text(duel.render_page(task, sides, blind=not args.names, lang=lang), encoding="utf-8")
+    if args.json:
+        print(json.dumps({"path": str(target.resolve())}))
+    else:
+        console.print(f"Duell: {target}")
+    if not args.no_open:
+        webbrowser.open(target.resolve().as_uri())
+    return 0
+
+
 def cmd_jury(args, cfg) -> int:
     from atelier.jury import run_jury
     from atelier.tasks import load_tasks
@@ -927,6 +1003,22 @@ def build_parser() -> argparse.ArgumentParser:
     rp.add_argument("--no-open", action="store_true")
     rp.add_argument("--lang", choices=["de", "en"], help="Hauptsprache des Berichts (die andere liegt daneben)")
     rp.set_defaults(fn=cmd_report)
+
+    ru = sub.add_parser("runs", help="Alle Sitzungen mit Künstlern, Punkten und besten Werken")
+    ru.add_argument("--json", action="store_true", help="Maschinen-Ausgabe für die App")
+    ru.add_argument("--thumbs", type=int, default=4, help="Bilder pro Sitzung (Standard 4)")
+    ru.set_defaults(fn=cmd_runs)
+
+    du = sub.add_parser("duel", help="Duell: zwei Künstler, gleicher Auftrag, nebeneinander abgespielt")
+    du.add_argument("runs", nargs="*", help="Ergebnisordner (Standard: neuester Lauf); mehrere = PCs vergleichen")
+    du.add_argument("--task", help="Auftrag; ohne: mögliche Duelle auflisten")
+    du.add_argument("--models", help="zwei Künstler: modell[@on|@off], bei mehreren Ordnern N:modell")
+    du.add_argument("--names", action="store_true", help="Namen gleich zeigen (Standard: blind bis zur Wahl)")
+    du.add_argument("--output", "-o")
+    du.add_argument("--no-open", action="store_true")
+    du.add_argument("--lang", choices=["de", "en"])
+    du.add_argument("--json", action="store_true", help="Maschinen-Ausgabe für die App")
+    du.set_defaults(fn=cmd_duel)
 
     j = sub.add_parser("jury", help="Bilder eines Laufs von einem lokalen Bildmodell bewerten lassen")
     j.add_argument("run", nargs="?", help="Ergebnisordner (Standard: neuester Lauf)")

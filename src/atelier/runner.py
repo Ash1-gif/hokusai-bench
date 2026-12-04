@@ -405,6 +405,19 @@ class Session:
         self.save_meta()
 
     # -- task execution ------------------------------------------------------------------
+    def _save_timeline(self, workdir: Path, wall0: float, artist: Artist, task: Task, row: dict[str, Any]) -> None:
+        from atelier import duel
+        try:
+            tl = duel.collect_timeline(workdir, wall0)
+            if not tl:
+                return
+            rel = Path("works") / (f"{_safe(artist.name)}__{task.id}__{row['reasoning']}__"
+                                   f"{row['attempt'].split('/')[0]}.timeline.json")
+            (self.out / rel).write_text(json.dumps(tl, ensure_ascii=False), encoding="utf-8")
+            row["timeline"] = str(rel)
+        except (OSError, ValueError):  # the replay is extra; it must never cost the attempt
+            pass
+
     def execute(self, artist: Artist, client: ChatClient, task: Task, reasoning: str,
                 caps: dict, row: dict[str, Any]) -> None:
         timeout = task.timeout_s or self.proto["task_timeout_s"]
@@ -436,11 +449,16 @@ class Session:
                 from atelier.mcp_bridge import run_mcp_task
 
                 with tempfile.TemporaryDirectory(prefix="atelier-werk-") as wd:
-                    loop, trace, grid = run_mcp_task(
-                        client, messages, task.tools, Path(wd), f"{artist.name} · {task.id}",
-                        palette=task.grader_args.get("palette", "water"),
-                        size=int(task.grader_args.get("width", 16)), max_steps=task.max_steps, max_tokens=max_tokens, temperature=self.proto["temperature"],
-                        seed=self.proto["seed"], reasoning=req_reasoning, deadline=deadline)
+                    wall0 = time.time()
+                    try:
+                        loop, trace, grid = run_mcp_task(
+                            client, messages, task.tools, Path(wd), f"{artist.name} · {task.id}",
+                            palette=task.grader_args.get("palette", "water"),
+                            size=int(task.grader_args.get("width", 16)), max_steps=task.max_steps, max_tokens=max_tokens, temperature=self.proto["temperature"],
+                            seed=self.proto["seed"], reasoning=req_reasoning, deadline=deadline)
+                    finally:
+                        # Also after a timeout: the duel replay shows how far the model got.
+                        self._save_timeline(Path(wd), wall0, artist, task, row)
                     submitted = (Path(wd) / "submitted.json").exists()
                     try:
                         scene_state = json.loads((Path(wd) / "scene.json").read_text(encoding="utf-8"))

@@ -23,6 +23,12 @@ BROKEN_CALL = ("Dein letzter Werkzeug-Aufruf war unvollständig und wurde nicht 
                "Zeichne in kleineren Schritten: Formen-Werkzeuge oder draw_pixels mit wenigen Pixeln.")
 
 
+def _mark(workdir: Path, phase: str, turn: int) -> None:
+    """Turn timing for the duel replay: when the model starts thinking and when its answer is back."""
+    with (workdir / "turns.jsonl").open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps({"t": time.time(), "phase": phase, "turn": turn}) + "\n")
+
+
 def _get(obj: Any, *names: str) -> Any:
     """Field access that works with mcp 1.x (camelCase) and 2.x (snake_case)."""
     for n in names:
@@ -76,12 +82,15 @@ async def _run(client: ChatClient, messages: list[dict[str, Any]], allowed: list
             for turn in range(1, max_steps + 1):
                 if time.perf_counter() > deadline:
                     raise TimeoutError("Zeitlimit überschritten")
+                _mark(workdir, "think", turn)
                 try:
                     # After a broken turn the seed moves on, so the model does not repeat the same output.
                     comp = client.chat(msgs, tools=tools, max_tokens=max_tokens, temperature=temperature,
                                        seed=seed + broken_total, reasoning=reasoning, deadline=deadline)
                     broken_row = 0
+                    _mark(workdir, "act", turn)
                 except ChatError as exc:
+                    _mark(workdir, "act", turn)
                     # The server could not parse the model's output (tool call cut off by max_tokens, or
                     # output outside the chat format). The turn counts as a broken call; the model is told.
                     text_exc = str(exc).lower()

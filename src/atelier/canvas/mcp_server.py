@@ -49,6 +49,7 @@ def _creature_models() -> dict[str, Any]:
 
 
 creature_models = _creature_models()
+TIMELINE_MAX = 600
 
 
 def build_server(workdir: Path, session: str = "default", palette: str = "water",
@@ -74,8 +75,26 @@ def build_server(workdir: Path, session: str = "default", palette: str = "water"
         ftmp.write_text(json.dumps(c.all_frames()), encoding="utf-8")
         os.replace(ftmp, workdir / "frames.json")
 
+    # Timeline for the duel replay: one line per change, appended (small: a grid of at most
+    # 128 lines). Capped, so a model that loops cannot fill the disk.
+    timeline_path = workdir / "timeline.jsonl"
+    timeline_n = {"n": 0}
+
+    def record(kind: str, data: dict[str, Any]) -> None:
+        if timeline_n["n"] >= TIMELINE_MAX:
+            return
+        timeline_n["n"] += 1
+        with timeline_path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"t": time.time(), "kind": kind, **data}) + "\n")
+
+    def record_canvas(c: Canvas) -> None:
+        record("canvas", {"w": c.width, "h": c.height, "grid": c.get_pixel_map(), "palette": c.palette,
+                          "frames": len(c.frames), "frame": c.frame,
+                          "last": c.history[-1] if c.history else None})
+
     canvas.listeners.append(save_frames)
     save_frames(canvas)
+    canvas.listeners.append(record_canvas)
     canvas.listeners.append(publish)
     publish(canvas)
 
@@ -88,6 +107,7 @@ def build_server(workdir: Path, session: str = "default", palette: str = "water"
         os.replace(tmp, workdir / "scene.json")
 
     scene.listeners.append(save_scene)
+    scene.listeners.append(lambda sc: record("scene", {"shapes": sc.state()}))
     mcp = FastMCP("atelier", instructions=(
         "Atelier-Werkbank. Leinwand-Werkzeuge: Farben sind einzelne Palettenzeichen, '.' ist transparent. "
         "Für Modelle ohne Vision: draw_pixel_map/get_pixel_map arbeiten mit dem ganzen Raster als Text. "
