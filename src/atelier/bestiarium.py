@@ -93,7 +93,10 @@ DETAIL_STEP = """   Danach darfst du Details ergänzen, die der Baukasten nicht 
    build_creature erneut auf, das setzt das Bild zurück."""
 DETAIL_TOOLS = ["ellipse", "line", "draw_pixels", "get_pixel_map"]
 JURY_COLUMNS = {"jury_model": "TEXT", "jury_points": "INTEGER", "jury_recognizable": "INTEGER",
-                "jury_seen": "TEXT", "jury_reason": "TEXT"}  # prompt frame and grader come from this benchmark task
+                "jury_seen": "TEXT", "jury_reason": "TEXT",
+                # redraw after jury feedback: how many retries, and the jury points of the first picture
+                "retries": "INTEGER", "first_jury_points": "INTEGER"}
+RETRY_BELOW = 5  # jury points below this get one more try with the jury's verdict as feedback  # prompt frame and grader come from this benchmark task
 
 
 # -- database ------------------------------------------------------------------------------------
@@ -218,7 +221,15 @@ def save_brief(con: sqlite3.Connection, brief: dict[str, Any], inventor: str, se
 
 # -- drawing -------------------------------------------------------------------------------------
 
-def artist_task(monster: dict[str, Any]) -> Any:
+def feedback_text(verdict: dict[str, Any]) -> str:
+    return (f"\n\nZweiter Versuch. Eine Bild-Jury hat dein erstes Bild bewertet: {verdict['points']}/10, "
+            f"{'erkennbar' if verdict.get('recognizable') else 'nicht erkennbar'}.\n"
+            f"Sie sah: {verdict.get('seen', '')[:400]}\nUrteil: {verdict.get('reason', '')[:400]}\n"
+            "Zeichne das Monster neu. Wähle Teile, die Tier und Erkennungsmerkmal deutlich zeigen "
+            "(z. B. Flügel, Schnabel, Schale, Fühler), und ergänze fehlende Merkmale mit Formen-Werkzeugen.")
+
+
+def artist_task(monster: dict[str, Any], feedback: dict[str, Any] | None = None) -> Any:
     """The free-monster benchmark task, with the inventor's profile as the brief."""
     from atelier.tasks import load_tasks
 
@@ -232,17 +243,20 @@ def artist_task(monster: dict[str, Any]) -> Any:
     prompt = prompt.replace("2. Prüfe die Antwort (teile)", DETAIL_STEP + "\n2. Prüfe die Antwort (teile)", 1)
     args = {**base.grader_args, "type_colors": sorted({main, accent}),
             "jury": f"{monster['look']} (Typ {monster['type']})", "jury_uses_note": False}
+    if feedback:
+        prompt += feedback_text(feedback)
     tools = base.tools + [t for t in DETAIL_TOOLS if t not in base.tools]
     return dataclasses.replace(base, prompt=prompt, grader_args=args, tools=tools)
 
 
-def draw(client: Any, monster: dict[str, Any], system_prompt: str, seed: int) -> dict[str, Any]:
+def draw(client: Any, monster: dict[str, Any], system_prompt: str, seed: int,
+         feedback: dict[str, Any] | None = None) -> dict[str, Any]:
     from atelier import duel
     from atelier.graders import Outcome, get_grader
     from atelier.mcp_bridge import run_mcp_task
     from atelier.tasks.builders import build_messages
 
-    task = artist_task(monster)
+    task = artist_task(monster, feedback)
     t0 = time.perf_counter()
     wall0 = time.time()
     with tempfile.TemporaryDirectory(prefix="atelier-bestiarium-") as wd:
@@ -327,27 +341,99 @@ def judge(cfg: dict[str, Any], profile: dict[str, Any], ids: list[int] | None,
     if jury is None:
         emit({"event": "bestiarium", "phase": "jury_skipped", "message": "no local vision model (GGUF with mmproj)"})
         return 0
-    emit({"event": "bestiarium", "phase": "load", "role": "jury", "model": jury.name})
     n = 0
-    with serve(jury, cfg, profile, data_dir() / "logs", vision=True) as client:
-        for i, m in enumerate(rows):
-            emit({"event": "bestiarium", "phase": "judge", "index": i, "count": len(rows), "id": m["id"], "name": m["name"]})
-            v = judge_image(client, m["png"], jury_subject(m), "D", cfg["protocol"]["seed"])
-            if v["status"] != "ok":
-                emit({"event": "bestiarium", "phase": "judge_failed", "id": m["id"], "message": v.get("error", "")})
-                continue
-            con.execute("UPDATE monsters SET jury_model=?, jury_points=?, jury_recognizable=?, jury_seen=?, "
-                        "jury_reason=? WHERE id=?", (jury.name, v["punkte"], int(v["erkennbar"]), v["beschreibung"],
-                                                    v["begruendung"], m["id"]))
-            con.commit()
-            n += 1
-            emit({"event": "bestiarium", "phase": "judged", "id": m["id"], "name": m["name"], "points": v["punkte"],
-                  "recognizable": v["erkennbar"], "seen": v["beschreibung"], "self_judged": jury.name == m["artist"]})
+    for m, v in _verdicts(cfg, profile, jury, [(m, m["png"]) for m in rows], emit):
+        con.execute("UPDATE monsters SET jury_model=?, jury_points=?, jury_recognizable=?, jury_seen=?, "
+                    "jury_reason=? WHERE id=?", (jury.name, v["points"], int(v["recognizable"]), v["seen"],
+                                                v["reason"], m["id"]))
+        con.commit()
+        n += 1
+        emit({"event": "bestiarium", "phase": "judged", "id": m["id"], "name": m["name"], "points": v["points"],
+              "recognizable": v["recognizable"], "seen": v["seen"], "self_judged": jury.name == m["artist"]})
     return n
 
 
+def _verdicts(cfg: dict[str, Any], profile: dict[str, Any], jury: Any, pictures: list[tuple[dict[str, Any], bytes]],
+              emit: Callable[[dict[str, Any]], None]) -> Iterator[tuple[dict[str, Any], dict[str, Any]]]:
+    """Load the jury once and judge each (monster, png); yields only successful verdicts."""
+    from atelier.jury import judge_image
+
+    emit({"event": "bestiarium", "phase": "load", "role": "jury", "model": jury.name})
+    with serve(jury, cfg, profile, data_dir() / "logs", vision=True) as client:
+        for i, (m, png) in enumerate(pictures):
+            emit({"event": "bestiarium", "phase": "judge", "index": i, "count": len(pictures), "id": m["id"], "name": m["name"]})
+            v = judge_image(client, png, jury_subject(m), "D", cfg["protocol"]["seed"])
+            if v["status"] != "ok":
+                emit({"event": "bestiarium", "phase": "judge_failed", "id": m["id"], "message": v.get("error", "")})
+                continue
+            yield m, {"points": v["punkte"], "recognizable": bool(v["erkennbar"]), "seen": v["beschreibung"],
+                      "reason": v["begruendung"]}
+
+
+def improve(cfg: dict[str, Any], profile: dict[str, Any], artist: Any, ids: list[int] | None,
+            emit: Callable[[dict[str, Any]], None], below: int = RETRY_BELOW, seed: int | None = None) -> int:
+    """One more try for pictures the jury scored below `below`: the artist redraws with the jury's verdict
+    as feedback, then the jury judges the new picture. The better picture stays (ties keep the first);
+    the first jury points and the number of retries are kept, so the second try stays visible.
+    Artist and jury are loaded one after the other, never together."""
+    from rich.console import Console
+
+    from atelier.client import ChatError
+    from atelier.jury import pick_jury
+
+    con = connect()
+    rows = [dict(r) for r in con.execute(
+        "SELECT * FROM monsters WHERE png IS NOT NULL AND jury_points IS NOT NULL AND jury_points < ?", (below,))]
+    if ids is not None:
+        rows = [r for r in rows if r["id"] in ids]
+    rows = [r for r in rows if not r.get("retries")] if ids is None else rows
+    if not rows:
+        return 0
+    jury = pick_jury(cfg, profile, Console(quiet=True))
+    if jury is None:
+        emit({"event": "bestiarium", "phase": "jury_skipped", "message": "no local vision model (GGUF with mmproj)"})
+        return 0
+    rng = random.Random(seed)
+    redrawn: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    emit({"event": "bestiarium", "phase": "load", "role": "artist", "model": artist.name})
+    with serve(artist, cfg, profile, data_dir() / "logs") as client:
+        for i, m in enumerate(rows):
+            emit({"event": "bestiarium", "phase": "redraw", "index": i, "count": len(rows), "id": m["id"],
+                  "name": m["name"], "model": artist.name, "points": m["jury_points"]})
+            fb = {"points": m["jury_points"], "recognizable": m["jury_recognizable"], "seen": m["jury_seen"] or "",
+                  "reason": m["jury_reason"] or ""}
+            try:
+                res = draw(client, m, cfg["protocol"]["system_prompt"], rng.randrange(1, 2**31), feedback=fb)
+            except (TimeoutError, OSError, ValueError, ChatError) as exc:
+                emit({"event": "bestiarium", "phase": "redraw_failed", "id": m["id"], "message": str(exc)[:200]})
+                continue
+            if res.get("png"):
+                redrawn.append((m, res))
+                emit({"event": "bestiarium", "phase": "drawn", "id": m["id"], "name": m["name"],
+                      "score": res["score"], "seconds": res["seconds"], "retry": True})
+    if not redrawn:
+        return 0
+    results = {m["id"]: res for m, res in redrawn}
+    kept = 0
+    for m, v in _verdicts(cfg, profile, jury, [(m, res["png"]) for m, res in redrawn], emit):
+        first = m["first_jury_points"] if m.get("first_jury_points") is not None else m["jury_points"]
+        con.execute("UPDATE monsters SET retries=COALESCE(retries, 0)+1, first_jury_points=? WHERE id=?", (first, m["id"]))
+        better = v["points"] > m["jury_points"]
+        if better:
+            save_drawing(con, m["id"], artist.name, results[m["id"]])
+            con.execute("UPDATE monsters SET jury_model=?, jury_points=?, jury_recognizable=?, jury_seen=?, "
+                        "jury_reason=? WHERE id=?", (jury.name, v["points"], int(v["recognizable"]), v["seen"],
+                                                    v["reason"], m["id"]))
+            kept += 1
+        con.commit()
+        emit({"event": "bestiarium", "phase": "rejudged", "id": m["id"], "name": m["name"], "before": m["jury_points"],
+              "points": v["points"], "kept": "new" if better else "first", "seen": v["seen"]})
+    return kept
+
+
 def discover(cfg: dict[str, Any], profile: dict[str, Any], inventor: Any, artist: Any, count: int,
-             emit: Callable[[dict[str, Any]], None], seed: int | None = None, with_jury: bool = True) -> list[int]:
+             emit: Callable[[dict[str, Any]], None], seed: int | None = None, with_jury: bool = True,
+             retry: bool = True) -> list[int]:
     """Invent `count` monsters with one model, then draw them with the other (or the same)."""
     from atelier import capabilities as capmod
     from atelier.client import ChatError
@@ -400,24 +486,8 @@ def discover(cfg: dict[str, Any], profile: dict[str, Any], inventor: Any, artist
             draw_all(client)
     if with_jury and ids:  # last, after the artist is unloaded
         judge(cfg, profile, ids, emit)
-    return ids
-    emit({"event": "bestiarium", "phase": "load", "role": "artist", "model": artist.name})
-    with serve(artist, cfg, profile, log_dir) as client:
-        for i, mid in enumerate(ids):
-            monster = dict(con.execute("SELECT * FROM monsters WHERE id = ?", (mid,)).fetchone())
-            emit({"event": "bestiarium", "phase": "draw", "index": i, "count": len(ids), "id": mid,
-                  "name": monster["name"], "model": artist.name})
-            try:
-                res = draw(client, monster, cfg["protocol"]["system_prompt"], rng.randrange(1, 2**31))
-            except (TimeoutError, OSError, ValueError, ChatError) as exc:
-                con.execute("UPDATE monsters SET artist=?, status='failed', grader_details=? WHERE id=?",
-                            (artist.name, str(exc)[:200], mid))
-                con.commit()
-                emit({"event": "bestiarium", "phase": "draw_failed", "id": mid, "message": str(exc)[:200]})
-                continue
-            save_drawing(con, mid, artist.name, res)
-            emit({"event": "bestiarium", "phase": "drawn", "id": mid, "name": monster["name"],
-                  "score": res["score"], "seconds": res["seconds"]})
+        if retry:
+            improve(cfg, profile, artist, ids, emit, seed=rng.randrange(1, 2**31))
     return ids
 
 
@@ -475,6 +545,9 @@ def render_page(monsters: list[dict[str, Any]]) -> str:
             own = t(" · eigenes Werk", " · own work") if m.get("jury_model") == m.get("artist") else ""
             pts.append(f'<span class="pill" title="{t("Schätzung eines lokalen Bildmodells", "Estimate of a local vision model")}">'
                        f'{t("Jury", "Jury")} {m["jury_points"]}/10{" ✓" if m.get("jury_recognizable") else ""}{own}</span>')
+        if m.get("retries"):
+            pts.append(f'<span class="pill" title="{t("Neu gezeichnet mit dem Jury-Urteil als Hinweis", "Redrawn with the jury verdict as a hint")}">'
+                       f'{t("2. Versuch", "2nd try")} · {t("vorher", "before")} {m.get("first_jury_points")}/10</span>')
         seen = (f'<div class="seen">{t("Jury sieht", "Jury sees")}: {h.escape(m["jury_seen"] or "")}</div>'
                 if m.get("jury_seen") else "")
         cards.append(f'''<article class="mon" style="--hue:{TYPE_HUE.get(m["type"], 220)}">

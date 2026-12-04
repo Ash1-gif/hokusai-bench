@@ -33,3 +33,48 @@ def test_artist_task_uses_the_profile():
     task = bst.artist_task({**BRIEF, "id": 1})
     assert "Glimmo" in task.prompt and "Auftrag: ein ganz eigenes" not in task.prompt
     assert task.grader_args["type_colors"] == ["O", "Y"]
+
+
+def test_artist_task_with_jury_feedback():
+    fb = {"points": 2, "recognizable": False, "seen": "ein blauer Ball", "reason": "keine Flügel"}
+    task = bst.artist_task({**BRIEF, "id": 1}, fb)
+    assert "Zweiter Versuch" in task.prompt and "keine Flügel" in task.prompt and "2/10" in task.prompt
+    assert "Zweiter Versuch" not in bst.artist_task({**BRIEF, "id": 1}).prompt
+
+
+def test_improve_keeps_the_better_picture(tmp_path, monkeypatch):
+    import contextlib
+
+    db = tmp_path / "b.db"
+    monkeypatch.setattr(bst, "db_path", lambda: db)
+    con = bst.connect()
+    ids = [bst.save_brief(con, {**BRIEF, "name": n, "animal": a}, "m", 1) for n, a in (("Eins", "Motte"), ("Zwei", "Igel"))]
+    for mid, pts in zip(ids, (2, 3)):
+        con.execute("UPDATE monsters SET png=?, artist='m', jury_points=?, jury_recognizable=0 WHERE id=?",
+                    (b"old", pts, mid))
+    con.commit()
+    new_points = {ids[0]: 7, ids[1]: 1}  # first gets better, second gets worse
+
+    class Model:
+        name = "m"
+
+    monkeypatch.setattr(bst, "serve", lambda *a, **k: contextlib.nullcontext(object()))
+    monkeypatch.setattr("atelier.jury.pick_jury", lambda *a, **k: Model())
+    seen_fb = []
+
+    def fake_draw(client, m, sp, seed, feedback=None):
+        seen_fb.append(feedback["points"])
+        return {"score": 90, "passed": True, "grader_details": "", "grid": [], "png": b"new", "note": "",
+                "timeline": None, "seconds": 1.0}
+
+    monkeypatch.setattr(bst, "draw", fake_draw)
+    monkeypatch.setattr(bst, "_verdicts", lambda cfg, prof, jury, pics, emit: iter(
+        [(m, {"points": new_points[m["id"]], "recognizable": True, "seen": "x", "reason": "y"}) for m, _ in pics]))
+    cfg = {"protocol": {"system_prompt": "", "seed": 42}}
+    assert bst.improve(cfg, {}, Model(), None, lambda e: None) == 1
+    assert sorted(seen_fb) == [2, 3]
+    rows = {r["id"]: dict(r) for r in bst.connect().execute("SELECT * FROM monsters")}
+    assert rows[ids[0]]["png"] == b"new" and rows[ids[0]]["jury_points"] == 7 and rows[ids[0]]["first_jury_points"] == 2
+    assert rows[ids[1]]["png"] == b"old" and rows[ids[1]]["jury_points"] == 3 and rows[ids[1]]["retries"] == 1
+    # already retried monsters are not picked again without explicit ids
+    assert bst.improve(cfg, {}, Model(), None, lambda e: None) == 0

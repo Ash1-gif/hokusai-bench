@@ -337,6 +337,11 @@ def cmd_bestiarium(args, cfg) -> int:
             own = " (eigenes Werk)" if e.get("self_judged") else ""
             console.print(f"  Jury · {e['name']}: {e['points']}/10{' · erkennbar' if e['recognizable'] else ''}{own}"
                           f"\n    [dim]sieht: {e['seen'][:160]}[/]")
+        elif ph == "redraw":
+            console.print(f"  [dim]zeichne {e['name']} neu (Jury {e['points']}/10, Urteil als Hinweis) …[/]")
+        elif ph == "rejudged":
+            kept = "neues Bild bleibt" if e["kept"] == "new" else "erstes Bild bleibt"
+            console.print(f"  Jury · {e['name']}: {e['before']}/10 → {e['points']}/10 · {kept}")
         elif ph == "jury_skipped":
             console.print(f"[yellow]Jury übersprungen: {e['message']}[/]")
         elif ph.endswith("failed"):
@@ -353,11 +358,21 @@ def cmd_bestiarium(args, cfg) -> int:
         if not args.json:
             console.print(f"{n} Bild(er) bewertet.")
         return 0
+    if action == "improve":
+        try:
+            n = bst.improve(cfg, profile, one(args.artist, "Künstler"), args.ids or None, emit, below=args.below)
+        except ServerError as exc:
+            console.print(f"[red]{str(exc).splitlines()[0]}[/]")
+            return 1
+        if not args.json:
+            console.print(f"{n} Bild(er) verbessert.")
+        return 0
     inventor = one(args.inventor, "Erfinder")
     artist = one(args.artist or args.inventor, "Künstler")
 
     try:
-        ids = bst.discover(cfg, profile, inventor, artist, args.count, emit, seed=args.seed, with_jury=not args.no_jury)
+        ids = bst.discover(cfg, profile, inventor, artist, args.count, emit, seed=args.seed, with_jury=not args.no_jury,
+                           retry=not args.no_retry)
     except ServerError as exc:
         msg = str(exc).splitlines()[0]
         print(json.dumps({"event": "error", "message": msg})) if args.json else console.print(f"[red]{msg}[/]")
@@ -1116,6 +1131,13 @@ def build_parser() -> argparse.ArgumentParser:
     bn.add_argument("--seed", type=int, help="für wiederholbare Ideen (Standard: zufällig)")
     bn.add_argument("--json", action="store_true")
     bn.add_argument("--no-jury", action="store_true", help="Bilder nicht von der lokalen Bild-Jury prüfen lassen")
+    bn.add_argument("--no-retry", action="store_true",
+                    help="nicht neu zeichnen, wenn die Jury unter 5 von 10 gibt")
+    bi = bsub.add_parser("improve", help="Bilder mit schwachem Jury-Urteil neu zeichnen (Urteil als Hinweis)")
+    bi.add_argument("ids", nargs="*", type=int)
+    bi.add_argument("--artist", required=True)
+    bi.add_argument("--below", type=int, default=5, help="neu zeichnen unter so vielen Jury-Punkten (Standard 5)")
+    bi.add_argument("--json", action="store_true")
     bj = bsub.add_parser("jury", help="Bild-Jury: passt das Bild zum Steckbrief? (ohne IDs: alle ohne Urteil)")
     bj.add_argument("ids", nargs="*", type=int)
     bj.add_argument("--json", action="store_true")

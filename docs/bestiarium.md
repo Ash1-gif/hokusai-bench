@@ -12,6 +12,7 @@ Eigenes Monster-Lexikon. Lokale Modelle erfinden neue, eigene Monster und zeichn
    - Temperatur 1,0, Seed zufällig und gespeichert (`--seed` macht die Ideen wiederholbar).
 2. **Künstler** (lokales Modell, auch dasselbe) zeichnet den Steckbrief über den Atelier-MCP-Server. Rahmen-Prompt und Prüfer kommen vom Benchmark-Auftrag `canvas.monster_frei`; die Auftragszeile wird durch den Steckbrief ersetzt, die Typfarben durch die Farben aus dem Steckbrief.
 3. **Bild-Jury** (lokales Bildmodell, wie beim Benchmark): prüft zuletzt, ob das Bild zum Steckbrief passt (0–10, erkennbar ja/nein, was sie sieht). Eine Schätzung, getrennt von den Prüfer-Punkten; urteilt die Jury über ihr eigenes Bild, steht das dabei. `--no-jury` schaltet sie ab.
+   **Zweiter Versuch:** Gibt die Jury unter 5 von 10, zeichnet der Künstler das Monster einmal neu und bekommt dabei das Urteil der Jury als Hinweis (was sie sah, was fehlt). Danach urteilt die Jury über das neue Bild. Das bessere Bild bleibt, bei Gleichstand das erste. Gespeichert werden die Zahl der Versuche (`retries`) und die Jury-Punkte des ersten Bildes (`first_jury_points`); App und Seite zeigen „2nd try · vorher X/10“. Künstler und Jury werden nacheinander geladen. `--no-retry` schaltet das ab.
 4. Nie zwei Modelle gleichzeitig: Erst erfindet der Erfinder alle Monster, dann wird er entladen, dann zeichnet der Künstler. Ist es dasselbe Modell, bleibt es geladen.
 
 ## Speicher
@@ -25,6 +26,7 @@ bench bestiarium new --inventor gptoss --artist qwen3.6-35b-a3b --count 3
 bench bestiarium list            # --json für die App
 bench bestiarium page            # alle Monster als HTML-Seite im Browser
 bench bestiarium jury            # Jury für alle Bilder ohne Urteil (oder: jury 2 3)
+bench bestiarium improve --artist gptoss   # schwache Bilder neu zeichnen (Jury-Urteil als Hinweis)
 bench bestiarium remove 7
 ```
 
@@ -39,5 +41,6 @@ Der MCP-Server schreibt bei jeder Änderung den Zustand nach `<data_dir>/easel/s
 - **Benchmark-Ideen-Bank:** Ein eingefrorener, versionierter Satz von Steckbriefen (Datei mit Hash) als Auftrag `canvas.bestiarium`. Jede Sitzung zieht per festem Seed Steckbriefe daraus: abwechslungsreich, aber reproduzierbar und vergleichbar. Steckbriefe aus der eigenen Sammlung lassen sich in eine neue Version der Bank übernehmen.
 - **Live-Link:** Leinwand-Schritte gedrosselt (höchstens 2 pro Sekunde) an den Server der Freunde senden, dort live anzeigen.
 - Zeitleiste der Monster im Steckbrief abspielen.
-- Die ersten drei Monster (gptoss zeichnet selbst): Prüfer 96–99 Punkte, Jury nur 0–3 von 10. Der Raster-Prüfer misst Form und Farben, nicht ob das Motiv passt. Die Teile von `build_creature` reichen für viele Steckbriefe nicht (keine Flügel, Schalen, Federn). Nächster Schritt: mehr Teile, und der Künstler darf nach `build_creature` mit Formen-Werkzeugen nachzeichnen.
+- Die ersten drei Monster (gptoss zeichnet selbst): Prüfer 96–99 Punkte, Jury nur 0–3 von 10. Der Raster-Prüfer misst Form und Farben, nicht ob das Motiv passt. Die Teile von `build_creature` reichen für viele Steckbriefe nicht (keine Flügel, Schalen, Federn). Darum gibt es jetzt mehr Teile (Geisterkörper, Schnabel, große Flügel, Federohren, Fühler, Schneckenhaus, Kristalle, Heiligenschein, Maske, Feder- und langer Schwanz), und der Künstler darf danach mit Formen-Werkzeugen nachzeichnen.
+- Erster echter Durchlauf des zweiten Versuchs (gptoss, 5 Bilder unter 5/10): 2 besser (Schnurro 2→3 mit Schneckenhaus, Lumin 0→2), 3 nicht. gptoss wählt für eine Eule weiter spitze Ohren statt Schnabel und Flügel. Der Hinweis hilft wenig; das Modell bestimmt die Grenze.
 - 3D- und SVG-Varianten eines Monsters.

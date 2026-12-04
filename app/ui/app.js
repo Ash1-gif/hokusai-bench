@@ -1162,7 +1162,8 @@ function showMonster(id) {
   const fact = (k, v) => v ? `<div class="fact"><dt>${k}</dt><dd>${esc(v)}</dd></div>` : "";
   const juryCls = m.jury_points >= 6 ? "ok" : m.jury_points >= 3 ? "tight" : "bad";
   const jury = m.jury_points != null ? `<section class="mon-jury">
-      <div class="jh">${badge(juryCls, `Jury ${m.jury_points}/10`)}<span class="muted small">${m.jury_recognizable ? "Recognizable" : "Not recognizable"} ·
+      <div class="jh">${badge(juryCls, `Jury ${m.jury_points}/10`)}${m.retries ? badge("tight", `${m.retries + 1}${m.retries === 1 ? "nd" : "rd"} try`,
+          `The first picture got ${m.first_jury_points}/10. The artist drew again with the jury's verdict as a hint; the better picture stays.`) : ""}<span class="muted small">${m.jury_recognizable ? "Recognizable" : "Not recognizable"} ·
         judged by ${esc(m.jury_model || "?")}${m.jury_model === m.artist ? " (its own drawing)" : ""} · an estimate, apart from the points</span></div>
       ${m.jury_reason ? `<p>${esc(m.jury_reason)}</p>` : ""}
       ${m.jury_seen ? `<details><summary>What the jury sees</summary><p>${esc(m.jury_seen)}</p></details>` : ""}
@@ -1236,6 +1237,8 @@ $("#bst-go").addEventListener("click", () => {
     if (e.phase === "drawn") feed.unshift(`<b class="ok">✓ ${esc(e.name)}</b> drawn · ${Math.round(e.score)} points · ${Math.round(e.seconds)} s`);
     if (e.phase === "load" && e.role === "jury") status(`Picture jury ${esc(e.model)} checks the drawings …`);
     if (e.phase === "judged") feed.unshift(`<b>${esc(e.name)}</b> jury ${e.points}/10${e.recognizable ? " · recognizable" : ""}`);
+    if (e.phase === "redraw") status(`Redrawing ${esc(e.name)} with the jury's verdict as a hint …`);
+    if (e.phase === "rejudged") feed.unshift(`<b>${esc(e.name)}</b> jury ${e.before}/10 → ${e.points}/10 · ${e.kept === "new" ? "new picture kept" : "first picture kept"}`);
     if (e.phase === "jury_skipped") feed.unshift(`<span class="muted">Jury skipped: ${esc(e.message)}</span>`);
     if (e.phase.endsWith("failed")) feed.unshift(`<b class="warn">✗</b> ${esc(e.message || "failed")}`);
     if (j) { j.text = $("#bst-status").textContent; renderJobs(); }
