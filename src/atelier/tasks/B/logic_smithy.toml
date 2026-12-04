@@ -1,0 +1,19 @@
+id = "logic.smithy"
+version = 1
+suite = "B"
+title = "Logik: Schmiede-Zeitplan mit Ausschuss"
+quick = true
+max_tokens = 1536
+max_tokens_reasoning = 8000
+grader = "numbers"
+grader_args = { expected = [15, 66], marker = "ANTWORT:" }
+prompt = """
+Ein Schmied fertigt Schwerter: montags bis freitags je 7 Stück, samstags 4 Stück, sonntags keines.
+Er beginnt am Mittwoch, dem 3. des Monats, mit einer Bestellung über 60 fehlerfreie Schwerter.
+Jedes zehnte Schwert, das er schmiedet (das 10., 20., 30. usw.), ist fehlerhaft und zählt nicht zur Bestellung.
+Sobald die Bestellung erfüllt ist, hört er sofort auf.
+An welchem Tag des Monats wird er fertig, und wie viele Schwerter hat er dann insgesamt geschmiedet
+(fehlerhafte mitgezählt)?
+Schreibe zum Schluss genau eine Zeile im Format:
+ANTWORT: <Tag des Monats>, <Anzahl Schwerter insgesamt>
+"""

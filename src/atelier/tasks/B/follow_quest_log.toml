@@ -1,0 +1,29 @@
+id = "follow.quest_log"
+version = 1
+suite = "B"
+title = "Anweisungen: Questlog mit festem Format"
+quick = true
+max_tokens = 512
+max_tokens_reasoning = 6000
+grader = "instructions"
+grader_args = { rules = [
+  { kind = "first_line", regex = "QUEST: [A-ZÄÖÜ][^,]{2,40}", label = "„QUEST: <Titel>“ ohne Komma" },
+  { kind = "bullets", count = 5 },
+  { kind = "bullet_max_words", n = 8 },
+  { kind = "last_line", text = "ENDE" },
+  { kind = "lines", count = 7 },
+  { kind = "word_count", word = "drache", count = 1 },
+  { kind = "forbidden", words = ["schwert", "magie", "zauber"] },
+  { kind = "required", words = ["karte", "brücke"] },
+] }
+prompt = """
+Schreibe ein kurzes Questlog für ein Rollenspiel. Halte dich genau an diese Regeln:
+- erste Zeile: `QUEST: ` und danach ein Titel (ohne Komma)
+- danach genau 5 Stichpunkte, jeder beginnt mit `- ` und hat höchstens 8 Wörter
+- letzte Zeile: nur das Wort `ENDE`
+- insgesamt genau 7 Zeilen, keine Leerzeilen-Absätze mit weiterem Text
+- das Wort „Drache“ genau einmal
+- die Wörter „Schwert“, „Magie“ und „Zauber“ kommen nicht vor (auch nicht in Zusammensetzungen am Wortanfang)
+- die Wörter „Karte“ und „Brücke“ kommen vor
+Schreibe nur das Questlog, ohne Einleitung und ohne Erklärung.
+"""

@@ -34,3 +34,8 @@ WebView2 drosselt Hintergrundfenster; `backgroundThrottling` von Tauri wirkt unt
 Jetzt: `bench models pull id1 id2 …` lädt die ganze Warteschlange in einem Kern-Prozess. Zusätzlich
 `atelier/power.py`: Prozess ohne Power-Throttling (EcoQoS aus) und `SetThreadExecutionState`, damit der PC
 während Download/Messung nicht schläft. Auf Windows noch nicht getestet.
+
+## Gruppenlinks (v0.2.6)
+
+Zwei Link-Arten im Admin: **Gruppenlink** (`max_devices = 0`, beliebig viele PCs, Dashboard gruppiert danach)
+und **persönlicher Link** (`max_devices = 1`, danach 409). Ältere Links gelten als Gruppenlinks.

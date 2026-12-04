@@ -1,0 +1,24 @@
+id = "code.dungeon_keys"
+version = 1
+suite = "B"
+title = "Code: kürzester Weg im Dungeon mit Schlüsseln und Türen"
+quick = true
+max_tokens = 4096
+max_tokens_reasoning = 12000
+grader = "python_tests"
+grader_args = { tests = "dungeon_keys_tests.py", must_contain = "def shortest_path", timeout_s = 60 }
+prompt = """
+Schreibe in Python (nur Standardbibliothek) eine Funktion `shortest_path(grid: list[str]) -> int`.
+
+Das Dungeon ist ein Rechteck aus Zeichen (alle Zeilen gleich lang):
+- `#` Wand, `.` Boden, `S` Start (genau einmal), `E` Ausgang (genau einmal)
+- Kleinbuchstaben `a` bis `d`: Schlüssel. Wer das Feld betritt, hat den Schlüssel ab dann (für immer).
+- Großbuchstaben `A` bis `D`: Tür. Betreten nur mit dem passenden Schlüssel (`a` öffnet `A` usw.).
+
+Ein Schritt geht nach oben, unten, links oder rechts, nie diagonal und nie aus dem Rechteck hinaus.
+Gib die kleinste Zahl an Schritten von `S` bis `E` zurück, oder `-1`, wenn `E` nicht erreichbar ist.
+Fehlt `S` oder `E`, gibt es eines davon mehrfach oder sind die Zeilen unterschiedlich lang: `ValueError`.
+Ein Dungeon mit 80 × 80 Feldern und allen vier Schlüsseln muss in unter einer Sekunde gelöst sein.
+
+Gib den vollständigen Code in genau einem ```python Codeblock aus.
+"""

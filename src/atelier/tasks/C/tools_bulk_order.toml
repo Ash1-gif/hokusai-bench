@@ -1,0 +1,18 @@
+id = "tools.bulk_order"
+version = 1
+suite = "C"
+title = "Tool-Use: Großbestellung mit Lager, Preisen und Mengengrenze"
+kind = "tools"
+quick = true
+needs = ["tools"]
+tools = ["get_inventory", "get_price", "place_order", "calculator"]
+max_steps = 14
+max_tokens = 1536
+max_tokens_reasoning = 4096
+grader = "tools.scenario"
+grader_args = { optimal_calls = 7, answer_contains = ["150"], expect_orders = [{ item = "heiltrank", quantity = 5 }, { item = "schild", quantity = 2 }], no_other_orders = true, expect_calls = [{ name = "get_inventory", args = { item = "heiltrank" } }, { name = "get_inventory", args = { item = "schild" } }, { name = "get_price", args = { item = "heiltrank" } }, { name = "get_price", args = { item = "schild" } }] }
+prompt = """
+Du arbeitest im Shop einer Spielwelt. Ein Kunde möchte 5 Heiltränke und 2 Schilde.
+Prüfe für beide Artikel zuerst, ob genug auf Lager ist, und frage die Stückpreise ab.
+Bestelle dann genau diese Mengen. Nenne mir zum Schluss den Gesamtpreis der ganzen Bestellung in Gold.
+"""
