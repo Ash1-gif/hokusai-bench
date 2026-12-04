@@ -63,7 +63,7 @@ a:hover { text-decoration: underline; }
 .brand { display: flex; gap: 10px; align-items: center; margin: 0 6px 22px; color: #fff; }
 .brand strong { font-size: 15px; display: block; letter-spacing: .01em; }
 .brand small { color: var(--side-ink); font-size: 11.5px; }
-.easel { width: 34px; height: 34px; shape-rendering: crispEdges; background: #f4f4f4; border-radius: 8px; padding: 3px; flex: none; }
+.logo { width: 36px; height: 36px; flex: none; image-rendering: pixelated; }
 .nav {
   all: unset; cursor: pointer; display: flex; align-items: center; gap: 11px;
   padding: 8px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 500;
