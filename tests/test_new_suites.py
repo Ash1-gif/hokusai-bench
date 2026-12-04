@@ -129,3 +129,17 @@ def test_animation_too_few_frames_fails():
     two = _bounce()[:2]
     res = animation.grade(two, 16, 16, pixel.WATER_PALETTE, frames_wanted=4, symmetric=True)
     assert res["score"] < 70, res
+
+
+def test_quant_grouping_and_parse():
+    from atelier import quant
+    a = {"architecture": "qwen3", "params": 100, "base_name": "Qwen3-4B", "quant": "Q4_K_M", "name": "x"}
+    b = {"architecture": "qwen3", "params": 100, "base_name": "Qwen3-4B", "quant": "Q8_0", "name": "y"}
+    c = {"architecture": "qwen3", "params": 100, "base_name": "Qwen3-4B-Instruct", "quant": "Q8_0", "name": "z"}
+    g = quant.groups([a, b, c])
+    assert len(g) == 2 and [m["quant"] for m in g[quant.group_key(a)]] == ["Q8_0", "Q4_K_M"]
+    out = ("Mean PPL(Q)                   :  17.802743 ±   1.097451\n"
+           "Mean    KLD:   0.051234 ±   0.000900\n99.0%   KLD:   0.400000\nSame top p:  93.100 ±  0.400 %\n")
+    res = quant.parse(out)
+    assert res["kld"] == 0.051234 and res["same_top"] == 93.1 and res["ppl"] == 17.802743
+    assert quant.text_path().stat().st_size > 50_000

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import time
@@ -124,11 +125,31 @@ class Session:
         self.proto = cfg["protocol"]
         (out_dir / "works").mkdir(parents=True, exist_ok=True)
         (out_dir / "logs").mkdir(exist_ok=True)
+        self.quant_groups: dict[str, list[str]] = {}
+        if any(t.kind == "quant" for t in tasks):
+            self._order_for_quant()
         self.meta_path = out_dir / "artists.json"
         try:
             self.meta = json.loads(self.meta_path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             self.meta = {}
+
+    def _order_for_quant(self) -> None:
+        """Versions of one model run back to back, the most precise first (it is the reference)."""
+        from atelier import quant
+
+        local = [a for a in self.artists if a.kind == "gguf" and a.gguf]
+        groups = quant.groups([a.gguf for a in local])
+        keys = [(quant.group_key(a.gguf) if a.gguf else None) or f"#{i}" for i, a in enumerate(self.artists)]
+        first: dict[str, int] = {}
+        for i, k in enumerate(keys):
+            first.setdefault(k, i)
+        rank = {id(g): r for members in groups.values() for r, g in enumerate(members)}
+        order = sorted(range(len(self.artists)),
+                       key=lambda i: (first[keys[i]], rank.get(id(self.artists[i].gguf), 0)))
+        self.artists[:] = [self.artists[i] for i in order]
+        self.quant_groups = {k: [next(a.name for a in local if a.gguf is g) for g in members]
+                             for k, members in groups.items()}
 
     # -- helpers -------------------------------------------------------------------------
     def save_meta(self) -> None:
@@ -275,6 +296,8 @@ class Session:
                 self.speed_llama_bench(artist, task, tuned, state)
             elif task.kind == "speed" and task.id == "speed.offload":
                 self.speed_offload(artist, task, tuned, state)
+            elif task.kind == "quant":
+                self.quant_compare(artist, task, tuned, state)
 
         if not chat_tasks:
             meta["finished"] = True
@@ -540,6 +563,63 @@ class Session:
                 row["prefill_tps" if r["kind"] == "pp" else "decode_tps"] = r["tps"]
                 self.emit(row)
 
+    def quant_compare(self, artist: Artist, task: Task, tuned: dict, state: dict) -> None:
+        """llama-perplexity: PPL for every version, KL divergence against the most precise version
+        of the same model in this session. The reference's probabilities live in quant/ only as long
+        as versions of the group still wait."""
+        from atelier import quant
+        from atelier.models import needs_split
+
+        key = attempt_key(artist.name, task, "-", 1, "kld")
+        if key in self.log.done:
+            return
+        llama = self.profile["llama_cpp"]
+        binary = quant.perplexity_binary(llama)
+        row = self.base_row(artist, task, state, [])
+        row.update(attempt_key=key, case="kld", score=None, passed=None, measured_by="llama-perplexity",
+                   file_size=artist.gguf.get("file_size"), text_hash=quant.text_hash())
+        if not binary:
+            row.update(status="unsupported", grader_details="llama-perplexity fehlt im llama.cpp-Build")
+            self.emit(row)
+            return
+        gkey = quant.group_key(artist.gguf) or artist.name
+        members = self.quant_groups.get(gkey, [artist.name])
+        ref_name = members[0]
+        ref = next(a for a in self.artists if a.name == ref_name)
+        size = int(ref.gguf.get("file_size") or 0)
+        gpu = ["-fit", "on", "-fitt", "1024"] if needs_split(size) else ["-ngl", str(self.cfg["server"]["ngl"])]
+        base = self.out / "quant" / (hashlib.sha256(gkey.encode()).hexdigest()[:12] + ".kld")
+        logs = self.out / "logs"
+        row.update(quant_group=gkey, quant_reference=f"{ref.name} ({ref.quant})", server_flags=" ".join(gpu))
+        self.console.print("[dim]llama-perplexity läuft …[/]")
+        try:
+            if len(members) == 1:
+                res = quant.measure(binary, artist.gguf["path"], gpu, logs / f"ppl-{artist.name}.log",
+                                    env=tuned.get("env"))
+                row.update(grader_details="keine andere Version dieses Modells zum Vergleich")
+            elif artist.name == ref_name:
+                base.parent.mkdir(exist_ok=True)
+                res = quant.measure(binary, artist.gguf["path"], gpu, logs / f"ppl-{artist.name}.log",
+                                    base_file=base, env=tuned.get("env"))
+                row.update(quant_is_reference=True, kld=0.0, same_top=100.0,
+                           grader_details="Referenz (genaueste Version auf diesem PC)")
+            else:
+                if not base.exists():  # resumed session: the reference's probabilities are gone, rebuild
+                    base.parent.mkdir(exist_ok=True)
+                    quant.measure(binary, ref.gguf["path"], gpu, logs / f"ppl-{ref.name}-base.log",
+                                  base_file=base, env=tuned.get("env"))
+                res = quant.measure(binary, artist.gguf["path"], gpu, logs / f"kld-{artist.name}.log",
+                                    base_file=base, compare=True, env=tuned.get("env"))
+                row.update(grader_details=f"KLD {res.get('kld', 0):.4f} · gleiches Top-Token "
+                                          f"{res.get('same_top', 0):.1f} % · gegen {ref.name} ({ref.quant})")
+            row.update(status="ok", **{k: res.get(k) for k in ("ppl", "ppl_err", "kld", "kld_err", "kld_99",
+                                                              "same_top", "tokens") if k in res})
+        except Exception as exc:  # noqa: BLE001 - e.g. too big for the memory
+            row.update(status="error", grader_details=f"nicht messbar: {str(exc)[:240]}")
+        self.emit(row)
+        if artist.name == members[-1]:
+            base.unlink(missing_ok=True)
+
     def speed_server(self, artist: Artist, client: ChatClient, task: Task, flags: list[str],
                      state: dict, caps: dict, ok: bool, why: str) -> None:
         mode = "off" if caps.get("reasoning_switchable") else "default"
@@ -586,7 +666,7 @@ class Session:
 
 def is_bench_task(task: Task) -> bool:
     """Speed tasks that run llama-bench on the GGUF file before the server starts."""
-    return task.kind == "speed" and task.id in ("speed.llama_bench", "speed.offload")
+    return task.kind == "quant" or (task.kind == "speed" and task.id in ("speed.llama_bench", "speed.offload"))
 
 
 def ram_need_mb(model: dict, vision: bool, cfg: dict) -> float:

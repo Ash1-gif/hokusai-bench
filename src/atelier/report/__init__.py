@@ -54,6 +54,45 @@ def load_run(run_dir: Path) -> dict[str, Any]:
             "hidden_old_versions": hidden}
 
 
+def _quant_section(rows: list[dict[str, Any]], models: list[dict[str, Any]]) -> str:
+    """Quantization comparison: one table per model, versions from most precise to smallest."""
+    q = [r for r in rows if r.get("task_id") == "quant.kld"]
+    if not q:
+        return ""
+    quality = {e["model"]: e.get("suite_scores", {}).get("B") for e in models}
+    speed = {e["model"]: e.get("decode_tps") for e in models}
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for r in q:
+        groups.setdefault(r.get("quant_group") or r["model"], []).append(r)
+    out = ['<section><h2>' + svg_text(t("QUANTISIERUNG"), 3) + "</h2><p class='muted small'>"
+           + t("Gleiches Modell, verschiedene Versionen. KLD misst, wie stark die Wahrscheinlichkeiten für das "
+               "nächste Wort von der genauesten Version abweichen (0 = gleich, kleiner ist besser). Gemessen mit "
+               "llama-perplexity auf einem festen Text (Kafka, „Die Verwandlung“, {n} Tokens).",
+               n=q[0].get("tokens") or "?") + "</p>"]
+    for key, grp in groups.items():
+        grp.sort(key=lambda r: (not r.get("quant_is_reference"), r.get("kld") if r.get("kld") is not None else 9e9))
+        title = key.split("|")[-1] if "|" in key else key
+        out.append(f"<h3>{escape(title)}</h3><div class='tablewrap'><table><thead><tr>"
+                   + "".join(f"<th>{t(h)}</th>" for h in ("Künstler", "Quantisierung", "Größe GB", "KLD",
+                                                        "gleiches Top-Token", "PPL", "Qualität", "Antwort t/s"))
+                   + "</tr></thead><tbody>")
+        for r in grp:
+            if r["status"] != "ok":
+                out.append(f"<tr><td>{escape(r['model'])}</td><td>{escape(str(r.get('quant') or ''))}</td>"
+                           f"<td colspan='6' class='det'>{escape(str(r.get('grader_details') or ''))[:160]}</td></tr>")
+                continue
+            ref = " " + t("(Referenz)") if r.get("quant_is_reference") else ""
+            size = (r.get("file_size") or 0) / 1e9
+            out.append(f"<tr><td>{escape(r['model'])}{ref}</td><td>{escape(str(r.get('quant') or ''))}</td>"
+                       f"<td>{fmt(size)}</td><td>{fmt(r.get('kld'), 4) if r.get('kld') is not None else '–'}</td>"
+                       f"<td>{fmt(r.get('same_top'))} %</td><td>{fmt(r.get('ppl'), 2)}</td>"
+                       f"<td>{fmt(quality.get(r['model']), 0) if quality.get(r['model']) is not None else '–'}</td>"
+                       f"<td>{fmt(speed.get(r['model'])) if speed.get(r['model']) else '–'}</td></tr>")
+        out.append("</tbody></table></div>")
+    out.append("</section>")
+    return "".join(out)
+
+
 def _work(run_dir: Path, row: dict[str, Any]) -> str | None:
     """Picture of a work: the animated GIF for animations (Suite D), else the PNG."""
     gif = (row.get("artifacts") or {}).get("gif")
@@ -500,6 +539,7 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
             out.append(f"<li><b>{escape(lab(e))}</b>: " + " · ".join(parts) + "</li>")
         out.append("</ul>")
     out.append("</section>")
+    out.append(_quant_section(rows, models))
 
     out.append(_score_explainer(cfg))
 

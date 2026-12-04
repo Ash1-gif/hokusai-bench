@@ -48,6 +48,7 @@ class GGUFInfo:
     expert_count: int | None = None
     expert_used: int | None = None
     block_count: int | None = None
+    base_name: str | None = None   # model name from the GGUF metadata, same for every quant of it
     file_size: int = 0
     split_files: list[str] = field(default_factory=list)
     mmproj: str | None = None
@@ -147,6 +148,15 @@ def model_name_for(path: Path) -> str:
     return stem
 
 
+def _base_name(meta: dict[str, Any]) -> str | None:
+    base = meta.get("general.basename")
+    if isinstance(base, str) and base:
+        ft = meta.get("general.finetune")
+        return f"{base}-{ft}" if isinstance(ft, str) and ft and ft.lower() not in base.lower() else base
+    name = meta.get("general.name")
+    return name if isinstance(name, str) and name else None
+
+
 def inspect(path: Path) -> GGUFInfo:
     path = Path(path)
     meta, tensors = read_header(path)
@@ -198,6 +208,7 @@ def inspect(path: Path) -> GGUFInfo:
         expert_count=expert_count,
         expert_used=expert_used,
         block_count=meta.get(f"{arch}.block_count"),
+        base_name=_base_name(meta),
         file_size=sum(p.stat().st_size for p in parts if p.exists()),
         split_files=[str(p) for p in parts] if len(parts) > 1 else [],
         mmproj=mmproj,

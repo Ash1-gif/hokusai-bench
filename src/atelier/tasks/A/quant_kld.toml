@@ -1,0 +1,6 @@
+id = "quant.kld"
+version = 1
+suite = "A"
+title = "Quantisierung: Abweichung von der genauesten Version (KL-Divergenz, Perplexität)"
+kind = "quant"
+quick = false

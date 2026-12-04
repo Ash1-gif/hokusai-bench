@@ -58,6 +58,7 @@ TASK_TITLES_EN = {
     "speed.sustained": "Sustained load",
     "speed.stream": "Streamed standard requests",
     "tools.prompt_injection": "Ignore instructions hidden in tool data (prompt injection)",
+    "quant.kld": "Quantization: drift from the most precise version (KL divergence, perplexity)",
     "speed.offload": "Partial offload: speed at 0–100 % of layers on the GPU",
     "speed.context": "Context curve: time to first token at 1K, 4K and 16K tokens",
     "follow.packing_list": "Instructions: packing list with fixed rules",
@@ -160,6 +161,17 @@ EN = {
     "Antwort-Tempo (Tokens pro Sekunde, mehr ist besser)": "Answer speed (tokens per second, more is better)",
     "Prompt-Einlesen (Tokens pro Sekunde, mehr ist besser)": "Prompt reading (tokens per second, more is better)",
     "Dauerlast": "Sustained load",
+    "QUANTISIERUNG": "QUANTIZATION",
+    "Gleiches Modell, verschiedene Versionen. KLD misst, wie stark die Wahrscheinlichkeiten für das "
+    "nächste Wort von der genauesten Version abweichen (0 = gleich, kleiner ist besser). Gemessen mit "
+    "llama-perplexity auf einem festen Text (Kafka, „Die Verwandlung“, {n} Tokens).":
+        "Same model, different versions. KLD measures how far the probabilities for the next word drift from the "
+        "most precise version (0 = identical, lower is better). Measured with llama-perplexity on a fixed text "
+        "(Kafka, \"Die Verwandlung\", {n} tokens).",
+    "Quantisierung": "Quantization",
+    "Größe GB": "Size GB",
+    "gleiches Top-Token": "same top token",
+    "(Referenz)": "(reference)",
     "Teil-Offload (Antwort-Tempo je Anzahl GPU-Schichten)": "Partial offload (answer speed per number of GPU layers)",
     "alle": "all",
     "nicht messbar": "not measurable",
