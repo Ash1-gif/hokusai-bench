@@ -171,6 +171,24 @@
     </section>
   </main>
 
+  <dialog id="prep" class="prep">
+    <h2 id="prep-title">Before we start</h2>
+    <p class="small">For fair, comparable numbers your PC should do nothing else while it is measured.</p>
+    <ul class="prep-checks small">
+      <li id="prep-power"></li>
+      <li>Close other apps, especially browsers, games and video calls. <span id="prep-free" class="muted"></span></li>
+      <li>Don't use the PC during the measurement.</li>
+    </ul>
+    <div id="prep-apps"></div>
+    <label class="check small"><input type="checkbox" id="prep-skip"> Don't ask again until the app restarts</label>
+    <div class="prep-actions">
+      <button type="button" id="prep-cancel">Cancel</button>
+      <div class="grow"></div>
+      <button type="button" id="prep-start">Start anyway</button>
+      <button type="button" id="prep-close" class="primary" hidden>Close apps and start</button>
+    </div>
+  </dialog>
+
   <div id="toast" class="toast" hidden></div>
   <script src="app.js"></script>
 </body>

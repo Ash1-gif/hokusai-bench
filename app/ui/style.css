@@ -229,3 +229,19 @@ tr.group .tier { margin-right: 6px; }
 .card.llama button { margin-top: 8px; }
 .own-scores { margin-top: 16px; } .own-scores h3 { margin: 0 0 2px; font-size: 14px; }
 .tiercard.own .t { font-size: 11px; overflow-wrap: anywhere; }
+
+/* before-measurement dialog */
+.prep { border: none; border-radius: 14px; padding: 22px 24px; width: min(560px, 92vw); background: var(--card);
+  color: inherit; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.prep::backdrop { background: rgba(10,12,20,.5); }
+.prep h2 { margin: 0 0 6px; }
+.prep-checks { margin: 8px 0 12px; padding-left: 18px; line-height: 1.6; }
+.prep-checks .warn { color: #c98a1b; font-weight: 600; }
+.prep-list { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow: auto; margin: 6px 0; }
+.prep-app { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 8px; background: rgba(127,127,127,.08); cursor: pointer; }
+.prep-app .name { flex: 1; font-weight: 600; }
+.prep-actions { display: flex; gap: 8px; margin-top: 16px; align-items: center; }
+.prep-actions .grow { flex: 1; }
+.prep-app { flex-direction: row !important; text-align: left; font-size: 13.5px; color: inherit; }
+.prep-app input, .prep .check input { margin: 0; width: auto; }
+.prep .check { flex-direction: row !important; align-items: center; gap: 8px; margin-top: 10px; }

@@ -245,6 +245,10 @@ function renderScore(progress, pct = null) {
 
 $("#score-start").addEventListener("click", () => {
   if (busy("pull:")) return toast("Wait for downloads to finish first: they skew the results.", true);
+  preflight("PC score", startScore);
+});
+function startScore() {
+  if (busy("pull:")) return toast("Wait for downloads to finish first: they skew the results.", true);
   const args = ["score", "--json"];
   if ($("#score-scope").value === "quick") args.push("--quick");
   if ($("#score-scope").value === "own") args.push("--own");
@@ -281,8 +285,62 @@ $("#score-start").addEventListener("click", () => {
     else if (code !== 0) toast(j?.error || "PC score failed.", true);
     renderScore();
   });
-});
+}
 $("#score-stop").addEventListener("click", () => invoke("bench_cancel", { job: "score" }));
+
+// -- Before a measurement: plug in, close other apps ---------------------------------------
+let skipPreflight = false;
+
+async function preflight(what, start) {
+  if (skipPreflight) return start();
+  const dlg = $("#prep");
+  const pw = state.profile?.power || {};
+  $("#prep-title").textContent = `Before the ${what.toLowerCase()} starts`;
+  $("#prep-power").innerHTML = pw.on_ac_power === false
+    ? `<span class="warn">⚠ On battery.</span> Plug in your charger, laptops slow down on battery.`
+    : pw.on_ac_power === true ? `✓ Plugged in.` : `Plug in your charger if this is a laptop.`;
+  $("#prep-apps").innerHTML = `<div class="muted small">Looking for open apps …</div>`;
+  $("#prep-close").hidden = true;
+  dlg.showModal();
+  let apps = [];
+  try {
+    const [res] = await bench(["apps", "--json"]);
+    apps = res.apps || [];
+    const free = res.memory?.ram_available_mb;
+    $("#prep-free").textContent = free ? `${gbm(free)} of memory free right now.` : "";
+  } catch { /* the list is optional */ }
+  $("#prep-apps").innerHTML = apps.length
+    ? `<p class="small">These apps use memory or CPU and can lower your numbers. Tick the ones Hokusai Bench may close for you.
+        They close like with their own close button, so they can still ask you to save.</p>
+       <div class="prep-list">${apps.map(a => `<label class="prep-app"><input type="checkbox" value="${esc(a.name)}">
+         <span class="name">${esc(a.label || a.name)}</span><span class="muted small">${a.rss_mb >= 1024 ? gbm(a.rss_mb) : a.rss_mb + " MB"}</span></label>`).join("")}</div>
+       <button type="button" id="prep-all" class="link small">Select all</button>`
+    : `<p class="small">✓ No other big apps open.</p>`;
+  const sync = () => {
+    const n = $$("#prep-apps input:checked").length;
+    $("#prep-close").hidden = !n;
+    $("#prep-close").textContent = `Close ${n} app${n === 1 ? "" : "s"} and start`;
+  };
+  $("#prep-apps").onchange = sync;
+  $("#prep-apps").onclick = e => { if (e.target.id === "prep-all") { $$("#prep-apps input").forEach(i => i.checked = true); sync(); } };
+  $("#prep-start").onclick = () => { skipPreflight = $("#prep-skip").checked; dlg.close(); start(); };
+  $("#prep-cancel").onclick = () => dlg.close();
+  $("#prep-close").onclick = async () => {
+    const names = $$("#prep-apps input:checked").map(i => i.value);
+    $("#prep-close").disabled = true;
+    $("#prep-close").textContent = "Closing …";
+    try {
+      const [res] = await bench(["apps", "--json", "--close", ...names]);
+      const failed = (res.results || []).filter(r => !r.ok).map(r => r.name);
+      if (failed.length) toast(`Could not close: ${failed.join(", ")}`, true);
+    } catch (e) { toast(String(e), true); }
+    await new Promise(r => setTimeout(r, 3000)); // give the apps a moment to quit and free memory
+    $("#prep-close").disabled = false;
+    skipPreflight = $("#prep-skip").checked;
+    dlg.close();
+    start();
+  };
+}
 
 // -- Background jobs -----------------------------------------------------------------------
 const handlers = {};
@@ -661,6 +719,12 @@ $("#run-models").addEventListener("change", e => e.target.closest(".chip")?.clas
 $("#run-suites").addEventListener("change", e => e.target.closest(".chip")?.classList.toggle("on", e.target.checked));
 
 $("#run-start").addEventListener("click", () => {
+  if (!$$("#run-models input:checked").length) return toast("Pick at least one model.", true);
+  if (!$$("#run-suites input:checked").length) return toast("Pick at least one test.", true);
+  if (busy("pull:")) return toast("Wait for downloads to finish first: they skew the results.", true);
+  preflight("Benchmark", startRun);
+});
+function startRun() {
   const models = $$("#run-models input:checked").map(i => i.value);
   if (!models.length) return toast("Pick at least one model.", true);
   if (busy("pull:")) return toast("Wait for downloads to finish first: they skew the results.", true);
@@ -718,7 +782,7 @@ $("#run-start").addEventListener("click", () => {
     $("#run-state").textContent = cancelled ? "stopped (finished attempts are saved)" : code === 0 ? "done" : `exited with code ${code}`;
     if (code === 0) { toast("Benchmark done. The report is in the gallery."); loadGallery(); }
   });
-});
+}
 $("#run-stop").addEventListener("click", () => invoke("bench_cancel", { job: "run" }));
 
 // -- Gallery -------------------------------------------------------------------------------

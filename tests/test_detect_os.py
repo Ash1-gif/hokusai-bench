@@ -34,3 +34,15 @@ def test_windows_module_fails_soft_elsewhere(monkeypatch):
     assert windows.gpus() == [] and windows.dedicated_gpus() == []
     assert windows._vendor("NVIDIA GeForce RTX 4070") == "NVIDIA"
     assert windows._vendor("Intel(R) Arc(TM) Graphics") == "Intel"
+
+
+def test_apps_group_and_protect():
+    from atelier import apps
+    procs = [{"pid": 1, "name": "chrome", "rss_mb": 900}, {"pid": 2, "name": "chrome", "rss_mb": 400},
+             {"pid": 3, "name": "explorer.exe", "rss_mb": 300}, {"pid": 4, "name": "RustDesk.exe", "rss_mb": 200},
+             {"pid": 5, "name": "tiny", "rss_mb": 20}, {"pid": 6, "name": "Spotify.exe", "rss_mb": 350},
+             {"pid": 7, "name": "msedgewebview2.exe", "rss_mb": 500}]
+    got = apps.group(procs, skip_pids={6})
+    assert [a["name"] for a in got] == ["chrome"] and got[0]["rss_mb"] == 1300 and got[0]["pids"] == [1, 2]
+    assert apps.is_protected("RustDesk.exe") and apps.is_protected("systemd-journald")
+    assert apps.close_apps(["explorer"])[0]["ok"] is False  # protected: refused

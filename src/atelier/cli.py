@@ -559,6 +559,36 @@ def _models_pull(args, cfg) -> int:
     return 0
 
 
+# -- other apps -----------------------------------------------------------------------------
+def cmd_apps(args, cfg) -> int:
+    from atelier import apps
+
+    if args.close:
+        res = apps.close_apps(args.close)
+        if args.json:
+            _jsonl({"event": "closed", "results": res})
+        for r in [] if args.json else res:
+            console.print(f"{'[green]✓[/]' if r['ok'] else '[red]✗[/]'} {r['name']}"
+                          + (f" · {r['reason']}" if not r["ok"] else " · zum Schließen aufgefordert"))
+        return 0
+    found = apps.list_apps()
+    if args.json:
+        _jsonl({"event": "apps", "apps": found, "memory": __import__("atelier.models", fromlist=["x"]).pc_memory()})
+        return 0
+    if not found:
+        console.print("Keine anderen großen Programme offen.")
+        return 0
+    t = Table(title="Andere Programme (vor einer Messung am besten schließen)", title_justify="left")
+    for col in ("Programm", "Speicher", "Prozesse"):
+        t.add_column(col)
+    for a in found:
+        t.add_row(a["name"], f"{a['rss_mb'] / 1024:.1f} GB" if a["rss_mb"] >= 1024 else f"{a['rss_mb']} MB",
+                  str(len(a["pids"])))
+    console.print(t)
+    console.print("[dim]Schließen (sanft, Programme dürfen nach dem Speichern fragen): bench apps --close NAME …[/]")
+    return 0
+
+
 # -- llama.cpp ------------------------------------------------------------------------------
 def cmd_llama(args, cfg) -> int:
     from rich.progress import BarColumn, DownloadColumn, Progress, TextColumn, TimeRemainingColumn, TransferSpeedColumn
@@ -796,6 +826,11 @@ def build_parser() -> argparse.ArgumentParser:
     mt_g.add_argument("--set", action="store_true", help="Token eingeben (Abfrage oder stdin, nie als Argument)")
     mt_g.add_argument("--remove", action="store_true", help="gespeicherten Token löschen")
     mo.set_defaults(fn=cmd_models)
+
+    ap = sub.add_parser("apps", help="Andere Programme anzeigen und auf Wunsch schließen (vor einer Messung)")
+    ap.add_argument("--json", action="store_true", help="Ausgabe als JSON-Zeilen (für die App)")
+    ap.add_argument("--close", nargs="+", metavar="NAME", help="diese Programme sanft schließen")
+    ap.set_defaults(fn=cmd_apps)
 
     ll = sub.add_parser("llama", help="llama.cpp: festen Build herunterladen (Vulkan / Metal / CPU)")
     ll.add_argument("--json", action="store_true", help="Ausgabe als JSON-Zeilen (für die App)")
