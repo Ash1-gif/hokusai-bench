@@ -203,6 +203,18 @@ $("#pc-cards").addEventListener("click", e => {
   renderProfile();
 });
 
+// The core writes device warnings in German (score.json, runs.jsonl); the app shows them in English.
+const WARNINGS_EN = [
+  [/^Akkubetrieb: Messung nicht vergleichbar$/, () => "On battery: measurement not comparable"],
+  [/^Hohe CPU-Last im Hintergrund \((.+) %\)$/, m => `High CPU load in the background (${m[1]} %)`],
+  [/^Laufender Download im Hintergrund \((.+) Mbit\/s\)$/, m => `Download running in the background (${m[1]} Mbit/s)`],
+  [/^Energieprofil '(.+)':/, m => `Power profile '${m[1]}': speeds may be lower (choose 'performance' for full measurements)`],
+];
+function warningEn(w) {
+  for (const [re, f] of WARNINGS_EN) { const m = String(w).match(re); if (m) return f(m); }
+  return w;
+}
+
 // -- PC score ------------------------------------------------------------------------------
 const TIER_OFF = { too_big: "doesn't fit", not_measured: "not measured", incomplete: "incomplete" };
 
@@ -237,7 +249,7 @@ function renderScore(progress, pct = null) {
     <p class="muted small">Same formula, shown apart: other PCs have different files, so these don't count toward the overall score.</p>
     <div class="score-row">${own.map(([id, m]) => `<div class="tiercard own" title="${esc(id)}"><div class="t">${esc(id)}</div>
       <div class="v">${m.score ? Math.round(m.score) : "–"}</div><div class="s">${m.answer_tps ? `answers ~${Math.round(m.answer_tps)} tokens/s` : "incomplete"}</div></div>`).join("")}</div></div>` : "";
-  const warn = s.comparable === false ? `<div class="score-note warn">Not comparable: ${esc((s.warnings || []).join("; "))}</div>` : "";
+  const warn = s.comparable === false ? `<div class="score-note warn">Not comparable: ${esc((s.warnings || []).map(warningEn).join("; "))}</div>` : "";
   box.innerHTML = `<div class="score-row">${total}${tiers}</div>${ownHTML}${warn}
     <div class="score-note muted small">Measured ${esc((s.created || "").replace("T", " "))}. 100 points ≈ an answer speed of 10 tokens/s.
       XS–XL are model size classes, from small models to very large ones.</div>`;
