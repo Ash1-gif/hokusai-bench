@@ -66,6 +66,16 @@ def build_server(workdir: Path, session: str = "default", palette: str = "water"
         tmp.write_text(json.dumps(data), encoding="utf-8")
         os.replace(tmp, easel_path)
 
+    def save_frames(c: Canvas) -> None:
+        # All frames for the animation grader (Suite D), kept in the work folder like scene.json.
+        # Own listener: on Windows os.replace fails while the easel reads its file, and that must
+        # not cost the grader its frames.
+        ftmp = workdir / "frames.tmp"
+        ftmp.write_text(json.dumps(c.all_frames()), encoding="utf-8")
+        os.replace(ftmp, workdir / "frames.json")
+
+    canvas.listeners.append(save_frames)
+    save_frames(canvas)
     canvas.listeners.append(publish)
     publish(canvas)
 
@@ -181,8 +191,20 @@ def build_server(workdir: Path, session: str = "default", palette: str = "water"
 
     @mcp.tool()
     def frames(action: str = "list", index: int | None = None) -> dict:
-        """Animations-Frames: action list | add (kopiert den aktuellen) | select."""
+        """Animations-Frames: action list | add (kopiert den aktuellen und wählt die Kopie) | select | delete.
+        Alle Zeichen-Werkzeuge wirken auf den gewählten Frame."""
         return safe(canvas.frames_tool, action, index)
+
+    @mcp.tool()
+    def shift(dx: int = 0, dy: int = 0) -> dict:
+        """Aktuelle Ebene um dx/dy Pixel verschieben (dy negativ = nach oben). Was über den Rand geht, fällt weg."""
+        return safe(canvas.shift, dx, dy)
+
+    @mcp.tool()
+    def check_animation(frames: int = 4, outline: str = "K", symmetric: bool = False) -> dict:
+        """Animations-Prüfer als Werkzeug (0–100): Anzahl Frames, Qualität je Frame, Bewegung zwischen
+        den Frames, gleiche Figur, saubere Schleife vom letzten zum ersten Frame."""
+        return safe(canvas.check_animation, frames, outline, symmetric)
 
     @mcp.tool()
     def preview(scale: int = 8) -> Image:
@@ -268,7 +290,8 @@ def build_server(workdir: Path, session: str = "default", palette: str = "water"
             (workdir / "submitted_scene.png").write_bytes(scene3d.render(scene))
         (workdir / "submitted.png").write_bytes(canvas.png())
         (workdir / "submitted.json").write_text(json.dumps(
-            {"grid": canvas.get_pixel_map(), "palette": canvas.palette, "note": note[:500],
+            {"grid": canvas.get_pixel_map(), "frames": canvas.all_frames(), "palette": canvas.palette,
+             "note": note[:500],
              "steps": len(canvas.history)}, ensure_ascii=False), encoding="utf-8")
         return {"ok": True, "message": "Werk abgegeben."}
 

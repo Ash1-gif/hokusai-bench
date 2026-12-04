@@ -243,7 +243,7 @@ class Session:
         tuned = self._tuned(artist)
         meta["tuning"] = {k: tuned.get(k) for k in ("chosen", "objective", "server_args", "env", "notes", "seconds")}
         state = state_snapshot(self.cfg)
-        chat_tasks = [t for t in self.tasks if not (t.kind == "speed" and t.id == "speed.llama_bench")]
+        chat_tasks = [t for t in self.tasks if not is_bench_task(t)]
         # The image encoder (mmproj) is loaded only when a task in this session needs vision.
         vision = bool(artist.gguf.get("mmproj")) and any("vision" in t.needs for t in chat_tasks)
         need_mb = ram_need_mb(artist.gguf, vision, self.cfg)
@@ -273,6 +273,8 @@ class Session:
         for task in self.tasks:
             if task.kind == "speed" and task.id == "speed.llama_bench":
                 self.speed_llama_bench(artist, task, tuned, state)
+            elif task.kind == "speed" and task.id == "speed.offload":
+                self.speed_offload(artist, task, tuned, state)
 
         if not chat_tasks:
             meta["finished"] = True
@@ -301,7 +303,7 @@ class Session:
         client = ChatClient(artist.base_url, model=artist.model_id, timeout_s=self.proto["task_timeout_s"])
         props = client.props() or {}
         ctx = (props.get("default_generation_settings") or {}).get("n_ctx")
-        tasks = [t for t in self.tasks if not (t.kind == "speed" and t.id == "speed.llama_bench")]
+        tasks = [t for t in self.tasks if not is_bench_task(t)]
         self.run_tasks(artist, client, tasks, [], ctx, state, vision=True)
 
     def run_tasks(self, artist: Artist, client: ChatClient, tasks: list[Task], flags: list[str],
@@ -399,6 +401,10 @@ class Session:
                         scene_state = json.loads((Path(wd) / "scene.json").read_text(encoding="utf-8"))
                     except (OSError, ValueError):
                         scene_state = []
+                    try:
+                        frames = json.loads((Path(wd) / "frames.json").read_text(encoding="utf-8"))
+                    except (OSError, ValueError):
+                        frames = None
                     if submitted:
                         try:
                             note = json.loads((Path(wd) / "submitted.json").read_text(encoding="utf-8")).get("note", "")
@@ -409,7 +415,8 @@ class Session:
                 outcome = Outcome(content=final.content if final else "", reasoning=loop.reasoning_text,
                                   tool_trace=trace, final_turn_calls=loop.turn_calls,
                                   mock_state={"grid": grid, "submitted": submitted, "stopped": loop.stopped,
-                                              "nudges": loop.nudges, "scene": scene_state})
+                                              "nudges": loop.nudges, "scene": scene_state,
+                                              "frames": frames})
                 calls = [t for t in trace if t["name"] != "(Erinnerung)"]
                 row.update(prompt_tokens=loop.prompt_tokens, output_tokens=loop.output_tokens,
                            ttft_s=loop.ttft_s, steps=loop.turns, decode_tps=_mean(loop.decode_tps),
@@ -417,7 +424,8 @@ class Session:
                            tool_calls_total=len(calls), tool_calls_valid=sum(1 for t in calls if t.get("valid")),
                            tool_errors=sum(1 for t in calls if not t.get("args_ok")),
                            aborted=loop.stopped is not None, nudges=loop.nudges,
-                           canvas_grid=grid if not scene_state else None, scene=scene_state or None)
+                           canvas_grid=grid if not scene_state else None, scene=scene_state or None,
+                           canvas_frames=frames if frames and len(frames) > 1 else None)
             else:
                 fmt = None
                 if task.response_schema and caps.get("json_schema"):
@@ -486,10 +494,56 @@ class Session:
             row["prefill_tps" if r["kind"] == "pp" else "decode_tps"] = r["tps"]
             self.emit(row)
 
+    def speed_offload(self, artist: Artist, task: Task, tuned: dict, state: dict) -> None:
+        """Offload curve: llama-bench once per GPU layer count. A level that does not fit is marked, not 0."""
+        llama = self.profile["llama_cpp"]
+        a = task.builder_args
+        levels = speed.offload_levels(artist.gguf.get("block_count"), a["fractions"])
+        if not llama.get("bench") or not levels:
+            key = attempt_key(artist.name, task, "-", 1, "all")
+            if key not in self.log.done:
+                row = self.base_row(artist, task, state, [])
+                row.update(attempt_key=key, case="all", status="unsupported", score=None, passed=None,
+                           grader_details="llama-bench fehlt" if not llama.get("bench")
+                           else "Schichtzahl des Modells unbekannt")
+                self.emit(row)
+            return
+        for lvl in levels:
+            label = "alle" if lvl == 999 else str(lvl)
+            if any(k.startswith(f"{artist.name}|{task.key}|") and k.endswith(f"@ngl{label}")
+                   for k in self.log.done):
+                continue
+            flags = [*(f"{k}={v}" for k, v in (tuned.get("env") or {}).items()), "-ngl", str(lvl),
+                     "-fa", self.cfg["server"]["flash_attn"]]
+            self.console.print(f"[dim]llama-bench mit {label} GPU-Schichten …[/]")
+            try:
+                results = speed.llama_bench(llama["bench"], artist.gguf, self.cfg, [],
+                                            a["prompt_tokens"], a["gen_tokens"], [0], self.s.repetitions,
+                                            self.out / "logs" / f"offload-{artist.name}-{label}.log",
+                                            timeout_s=float(a.get("timeout_s", 900)), env=tuned.get("env"),
+                                            ngl=lvl)
+            except Exception as exc:  # noqa: BLE001 - e.g. not enough graphics memory for this level
+                row = self.base_row(artist, task, state, flags)
+                row.update(attempt_key=attempt_key(artist.name, task, "-", 1, f"tg@ngl{label}"),
+                           case=f"tg@ngl{label}", status="error", score=None, passed=None,
+                           grader_details=f"{label} Schichten nicht messbar (Speicher?): {str(exc)[:240]}",
+                           measured_by="llama-bench", ngl=lvl)
+                self.emit(row)
+                continue
+            for r in results:
+                case = f"{r['kind']}@ngl{label}"
+                row = self.base_row(artist, task, state, flags)
+                row.update(attempt_key=attempt_key(artist.name, task, "-", 1, case), case=case,
+                           attempt=f"{r['reps']} Wdh.", status="ok", score=None, passed=None,
+                           tps_stddev=r["tps_stddev"], measured_by="llama-bench", ngl=lvl,
+                           layers_total=artist.gguf.get("block_count"))
+                row["prefill_tps" if r["kind"] == "pp" else "decode_tps"] = r["tps"]
+                self.emit(row)
+
     def speed_server(self, artist: Artist, client: ChatClient, task: Task, flags: list[str],
                      state: dict, caps: dict, ok: bool, why: str) -> None:
         mode = "off" if caps.get("reasoning_switchable") else "default"
-        if task.id == "speed.stream":
+        if "cases" in task.builder_args:
             cases = task.builder_args["cases"]
             for case in cases:
                 for attempt in range(1, self.s.repetitions + 1):
@@ -499,6 +553,10 @@ class Session:
                     row = self.base_row(artist, task, state, flags)
                     row.update(attempt_key=key, case=case, attempt=f"{attempt}/{self.s.repetitions}",
                                reasoning="off" if mode == "off" else "default", measured_by="stream")
+                    if not ok and not self.s.force:
+                        row.update(status="unsupported", score=None, passed=None, grader_details=why)
+                        self.emit(row)
+                        continue
                     try:
                         comp = speed.stream_case(client, case, self.cfg, mode)["completion"]
                         row.update(status="ok", score=None, passed=None, ttft_s=comp.ttft_s,
@@ -524,6 +582,11 @@ class Session:
             except Exception as exc:  # noqa: BLE001
                 row.update(status="error", score=None, passed=None, grader_details=str(exc)[:300])
             self.emit(row)
+
+
+def is_bench_task(task: Task) -> bool:
+    """Speed tasks that run llama-bench on the GGUF file before the server starts."""
+    return task.kind == "speed" and task.id in ("speed.llama_bench", "speed.offload")
 
 
 def ram_need_mb(model: dict, vision: bool, cfg: dict) -> float:

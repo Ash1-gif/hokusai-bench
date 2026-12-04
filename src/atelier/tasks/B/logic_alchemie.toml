@@ -1,0 +1,16 @@
+id = "logic.alchemy"
+version = 1
+suite = "B"
+title = "Logik: Tränke mit knappen Zutaten"
+quick = false
+max_tokens = 1024
+grader = "numbers"
+grader_args = { expected = [20, 5, 0], marker = "ANTWORT:" }
+prompt = """
+Eine Alchemistin braut Tränke in Kesseln. Ein Kessel braucht 3 Moosblätter und 2 Kristalle und ergibt 4 Tränke.
+Jeder dritte Kessel (also der 3., der 6., der 9. …) braucht zusätzlich einen Kristall.
+Sie hat 20 Moosblätter und 11 Kristalle und braut nur ganze Kessel, so viele wie möglich.
+Wie viele Tränke bekommt sie, wie viele Moosblätter und wie viele Kristalle bleiben übrig?
+Schreibe zum Schluss genau eine Zeile im Format:
+ANTWORT: <Tränke>, <Moosblätter übrig>, <Kristalle übrig>
+"""

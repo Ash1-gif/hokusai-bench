@@ -57,6 +57,15 @@ TASK_TITLES_EN = {
     "speed.llama_bench": "Speed with llama-bench",
     "speed.sustained": "Sustained load",
     "speed.stream": "Streamed standard requests",
+    "speed.offload": "Partial offload: speed at 0–100 % of layers on the GPU",
+    "speed.context": "Context curve: time to first token at 1K, 4K and 16K tokens",
+    "follow.packing_list": "Instructions: packing list with fixed rules",
+    "follow.lighthouse": "Instructions: text with length, word and character rules",
+    "logic.alchemy": "Potions with scarce ingredients",
+    "longctx.multi_needle_16k": "Three facts in 16K tokens",
+    "code.bugfix_inventory": "Find and fix bugs in someone else's code",
+    "anim.slime_bounce": "Animation: bouncing water slime (4 frames, 16×16)",
+    "anim.monster_blink": "Animation: monster blinks and bobs (4 frames, 32×32)",
 }
 
 EN = {
@@ -150,6 +159,10 @@ EN = {
     "Antwort-Tempo (Tokens pro Sekunde, mehr ist besser)": "Answer speed (tokens per second, more is better)",
     "Prompt-Einlesen (Tokens pro Sekunde, mehr ist besser)": "Prompt reading (tokens per second, more is better)",
     "Dauerlast": "Sustained load",
+    "Teil-Offload (Antwort-Tempo je Anzahl GPU-Schichten)": "Partial offload (answer speed per number of GPU layers)",
+    "alle": "all",
+    "nicht messbar": "not measurable",
+    "Kontext-Kurve (Zeit bis zum ersten Token)": "Context curve (time to first token)",
     "über {s} s ({d} % Abfall)": "over {s} s ({d} % drop)",
     # details
     "Details und Rohdaten: Messwerte, alle Aufträge, Jury-Begründungen, Antworten, Messprotokoll":

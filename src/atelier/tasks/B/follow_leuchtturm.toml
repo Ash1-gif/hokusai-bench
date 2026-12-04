@@ -1,0 +1,25 @@
+id = "follow.lighthouse"
+version = 1
+suite = "B"
+title = "Anweisungen: Text mit Längen-, Wort- und Zeichenregeln"
+quick = false
+max_tokens = 512
+grader = "instructions"
+grader_args = { rules = [
+  { kind = "words", min = 40, max = 60 },
+  { kind = "lowercase" },
+  { kind = "no_char", char = "," },
+  { kind = "word_count", word = "nebel", count = 2 },
+  { kind = "required", words = ["licht"] },
+  { kind = "lines", count = 1 },
+] }
+prompt = """
+Beschreibe einen alten Leuchtturm an der Küste. Regeln:
+- zwischen 40 und 60 Wörtern
+- nur Kleinbuchstaben (auch am Satzanfang und bei Nomen)
+- kein einziges Komma
+- das Wort "nebel" genau zweimal (als eigenes Wort, nicht in Zusammensetzungen)
+- das Wort "licht" kommt vor
+- alles in einem einzigen Absatz ohne Zeilenumbruch
+Schreibe nur den Text, ohne Überschrift und ohne Erklärung.
+"""

@@ -473,6 +473,24 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
             out.append(f"<li><b>{escape(lab(e))}</b>: {fmt(s.get('first_tps'))} → {fmt(s.get('last_tps'))} t/s "
                        + t("über {s} s ({d} % Abfall)", s=fmt(s.get('seconds'), 0), d=fmt(s.get('drop_percent'))) + "</li>")
         out.append("</ul>")
+    off = [e for e in uniq if e.get("offload")]
+    if off:
+        out.append(f"<h3>{t('Teil-Offload (Antwort-Tempo je Anzahl GPU-Schichten)')}</h3><ul class='plain'>")
+        for e in off:
+            parts = []
+            for lvl, v in e["offload"].items():
+                name = t("alle") if lvl == "alle" else lvl
+                parts.append(f"{escape(name)}: " + (f"{fmt(v.get('tg'))} t/s" if v.get("tg") else t("nicht messbar")))
+            out.append(f"<li><b>{escape(lab(e))}</b>: " + " · ".join(parts) + "</li>")
+        out.append("</ul>")
+    ctxc = [e for e in uniq if e.get("context_curve")]
+    if ctxc:
+        out.append(f"<h3>{t('Kontext-Kurve (Zeit bis zum ersten Token)')}</h3><ul class='plain'>")
+        for e in ctxc:
+            parts = [f"{c[3:].upper()}: {fmt(v.get('ttft_s'))} s ({fmt(v.get('prefill_tps'), 0)} t/s)"
+                     for c, v in e["context_curve"].items()]
+            out.append(f"<li><b>{escape(lab(e))}</b>: " + " · ".join(parts) + "</li>")
+        out.append("</ul>")
     out.append("</section>")
 
     out.append(_score_explainer(cfg))

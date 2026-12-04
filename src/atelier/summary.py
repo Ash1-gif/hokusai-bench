@@ -90,8 +90,8 @@ def _r(v: float | None, nd: int = 1) -> float | None:
 
 def headline_speed(rows: list[dict[str, Any]], device: str, model: str) -> dict[str, Any]:
     """Prompt and answer speed: llama-bench at depth 0 if present, else the streamed requests."""
-    mine = [r for r in rows if device_label(r) == device and r["model"] == model and r["status"] == "ok"
-            and r["suite"] == "A"]
+    all_a = [r for r in rows if device_label(r) == device and r["model"] == model and r["suite"] == "A"]
+    mine = [r for r in all_a if r["status"] == "ok" and r.get("task_id") != "speed.offload"]
     lb_pp = [r["prefill_tps"] for r in mine if r.get("measured_by") == "llama-bench"
              and r.get("prefill_tps") and str(r.get("case", "")).endswith("@d0")]
     lb_tg = [r["decode_tps"] for r in mine if r.get("measured_by") == "llama-bench"
@@ -104,6 +104,20 @@ def headline_speed(rows: list[dict[str, Any]], device: str, model: str) -> dict[
     st_tg = [r["decode_tps"] for r in mine if r.get("case") == "antwort600" and r.get("decode_tps")]
     ttft = [r["ttft_s"] for r in mine if r.get("case") == "kurz" and r.get("ttft_s")]
     sustained = next((r.get("sustained") for r in mine if r.get("case") == "sustained"), None)
+    # Offload curve: answer speed per GPU layer count; levels that did not run are kept as None (not 0).
+    offload: dict[str, Any] = {}
+    for r in all_a:
+        if r.get("task_id") == "speed.offload" and str(r.get("case", "")).startswith(("tg@", "pp@")):
+            lvl = str(r["case"]).split("@ngl", 1)[1]
+            entry = offload.setdefault(lvl, {"ngl": r.get("ngl"), "tg": None, "pp": None})
+            if r["status"] == "ok":
+                entry[r["case"][:2]] = _r(r.get("decode_tps") or r.get("prefill_tps"))
+    context: dict[str, Any] = {}
+    for case in ("ctx1k", "ctx4k", "ctx16k"):
+        grp = [r for r in mine if r.get("case") == case]
+        if grp:
+            context[case] = {"ttft_s": _r(_stats([r["ttft_s"] for r in grp if r.get("ttft_s")])[0], 2),
+                             "prefill_tps": _r(_stats([r["prefill_tps"] for r in grp if r.get("prefill_tps")])[0])}
     return {
         "prefill_tps": _r(_stats(lb_pp or st_pp)[0]),
         "decode_tps": _r(_stats(lb_tg or st_tg)[0]),
@@ -114,6 +128,8 @@ def headline_speed(rows: list[dict[str, Any]], device: str, model: str) -> dict[
         "ttft_s": _r(_stats(ttft)[0], 2),
         "source": "llama-bench" if lb_tg else ("Stream" if st_tg else None),
         "sustained": sustained,
+        "offload": offload or None,
+        "context_curve": context or None,
     }
 
 

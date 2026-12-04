@@ -1,0 +1,7 @@
+id = "speed.offload"
+version = 1
+suite = "A"
+title = "Teil-Offload: Tempo bei 0–100 % der Schichten auf der Grafikkarte"
+kind = "speed"
+quick = false
+builder_args = { fractions = [0.0, 0.25, 0.5, 0.75, 1.0], prompt_tokens = 512, gen_tokens = 128, timeout_s = 900 }

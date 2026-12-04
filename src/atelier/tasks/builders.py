@@ -104,9 +104,23 @@ def needle(task, args: dict[str, Any]) -> list[dict[str, Any]]:
     return [{"role": "user", "content": f"<dokument>\n{doc}\n</dokument>\n\n{task.prompt}"}]
 
 
+def needles(task, args: dict[str, Any]) -> list[dict[str, Any]]:
+    """Several facts at fixed shares of ~N tokens of filler (e.g. 0.1, 0.5, 0.9)."""
+    tokens = int(args.get("tokens", 16000))
+    text = filler_text(int(tokens * 3.6), seed=int(args.get("seed", 11)))
+    facts = list(zip(args["facts"], args["positions"]))
+    # Insert from the back, so earlier cut points stay valid.
+    for fact, share in sorted(facts, key=lambda p: -p[1]):
+        cut = text.find(". ", int(len(text) * share))
+        cut = len(text) if cut < 0 else cut + 2
+        text = text[:cut] + fact + " " + text[cut:]
+    return [{"role": "user", "content": f"<dokument>\n{text}\n</dokument>\n\n{task.prompt}"}]
+
+
 BUILDERS: dict[str, Callable[..., list[dict[str, Any]]]] = {
     "vision_sprite": vision_sprite,
     "needle": needle,
+    "needles": needles,
 }
 
 

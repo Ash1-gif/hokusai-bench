@@ -1,0 +1,8 @@
+id = "speed.context"
+version = 1
+suite = "A"
+title = "Kontext-Kurve: Zeit bis zum ersten Token bei 1K, 4K und 16K Tokens Text"
+kind = "speed"
+quick = false
+needs = ["ctx:20000"]
+builder_args = { cases = ["ctx1k", "ctx4k", "ctx16k"] }

@@ -1,0 +1,21 @@
+id = "longctx.multi_needle_16k"
+version = 1
+suite = "B"
+title = "Langer Kontext: drei Fakten in 16K Tokens"
+quick = false
+needs = ["ctx:20000"]
+max_tokens = 512
+builder = "needles"
+builder_args = { tokens = 16000, seed = 11, positions = [0.1, 0.5, 0.9], facts = [
+  "Wichtig: Der Schlüssel zum Archiv hängt im Zimmer 214.",
+  "Wichtig: Das Passwort für den Kartenraum lautet KOMPASS-58.",
+  "Wichtig: Die Brieftaube des Leuchtturms heißt Margarethe.",
+] }
+grader = "keywords"
+grader_args = { groups = [["214"], ["kompass-58", "kompass 58"], ["margarethe"]] }
+prompt = """
+Beantworte anhand des Dokuments drei Fragen, je eine Zeile:
+1. In welchem Zimmer hängt der Schlüssel zum Archiv?
+2. Wie lautet das Passwort für den Kartenraum?
+3. Wie heißt die Brieftaube des Leuchtturms?
+"""

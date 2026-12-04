@@ -15,13 +15,17 @@ from atelier.tasks.builders import filler_text
 
 def llama_bench(binary: str, model: dict, cfg: dict, bench_args: list[str], prompt_tokens: int,
                 gen_tokens: int, depths: list[int], reps: int, log_path: Path,
-                timeout_s: float = 1800, env: dict[str, str] | None = None) -> list[dict[str, Any]]:
-    """Run llama-bench and return one entry per test (pp/tg × depth)."""
+                timeout_s: float = 1800, env: dict[str, str] | None = None,
+                ngl: int | None = None) -> list[dict[str, Any]]:
+    """Run llama-bench and return one entry per test (pp/tg × depth). ngl fixes the GPU layers."""
     from atelier.models import needs_split
 
     size = model.get("file_size") or (Path(model["path"]).stat().st_size if Path(model["path"]).exists() else 0)
     # Too big for the graphics card's own memory: llama-bench fits the layers itself (1 GB margin).
-    gpu = ["-fitt", "1024"] if needs_split(int(size)) else ["-ngl", str(cfg["server"]["ngl"])]
+    if ngl is not None:
+        gpu = ["-ngl", str(ngl)]
+    else:
+        gpu = ["-fitt", "1024"] if needs_split(int(size)) else ["-ngl", str(cfg["server"]["ngl"])]
     cmd = [binary, "-m", model["path"], *gpu,
            "-fa", "1" if cfg["server"]["flash_attn"] == "on" else "0",
            "-p", str(prompt_tokens), "-n", str(gen_tokens),
@@ -50,9 +54,25 @@ def llama_bench(binary: str, model: dict, cfg: dict, bench_args: list[str], prom
     return out
 
 
+def offload_levels(block_count: int | None, fractions: list[float]) -> list[int]:
+    """GPU layer counts for the offload curve: shares of the model's layers, without duplicates.
+    The last value 999 means "all layers" (llama.cpp caps it at the real count)."""
+    n = int(block_count or 0)
+    out: list[int] = []
+    for f in fractions:
+        lvl = 999 if f >= 1 else (round(n * f) if n else None)
+        if lvl is not None and lvl not in out:
+            out.append(lvl)
+    return out
+
+
 STREAM_CASES = {
     "kurz": ("Erkläre in einem Satz, was Pixel-Art ist.", 0, 80),
     "prompt4k": ("Fasse den Text oben in einem Satz zusammen.", 4096, 80),
+    # Context curve: same question after a growing text; the time to the first token shows the prompt cost.
+    "ctx1k": ("Fasse den Text oben in einem Satz zusammen.", 1024, 40),
+    "ctx4k": ("Fasse den Text oben in einem Satz zusammen.", 4096, 40),
+    "ctx16k": ("Fasse den Text oben in einem Satz zusammen.", 16384, 40),
     "antwort600": ("Schreibe eine Geschichte mit etwa 600 Wörtern über einen Drachen, der Pixel-Art malt. "
                    "Schreibe nur die Geschichte.", 0, 1100),
 }
@@ -63,9 +83,11 @@ def stream_case(client: ChatClient, case: str, cfg: dict, reasoning: str) -> dic
     if ctx_tokens:
         prompt = f"<text>\n{filler_text(int(ctx_tokens * 3.6), seed=3)}\n</text>\n\n{prompt}"
     proto = cfg["protocol"]
+    # No prompt cache: a repeated attempt must read the whole text again, or the prompt speed is fake.
     res = client.chat([{"role": "user", "content": prompt}], max_tokens=max_tokens,
                       temperature=proto["temperature"], seed=proto["seed"], reasoning=reasoning,
-                      deadline=time.perf_counter() + proto["task_timeout_s"])
+                      deadline=time.perf_counter() + proto["task_timeout_s"],
+                      extra={"cache_prompt": False} if ctx_tokens else None)
     return {"case": case, "completion": res}
 
 

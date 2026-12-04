@@ -1,5 +1,5 @@
 id = "speed.stream"
-version = 1
+version = 2
 suite = "A"
 title = "Gestreamte Standardanfragen (TTFT, Prompt- und Antwort-Tempo)"
 kind = "speed"

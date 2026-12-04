@@ -1,0 +1,41 @@
+id = "code.bugfix_inventory"
+version = 1
+suite = "B"
+title = "Code: Fehler in fremdem Code finden und beheben"
+quick = true
+max_tokens = 2048
+grader = "python_tests"
+grader_args = { tests = "bugfix_inventory_tests.py", must_contain = "def merge_inventories", timeout_s = 60 }
+prompt = """
+Diese Funktion soll mehrere Inventare (Listen von Einträgen) zusammenführen. Sie hat Fehler.
+
+```python
+def merge_inventories(inventories, max_stack=99):
+    \"\"\"Führt Inventare zusammen.
+
+    Jeder Eintrag ist ein dict {"item": str, "count": int}. Gleiche Items (Groß-/Kleinschreibung egal,
+    Leerzeichen am Rand egal) werden addiert. Einträge mit count <= 0 werden ignoriert.
+    Ein Stapel hat höchstens max_stack Stück; was darüber liegt, kommt in weitere Stapel.
+    Ergebnis: Liste von dicts {"item": <Name in Kleinbuchstaben, ohne Randleerzeichen>, "count": int},
+    sortiert nach Name, Stapel desselben Items absteigend nach count. Die Eingabe bleibt unverändert.
+    \"\"\"
+    totals = {}
+    for inv in inventories:
+        for entry in inv:
+            name = entry["item"].lower()
+            if entry["count"] < 0:
+                continue
+            totals[name] = totals.get(name, 0) + entry["count"]
+    result = []
+    for name in sorted(totals):
+        n = totals[name]
+        while n >= max_stack:
+            result.append({"item": name, "count": max_stack})
+            n -= max_stack
+        result.append({"item": name, "count": n})
+    return result
+```
+
+Finde alle Fehler und gib die vollständige, korrigierte Funktion in einem ```python-Block zurück.
+Nenne darunter kurz die gefundenen Fehler.
+"""

@@ -122,6 +122,68 @@ def keywords(task, outcome: Outcome) -> Grade:
                  "alle Begriffe genannt" if all(hits) else f"fehlt: {', '.join(missing)}")
 
 
+BULLET_RE = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+")
+WORD_RE = re.compile(r"[\wÄÖÜäöüß'-]+")
+
+
+def _words(text: str) -> list[str]:
+    return WORD_RE.findall(text)
+
+
+def _check_rule(rule: dict[str, Any], text: str) -> tuple[bool, str]:
+    """One verifiable instruction. Returns (kept, short label for the report)."""
+    kind = rule["kind"]
+    lines = [ln.rstrip() for ln in text.strip().splitlines() if ln.strip()]
+    bullets = [ln for ln in lines if BULLET_RE.match(ln)]
+    lower = text.lower()
+    if kind == "bullets":
+        return len(bullets) == rule["count"], f"{rule['count']} Stichpunkte ({len(bullets)})"
+    if kind == "bullet_max_words":
+        worst = max((len(_words(BULLET_RE.sub("", b))) for b in bullets), default=0)
+        return bool(bullets) and worst <= rule["n"], f"Stichpunkte ≤ {rule['n']} Wörter (max. {worst})"
+    if kind == "lines":
+        return len(lines) == rule["count"], f"{rule['count']} Zeilen ({len(lines)})"
+    if kind == "words":
+        n = len(_words(text))
+        return rule.get("min", 0) <= n <= rule.get("max", 10**9), \
+            f"{rule.get('min', 0)}–{rule.get('max', '∞')} Wörter ({n})"
+    if kind == "forbidden":
+        hit = [w for w in rule["words"] if re.search(rf"\b{re.escape(w.lower())}", lower)]
+        return not hit, "verboten: " + ", ".join(rule["words"]) + (f" (gefunden: {', '.join(hit)})" if hit else "")
+    if kind == "required":
+        miss = [w for w in rule["words"] if w.lower() not in lower]
+        return not miss, "nötig: " + ", ".join(rule["words"]) + (f" (fehlt: {', '.join(miss)})" if miss else "")
+    if kind == "word_count":
+        n = sum(1 for w in _words(lower) if w == rule["word"].lower())
+        return n == rule["count"], f"„{rule['word']}“ genau {rule['count']}× ({n}×)"
+    if kind == "first_line":
+        first = lines[0].strip() if lines else ""
+        return bool(re.fullmatch(rule["regex"], first)), f"erste Zeile: {rule.get('label', rule['regex'])}"
+    if kind == "last_line":
+        last = lines[-1].strip() if lines else ""
+        return last == rule["text"], f"letzte Zeile „{rule['text']}“"
+    if kind == "no_char":
+        n = text.count(rule["char"])
+        return n == 0, f"kein „{rule['char']}“ ({n}×)"
+    if kind == "lowercase":
+        return not any(c.isupper() for c in text), "nur Kleinbuchstaben"
+    raise ValueError(f"unbekannte Regel '{kind}'")
+
+
+@grader("instructions")
+def instructions(task, outcome: Outcome) -> Grade:
+    """Verifiable instructions (format, length, words). Score = share of rules kept; passed = all kept."""
+    text = strip_thinking(outcome.content)
+    text = re.sub(r"^```\w*\n|\n```$", "", text.strip())  # a code fence around the whole answer is tolerated
+    rules = task.grader_args["rules"]
+    results = [_check_rule(r, text) for r in rules]
+    kept = sum(ok for ok, _ in results)
+    broken = [label for ok, label in results if not ok]
+    return Grade(round(100.0 * kept / len(rules), 1), kept == len(rules),
+                 f"{kept}/{len(rules)} Regeln eingehalten" + (" · verletzt: " + "; ".join(broken) if broken else ""),
+                 extra={"rules_kept": kept, "rules_total": len(rules)})
+
+
 @grader("pixel_grid")
 def pixel_grid(task, outcome: Outcome) -> Grade:
     a = task.grader_args
@@ -170,6 +232,30 @@ def canvas_grid(task, outcome: Outcome) -> Grade:
     artifacts = {"png": pixel.render(pixel.normalize(grid, w, h), palette)} if grid else {}
     return Grade(result.score, submitted and result.score >= a.get("pass_score", 70), details, artifacts,
                  {"raster_parts": result.parts})
+
+
+@grader("canvas_animation")
+def canvas_animation(task, outcome: Outcome) -> Grade:
+    """Sprite animation (Suite D): all frames on the canvas at the end, graded as a loop."""
+    from atelier import animation
+
+    a = task.grader_args
+    w, h = int(a.get("width", 16)), int(a.get("height", 16))
+    frames = outcome.mock_state.get("frames") or ([outcome.mock_state["grid"]] if outcome.mock_state.get("grid") else None)
+    palette = pixel.get_palette(a.get("palette"))
+    res = animation.grade(frames, w, h, palette, frames_wanted=int(a.get("frames", 4)),
+                          outline=a.get("outline", "K"), symmetric=a.get("symmetric", False))
+    submitted = outcome.mock_state.get("submitted", False)
+    details = (", ".join(f"{k} {v:.0f}" for k, v in res["parts"].items())
+               + (" · " + "; ".join(res["notes"]) if res["notes"] else "")
+               + ("" if submitted else " · nicht mit submit_work abgegeben"))
+    artifacts: dict[str, bytes] = {}
+    if frames:
+        shown = frames[: max(int(a.get("frames", 4)), 1)]
+        artifacts["png"] = animation.sprite_sheet(shown, palette, w, h, gap=1)
+        artifacts["gif"] = animation.gif(shown, palette, w, h)
+    return Grade(res["score"], submitted and res["score"] >= a.get("pass_score", 70), details, artifacts,
+                 {"anim_parts": res["parts"], "frame_diffs": res["diffs"], "frame_count": len(frames or [])})
 
 
 @grader("scene3d")

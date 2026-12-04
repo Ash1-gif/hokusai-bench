@@ -299,6 +299,23 @@ class Canvas:
             return {"layers": [{"index": i, "name": l.name, "visible": l.visible} for i, l in enumerate(stack)],
                     "current": self.layer}
 
+    def shift(self, dx: int = 0, dy: int = 0) -> dict[str, Any]:
+        """Move the current layer by dx/dy pixels; what leaves the canvas is cut off."""
+        dx, dy = int(dx), int(dy)
+        if abs(dx) >= self.width or abs(dy) >= self.height:
+            raise CanvasError("Verschiebung größer als die Leinwand")
+        with self.lock:
+            src = self.cur.rows
+            out = [[pixel.TRANSPARENT] * self.width for _ in range(self.height)]
+            for y in range(self.height):
+                for x in range(self.width):
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < self.width and 0 <= ny < self.height:
+                        out[ny][nx] = src[y][x]
+            self.cur.rows = out
+            self._changed(f"shift {dx},{dy}")
+            return {"ok": True}
+
     def frames_tool(self, action: str = "list", index: int | None = None) -> dict[str, Any]:
         with self.lock:
             if action == "add":
@@ -309,8 +326,17 @@ class Canvas:
                     raise CanvasError("ungültiger Frame-Index")
                 self.frame = index
                 self.layer = min(self.layer, len(self.frames[index]) - 1)
+            elif action == "delete":
+                if len(self.frames) == 1:
+                    raise CanvasError("der letzte Frame kann nicht gelöscht werden")
+                i = self.frame if index is None else index
+                if not 0 <= i < len(self.frames):
+                    raise CanvasError("ungültiger Frame-Index")
+                self.frames.pop(i)
+                self.frame = min(self.frame, len(self.frames) - 1)
+                self.layer = min(self.layer, len(self.frames[self.frame]) - 1)
             elif action != "list":
-                raise CanvasError("action: list | add | select")
+                raise CanvasError("action: list | add | select | delete")
             if action != "list":
                 self._changed(f"frames {action}")
             return {"frames": len(self.frames), "current": self.frame}
@@ -359,6 +385,21 @@ class Canvas:
         out["hint"] = ("Gut. Wenn du zufrieden bist, rufe submit_work auf." if g.score >= 70
                        else "Verbessere das Bild (siehe notes) und prüfe erneut.")
         return out
+
+    def all_frames(self) -> list[list[str]]:
+        """Every frame as text grid (visible layers combined)."""
+        with self.lock:
+            return [["".join(r) for r in self.composite(i)] for i in range(len(self.frames))]
+
+    def check_animation(self, frames: int = 4, outline: str = "K", symmetric: bool = False) -> dict[str, Any]:
+        from atelier import animation
+
+        res = animation.grade(self.all_frames(), self.width, self.height, self.palette,
+                              frames_wanted=int(frames), outline=outline, symmetric=symmetric)
+        hint = ("Gut. Wenn du zufrieden bist, rufe submit_work auf." if res["score"] >= 70
+                else "Verbessere die Animation (siehe notes) und prüfe erneut.")
+        return {"score": res["score"], "parts": res["parts"], "notes": res["notes"],
+                "steps": res["diffs"], "hint": hint}
 
     def info(self) -> dict[str, Any]:
         return {"width": self.width, "height": self.height, "palette": self.palette,

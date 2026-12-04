@@ -1,0 +1,35 @@
+id = "anim.slime_bounce"
+version = 1
+suite = "D"
+title = "Animation: hüpfender Wasserschleim (4 Frames, 16×16)"
+kind = "mcp"
+quick = false
+needs = ["tools"]
+tools = ["new_canvas", "get_palette", "draw_pixel_map", "get_pixel_map", "draw_pixels", "line", "rect",
+         "ellipse", "fill", "mirror", "outline", "clear", "shift", "frames", "check", "check_animation",
+         "submit_work"]
+max_steps = 30
+max_tokens = 3000
+timeout_s = 600
+grader = "canvas_animation"
+grader_args = { width = 16, height = 16, frames = 4, outline = "K", symmetric = true, pass_score = 70, jury = "ein Sprite-Sheet mit vier Frames eines hüpfenden blauen Wasserschleims" }
+prompt = """
+Du bist Pixel-Künstler im Atelier und animierst mit den Leinwand-Werkzeugen.
+Auftrag: ein niedlicher Wasserschleim, der auf der Stelle hüpft. 16×16 Pixel, genau 4 Frames als Schleife.
+
+Palette (Zeichen = Farbe): . transparent, K Umriss, D Dunkelblau, B Blau, L Hellblau, C Cyan, W Weiß, R Rot.
+Koordinaten: x von 0 bis 15 (links nach rechts), y von 0 bis 15 (oben nach unten).
+
+Regeln für jeden Frame: links-rechts symmetrisch, geschlossener Umriss aus K, keine Streupixel.
+Regeln für die Animation: jeder Frame zeigt denselben Schleim, nur ein wenig bewegt oder gestaucht.
+Kein Frame gleicht dem nächsten, und der vierte Frame führt sauber zurück zum ersten.
+
+Vorgehen:
+1. Frame 1: Schleim zeichnen (z. B. ellipse für den Körper, Farbe B, unten etwas Platz lassen),
+   draw_pixels für Augen, outline("K"). Mit check() prüfen.
+2. frames("add") kopiert den aktuellen Frame und wählt die Kopie. Dann die Kopie verändern,
+   z. B. shift(0, -2) (nach oben), oder clear und gestaucht neu zeichnen.
+3. Wiederholen, bis es 4 Frames sind. Ablauf zum Beispiel: Boden, hoch, ganz oben, wieder runter.
+4. check_animation(4) prüft die ganze Schleife wie der Prüfer. Danach submit_work.
+Ohne submit_work zählt die Animation nicht.
+"""

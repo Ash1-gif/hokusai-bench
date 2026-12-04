@@ -1,0 +1,24 @@
+id = "follow.packing_list"
+version = 1
+suite = "B"
+title = "Anweisungen: Packliste nach festen Regeln"
+quick = true
+max_tokens = 512
+grader = "instructions"
+grader_args = { rules = [
+  { kind = "first_line", regex = "<<.+>>", label = "Titel in << >>" },
+  { kind = "bullets", count = 5 },
+  { kind = "bullet_max_words", n = 6 },
+  { kind = "forbidden", words = ["Wasser"] },
+  { kind = "last_line", text = "Gute Reise!" },
+  { kind = "lines", count = 7 },
+] }
+prompt = """
+Schreibe eine Packliste für eine eintägige Bergwanderung. Halte dich genau an diese Regeln:
+1. Die erste Zeile ist ein Titel in doppelten spitzen Klammern, zum Beispiel <<Mein Titel>>.
+2. Danach genau 5 Stichpunkte, jeder beginnt mit "- ".
+3. Jeder Stichpunkt hat höchstens 6 Wörter.
+4. Das Wort "Wasser" kommt nirgends vor (auch nicht in zusammengesetzten Wörtern).
+5. Die letzte Zeile lautet genau: Gute Reise!
+6. Sonst nichts: keine Einleitung, keine Leerzeilen-Kommentare, keine weiteren Zeilen.
+"""
