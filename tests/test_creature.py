@@ -101,3 +101,15 @@ def test_new_parts_render_without_notes():
                   {"tail": {"style": "long"}}):
         grid, notes = creature.render({"body": {"shape": "wide"}, **extra})
         assert not notes and all(len(r) == 32 for r in grid)
+
+
+def test_animal_faces_render():
+    owl = {"body": {"shape": "oval", "size": "l", "color": "N"}, "eyes": {"style": "owl"}, "snout": {"style": "beak"},
+           "crest": {"style": "feathers"}, "arms": {"style": "folded_wings"},
+           "pattern": {"style": "facial_disc", "color": "W"}}
+    grid, notes = creature.render(owl)
+    assert not notes and sum(row.count("Y") for row in grid) >= 8  # two yellow owl eyes
+    for snout in ("needle", "nose"):
+        grid, notes = creature.render({"body": {"shape": "round"}, "snout": {"style": snout},
+                                       "pattern": {"style": "chevrons", "color": "W"}})
+        assert not notes

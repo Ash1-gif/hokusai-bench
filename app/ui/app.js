@@ -1138,7 +1138,7 @@ function renderBestiary() {
       <span class="mat">${m.img ? `<img src="${m.img}" alt="${esc(m.name)}">` : `<span class="muted small">${m.status === "failed" ? "drawing failed" : "not drawn yet"}</span>`}</span>
       <span class="nm">${esc(m.name)}</span>
       <span class="row">${typeBadge(m.type_en)}<span class="muted small">${esc(m.animal || "")}</span>
-        ${m.jury_points != null ? `<span class="jury ${m.jury_points >= 6 ? "good" : m.jury_points >= 3 ? "mid" : "low"}" title="Picture jury: does the drawing match the profile?">${m.jury_points}/10</span>` : ""}</span>
+        ${m.jury_points != null ? `<span class="jury ${m.jury_points >= 6 ? "good" : m.jury_points >= 3 ? "mid" : "low"}" title="Picture jury checklist: animal picked blind from six (4), signature visible (3), main color (1), clean sprite (2)">${m.jury_points}/10</span>` : ""}</span>
     </button>`).join("")
     : `<div class="panel empty"><b>No monsters yet</b>Pick an inventor and an artist above and press <strong>Discover</strong>.</div>`;
 }
@@ -1163,7 +1163,7 @@ function showMonster(id) {
   const juryCls = m.jury_points >= 6 ? "ok" : m.jury_points >= 3 ? "tight" : "bad";
   const jury = m.jury_points != null ? `<section class="mon-jury">
       <div class="jh">${badge(juryCls, `Jury ${m.jury_points}/10`)}${m.retries ? badge("tight", `${m.retries + 1}${m.retries === 1 ? "nd" : "rd"} try`,
-          `The first picture got ${m.first_jury_points}/10. The artist drew again with the jury's verdict as a hint; the better picture stays.`) : ""}<span class="muted small">${m.jury_recognizable ? "Recognizable" : "Not recognizable"} ·
+          `The first picture got ${m.first_jury_points}/10. The artist drew again with the jury's verdict as a hint; the better picture stays.`) : ""}<span class="muted small">${m.jury_recognizable ? "Animal recognized blind" : "Animal not recognized blind"} ·
         judged by ${esc(m.jury_model || "?")}${m.jury_model === m.artist ? " (its own drawing)" : ""} · an estimate, apart from the points</span></div>
       ${m.jury_reason ? `<p>${esc(m.jury_reason)}</p>` : ""}
       ${m.jury_seen ? `<details><summary>What the jury sees</summary><p>${esc(m.jury_seen)}</p></details>` : ""}

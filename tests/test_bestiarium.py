@@ -50,8 +50,8 @@ def test_improve_keeps_the_better_picture(tmp_path, monkeypatch):
     con = bst.connect()
     ids = [bst.save_brief(con, {**BRIEF, "name": n, "animal": a}, "m", 1) for n, a in (("Eins", "Motte"), ("Zwei", "Igel"))]
     for mid, pts in zip(ids, (2, 3)):
-        con.execute("UPDATE monsters SET png=?, artist='m', jury_points=?, jury_recognizable=0 WHERE id=?",
-                    (b"old", pts, mid))
+        con.execute("UPDATE monsters SET png=?, artist='m', jury_points=?, jury_recognizable=0, jury_version=? WHERE id=?",
+                    (b"old", pts, bst.BESTIARY_JURY_VERSION, mid))
     con.commit()
     new_points = {ids[0]: 7, ids[1]: 1}  # first gets better, second gets worse
 
@@ -89,3 +89,16 @@ def test_color_fix_follows_the_look():
     assert bst.color_fix(b) is None  # no color named: keep
     b = {**BRIEF, "look": "Ein Brot mit Augen.", "main_color": "G", "accent_color": "G"}
     assert bst.color_fix(b) is None  # "Brot" is no "rot"
+
+
+def test_checklist_points():
+    assert bst.checklist_points({"tier": True, "merkmal": True, "farben": True, "sauber": True}) == 10
+    assert bst.checklist_points({"tier": False, "merkmal": True, "farben": False, "sauber": True}) == 5
+    assert bst.checklist_points({}) == 0
+
+
+def test_animal_options_are_fixed_and_contain_the_answer():
+    m = {"id": 3, "animal": "Otter"}
+    a, b = bst.animal_options(m), bst.animal_options(m)
+    assert a == b and len(a) == 6 and a.count("Otter") == 1
+    assert bst.animal_options({"id": 9, "animal": "Drachenwurm"}).count("Drachenwurm") == 1

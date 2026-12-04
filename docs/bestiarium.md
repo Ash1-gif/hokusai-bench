@@ -11,7 +11,10 @@ Eigenes Monster-Lexikon. Lokale Modelle erfinden neue, eigene Monster und zeichn
    - **Neuheits-Prüfung:** Name schon vergeben oder Tier-Typ-Paar schon da → neuer Versuch mit neuem Seed (höchstens 4).
    - Temperatur 1,0, Seed zufällig und gespeichert (`--seed` macht die Ideen wiederholbar).
 2. **Künstler** (lokales Modell, auch dasselbe) zeichnet den Steckbrief über den Atelier-MCP-Server. Rahmen-Prompt und Prüfer kommen vom Benchmark-Auftrag `canvas.monster_frei`; die Auftragszeile wird durch den Steckbrief ersetzt, die Typfarben durch die Farben aus dem Steckbrief.
-3. **Bild-Jury** (lokales Bildmodell, wie beim Benchmark): prüft zuletzt, ob das Bild zum Steckbrief passt (0–10, erkennbar ja/nein, was sie sieht). Eine Schätzung, getrennt von den Prüfer-Punkten; urteilt die Jury über ihr eigenes Bild, steht das dabei. `--no-jury` schaltet sie ab.
+3. **Bild-Jury** (lokales Bildmodell, wie beim Benchmark): prüft zuletzt, ob das Bild zum Steckbrief passt. Eine Schätzung, getrennt von den Prüfer-Punkten; urteilt die Jury über ihr eigenes Bild, steht das dabei. `--no-jury` schaltet sie ab. Statt einer freien Note gibt es eine **Checkliste** (Jury-Version 3, Spalte `jury_version`; ältere Urteile werden nie gemischt, `bench bestiarium jury` bewertet sie neu):
+   - **Tier (4 Punkte):** Die Jury sieht das Bild ohne Steckbrief und wählt aus sechs Tieren (das richtige und fünf andere, je Monster fest ausgelost). Ob die Wahl stimmt, prüft der Code. Raten trifft mit 1/6.
+   - **Merkmal (3):** Ist das Erkennungsmerkmal als großes Teil zu sehen? · **Farben (1):** Ist die Hauptfarbe vorherrschend? · **Sauber (2):** klarer Umriss, Gesicht erkennbar.
+   - Die Punkte rechnet der Code zusammen. „Erkennbar“ heißt: Tier blind richtig gewählt.
    **Zweiter Versuch:** Gibt die Jury unter 5 von 10, zeichnet der Künstler das Monster einmal neu und bekommt dabei das Urteil der Jury als Hinweis (was sie sah, was fehlt). Danach urteilt die Jury über das neue Bild. Das bessere Bild bleibt, bei Gleichstand das erste. Gespeichert werden die Zahl der Versuche (`retries`) und die Jury-Punkte des ersten Bildes (`first_jury_points`); App und Seite zeigen „2nd try · vorher X/10“. Künstler und Jury werden nacheinander geladen. `--no-retry` schaltet das ab.
 4. Nie zwei Modelle gleichzeitig: Erst erfindet der Erfinder alle Monster, dann wird er entladen, dann zeichnet der Künstler. Ist es dasselbe Modell, bleibt es geladen.
 
@@ -47,3 +50,14 @@ Der MCP-Server schreibt bei jeder Änderung den Zustand nach `<data_dir>/easel/s
 - Lumin hatte einen Widerspruch im Steckbrief („weiße Federn“, Hauptfarbe Blau). Der Künstler folgte der Farbe, die Jury zog ab. Seitdem prüft `color_fix` beim Erfinden: Nennt das Aussehen Farben und passt keine der beiden gewählten Farben dazu, wird die erste genannte Farbe zur Hauptfarbe.
 - Jury-Gegenprobe: Eine von Hand gebaute Baukasten-Eule (Schnabel, große Flügel, Federohren) bekommt 2/10, auch beim schlichten Auftrag „eine Eule“. Grenzen sind darum (1) die Teile: Gesicht und Schnabel sind für Vögel zu klein, eine Eule braucht große Augenringe und einen Gesichtsschleier; (2) die Jury: Ein 8B-Bildmodell auf 32×32 Pixeln ist streng und grob. Nächster Schritt: Eichbilder für die Jury (klar erkennbare Referenz-Sprites mit bekanntem Motiv), damit ihre Skala überprüfbar wird, und Tier-Gesichter (Eulengesicht, Schnauzen) im Baukasten.
 - 3D- und SVG-Varianten eines Monsters.
+
+## Jury-Eichung (2026-12-05)
+
+Warum die Jury so gebaut ist, wie sie ist:
+
+1. **Bildaufbereitung.** Das 32×32-Sprite wurde mit harten Pixelblöcken auf 384 px vergrößert. Damit hielt das Bildmodell (qwen3-vl-8b) eine klare Eule für „Bär, Fuchs“. Gemessen an 10 Sprites, Frage „welches Tier?“ ohne Steckbrief, gesuchtes Tier unter den ersten drei: harte Blöcke 384 px 1/10, 224 px 2/10, weich 256 px 2/10, **weich 384 px 5/10**, weich 448 px 4/10, weich 576 px 3/10. Seitdem weich auf 384 px (gilt auch für die Benchmark-Jury, dort `JURY_VERSION = 2`).
+2. **Freie Note 0–10 zu streng.** Die Jury beschrieb Toxibock fast wörtlich wie im Steckbrief und gab 3/10 („keine giftigen Blüten zu sehen“). Feinheiten kann ein 32×32-Sprite nicht zeigen.
+3. **Selbstvergleich zu nachsichtig.** Mit einer Checkliste, in der die Jury ihre eigene Vermutung mit dem Grundtier vergleicht, bekam Schnurro (Schnecke) „Tier passt“ nach dem Raten „Drache, Schildkröte, Schlange“. Darum jetzt Wahl aus sechs, geprüft vom Code.
+4. **Gegenprobe Baukasten:** Mit Eulenaugen, Gesichtsschleier, Federohren, Schnabel und angelegten Flügeln wählt die Jury blind „Eule“, mit Nadelschnabel und Flügeln „Kolibri“. Der Maulwurf (Rüsselnase) wird noch nicht erkannt.
+5. **Baukasten-Fehler bei kleinen Eulen:** gptoss wählte die Eulenteile, aber Schnabel in Weiß auf weißem Körper und Augen, die sich berührten. Jetzt: Ein Schnabel ohne Kontrast zum Gesicht wird orange (mit Hinweis), Eulenaugen halten Abstand, der Schnabel liegt über den Augenringen, `eyes=owl` hebt `body.size s` auf `m`.
+6. **Ergebnis (gptoss erfindet und zeichnet, Jury v3):** Lumin (Eule) 3→7, Glitzerm (Kolibri) 6→10, beide blind erkannt. Frosten (Schildkröte) 10. Säugetiere (Otter, Hirsch, Maulwurf, Gürteltier, Faultier) und die Schnecke werden noch nicht blind erkannt. Nächster Schritt: Gesichter und Körper für Säugetiere (Schnauzen, Geweih, Panzerplatten, lange Arme).

@@ -25,13 +25,13 @@ from atelier.server import ServerError, start_with_ctx_fallback
 from atelier.summary import load_rows
 from atelier.tasks.builders import image_message
 
-JURY_VERSION = 1
+JURY_VERSION = 2  # 2: smooth scaling of the sprite (was hard pixel blocks)
 JURY_FILE = "jury.jsonl"
 
 # What the jury is told about the picture, per suite (D pixel art, E 3D scene, F vector design).
 KINDS = {
     "D": ("einem Pixel-Art-Wettbewerb für ein Monster-Sammelspiel",
-          "Das Bild ist ein kleines Pixel-Sprite, stark vergrößert, auf hellem Grund."),
+          "Das Bild ist ein kleines Pixel-Sprite (32×32), weich vergrößert, auf hellem Grund."),
     "E": ("einem 3D-Modellier-Wettbewerb",
           "Das Bild zeigt eine einfache 3D-Szene aus Grundformen (Quader, Kugeln, Zylinder, Kegel), "
           "isometrisch von vorne rechts gesehen, auf einem Gitter-Boden."),
@@ -96,12 +96,16 @@ def pending(run_dir: Path, tasks: dict[str, Any], jury_model: str | None = None)
 
 
 def _sprite_for_jury(path: Path | bytes) -> bytes:
-    """Scale up with hard pixel edges on a light background, so a vision model sees the shapes."""
+    """Scale up smoothly to about 384 px on a light background. Hard 12x pixel blocks confused the
+    vision model (a clear owl sprite was named "bear, fox"); a smooth scale lets it see the shapes.
+    Measured on 10 sprites: the asked animal was among the model's top three for 5 instead of 1
+    (docs/bestiarium.md). Changing this changes the verdicts, hence JURY_VERSION 2."""
     im = Image.open(io.BytesIO(path) if isinstance(path, bytes) else path).convert("RGBA")
     scale = max(1, 384 // max(im.size))
-    big = im.resize((im.width * scale, im.height * scale), Image.NEAREST)
-    bg = Image.new("RGBA", (big.width + 32, big.height + 32), (240, 236, 226, 255))
-    bg.paste(big, (16, 16), big)
+    big = im.resize((im.width * scale, im.height * scale), Image.LANCZOS)
+    pad = max(16, big.width // 12)
+    bg = Image.new("RGBA", (big.width + 2 * pad, big.height + 2 * pad), (240, 236, 226, 255))
+    bg.paste(big, (pad, pad), big)
     buf = io.BytesIO()
     bg.convert("RGB").save(buf, "PNG")
     return buf.getvalue()

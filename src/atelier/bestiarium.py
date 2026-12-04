@@ -73,8 +73,11 @@ Beschreibe ein niedliches, gut zeichenbares Monster (32×32 Pixel, Kampf-Sprite-
 - type: der Typ oben
 - animal: auf welchem Tier oder Ding es beruht
 - habitat: wo es lebt (ein kurzer Satz)
-- look: wie es aussieht, nur sichtbare Merkmale (Körperform, Kopf, Ohren, Schwanz, Muster)
-- signature: das eine Merkmal, an dem man es sofort erkennt
+- look: wie es aussieht, nur große Merkmale, die man auf 32×32 Pixeln sieht: Körperform, Augen, Ohren,
+  Schnabel oder Schnauze, Flügel, Schwanz, Hörner, Panzer, grobe Muster (Flecken, Streifen).
+  Keine Texturen und Feinheiten (Fell, Schuppen, Glanz, Schimmer, durchsichtig, Spiralen im Fell).
+  Die typischen Merkmale des Grundtiers müssen drin sein (Eule: große runde Augen, Schnabel, Federohren).
+- signature: das eine große Merkmal, an dem man es sofort erkennt (ein Körperteil, keine Eigenschaft)
 - main_color, accent_color: Palettenzeichen ({colors}). main_color ist die Farbe, die in look den
   größten Teil des Körpers bedeckt; beide Farben müssen zu look passen.
 - lore: zwei kurze Sätze über sein Verhalten
@@ -88,7 +91,12 @@ EXTRA_PARTS = """   Weitere Teile:
    - body.shape: ghost (runder Kopf, unten ein Geister-Schweif) · snout: beak (Schnabel, Vogel, Eule)
    - arms: big_wings (große Federflügel, Vogel, Fledermaus, Motte) · tail: feather (Federfächer), long (Echse, Ratte)
    - crest: feathers (Federohren wie bei der Eule), antennae (Fühler, Insekt, Schnecke), crystals_back (Kristalle)
-   - pattern: mask (Augenmaske, Waschbär) · extra: shell (Schneckenhaus auf dem Rücken), halo (Lichtring über dem Kopf)"""
+   - pattern: mask (Augenmaske, Waschbär) · extra: shell (Schneckenhaus auf dem Rücken), halo (Lichtring über dem Kopf)
+   - eyes: owl (große runde Eulenaugen) · pattern: facial_disc (heller Gesichtsschleier), chevrons (Brustfedern)
+   - arms: folded_wings (angelegte Flügel, sitzender Vogel) · snout: needle (langer dünner Schnabel, Kolibri),
+     nose (große runde Nase, Maulwurf, Schwein)
+   Zeige das Grundtier deutlich: ein Vogel braucht Schnabel und Flügel, eine Eule eyes owl, crest feathers und
+   snout beak, ein Insekt Fühler, eine Schnecke das Haus."""
 DETAIL_STEP = """   Danach darfst du Details ergänzen, die der Baukasten nicht hat: ellipse, line oder draw_pixels mit
    wenigen Pixeln (x, y von 0 bis 31). Übermale dabei nicht das Gesicht. Wenn ein Detail misslingt, rufe
    build_creature erneut auf, das setzt das Bild zurück."""
@@ -96,7 +104,7 @@ DETAIL_TOOLS = ["ellipse", "line", "draw_pixels", "get_pixel_map"]
 JURY_COLUMNS = {"jury_model": "TEXT", "jury_points": "INTEGER", "jury_recognizable": "INTEGER",
                 "jury_seen": "TEXT", "jury_reason": "TEXT",
                 # redraw after jury feedback: how many retries, and the jury points of the first picture
-                "retries": "INTEGER", "first_jury_points": "INTEGER"}
+                "retries": "INTEGER", "first_jury_points": "INTEGER", "jury_version": "INTEGER"}
 RETRY_BELOW = 5  # jury points below this get one more try with the jury's verdict as feedback  # prompt frame and grader come from this benchmark task
 
 
@@ -351,6 +359,81 @@ def serve(artist: Any, cfg: dict[str, Any], profile: dict[str, Any], log_dir: Pa
         srv.stop()
 
 
+# Bestiary jury: a checklist instead of a free 0-10 grade. The free grade marked a 32x32 sprite down for
+# details no sprite can show ("no poisonous blossoms"), even when its own description matched the profile.
+# First the jury picks the animal blind from six (the right one and five others, no profile), and the
+# code checks the pick: the small vision model agreed to "snail" after guessing "dragon, turtle, snake"
+# when it was asked to compare itself. Then yes/no questions; the code adds the points.
+# Version 3 = blind choice of six + checklist (2: checklist with a self-compared guess, 1: free grade).
+BESTIARY_JURY_VERSION = 3
+CHECK_POINTS = {"animal": 4, "signature": 3, "colors": 1, "clean": 2}
+GUESS_PROMPT = ("Das ist ein kleines Pixel-Sprite (32×32) eines Fantasie-Monsters, weich vergrößert. Beschreibe kurz, "
+                "was du siehst (Körperform, Kopf, Augen, Anbauten, Farben). Wähle dann, auf welchem dieser Tiere es "
+                "am ehesten beruht: {options}. Antworte nur mit JSON.")
+
+
+def guess_schema(options: list[str]) -> dict[str, Any]:
+    return {"type": "object", "properties": {"beschreibung": {"type": "string"},
+                                             "tier": {"type": "string", "enum": options}},
+            "required": ["beschreibung", "tier"]}
+
+
+def animal_options(m: dict[str, Any], n: int = 6) -> list[str]:
+    """The right animal and n-1 others, shuffled; fixed per monster so a verdict can be repeated."""
+    rng = random.Random(f"{m['id']}:{m['animal']}")
+    others = [a for a in ANIMALS if a.lower() != str(m["animal"]).lower()]
+    opts = rng.sample(others, n - 1) + [m["animal"]]
+    rng.shuffle(opts)
+    return opts
+CHECK_PROMPT = """Du prüfst ein kleines Pixel-Sprite (32×32) für ein Monster-Lexikon. Ein Sprite dieser Größe kann
+keine Feinheiten zeigen (Fell, Glanz, kleine Blüten); prüfe nur die großen Merkmale.
+
+Steckbrief: {name}, beruht auf: {animal}. Hauptfarbe: {main}, Akzent: {accent}.
+Erkennungsmerkmal: {signature}
+Beantworte mit true oder false:
+- merkmal: Ist das Erkennungsmerkmal als großes Teil im Bild zu sehen (grob genügt)?
+- farben: Ist die Hauptfarbe die vorherrschende Farbe des Körpers?
+- sauber: Ist das Sprite sauber und lesbar (klarer Umriss, Gesicht erkennbar, keine Pixel-Fehler)?
+Dazu ein kurzer Satz Begründung. Antworte nur mit JSON."""
+CHECK_SCHEMA = {"type": "object", "properties": {k: {"type": "boolean"} for k in ("merkmal", "farben", "sauber")}
+                | {"begruendung": {"type": "string"}}, "required": ["merkmal", "farben", "sauber", "begruendung"]}
+
+
+def checklist_points(check: dict[str, Any]) -> int:
+    return (CHECK_POINTS["animal"] * bool(check.get("tier")) + CHECK_POINTS["signature"] * bool(check.get("merkmal"))
+            + CHECK_POINTS["colors"] * bool(check.get("farben")) + CHECK_POINTS["clean"] * bool(check.get("sauber")))
+
+
+def judge_monster(client: Any, png: bytes, m: dict[str, Any], seed: int) -> dict[str, Any]:
+    """Blind guess, then the checklist. Returns a verdict dict or {"status": "error"}."""
+    from atelier.client import ChatError
+    from atelier.jury import _sprite_for_jury
+    from atelier.tasks.builders import image_message
+
+    img = _sprite_for_jury(png)
+
+    def ask(text: str, schema: dict[str, Any]) -> dict[str, Any]:
+        comp = client.chat([image_message(text, img)], max_tokens=600, temperature=0.0, seed=seed, reasoning="off",
+                           response_format={"type": "json_schema", "json_schema": {"name": "jury", "schema": schema}})
+        return json.loads(comp.content)
+
+    try:
+        opts = animal_options(m)
+        g = ask(GUESS_PROMPT.format(options=", ".join(opts)), guess_schema(opts))
+        guess = str(g.get("tier", ""))
+        seen = str(g.get("beschreibung", ""))[:500]
+        c = ask(CHECK_PROMPT.format(name=m["name"], animal=m["animal"], signature=m["signature"],
+                                    main=COLORS.get(m["main_color"], m["main_color"]),
+                                    accent=COLORS.get(m["accent_color"], m["accent_color"])), CHECK_SCHEMA)
+    except (ChatError, TimeoutError, ValueError, KeyError, TypeError) as exc:
+        return {"status": "error", "error": str(exc)[:300]}
+    c["tier"] = guess.lower() == str(m["animal"]).lower()
+    marks = [("Tier", c.get("tier")), ("Merkmal", c.get("merkmal")), ("Farben", c.get("farben")), ("sauber", c.get("sauber"))]
+    reason = " · ".join(f"{k} {'✓' if v else '✗'}" for k, v in marks) + f". {str(c.get('begruendung', ''))[:300]}"
+    return {"status": "ok", "points": checklist_points(c), "recognizable": bool(c.get("tier")),
+            "seen": f"Blind gewählt aus {', '.join(opts)}: {guess}. {seen}", "reason": reason}
+
+
 def jury_subject(m: dict[str, Any]) -> str:
     return (f"{m['name']}, ein selbst erfundenes Monster vom Typ {m['type']} (beruht auf: {m['animal']}). "
             f"Aussehen: {m['look']} Erkennungsmerkmal: {m['signature']}")
@@ -362,11 +445,13 @@ def judge(cfg: dict[str, Any], profile: dict[str, Any], ids: list[int] | None,
     from the grader points). Only drawn monsters without a verdict, or the given ids."""
     from rich.console import Console
 
-    from atelier.jury import judge_image, pick_jury
+    from atelier.jury import pick_jury
 
     con = connect()
     q = "SELECT * FROM monsters WHERE png IS NOT NULL"
-    rows = [dict(r) for r in con.execute(q + (" AND jury_points IS NULL" if ids is None else ""))]
+    # without ids: pictures without a verdict, or with one from an older jury version (never mixed)
+    rows = [dict(r) for r in con.execute(q + (" AND (jury_points IS NULL OR jury_version IS NOT ?)" if ids is None else ""),
+                                         (BESTIARY_JURY_VERSION,) if ids is None else ())]
     if ids is not None:
         rows = [r for r in rows if r["id"] in ids]
     if not rows:
@@ -378,8 +463,8 @@ def judge(cfg: dict[str, Any], profile: dict[str, Any], ids: list[int] | None,
     n = 0
     for m, v in _verdicts(cfg, profile, jury, [(m, m["png"]) for m in rows], emit):
         con.execute("UPDATE monsters SET jury_model=?, jury_points=?, jury_recognizable=?, jury_seen=?, "
-                    "jury_reason=? WHERE id=?", (jury.name, v["points"], int(v["recognizable"]), v["seen"],
-                                                v["reason"], m["id"]))
+                    "jury_reason=?, jury_version=? WHERE id=?", (jury.name, v["points"], int(v["recognizable"]), v["seen"],
+                                                v["reason"], BESTIARY_JURY_VERSION, m["id"]))
         con.commit()
         n += 1
         emit({"event": "bestiarium", "phase": "judged", "id": m["id"], "name": m["name"], "points": v["points"],
@@ -390,18 +475,15 @@ def judge(cfg: dict[str, Any], profile: dict[str, Any], ids: list[int] | None,
 def _verdicts(cfg: dict[str, Any], profile: dict[str, Any], jury: Any, pictures: list[tuple[dict[str, Any], bytes]],
               emit: Callable[[dict[str, Any]], None]) -> Iterator[tuple[dict[str, Any], dict[str, Any]]]:
     """Load the jury once and judge each (monster, png); yields only successful verdicts."""
-    from atelier.jury import judge_image
-
     emit({"event": "bestiarium", "phase": "load", "role": "jury", "model": jury.name})
     with serve(jury, cfg, profile, data_dir() / "logs", vision=True) as client:
         for i, (m, png) in enumerate(pictures):
             emit({"event": "bestiarium", "phase": "judge", "index": i, "count": len(pictures), "id": m["id"], "name": m["name"]})
-            v = judge_image(client, png, jury_subject(m), "D", cfg["protocol"]["seed"])
+            v = judge_monster(client, png, m, cfg["protocol"]["seed"])
             if v["status"] != "ok":
                 emit({"event": "bestiarium", "phase": "judge_failed", "id": m["id"], "message": v.get("error", "")})
                 continue
-            yield m, {"points": v["punkte"], "recognizable": bool(v["erkennbar"]), "seen": v["beschreibung"],
-                      "reason": v["begruendung"]}
+            yield m, v
 
 
 def improve(cfg: dict[str, Any], profile: dict[str, Any], artist: Any, ids: list[int] | None,
@@ -417,7 +499,8 @@ def improve(cfg: dict[str, Any], profile: dict[str, Any], artist: Any, ids: list
 
     con = connect()
     rows = [dict(r) for r in con.execute(
-        "SELECT * FROM monsters WHERE png IS NOT NULL AND jury_points IS NOT NULL AND jury_points < ?", (below,))]
+        "SELECT * FROM monsters WHERE png IS NOT NULL AND jury_points IS NOT NULL AND jury_points < ? "
+        "AND jury_version = ?", (below, BESTIARY_JURY_VERSION))]  # old verdicts: run `bestiarium jury` first
     if ids is not None:
         rows = [r for r in rows if r["id"] in ids]
     rows = [r for r in rows if not r.get("retries")] if ids is None else rows
@@ -456,8 +539,8 @@ def improve(cfg: dict[str, Any], profile: dict[str, Any], artist: Any, ids: list
         if better:
             save_drawing(con, m["id"], artist.name, results[m["id"]])
             con.execute("UPDATE monsters SET jury_model=?, jury_points=?, jury_recognizable=?, jury_seen=?, "
-                        "jury_reason=? WHERE id=?", (jury.name, v["points"], int(v["recognizable"]), v["seen"],
-                                                    v["reason"], m["id"]))
+                        "jury_reason=?, jury_version=? WHERE id=?", (jury.name, v["points"], int(v["recognizable"]), v["seen"],
+                                                    v["reason"], BESTIARY_JURY_VERSION, m["id"]))
             kept += 1
         con.commit()
         emit({"event": "bestiarium", "phase": "rejudged", "id": m["id"], "name": m["name"], "before": m["jury_points"],
