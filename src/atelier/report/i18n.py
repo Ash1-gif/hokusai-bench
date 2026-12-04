@@ -231,7 +231,14 @@ EN = {
     "Fähigkeiten": "Capabilities",
     "Kontext": "Context",
     "Aufträge: ": "Tasks: ",
-    "Atelier · erzeugt ohne Internet · Rohdaten in runs.jsonl": "Atelier · made without internet · raw data in runs.jsonl",
+    "Hokusai Bench · erzeugt ohne Internet · Rohdaten in runs.jsonl": "Hokusai Bench · made without internet · raw data in runs.jsonl",
+    "{g}/{n} Schichten auf der GPU": "{g}/{n} layers on the GPU",
+    "Modell": "model",
+    "KV-Cache": "KV cache",
+    "Passt nicht ganz in den GPU-Speicher: {g} von {n} Schichten auf der GPU, der Rest läuft aus dem RAM. "
+    "Darum laufen die Aufträge langsamer, als wenn alles auf der GPU läge.":
+        "Does not fully fit into GPU memory: {g} of {n} layers on the GPU, the rest runs from RAM. "
+        "That is why the tasks run slower than with everything on the GPU.",
     "Sprache": "Language",
     "nicht abschaltbar": "cannot be turned off",
     "vorläufig": "preliminary",

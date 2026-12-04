@@ -35,6 +35,30 @@ def pm(mean: Any, sd: Any, nd: int = 1) -> str:
     return fmt(mean, nd) + (f' <span class="sd">± {fmt(sd, nd)}</span>' if sd is not None else "")
 
 
+def memory_line(mem: dict[str, Any] | None) -> str:
+    """Where the model sat while it worked: layers on the GPU, model and KV cache per side."""
+    if not mem:
+        return ""
+    gb = lambda mb: fmt((mb or 0) / 1024, 1) + " GB"
+    parts = []
+    if mem.get("layers_total"):
+        parts.append(t("{g}/{n} Schichten auf der GPU", g=mem.get("layers_gpu", "?"), n=mem["layers_total"]))
+    for side, label in (("gpu", "GPU"), ("cpu", "RAM")):
+        items = [t(name) + " " + gb(mem[f"{key}_{side}_mb"]) for key, name in (("model", "Modell"), ("kv", "KV-Cache"))
+                 if (mem.get(f"{key}_{side}_mb") or 0) >= 50]
+        if items:
+            parts.append(f"{label}: " + " + ".join(items))
+    return " · ".join(parts)
+
+
+def split_warning(mem: dict[str, Any] | None) -> str:
+    if not (mem and mem.get("split")):
+        return ""
+    return t("Passt nicht ganz in den GPU-Speicher: {g} von {n} Schichten auf der GPU, der Rest läuft aus dem RAM. "
+             "Darum laufen die Aufträge langsamer, als wenn alles auf der GPU läge.",
+             g=mem.get("layers_gpu", "?"), n=mem.get("layers_total", "?"))
+
+
 def load_run(run_dir: Path) -> dict[str, Any]:
     profile = json.loads((run_dir / "profile.json").read_text(encoding="utf-8"))
     plan = json.loads((run_dir / "plan.json").read_text(encoding="utf-8")) if (run_dir / "plan.json").exists() else {}
@@ -328,6 +352,10 @@ def _score_cards(runs: list[dict[str, Any]], rows: list[dict[str, Any]], models:
         dev = f'<div class="sd">{escape(e["device"])}</div>' if multi_device else ""
         think = f' · {t("Denken")} {escape(t(e["reasoning"]))}' if e["reasoning"] not in ("-",) else ""
         warn = f'<div class="caution small">{t("teils im Akkubetrieb gemessen")}</div>' if e.get("not_comparable") else ""
+        e_run = next((x for x in runs if x["label"] == e["device"]), runs[0])
+        mem = (e_run["artists"].get(e["model"]) or {}).get("memory")
+        if split_warning(mem):
+            warn += f'<div class="caution small" title="{escape(memory_line(mem))}">{escape(split_warning(mem))}</div>'
         out.append(
             f'<article class="card"><div class="rank">#{rank}</div>{thumb}'
             f'<h3>{escape(e["model"])}</h3><div class="sd">{escape(e.get("quant") or "")}{think}</div>{dev}'
@@ -424,7 +452,7 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
 
     out: list[str] = [f"<!DOCTYPE html><html lang='{lang()}'><head><meta charset='utf-8'>",
                       "<meta name='viewport' content='width=device-width,initial-scale=1'>",
-                      f"<title>Atelier – {'Vernissage' if not multi_device else t('Galerie')}</title>",
+                      f"<title>Hokusai Bench – {'Vernissage' if not multi_device else t('Galerie')}</title>",
                       f"<style>{CSS}</style></head><body>"]
     if alt_href:
         other = "English" if lang() == "de" else "Deutsch"
@@ -637,12 +665,14 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
                                                     if tun.get("chosen") else "")
             for note in tun.get("notes") or []:
                 tun_s += f"<br><span class='sd'>{escape(note)}</span>"
+            mem_s = memory_line(meta.get("memory"))
+            mem_s = f"<br><span class='sd'>{escape(mem_s)}</span>" if mem_s else ""
             out.append(f"<tr><td>{escape(name)}</td><td><code>{escape(' '.join(meta.get('server_flags') or []))}</code> "
-                       f"{t('Kontext')} {fmt(meta.get('ctx_size'), 0)}</td><td>{tun_s}</td><td>{escape(cap_s)}</td></tr>")
+                       f"{t('Kontext')} {fmt(meta.get('ctx_size'), 0)}{mem_s}</td><td>{tun_s}</td><td>{escape(cap_s)}</td></tr>")
         out.append("</tbody></table>")
         tv = sorted({(r["task_id"], r["task_version"], r["task_hash"]) for r in run["rows"]})
         out.append("<p class='hint'>" + t("Aufträge: ") + ", ".join(f"{escape(tid)} v{v} <code>{h}</code>" for tid, v, h in tv) + "</p>")
-    out.append("</section></details><footer>" + t("Atelier · erzeugt ohne Internet · Rohdaten in runs.jsonl")
+    out.append("</section></details><footer>" + t("Hokusai Bench · erzeugt ohne Internet · Rohdaten in runs.jsonl")
                + "</footer></body></html>")
     return "".join(out)
 

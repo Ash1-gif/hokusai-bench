@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import secrets
 import socket
 import subprocess
@@ -78,6 +79,36 @@ def _windows_job_assign(proc: subprocess.Popen) -> None:
         pass
 
 
+_MB = r"([\d.]+) MiB"
+
+
+def parse_memory(log: str) -> dict[str, Any] | None:
+    """Where the model sits after loading, from llama-server's log (-lv 4).
+
+    layers_gpu/layers_total: "offloaded 20/37 layers to GPU". *_gpu_mb / *_cpu_mb: model, KV cache and
+    compute buffers per side; buffers named CPU or *_Host count as RAM. None if the log says nothing.
+    """
+    out: dict[str, Any] = {}
+    m = re.search(r"offloaded (\d+)/(\d+) layers to GPU", log)
+    if m:
+        out["layers_gpu"], out["layers_total"] = int(m.group(1)), int(m.group(2))
+    for kind, key in (("model", "model"), ("KV", "kv"), ("compute", "compute")):
+        for dev, mb in re.findall(rf"(\S+) {kind} buffer size =\s*{_MB}", log):
+            side = "cpu" if dev.upper().startswith("CPU") or dev.endswith("_Host") else "gpu"
+            out[f"{key}_{side}_mb"] = round(out.get(f"{key}_{side}_mb", 0) + float(mb), 1)
+    m = re.search(rf"projected to use (\d+) MiB of device memory vs\. (\d+) MiB of free", log)
+    if m:
+        out["projected_mb"], out["free_mb"] = int(m.group(1)), int(m.group(2))
+    if not out:
+        return None
+    total = out.get("layers_total")
+    cpu_model, gpu_model = out.get("model_cpu_mb", 0), out.get("model_gpu_mb", 0)
+    # Split: layers left on the CPU, or most weights in RAM (MoE experts via -ncmoe count as layers on GPU).
+    out["split"] = bool((total and out.get("layers_gpu", total) < total)
+                        or (gpu_model + cpu_model and cpu_model > 0.3 * (gpu_model + cpu_model)))
+    return out
+
+
 def free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.bind(("127.0.0.1", 0))
@@ -148,8 +179,10 @@ class LlamaServer:
         e.g. Stop in the app), the server dies too, so no model stays loaded in memory."""
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
         log = open(self.log_path, "wb")
+        # -lv 4: the log then says how many layers sit on the GPU and how big model/KV buffers are
+        # (memory_report). Not in public_args: it changes no result.
         cmd = [self.binary, *self.args, "--host", "127.0.0.1", "--port", str(self.port),
-               "--api-key", self.api_key]
+               "--api-key", self.api_key, "-lv", "4"]
         kwargs: dict[str, Any] = {}
         if sys.platform != "win32":
             kwargs["start_new_session"] = True
@@ -176,6 +209,12 @@ class LlamaServer:
                 time.sleep(0.5)
         self.stop()
         raise ServerError(f"llama-server nicht bereit nach {self.startup_timeout_s:.0f} s")
+
+    def memory_report(self) -> dict[str, Any] | None:
+        try:
+            return parse_memory(self.log_path.read_text(errors="replace", encoding="utf-8"))
+        except OSError:
+            return None
 
     def _failure_hint(self) -> str:
         try:

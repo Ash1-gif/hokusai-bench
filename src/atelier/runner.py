@@ -325,8 +325,17 @@ class Session:
             meta["server_flags"] = srv.public_args
             meta["ctx_size"] = ctx
             meta["load_seconds"] = round(srv.load_seconds or 0, 1)
+            meta["memory"] = srv.memory_report()
             self.save_meta()
+            from atelier import live
+
+            live.send("artist", self.run_id, model=artist.name, ctx_size=ctx, load_seconds=meta["load_seconds"],
+                      memory=meta["memory"], text=f"{artist.name} loaded" + (" (split GPU/RAM)" if (meta["memory"] or {}).get("split") else ""))
             self.console.print(f"[dim]geladen in {srv.load_seconds:.0f} s, Kontext {ctx}[/]")
+            mem = meta["memory"] or {}
+            if mem.get("split"):
+                self.console.print(f"[yellow]Passt nicht ganz in den GPU-Speicher: {mem.get('layers_gpu', '?')}/"
+                                   f"{mem.get('layers_total', '?')} Schichten auf der GPU, Rest im RAM (langsamer).[/]")
             client = ChatClient(srv.base_url, srv.api_key, timeout_s=self.proto["task_timeout_s"])
             self.run_tasks(artist, client, chat_tasks, srv.public_args, ctx, state, vision)
         finally:

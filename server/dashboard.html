@@ -44,8 +44,9 @@
   <h1>Hokusai Bench Live</h1>
   <span id="status" class="muted small"></span>
   <div class="grow"></div>
-  <input id="inv-label" placeholder="Friend's name (optional)">
-  <button id="inv-new" class="primary">New invite link</button>
+  <input id="inv-label" placeholder="Name of friend or group">
+  <button id="inv-group" class="primary" title="Any number of PCs can join with this link">New group link</button>
+  <button id="inv-new" title="Exactly one PC can join with this link">New personal link</button>
 </header>
 <main>
   <div id="invites" class="card" hidden></div>
@@ -128,14 +129,22 @@ function render(o) {
   $("#status").textContent = `updated ${new Date().toLocaleTimeString()} · ${o.devices.length} PC${o.devices.length === 1 ? "" : "s"}`;
   const inv = $("#invites");
   inv.hidden = !o.invites.length;
-  inv.innerHTML = `<b>Invite links</b> <span class="muted small">(one link can be used by several friends; revoke it when done)</span>` +
-    o.invites.map(i => `<div class="invite"><code>${esc(location.origin)}/j/${esc(i.code)}</code><span class="muted">${esc(i.label || "")}</span>
+  inv.innerHTML = `<b>Invite links</b> <span class="muted small">(group link: any number of PCs · personal link: one PC · revoke when done)</span>` +
+    o.invites.map(i => `<div class="invite"><span class="pill ${i.max_devices ? "" : "run"}">${i.max_devices ? "personal" : "group"}</span>
+      <code>${esc(location.origin)}/j/${esc(i.code)}</code><span>${esc(i.label || "")}</span>
+      <span class="muted small">${i.used} PC${i.used === 1 ? "" : "s"}${i.max_devices ? ` of ${i.max_devices}` : ""}</span>
       <button data-copy="${esc(location.origin)}/j/${esc(i.code)}">Copy</button><button data-revoke="${esc(i.code)}">Revoke</button></div>`).join("");
+  const label = Object.fromEntries(o.invites.map(i => [i.code, (i.max_devices ? "" : "Group: ") + (i.label || "")]));
+  o.devices.sort((a, b) => (label[a.invite] || "~").localeCompare(label[b.invite] || "~") || b.last_seen - a.last_seen);
+  let lastGroup = null;
   $("#devices").innerHTML = o.devices.map(d => {
+    const g = label[d.invite] && label[d.invite].startsWith("Group: ") ? label[d.invite] : "";
+    const head = g !== lastGroup && g ? `<h2 style="grid-column:1/-1;margin:8px 0 0">${esc(g)}</h2>` : "";
+    lastGroup = g;
     const age = o.now - d.last_seen;
     const dot = age < 30 ? "on" : age < 600 ? "idle" : "";
     const log = d.log.map(e => `<div>${new Date(e.ts * 1000).toLocaleTimeString()} ${esc(e.kind)} ${esc(e.data.text || e.data.message || e.data.model || e.data.id || "")}</div>`).join("");
-    return `<div class="card">
+    return head + `<div class="card">
       <div class="dev-head"><span class="dot ${dot}"></span><h2>${esc(d.name)}</h2><span class="muted small">seen ${ago(o.now, d.last_seen)} · app ${esc(d.app_version || "?")}</span>
         <div class="grow"></div><button class="small" data-delete="${esc(d.id)}">Delete</button></div>
       <div class="hw small">${hardware(d.profile)}</div>
@@ -158,6 +167,7 @@ document.addEventListener("click", async e => {
   if (t.dataset.delete && confirm("Delete this PC and all its results?")) { await api("/api/admin/devices", { delete: t.dataset.delete }); tick(); }
 });
 $("#inv-new").onclick = async () => { await api("/api/admin/invites", { label: $("#inv-label").value }); $("#inv-label").value = ""; tick(); };
+$("#inv-group").onclick = async () => { await api("/api/admin/invites", { label: $("#inv-label").value || "Friends", group: true }); $("#inv-label").value = ""; tick(); };
 
 let busy = false;
 async function tick() {

@@ -76,6 +76,9 @@ def init() -> None:
     (DATA / "files").mkdir(exist_ok=True)
     with _lock:
         db().executescript(SCHEMA)
+        cols = {r[1] for r in db().execute("PRAGMA table_info(invites)")}
+        if "max_devices" not in cols:  # 0 = group link (any number of PCs), 1 = personal link
+            db().execute("ALTER TABLE invites ADD COLUMN max_devices INTEGER DEFAULT 0")
         db().commit()
 
 
@@ -163,7 +166,8 @@ def overview() -> dict:
                         "profile": json.loads(d["profile"]) if d["profile"] else None,
                         "score": json.loads(d["score"]) if d["score"] else None,
                         "sessions": sessions, "log": log})
-    invites = [dict(i) for i in c.execute("SELECT * FROM invites WHERE revoked=0 ORDER BY created DESC")]
+    invites = [{**dict(i), "used": c.execute("SELECT COUNT(*) FROM devices WHERE invite=?", (i["code"],)).fetchone()[0]}
+               for i in c.execute("SELECT * FROM invites WHERE revoked=0 ORDER BY created DESC")]
     return {"now": time.time(), "devices": devices, "invites": invites}
 
 
@@ -313,8 +317,13 @@ class Handler(BaseHTTPRequestHandler):
             inv = db().execute("SELECT * FROM invites WHERE code=? AND revoked=0", (code,)).fetchone()
             if not inv:
                 return self.err(404, "This invite link is not valid (any more).")
+            used = db().execute("SELECT COUNT(*) FROM devices WHERE invite=?", (code,)).fetchone()[0]
+            if inv["max_devices"] and used >= inv["max_devices"]:
+                return self.err(409, "This personal invite link was already used. Ask for a new one.")
             dev, token = secrets.token_hex(6), secrets.token_urlsafe(32)
-            name = re.sub(r"[^\w .,'()-]", "", str(obj.get("name") or ""))[:40] or inv["label"] or "Friend"
+            name = re.sub(r"[^\w .,'()-]", "", str(obj.get("name") or ""))[:40]
+            if not name:
+                name = inv["label"] if inv["max_devices"] == 1 and inv["label"] else f"PC {used + 1}"
             with _lock:
                 db().execute("INSERT INTO devices (id, token_hash, invite, name, app_version, created, last_seen) "
                              "VALUES (?,?,?,?,?,?,?)", (dev, sha(token), code, name,
@@ -357,8 +366,10 @@ class Handler(BaseHTTPRequestHandler):
                     db().commit()
                 return self.send(200, {"ok": True})
             code = secrets.token_urlsafe(12)
+            max_devices = 0 if obj.get("group") else 1
             with _lock:
-                db().execute("INSERT INTO invites VALUES (?,?,?,0)", (code, str(obj.get("label", ""))[:40], time.time()))
+                db().execute("INSERT INTO invites (code, label, created, revoked, max_devices) VALUES (?,?,?,0,?)",
+                             (code, str(obj.get("label", ""))[:40], time.time(), max_devices))
                 db().commit()
             return self.send(200, {"code": code})
         if p == "/api/admin/devices":
