@@ -6,7 +6,7 @@ Vollständige Anforderungen: [docs/PRD.md](docs/PRD.md). Bei Unklarheiten zuerst
 ## Stand
 
 - M1 und M2 umgesetzt (Linux, Fedora, Intel Arc / Vulkan). Details und Prüfpunkte: [docs/meilensteine.md](docs/meilensteine.md).
-- Neue Ausrichtung (PC-Leistung, Desktop-App, mehr Aufträge): [docs/plan-app-baukasten.md](docs/plan-app-baukasten.md). Umgesetzt: `bench models` (Referenz-Set, HF-Suche, Download, optionaler HF-Token), `bench score` (PC-Score, absolute Punkte), Suiten E (3D-Szenen) und F (Vektor-Design/SVG), lokale Bild-Jury als Standard, `bench llama install` (fester llama.cpp-Build b12977, Vulkan/Metal/CPU, SHA-256 geprüft), Jury `jury-qwen3-vl-8b` als feste Referenz, Tauri-App „Hokusai Bench“ in `app/` (ruft nur `bench … --json` auf, Fortschritt über `ATELIER_PROGRESS=1`). Offen: Test auf Windows (6 GB VRAM), Paketierung, Baukasten 2, Rangliste.
+- Neue Ausrichtung (PC-Leistung, Desktop-App, mehr Aufträge): [docs/plan-app-baukasten.md](docs/plan-app-baukasten.md). Umgesetzt: `bench models` (Referenz-Set, HF-Suche, Download, optionaler HF-Token), `bench score` (PC-Score, absolute Punkte), Suiten E (3D-Szenen) und F (Vektor-Design/SVG), lokale Bild-Jury als Standard, `bench llama install` (fester llama.cpp-Build b12977, Vulkan/Metal/CPU, SHA-256 geprüft), Jury `jury-qwen3-vl-8b` als feste Referenz, Tauri-App „Hokusai Bench“ in `app/` (ruft nur `bench … --json` auf, Fortschritt über `ATELIER_PROGRESS=1`). Installer: GitHub Actions (`.github/workflows/release.yml`, privates Repo Script-hpp/hokusai-bench) baut bei Tag `v*` Windows/macOS/Linux; Kern als PyInstaller-Ordner (`packaging/`), in der App Ressource `core/`. Offen: Test auf Windows (6 GB VRAM), Code-Signierung, Baukasten 2, Rangliste.
 - `benchmark/` enthält die alten Prototypen (`initialize.sh`, `download.py`); nur Referenz, nicht der Kern.
 - Name entschieden: **Hokusai Bench**, Paket und CLI `hokusai-bench` (noch nicht umbenannt; vorher Markenregister prüfen). Bis dahin CLI `bench`/`atelier`, Paket `atelier`.
 - Online-Rangliste (geplant) läuft auf dem eigenen Coolify-Server des Projekt-Owners.
@@ -21,6 +21,7 @@ uv venv && uv pip install -e ".[dev]"     # einmalig
 .venv/bin/bench models list               # Referenz-Set und Stand auf diesem PC
 .venv/bin/bench llama install             # festen llama.cpp-Build laden (bench llama: Status)
 cd app && npm install && npx tauri dev    # App (Entwicklung; nutzt die .venv des Repos)
+git tag v0.x.y && git push origin v0.x.y   # Installer bauen lassen (Entwurfs-Release auf GitHub)
 ```
 
 Modelle liegen in `~/llm-bench/models/<name>/`. llama.cpp: heruntergeladener Build in `<data_dir>/llama.cpp/<tag>-<backend>/` hat Vorrang, sonst eigener Build in `~/llm-bench/llama.cpp/build/bin` (`paths.prefer_own_llama_cpp`). Port 8080 ist auf diesem Rechner von einem anderen Dienst belegt: llama-server immer auf freiem Port starten (macht `server.py`).

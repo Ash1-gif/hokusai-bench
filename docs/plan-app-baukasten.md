@@ -18,6 +18,8 @@ Umgesetzt (2026-12-04):
 | Weitere Benchmarks (2026-12-04) | Neben Pixel-Art: **E 3D-Szenen** (Grundformen über MCP, eigener Renderer) und **F Vektor-Design** (SVG, eigener Renderer). Web-Layout und Musik vorerst nicht |
 | Jury-Modell (2026-12-04) | Feste Referenz `jury-qwen3-vl-8b` (Qwen3-VL-8B Q4_K_M + F16-mmproj, Apache-2.0, ca. 6 GB): passt auf GPUs mit 6 GB und in 16 GB RAM; alle PCs urteilen mit derselben Jury |
 | Warten (2026-12-04) | Große Fortschrittsbalken für Lauf, PC-Score, Downloads; dazu wechselnde Zitate (nur mit belegter Quelle) von KI-Pionieren und Künstlern und kurze Tipps |
+| Installer (2026-12-04) | GitHub Actions baut je System (Windows NSIS/MSI, macOS DMG arm64, Linux AppImage/deb/rpm). Der Python-Kern wird mit PyInstaller zu einem Ordner gepackt (`packaging/build_core.py`, PyInstaller nur Build-Werkzeug) und als Ressource `core/` mitgeliefert. Der Einstieg `packaging/entry.py` fängt `-m atelier.canvas.mcp_server` und Sandbox-Skripte ab. Noch ohne Code-Signierung: Windows SmartScreen und macOS Gatekeeper warnen beim ersten Start |
+| llama-server-Lebensdauer (2026-12-04) | Server stirbt mit `bench` (Linux PDEATHSIG, Windows Job-Objekt, sonst SIGTERM-Handler + atexit); Stop in der App sendet erst SIGTERM |
 | App-Name (2026-12-04) | App heißt **Hokusai Bench**; CLI-Alias `hokusai-bench` ist da. Paket heißt noch `atelier`, Umbenennung nach Markenprüfung |
 | Oberfläche | Echtes Desktop-Fenster mit **Tauri (Rust)**; Python-Kern läuft als mitgelieferter Hintergrundprozess |
 | App-Sprache (2026-12-04) | App-Oberfläche auf Englisch; CLI und Doku bleiben Deutsch |
