@@ -1,6 +1,6 @@
 [project]
 name = "atelier"
-version = "0.2.0"
+version = "0.2.2"
 description = "Werkstatt mit Galerie für KI-Modelle: lokale LLMs und Agenten im Vergleich"
 requires-python = ">=3.11"
 dependencies = [
