@@ -95,7 +95,7 @@ def attempt_key(model: str, task: Task, reasoning: str, attempt: int, case: str 
 
 @dataclass
 class RunSettings:
-    mode: str                      # quick | full
+    mode: str                      # quick | standard | full
     reasoning: str                 # on | off | both
     repetitions: int
     offline: bool = False

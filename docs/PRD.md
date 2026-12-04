@@ -226,7 +226,7 @@ Version 1 ist ein Kommandozeilen-Werkzeug `bench`; ein Erstnutzer kommt mit drei
 |---|---|
 | `bench detect` | Hardware, Server, Modelle, mitgebrachte Agenten und Fähigkeiten erkennen; zeigt eine Übersicht |
 | `bench tune <modell>` | Schnellste Startoptionen für ein lokales GGUF-Modell suchen und speichern |
-| `bench run` | Suiten ausführen; Optionen: `--suite quick\|full\|A,B,C,D`, `--models`, `--reasoning on\|off\|both`, `--offline` |
+| `bench run` | Suiten ausführen; Optionen: `--suite quick\|standard\|full\|A,B,C,D` (standard: alle Aufträge, 1 Wiederholung, ein Denk-Modus), `--models`, `--reasoning on\|off\|both`, `--offline` |
 | `bench run --agent <name>` | Dieselben Aufträge an einen mitgebrachten Agenten geben, z. B. `--agent claude-code`; Atelier startet ihn headless mit eingebundenem MCP-Server |
 | `bench canvas` | Live-Staffelei im Browser öffnen |
 | `bench report` | Vernissage (HTML-Galerie) aus einem oder mehreren Läufen erzeugen und öffnen |

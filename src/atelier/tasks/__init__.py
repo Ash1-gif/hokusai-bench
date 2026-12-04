@@ -80,13 +80,22 @@ def load_tasks(extra_dirs: list[str] | None = None) -> list[Task]:
 
 
 def select(tasks: list[Task], suite_arg: str) -> tuple[list[Task], str]:
-    """Return (tasks, mode). suite_arg: quick | full | A,B,C | quick:A,E (quick tasks of these suites)."""
+    """Return (tasks, mode). suite_arg: quick | standard | full | A,B,C | quick:A,E | standard:A,E.
+
+    quick: short task list. standard: all tasks, but the run uses fewer repetitions and one
+    reasoning mode (see cli). full: all tasks with the full protocol.
+    """
     arg = suite_arg.strip()
     if arg.lower() == "quick":
         return [t for t in tasks if t.quick], "quick"
     if arg.lower().startswith("quick:"):
         chosen, _ = select(tasks, arg[6:])
         return [t for t in chosen if t.quick], "quick"
+    if arg.lower() == "standard":
+        return list(tasks), "standard"
+    if arg.lower().startswith("standard:"):
+        chosen, _ = select(tasks, arg[9:])
+        return chosen, "standard"
     if arg.lower() == "full":
         return list(tasks), "full"
     items = [s.strip() for s in arg.split(",") if s.strip()]

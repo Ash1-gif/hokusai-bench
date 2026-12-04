@@ -762,7 +762,8 @@ function startRun() {
   if (!suites.length) return toast("Pick at least one test.", true);
   const depth = $("#run-suite").value;
   const all = suites.length === 6;
-  const suiteArg = depth === "quick" ? (all ? "quick" : "quick:" + suites.join(",")) : (all ? "full" : suites.join(","));
+  const suiteArg = depth === "full" ? (all ? "full" : suites.join(","))
+    : (all ? depth : depth + ":" + suites.join(","));
   const args = ["run", "--suite", suiteArg, "--models", models.join(","), "-y", "--no-open"];
   if (!$("#run-jury").checked) args.push("--no-jury");
   const log = $("#run-log");

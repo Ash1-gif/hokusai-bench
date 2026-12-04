@@ -143,3 +143,15 @@ def test_quant_grouping_and_parse():
     res = quant.parse(out)
     assert res["kld"] == 0.051234 and res["same_top"] == 93.1 and res["ppl"] == 17.802743
     assert quant.text_path().stat().st_size > 50_000
+
+
+def test_select_standard_mode():
+    from atelier.config import load_config
+    from atelier.tasks import load_tasks, select
+    tasks = load_tasks(load_config())
+    full, mode_full = select(tasks, "full")
+    std, mode = select(tasks, "standard")
+    assert mode == "standard" and mode_full == "full"
+    assert [t.id for t in std] == [t.id for t in full]
+    part, mode = select(tasks, "standard:E,F")
+    assert mode == "standard" and part and {t.suite for t in part} == {"E", "F"}

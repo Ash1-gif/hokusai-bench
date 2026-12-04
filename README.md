@@ -186,7 +186,7 @@ bench run --suite quick      # artist benchmark, opens the vernissage at the end
 | `bench llama [install]` | Download and verify the pinned llama.cpp build |
 | `bench models list / pull / search / verify` | Reference set, Hugging Face search, downloads, SHA-256 checks |
 | `bench score` | PC score with the reference models |
-| `bench run` | Artist benchmark: `--suite quick\|full\|A,B,…\|quick:E,F`, `--models`, `--offline` |
+| `bench run` | Artist benchmark: `--suite quick\|standard\|full\|A,B,…\|quick:E,F` (standard: all tasks, 1 repetition, one thinking mode), `--models`, `--offline` |
 | `bench jury <run>` | Rate the pictures of a run with the local vision jury |
 | `bench report <run …>` | Build the vernissage from one or more runs |
 | `bench canvas` / `bench mcp` | Live easel in the browser / the MCP workbench for your own agents |

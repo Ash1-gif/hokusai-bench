@@ -41,6 +41,7 @@ DEFAULTS: dict[str, Any] = {
     "protocol": {
         "repetitions_full": 3,
         "repetitions_quick": 1,
+        "repetitions_standard": 1,
         "temperature": 0.6,
         "seed": 42,
         "warmup": 1,

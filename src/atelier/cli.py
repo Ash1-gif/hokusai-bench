@@ -179,8 +179,9 @@ def cmd_run(args, cfg) -> int:
             console.print("[red]Keine Künstler gefunden.[/] Modelle in ~/llm-bench/models ablegen oder einen Server starten.")
             return 1
         proto = cfg["protocol"]
-        reps = args.repetitions or (proto["repetitions_quick"] if mode == "quick" else proto["repetitions_full"])
-        reasoning = args.reasoning or ("off" if mode == "quick" else "both")
+        reps = args.repetitions or (proto["repetitions_full"] if mode == "full"
+                                    else proto.get(f"repetitions_{mode}", proto["repetitions_quick"]))
+        reasoning = args.reasoning or ("both" if mode == "full" else "off")
         settings = RunSettings(mode=mode, reasoning=reasoning, repetitions=reps, offline=args.offline,
                                force=args.force, ignore_ram=args.ignore_ram,
                                tune="off" if args.no_tune else ("force" if args.retune else cfg["tuning"]["mode"]))
@@ -903,7 +904,7 @@ def build_parser() -> argparse.ArgumentParser:
     t.set_defaults(fn=cmd_tune)
 
     r = sub.add_parser("run", help="Suiten ausführen")
-    r.add_argument("--suite", default="quick", help="quick | full | A,B,C | quick:A,E")
+    r.add_argument("--suite", default="quick", help="quick | standard | full | A,B,C | quick:A,E | standard:A,E")
     r.add_argument("--models", help="Komma-Liste, Teilstring reicht")
     r.add_argument("--reasoning", choices=["on", "off", "both"])
     r.add_argument("--repetitions", type=int)
