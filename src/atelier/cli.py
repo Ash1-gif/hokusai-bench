@@ -269,6 +269,79 @@ def cmd_report(args, cfg) -> int:
     return finish_report(dirs, cfg, target, open_browser=not args.no_open, lang=args.lang)
 
 
+def cmd_bestiarium(args, cfg) -> int:
+    from atelier import bestiarium as bst
+
+    action = args.bst_cmd or "list"
+    if action == "list":
+        con = bst.connect()
+        monsters = bst.all_monsters(con)
+        if args.json:
+            print(json.dumps({"event": "bestiarium_list", "types": bst.TYPES_EN,
+                              "monsters": [bst.as_json(m) for m in monsters]}, ensure_ascii=False))
+            return 0
+        if not monsters:
+            console.print("Das Bestiarium ist leer. [dim]bench bestiarium new --inventor MODELL --artist MODELL[/]")
+            return 0
+        table = Table(title=f"Bestiarium · {len(monsters)} Monster")
+        for col in ("Nr.", "Name", "Typ", "Tier", "Punkte", "Erfinder", "Künstler"):
+            table.add_column(col)
+        for m in monsters:
+            table.add_row(f"#{m['id']:03d}", m["name"], m["type"], m["animal"] or "–",
+                          "–" if m["score"] is None else f"{m['score']:.0f}", m["inventor"] or "–", m["artist"] or "–")
+        console.print(table)
+        return 0
+    if action == "remove":
+        con = bst.connect()
+        con.execute("DELETE FROM monsters WHERE id = ?", (args.id,))
+        con.commit()
+        console.print(f"#{args.id:03d} entfernt.")
+        return 0
+
+    # new
+    from atelier.detect import detect
+    from atelier.runner import artists_from_profile, filter_artists
+
+    profile = detect(cfg)
+    artists = artists_from_profile(profile)
+
+    def one(spec: str, role: str):
+        found = filter_artists(artists, spec)
+        if not found:
+            raise SystemExit(f"Kein Modell passt zu '{spec}' ({role}). `bench detect` zeigt die Namen.")
+        return found[0]
+
+    inventor = one(args.inventor, "Erfinder")
+    artist = one(args.artist or args.inventor, "Künstler")
+
+    def emit(e: dict) -> None:
+        if args.json:
+            print(json.dumps(e, ensure_ascii=False), flush=True)
+            return
+        ph = e["phase"]
+        if ph == "load":
+            console.print(f"[dim]Lade {e['model']} ({'Erfinder' if e['role'] == 'inventor' else 'Künstler'}) …[/]")
+        elif ph == "invented":
+            console.print(f"  [bold]#{e['id']:03d} {e['name']}[/] ({e['type']}): {e['lore']}")
+        elif ph == "draw":
+            console.print(f"  [dim]zeichne {e['name']} …[/]")
+        elif ph == "drawn":
+            console.print(f"  [green]✓[/] {e['name']}: {e['score']:.0f} Punkte in {e['seconds']:.0f} s")
+        elif ph.endswith("failed"):
+            console.print(f"  [red]✗ {e.get('message', '')}[/]")
+
+    from atelier.server import ServerError
+    try:
+        ids = bst.discover(cfg, profile, inventor, artist, args.count, emit, seed=args.seed)
+    except ServerError as exc:
+        msg = str(exc).splitlines()[0]
+        print(json.dumps({"event": "error", "message": msg})) if args.json else console.print(f"[red]{msg}[/]")
+        return 1
+    if not args.json:
+        console.print(f"{len(ids)} neue Monster im Bestiarium. [dim]bench bestiarium list[/]")
+    return 0 if ids else 1
+
+
 def cmd_runs(args, cfg) -> int:
     from atelier import gallery
 
@@ -454,8 +527,11 @@ Hier steht der Auftrag an das Modell.
 
 
 def cmd_canvas(args, cfg) -> int:
-    from atelier.canvas.easel import serve_easel
+    from atelier.canvas.easel import serve_easel, state_file
 
+    if args.where:  # for the app: where the live canvas state is written
+        print(json.dumps({"event": "easel", "path": str(state_file())}))
+        return 0
     return serve_easel(port=args.port, open_browser=not args.no_open)
 
 
@@ -1004,6 +1080,20 @@ def build_parser() -> argparse.ArgumentParser:
     rp.add_argument("--lang", choices=["de", "en"], help="Hauptsprache des Berichts (die andere liegt daneben)")
     rp.set_defaults(fn=cmd_report)
 
+    be = sub.add_parser("bestiarium", help="Eigenes Monster-Lexikon: lokale Modelle erfinden und zeichnen")
+    bsub = be.add_subparsers(dest="bst_cmd")
+    bl = bsub.add_parser("list", help="Alle Monster")
+    bl.add_argument("--json", action="store_true")
+    bn = bsub.add_parser("new", help="Neue Monster erfinden und zeichnen")
+    bn.add_argument("--inventor", required=True, help="Modell, das Steckbriefe erfindet")
+    bn.add_argument("--artist", help="Modell, das zeichnet (Standard: der Erfinder)")
+    bn.add_argument("--count", type=int, default=1)
+    bn.add_argument("--seed", type=int, help="für wiederholbare Ideen (Standard: zufällig)")
+    bn.add_argument("--json", action="store_true")
+    br = bsub.add_parser("remove", help="Ein Monster entfernen")
+    br.add_argument("id", type=int)
+    be.set_defaults(fn=cmd_bestiarium, json=False)
+
     ru = sub.add_parser("runs", help="Alle Sitzungen mit Künstlern, Punkten und besten Werken")
     ru.add_argument("--json", action="store_true", help="Maschinen-Ausgabe für die App")
     ru.add_argument("--thumbs", type=int, default=4, help="Bilder pro Sitzung (Standard 4)")
@@ -1032,6 +1122,7 @@ def build_parser() -> argparse.ArgumentParser:
     c = sub.add_parser("canvas", help="Live-Staffelei im Browser öffnen")
     c.add_argument("--port", type=int, default=7777)
     c.add_argument("--no-open", action="store_true")
+    c.add_argument("--where", action="store_true", help="Pfad des Leinwand-Zustands ausgeben (JSON, für die App)")
     c.set_defaults(fn=cmd_canvas)
 
     m = sub.add_parser("mcp", help="Hokusai-MCP-Server (stdio) für Agenten starten")

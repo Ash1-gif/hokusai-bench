@@ -269,6 +269,22 @@ fn open_report(core: State<'_, Core>, path: String) -> Result<(), String> {
     opener.map(|_| ()).map_err(|e| e.to_string())
 }
 
+/// Live-Staffelei: aktueller Leinwand-Zustand, den der MCP-Server beim Zeichnen schreibt.
+/// Den Pfad nennt der Kern (`bench canvas --where`); gelesen wird nur `easel/state.json`.
+#[tauri::command]
+fn easel_state(path: String) -> Result<Option<Value>, String> {
+    let p = Path::new(&path);
+    let ok = p.file_name().and_then(|s| s.to_str()) == Some("state.json")
+        && p.parent().and_then(|d| d.file_name()).and_then(|s| s.to_str()) == Some("easel");
+    if !ok {
+        return Err("Only the easel state file".into());
+    }
+    match std::fs::read_to_string(p) {
+        Ok(text) => Ok(serde_json::from_str(&text).ok()),
+        Err(_) => Ok(None),
+    }
+}
+
 #[tauri::command]
 fn app_info(core: State<'_, Core>) -> Value {
     json!({"bench": core.bench.display().to_string(), "workdir": core.workdir.display().to_string(),
@@ -301,7 +317,7 @@ pub fn run() {
                 }
             }
         })
-        .invoke_handler(tauri::generate_handler![bench_json, bench_start, bench_cancel, set_hf_token, list_runs, open_report, app_info])
+        .invoke_handler(tauri::generate_handler![bench_json, bench_start, bench_cancel, set_hf_token, list_runs, open_report, easel_state, app_info])
         .run(tauri::generate_context!())
         .expect("Hokusai Bench could not start");
 }

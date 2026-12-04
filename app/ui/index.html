@@ -32,6 +32,8 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M10 2h4"/></svg>Benchmark</button>
     <button class="nav" data-page="gallery">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Gallery</button>
+    <button class="nav" data-page="bestiary">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Zm0 0A2 2 0 0 0 6 22h13v-3"/><path d="M9 8h6M9 11h4"/></svg>Bestiary</button>
     <button class="nav" data-page="ranking">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Leaderboard</button>
     <div class="grow"></div>
@@ -191,7 +193,10 @@
           <div id="run-models" class="pick"></div>
         </div>
 
-        <div id="run-wait" class="panel wait-panel" hidden></div>
+        <div id="run-live" class="panel run-live" hidden>
+          <div class="live-easel"><canvas width="256" height="256" aria-label="Live canvas"></canvas><div class="live-cap muted small"></div></div>
+          <div id="run-wait" class="wait-panel" hidden></div>
+        </div>
         <div class="startbar">
           <div>
             <strong id="run-summary">Pick at least one model</strong>
@@ -215,6 +220,42 @@
         <button id="gallery-refresh" class="ghost">Refresh</button>
       </header>
       <div id="gallery-list" class="runs"></div>
+    </section>
+
+    <!-- Bestiary -->
+    <section id="page-bestiary" class="page">
+      <header class="head">
+        <div>
+          <h1>Bestiary</h1>
+          <p class="lead">Your own monster collection. A local model invents each one, another draws it.</p>
+        </div>
+        <span id="bst-count" class="badge plain"></span>
+      </header>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Discover new monsters</h2>
+            <p class="desc">The inventor writes a profile (name, type, habitat, look, story) and avoids names and animals
+              that are already in the collection. Then the artist draws it on the canvas. Only one model is loaded at a time.</p>
+          </div>
+        </div>
+        <div class="bst-form">
+          <div class="field"><span>Inventor</span><select id="bst-inventor"></select></div>
+          <div class="field"><span>Artist</span><select id="bst-artist"></select></div>
+          <div class="field"><span>How many</span>
+            <div class="seg" id="bst-n"><button data-n="1" class="on">1</button><button data-n="3">3</button><button data-n="5">5</button></div></div>
+          <button id="bst-go" class="primary big">Discover</button>
+          <button id="bst-stop" class="danger" hidden>Stop</button>
+        </div>
+        <div id="bst-live" class="bst-live" hidden>
+          <div class="live-easel"><canvas width="256" height="256" aria-label="Live canvas"></canvas><div class="live-cap muted small"></div></div>
+          <div class="bst-feed"><div id="bst-status" class="wait-head"></div><ul id="bst-new" class="recent"></ul></div>
+        </div>
+      </div>
+
+      <div class="filters" id="bst-types"></div>
+      <div id="bst-grid" class="dex"></div>
     </section>
 
     <!-- Leaderboard -->
@@ -309,6 +350,15 @@
       <button type="button" id="duel-cancel">Cancel</button>
       <div class="grow"></div>
       <button type="button" id="duel-go" class="primary">Open duel</button>
+    </div>
+  </dialog>
+
+  <dialog id="mon-dlg" class="dlg mon-dlg">
+    <div id="mon-body"></div>
+    <div class="dlg-actions">
+      <button type="button" id="mon-remove" class="ghost">Remove from bestiary</button>
+      <div class="grow"></div>
+      <button type="button" id="mon-close" class="primary">Close</button>
     </div>
   </dialog>
 

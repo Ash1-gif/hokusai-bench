@@ -55,6 +55,7 @@ function show(page) {
   if (page === "models" && !state.reference) loadReference();
   if (page === "gallery" || page === "ranking") loadGallery();
   if (page === "run") renderRunModels();
+  if (page === "bestiary") loadBestiary();
 }
 $$(".nav").forEach(b => b.addEventListener("click", () => show(b.dataset.page)));
 document.addEventListener("click", e => {
@@ -810,8 +811,10 @@ function startRun() {
   $("#run-start").hidden = true;
   $("#run-stop").hidden = false;
   $("#run-state").textContent = "running …";
-  $$("#run-setup > .panel:not(#run-wait)").forEach(x => x.hidden = true);
+  $$("#run-setup > .panel:not(#run-live)").forEach(x => x.hidden = true);
   const wait = $("#run-wait");
+  $("#run-live").hidden = false;
+  runEasel.start();
   const t0 = Date.now();
   const last = [];
   wait.hidden = false;
@@ -848,7 +851,9 @@ function startRun() {
     if (atEnd) log.scrollTop = log.scrollHeight;
   }, ({ code, cancelled }) => {
     wait.hidden = true;
-    $$("#run-setup > .panel:not(#run-wait)").forEach(x => x.hidden = false);
+    runEasel.stop();
+    $("#run-live").hidden = true;
+    $$("#run-setup > .panel:not(#run-live)").forEach(x => x.hidden = false);
     $("#run-start").hidden = false;
     $("#run-stop").hidden = true;
     $("#run-state").textContent = cancelled ? "stopped (finished attempts are saved)" : code === 0 ? "done" : `exited with code ${code}`;
@@ -1044,6 +1049,175 @@ $("#board-table").addEventListener("click", e => {
   const b = e.target.closest("[data-open]");
   if (b) invoke("open_report", { path: b.dataset.open }).catch(err => toast(String(err), true));
 });
+
+// -- Live canvas (easel) --------------------------------------------------------------------
+// The MCP server writes the canvas state on every change; the app reads it while a job runs.
+let easelPath = null;
+async function getEaselPath() {
+  if (easelPath === null) {
+    try { easelPath = (await bench(["canvas", "--where"])).find(l => l.event === "easel")?.path || ""; }
+    catch { easelPath = ""; }
+  }
+  return easelPath;
+}
+function drawEasel(cv, st) {
+  const w = st.width, h = st.height, px = Math.max(1, Math.floor(256 / Math.max(w, h)));
+  if (cv.width !== w * px || cv.height !== h * px) { cv.width = w * px; cv.height = h * px; }
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  st.grid.forEach((row, y) => [...row].forEach((ch, x) => {
+    const c = st.palette[ch];
+    if (c) { ctx.fillStyle = c; ctx.fillRect(x * px, y * px, px, px); }
+  }));
+}
+function liveEasel(root) {
+  let timer = null, since = 0, lastT = 0;
+  const cv = $("canvas", root), cap = $(".live-cap", root);
+  return {
+    async start() {
+      this.stop();
+      since = Date.now() / 1000 - 1;
+      lastT = 0;
+      root.classList.remove("on");
+      const path = await getEaselPath();
+      if (!path) return;
+      const tick = async () => {
+        try {
+          const st = await invoke("easel_state", { path });
+          if (st && st.time >= since && st.time !== lastT && st.grid) {
+            lastT = st.time;
+            drawEasel(cv, st);
+            root.classList.add("on");
+            cap.textContent = `Live · step ${st.steps}${st.last ? " · " + st.last : ""}`;
+          }
+        } catch { /* file busy while it is replaced: next tick */ }
+        timer = setTimeout(tick, 300);
+      };
+      tick();
+    },
+    stop() { clearTimeout(timer); timer = null; },
+  };
+}
+const runEasel = liveEasel($("#run-live .live-easel"));
+const bstEasel = liveEasel($("#bst-live .live-easel"));
+
+// -- Bestiary ------------------------------------------------------------------------------
+const TYPE_HUE = { Fire: 18, Water: 205, Plant: 130, Electric: 50, Ice: 190, Earth: 30, Rock: 35, Air: 175,
+  Poison: 285, Ghost: 260, Metal: 220, Light: 45, Shadow: 250, Crystal: 315, Dream: 330 };
+const typeBadge = t => `<span class="type" style="--hue:${TYPE_HUE[t] ?? 220}">${esc(t)}</span>`;
+const bst = { list: null, filter: "all", n: 1 };
+
+async function loadBestiary() {
+  renderBstModels();
+  try {
+    const res = (await bench(["bestiarium", "list", "--json"])).find(l => l.event === "bestiarium_list");
+    bst.list = res?.monsters || [];
+  } catch (e) { toast(String(e), true); bst.list = bst.list || []; }
+  renderBestiary();
+}
+
+function renderBstModels() {
+  const models = (state.profile?.models || []).map(m => m.name).filter(n => !n.startsWith("jury"));
+  for (const id of ["#bst-inventor", "#bst-artist"]) {
+    const sel = $(id), cur = sel.value;
+    sel.innerHTML = models.map(n => `<option>${esc(n)}</option>`).join("");
+    sel.value = models.includes(cur) ? cur : (models.find(n => /gptoss|gpt-oss/i.test(n)) || models[0] || "");
+  }
+}
+
+function renderBestiary() {
+  const list = bst.list || [];
+  $("#bst-count").textContent = `${list.length} monster${list.length === 1 ? "" : "s"}`;
+  const counts = {};
+  list.forEach(m => counts[m.type_en] = (counts[m.type_en] || 0) + 1);
+  $("#bst-types").innerHTML = list.length ? `<div class="seg">${[["all", `All ${list.length}`], ...Object.entries(counts).sort()
+    .map(([t, n]) => [t, `${t} ${n}`])].map(([k, label]) => `<button data-type="${esc(k)}" class="${bst.filter === k ? "on" : ""}">${esc(label)}</button>`).join("")}</div>` : "";
+  const shown = list.filter(m => bst.filter === "all" || m.type_en === bst.filter);
+  $("#bst-grid").innerHTML = shown.length ? shown.map(m => `<button class="mon" data-mon="${m.id}" style="--hue:${TYPE_HUE[m.type_en] ?? 220}">
+      <span class="no">#${String(m.id).padStart(3, "0")}</span>
+      <span class="mat">${m.img ? `<img src="${m.img}" alt="${esc(m.name)}">` : `<span class="muted small">${m.status === "failed" ? "drawing failed" : "not drawn yet"}</span>`}</span>
+      <span class="nm">${esc(m.name)}</span>
+      <span class="row">${typeBadge(m.type_en)}<span class="muted small">${esc(m.animal || "")}</span></span>
+    </button>`).join("")
+    : `<div class="panel empty"><b>No monsters yet</b>Pick an inventor and an artist above and press <strong>Discover</strong>.</div>`;
+}
+
+$("#bst-types").addEventListener("click", e => {
+  const b = e.target.closest("[data-type]");
+  if (b) { bst.filter = b.dataset.type; renderBestiary(); }
+});
+$("#bst-n").addEventListener("click", e => {
+  const b = e.target.closest("[data-n]");
+  if (!b) return;
+  $$("#bst-n button").forEach(x => x.classList.toggle("on", x === b));
+  bst.n = +b.dataset.n;
+});
+
+$("#bst-grid").addEventListener("click", e => {
+  const b = e.target.closest("[data-mon]");
+  if (!b) return;
+  const m = bst.list.find(x => x.id === +b.dataset.mon);
+  const row = (k, v) => v ? `<div class="spec"><dt>${k}</dt><dd>${esc(v)}</dd></div>` : "";
+  $("#mon-body").innerHTML = `<div class="mon-detail" style="--hue:${TYPE_HUE[m.type_en] ?? 220}">
+    <div class="mat big">${m.img ? `<img src="${m.img}" alt="${esc(m.name)}">` : ""}</div>
+    <div><div class="muted small">#${String(m.id).padStart(3, "0")}</div><h2>${esc(m.name)}</h2>
+      <div class="row">${typeBadge(m.type_en)}${m.score != null ? badge(m.passed ? "ok" : "tight", `${Math.round(m.score)} points`,
+        "Canvas grader: size, palette, symmetry, outline, colors of the type") : ""}</div>
+      <p class="lore">${esc(m.lore || "")}</p>
+      <dl class="specs">${row("Based on", m.animal)}${row("Habitat", m.habitat)}${row("Look", m.look)}${row("Signature", m.signature)}
+        ${row("Invented by", m.inventor)}${row("Drawn by", m.artist ? `${m.artist}${m.seconds ? ` in ${Math.round(m.seconds)} s` : ""}` : "")}${row("Artist's note", m.note)}</dl>
+    </div></div>`;
+  $("#mon-remove").dataset.id = m.id;
+  $("#mon-dlg").showModal();
+});
+$("#mon-close").addEventListener("click", () => $("#mon-dlg").close());
+$("#mon-remove").addEventListener("click", async () => {
+  const id = $("#mon-remove").dataset.id;
+  if (!confirm("Remove this monster from the bestiary? This cannot be undone.")) return;
+  try { await bench(["bestiarium", "remove", id]); } catch (e) { return toast(String(e), true); }
+  $("#mon-dlg").close();
+  loadBestiary();
+});
+
+$("#bst-go").addEventListener("click", () => {
+  const inv = $("#bst-inventor").value, art = $("#bst-artist").value;
+  if (!inv) return toast("No model on this PC yet. Get one under Models.", true);
+  if (busy("run") || busy("score")) return toast("Wait until the benchmark is done: only one model at a time.", true);
+  if (busy("pull:")) return toast("Wait for downloads to finish first.", true);
+  const feed = [];
+  const status = t => { $("#bst-status").innerHTML = `<strong>${t}</strong>`; };
+  $("#bst-live").hidden = false;
+  $("#bst-go").hidden = true;
+  $("#bst-stop").hidden = false;
+  $("#bst-new").innerHTML = "";
+  status("Starting …");
+  bstEasel.start();
+  startJob("bst", "Bestiary", ["bestiarium", "new", "--inventor", inv, "--artist", art, "--count", String(bst.n), "--json"], ({ json }) => {
+    if (!json || json.event !== "bestiarium") { if (json?.event === "error") toast(json.message, true); return; }
+    const j = state.jobs.bst;
+    const e = json;
+    if (e.phase === "load") status(`Loading ${esc(e.model)} (${e.role}) …`);
+    if (e.phase === "invent") status(`${esc(e.model)} invents monster ${e.index + 1} of ${e.count} …`);
+    if (e.phase === "invented") feed.unshift(`<b>#${String(e.id).padStart(3, "0")} ${esc(e.name)}</b> ${typeBadge(bstTypeEn(e.type))} ${esc(e.lore)}`);
+    if (e.phase === "draw") { status(`${esc(e.model)} draws ${esc(e.name)} (${e.index + 1} of ${e.count}) …`); bstEasel.start(); }
+    if (e.phase === "drawn") feed.unshift(`<b class="ok">✓ ${esc(e.name)}</b> drawn · ${Math.round(e.score)} points · ${Math.round(e.seconds)} s`);
+    if (e.phase.endsWith("failed")) feed.unshift(`<b class="warn">✗</b> ${esc(e.message || "failed")}`);
+    if (j) { j.text = $("#bst-status").textContent; renderJobs(); }
+    $("#bst-new").innerHTML = feed.slice(0, 8).map(x => `<li>${x}</li>`).join("");
+    if (e.phase === "drawn" || e.phase === "invented") loadBestiary();
+  }, ({ code, cancelled }) => {
+    bstEasel.stop();
+    $("#bst-go").hidden = false;
+    $("#bst-stop").hidden = true;
+    status(cancelled ? "Stopped." : code === 0 ? "Done. New monsters are in the collection below." : "Something went wrong, see the messages.");
+    loadBestiary();
+  });
+});
+$("#bst-stop").addEventListener("click", () => invoke("bench_cancel", { job: "bst" }));
+const BST_TYPES = { Feuer: "Fire", Wasser: "Water", Pflanze: "Plant", Elektro: "Electric", Eis: "Ice", Erde: "Earth",
+  Stein: "Rock", Luft: "Air", Gift: "Poison", Geist: "Ghost", Metall: "Metal", Licht: "Light", Schatten: "Shadow",
+  Kristall: "Crystal", Traum: "Dream" };
+const bstTypeEn = t => BST_TYPES[t] || t;
 
 // -- Start ---------------------------------------------------------------------------------
 invoke("app_info").then(i => {
