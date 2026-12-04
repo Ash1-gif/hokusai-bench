@@ -68,6 +68,16 @@ TASK_TITLES_EN = {
     "code.bugfix_inventory": "Find and fix bugs in someone else's code",
     "anim.slime_bounce": "Animation: bouncing water slime (4 frames, 16×16)",
     "anim.monster_blink": "Animation: monster blinks and bobs (4 frames, 32×32)",
+    "code.dungeon_keys": "Shortest dungeon path with keys and doors",
+    "follow.quest_log": "Instructions: quest log with a fixed format",
+    "logic.smithy": "Smithy schedule with rejects",
+    "tools.bulk_order": "Bulk order with stock, prices and a quantity limit",
+    "scene.house_tree": "House with a tree",
+    "scene.rocket": "Rocket on the launch pad",
+    "scene.snowman": "Snowman",
+    "svg.logo_nova": "Logo for the NOVA coffee roastery (SVG)",
+    "svg.rocket_icon": "Symmetric rocket icon (SVG)",
+    "svg.weather_icon": "Weather app icon (SVG)",
 }
 
 EN = {

@@ -43,3 +43,14 @@ def test_report_language_follows_app(monkeypatch):
     assert default_lang({"report": {"lang": "de"}}) == "de"
     monkeypatch.setenv("ATELIER_LANG", "en")
     assert default_lang({"report": {"lang": "de"}}) == "en"
+
+
+def test_every_task_has_an_english_title():
+    import tomllib
+    from pathlib import Path
+
+    from atelier.report.i18n import TASK_TITLES_EN
+
+    root = Path(__file__).parents[1] / "src/atelier/tasks"
+    ids = {tomllib.loads(p.read_text(encoding="utf-8"))["id"] for p in root.glob("*/*.toml")}
+    assert ids - TASK_TITLES_EN.keys() == set()
