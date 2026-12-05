@@ -1,6 +1,6 @@
 # PRD – Atelier: KI-Modelle als Künstler im Test (Arbeitstitel)
 
-Stand: 2026-12-03 · @Onuralp
+Stand: 2026-12-05 · @Onuralp
 
 ## Überblick
 
@@ -9,6 +9,13 @@ Atelier (Arbeitstitel) ist eine Werkstatt mit Galerie für KI-Modelle: Lokale Mo
 **Gestaltung:** Alles folgt dem Bild eines Ateliers. Modelle sind Künstler, Aufgaben sind Aufträge, ein Lauf ist eine Sitzung, der Bericht ist eine Vernissage: gerahmte Sprites und Renders an einer Galeriewand, Werkschilder mit Tempo und Punkten, eine Pixel-Schrift für Überschriften und eine feste Palette als Farbschema. In der Kommandozeile begrüßt ein kleines Pixel-Art-Banner, und eine Live-Staffelei im Browser zeigt, wie ein Modell gerade zeichnet.
 
 **Problem:** Heute misst jeder anders. Werte wie „30 t/s“ hängen von Einstellungen ab (mmap, ausgelagerte Schichten, Kontextlänge, Netzteil), Qualitätstests werden von Hand bewertet, und Ergebnisse von verschiedenen Laptops lassen sich nicht nebeneinanderlegen. Unsere eigenen Tests haben gezeigt: Allein `-lm none` statt mmap hat das Prompt-Einlesen von 376 auf 812 t/s verdoppelt.
+
+## Zweck und Rahmen (Stand 2026-12-05)
+
+- **Wozu:** Hokusai Bench misst, wie gut lokale Modelle (und später mitgebrachte Agenten) auf einem PC laufen und Aufträge lösen. Langfristig soll es helfen, **Assets für eigene Spiele** zu erzeugen. Wie diese Asset-Erzeugung aussehen wird, ist noch offen.
+- **Uni:** Das Projekt läuft parallel zum ersten Semester. Dort geht es um Projektmanagement und Projektplanung, nicht um dieses Werkzeug. Es gibt keine Abgabe, keinen Termin und keine Vorgabe, die von Atelier abhängt. Atelier entsteht aus Spaß und Interesse.
+- **Kein festes Spiel:** Es steht nicht fest, welches Spiel entsteht. Die Monster-Aufträge und das Bestiarium im Stil von Monster-Sammelspielen sind ein Experiment, keine Entscheidung für ein solches Spiel.
+- **Folge für die Planung:** Prioritäten setzt der Projekt-Owner nach Interesse. Benchmark-Qualität (vergleichbar, ehrlich, reproduzierbar) und Wege zu brauchbaren Spiel-Assets gehen vor Termindruck.
 
 ## Ziele
 
@@ -23,7 +30,7 @@ Atelier (Arbeitstitel) ist eine Werkstatt mit Galerie für KI-Modelle: Lokale Mo
 - Kein Fremdprogramm nötig: eine eigene Pixel-Leinwand ersetzt Aseprite.
 - Läuft auf Linux (zuerst), Windows (danach) und macOS (zum Schluss).
 - Ergebnisse verschiedener Personen lassen sich zu einer gemeinsamen Galerie zusammenführen.
-- Ein Offline-Modus garantiert, dass nichts das Gerät verlässt (Uni-Anforderung).
+- Ein Offline-Modus garantiert, dass nichts das Gerät verlässt.
 
 ## Nicht-Ziele (vorerst)
 
@@ -38,7 +45,7 @@ Hauptnutzer sind Studierende mit eigenen Laptops, die ohne Vorwissen über llama
 
 | Person | Gerät (Beispiel) | Was sie will |
 |---|---|---|
-| Projekt-Owner | Galaxy Book6 Pro, Arc B390, 32 GB, Fedora | Bestes lokales Modell für das Spiel-Projekt finden, Ergebnisse für die Uni dokumentieren |
+| Projekt-Owner | Galaxy Book6 Pro, Arc B390, 32 GB, Fedora | Bestes lokales Modell für eigene Spiel-Assets finden, PC-Leistung vergleichen |
 | Kommiliton:innen | Mac mit Apple Silicon, Windows mit NVIDIA, Linux mit AMD | Eigenes Gerät einordnen, ohne Optionen zu kennen |
 | Projektpartner | zweiter Laptop (ähnliches Modell) | Zwei-Laptop-Setup (RPC oder Arbeitsteilung) messen |
 | Betreuer:in | keins | Nachvollziehbaren Bericht lesen, Offline-Nachweis sehen |
@@ -285,7 +292,7 @@ Der Runner schickt jeden Auftrag an einen Künstler; beide Arten von Künstlern 
 
 ## Sicherheit & Datenschutz
 
-- **Offline-Modus (`--offline`):** Atelier verweigert jede Verbindung außer zu localhost und schließt mitgebrachte Cloud-Agenten aus; der Bericht vermerkt den Modus als Nachweis für die Uni.
+- **Offline-Modus (`--offline`):** Atelier verweigert jede Verbindung außer zu localhost und schließt mitgebrachte Cloud-Agenten aus; der Bericht vermerkt den Modus als Nachweis.
 - **Code der Modelle läuft nur in einer Sandbox:** eigener Prozess, temporärer Ordner, Zeit- und Speicherlimit, unter Linux ohne Netzwerk.
 - Mitgebrachte Agenten arbeiten in einem eigenen, leeren Arbeitsordner und behalten ihre eigenen Berechtigungs-Einstellungen. Atelier schaltet deren Sicherheitsabfragen nie ohne ausdrückliche Zustimmung der Person ab.
 - Zugangsdaten der Agenten liest Atelier nie; Protokolle, Berichte und Exporte enthalten keine Schlüssel, Benutzernamen oder Pfade.
@@ -296,7 +303,7 @@ Der Runner schickt jeden Auftrag an einen Künstler; beide Arten von Künstlern 
 
 ## Meilensteine, Erfolgskriterien & offene Fragen
 
-Fünf Meilensteine folgen der Plattform-Reihenfolge Linux → Windows → macOS; jeder endet mit einem Prüfpunkt, der auf echter Hardware bestanden sein muss. Termine stehen noch aus, bis der Uni-Zeitplan feststeht.
+Fünf Meilensteine folgen der Plattform-Reihenfolge Linux → Windows → macOS; jeder endet mit einem Prüfpunkt, der auf echter Hardware bestanden sein muss. Feste Termine gibt es nicht (siehe „Zweck und Rahmen“).
 
 | Meilenstein | Plattform | Inhalt | Prüfpunkt |
 |---|---|---|---|
@@ -327,4 +334,5 @@ Ein Meilenstein gilt erst als erreicht, wenn sein Prüfpunkt auf echter Hardware
 - [ ] Open Source und unter welcher Lizenz, wenn andere mittesten und Aufträge beitragen?
 - [ ] Wie werden Ergebnisse ausgetauscht: gemeinsames Git-Repo oder per Datei?
 - [ ] Feste Temperatur 0,6 für alle oder die vom Hersteller empfohlenen Werte?
-- [ ] Abgabetermin und Prüfungsform der Uni, damit die Meilensteine Termine bekommen.
+- [x] Abgabetermin der Uni: entfällt. Atelier ist kein Uni-Projekt (2026-12-05, siehe „Zweck und Rahmen“); Meilensteine bekommen keine festen Termine.
+- [ ] Asset-Erzeugung für eigene Spiele: welche Asset-Arten (Sprites, Tiles, 3D, Sound?), welches Format, wie viel Handarbeit danach?
