@@ -261,7 +261,9 @@ def grade_motif(grid: list[str], width: int, height: int, type_colors: list[str]
                    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)))
 
     eyes = [(y, x) for y, x in filled if eye(y, x)]
-    paired = any(x < width / 2 and any(eye(y, width - 1 - x + d) for d in (-1, 0, 1)) for y, x in eyes)
+    # Catch lights sit on the upper left of both eyes, so the right one is shifted; eyes grow with the canvas.
+    tol = max(1, round(width / 32))
+    paired = any(x < width / 2 and any(eye(y, width - 1 - x + d) for d in range(-tol, tol + 1)) for y, x in eyes)
     parts["Augen"] = 10.0 if paired else (5.0 if eyes else 0.0)
     if not paired:
         notes.append("keine zwei Augen (Weiß mit dunkler Pupille) erkannt")

@@ -144,3 +144,12 @@ def test_face_grows_with_canvas():
     eyes = lambda g: sum(1 for y, r in enumerate(g) for x, c in enumerate(r)  # noqa: E731
                          if c == "K" and 0 < x < len(r) - 1 and r[x - 1] != "." and r[x + 1] != "." and g[y - 1][x] != ".")
     assert eyes(big) > eyes(small)
+
+
+def test_grader_sees_both_eyes_on_48():
+    from atelier import pixel
+
+    for style in ("shiny", "big", "cute"):
+        grid, _ = creature.render({"body": {"shape": "round", "color": "B"}, "eyes": {"style": style}}, 48, 48)
+        g = pixel.grade_grid(grid, 48, 48, pixel.MONSTER_PALETTE)
+        assert "keine zwei Augen" not in " ".join(g.notes), style
