@@ -14,6 +14,7 @@ Atelier (Arbeitstitel) ist eine Werkstatt mit Galerie für KI-Modelle: Lokale Mo
 
 - **Wozu:** Hokusai Bench misst, wie gut lokale Modelle (und später mitgebrachte Agenten) auf einem PC laufen und Aufträge lösen. Langfristig soll es helfen, **Assets für eigene Spiele** zu erzeugen. Wie diese Asset-Erzeugung aussehen wird, ist noch offen.
 - **Uni:** Das Projekt läuft parallel zum ersten Semester. Dort geht es um Projektmanagement und Projektplanung, nicht um dieses Werkzeug. Es gibt keine Abgabe, keinen Termin und keine Vorgabe, die von Atelier abhängt. Atelier entsteht aus Spaß und Interesse.
+- **Assets im Uni-Projekt (2026-12-05, noch unsicher):** Ob eigene Assets zum Semesterprojekt gehören, ist offen; die Vorbereitung lohnt sich trotzdem. Falls ja, gilt: Assets dürfen nur von **lokalen** Modellen stammen, keine Cloud-KI, und es muss **nachweisbar** sein, dass sie aus unseren eigenen Aufträgen (Prompts) kommen. Daraus folgt ein Herkunftsnachweis pro Asset (offene Frage unten).
 - **Kein festes Spiel:** Es steht nicht fest, welches Spiel entsteht. Die Monster-Aufträge und das Bestiarium im Stil von Monster-Sammelspielen sind ein Experiment, keine Entscheidung für ein solches Spiel.
 - **Folge für die Planung:** Prioritäten setzt der Projekt-Owner nach Interesse. Benchmark-Qualität (vergleichbar, ehrlich, reproduzierbar) und Wege zu brauchbaren Spiel-Assets gehen vor Termindruck.
 
@@ -335,4 +336,5 @@ Ein Meilenstein gilt erst als erreicht, wenn sein Prüfpunkt auf echter Hardware
 - [ ] Wie werden Ergebnisse ausgetauscht: gemeinsames Git-Repo oder per Datei?
 - [ ] Feste Temperatur 0,6 für alle oder die vom Hersteller empfohlenen Werte?
 - [x] Abgabetermin der Uni: entfällt. Atelier ist kein Uni-Projekt (2026-12-05, siehe „Zweck und Rahmen“); Meilensteine bekommen keine festen Termine.
+- [ ] Herkunftsnachweis für Assets: wie beweisen wir, dass ein Asset von einem lokalen Modell aus unserem Prompt stammt? Vorschlag: Nachweis-Datei pro Asset (Prompt, Modell-Hash, llama.cpp-Build, Seed, alle Werkzeug-Aufrufe, Offline-Vermerk, Bild-Hash), Nachprüfung durch Wiedergabe der Werkzeug-Aufrufe, Hash im Git-Verlauf als Zeitstempel.
 - [ ] Asset-Erzeugung für eigene Spiele: welche Asset-Arten (Sprites, Tiles, 3D, Sound?), welches Format, wie viel Handarbeit danach?
