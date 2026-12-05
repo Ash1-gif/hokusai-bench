@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+import io
 import json
 import os
 import random
@@ -68,12 +69,12 @@ Vorgaben:
 - Diese Namen gibt es schon, nicht wiederverwenden: {names}
 - Diese Tier-Typ-Kombinationen gibt es schon, nicht wiederholen: {combos}
 
-Beschreibe ein niedliches, gut zeichenbares Monster (32×32 Pixel, Kampf-Sprite-Stil):
+Beschreibe ein niedliches, gut zeichenbares Monster ({size}×{size} Pixel, Kampf-Sprite-Stil):
 - name: kurzer, einprägsamer Fantasiename (ein Wort)
 - type: der Typ oben
 - animal: auf welchem Tier oder Ding es beruht
 - habitat: wo es lebt (ein kurzer Satz)
-- look: wie es aussieht, nur große Merkmale, die man auf 32×32 Pixeln sieht: Körperform, Augen, Ohren,
+- look: wie es aussieht, nur große Merkmale, die man auf {size}×{size} Pixeln sieht: Körperform, Augen, Ohren,
   Schnabel oder Schnauze, Flügel, Schwanz, Hörner, Panzer, grobe Muster (Flecken, Streifen).
   Keine Texturen und Feinheiten (Fell, Schuppen, Glanz, Schimmer, durchsichtig, Spiralen im Fell).
   Die typischen Merkmale des Grundtiers müssen drin sein (Eule: große runde Augen, Schnabel, Federohren).
@@ -86,6 +87,10 @@ Schreibe name, animal, habitat, look, signature und lore auf {language}.
 Antworte nur mit dem JSON-Objekt."""
 
 ARTIST_TASK = "canvas.monster_frei"
+# The bestiary draws on 48x48: at 32x32 the 8B vision jury picked none of five hand-built mammals blind
+# (deer, armadillo, sloth, mole, otter); at 48x48 with the mammal parts it picks 20 of 25 (docs/bestiarium.md).
+# The benchmark tasks stay at 32x32.
+SIZE = 48
 # Parts added for the bestiary (the benchmark prompts list the older catalog; the tool knows all).
 EXTRA_PARTS = """   Weitere Teile:
    - body.shape: ghost (runder Kopf, unten ein Geister-Schweif) · snout: beak (Schnabel, Vogel, Eule)
@@ -97,10 +102,15 @@ EXTRA_PARTS = """   Weitere Teile:
      nose (große runde Nase, Maulwurf, Schwein)
    - crest: antlers (Geweih, Hirsch) · arms: long_arms (lange Hängearme, Faultier), claws (Grabkrallen, Maulwurf)
    - pattern: bands (Panzerbänder, Gürteltier), whiskers (Schnurrhaare, Otter, Katze, Maus)
+   - snout: pointed (lange spitze Schnauze, Gürteltier, Maulwurf, Spitzmaus)
+   - extra: branch (Ast oben, lange Arme halten sich daran fest, Faultier), mound (Erdhügel, Maulwurf schaut heraus)
    Zeige das Grundtier deutlich: ein Vogel braucht Schnabel und Flügel, eine Eule eyes owl, crest feathers und
-   snout beak, ein Insekt Fühler, eine Schnecke das Haus."""
+   snout beak, ein Insekt Fühler, eine Schnecke das Haus.
+   Säugetiere: Hirsch crest antlers; Faultier arms long_arms mit extra branch und eyes sleepy; Maulwurf snout
+   pointed, arms claws und extra mound; Gürteltier pattern bands, snout pointed und ears round (spitze Ohren
+   wirken wie eine Katze); Otter ears round, snout small, pattern whiskers und tail long."""
 DETAIL_STEP = """   Danach darfst du Details ergänzen, die der Baukasten nicht hat: ellipse, line oder draw_pixels mit
-   wenigen Pixeln (x, y von 0 bis 31). Übermale dabei nicht das Gesicht. Wenn ein Detail misslingt, rufe
+   wenigen Pixeln (x, y von 0 bis {last}). Übermale dabei nicht das Gesicht. Wenn ein Detail misslingt, rufe
    build_creature erneut auf, das setzt das Bild zurück."""
 DETAIL_TOOLS = ["ellipse", "line", "draw_pixels", "get_pixel_map"]
 JURY_COLUMNS = {"jury_model": "TEXT", "jury_points": "INTEGER", "jury_recognizable": "INTEGER",
@@ -162,7 +172,7 @@ def pick_animal(con: sqlite3.Connection, type_: str, rng: random.Random) -> str:
 def invent_prompt(con: sqlite3.Connection, type_: str, animal: str) -> str:
     names = [r[0] for r in con.execute("SELECT name FROM monsters ORDER BY id DESC LIMIT 60")]
     combos = [f"{r[0]} ({r[1]})" for r in con.execute("SELECT animal, type FROM monsters ORDER BY id DESC LIMIT 40")]
-    return INVENT_PROMPT.format(type=type_, animal=animal, names=", ".join(names) or "noch keine",
+    return INVENT_PROMPT.format(size=SIZE, type=type_, animal=animal, names=", ".join(names) or "noch keine",
                                 combos=", ".join(combos) or "noch keine",
                                 colors=", ".join(f"{k} {v}" for k, v in COLORS.items()),
                                 language="Englisch" if os.environ.get("ATELIER_LANG", "").startswith("en") else "Deutsch")
@@ -284,8 +294,10 @@ def artist_task(monster: dict[str, Any], feedback: dict[str, Any] | None = None)
              f"Hauptfarbe {main} ({COLORS.get(main, main)}), Akzent {accent} ({COLORS.get(accent, accent)}).")
     prompt = re.sub(r"^Auftrag:.*$", brief, base.prompt, count=1, flags=re.M)
     prompt = prompt.replace("Farben sind Palettenzeichen:", EXTRA_PARTS + "\n   Farben sind Palettenzeichen:", 1)
-    prompt = prompt.replace("2. Prüfe die Antwort (teile)", DETAIL_STEP + "\n2. Prüfe die Antwort (teile)", 1)
-    args = {**base.grader_args, "type_colors": sorted({main, accent}),
+    prompt = prompt.replace("2. Prüfe die Antwort (teile)",
+                            DETAIL_STEP.format(last=SIZE - 1) + "\n2. Prüfe die Antwort (teile)", 1)
+    prompt = prompt.replace("32×32", f"{SIZE}×{SIZE}")
+    args = {**base.grader_args, "width": SIZE, "height": SIZE, "type_colors": sorted({main, accent}),
             "jury": f"{monster['look']} (Typ {monster['type']})", "jury_uses_note": False}
     if feedback:
         prompt += feedback_text(feedback)
@@ -308,7 +320,7 @@ def draw(client: Any, monster: dict[str, Any], system_prompt: str, seed: int,
         try:
             loop, trace, grid = run_mcp_task(
                 client, build_messages(task, system_prompt), task.tools, Path(wd), f"Bestiarium · {monster['name']}",
-                palette="monster", size=32, max_steps=task.max_steps, max_tokens=task.max_tokens,
+                palette="monster", size=SIZE, max_steps=task.max_steps, max_tokens=task.max_tokens,
                 temperature=0.8, seed=seed, reasoning="off", deadline=t0 + (task.timeout_s or 600))
         finally:
             timeline = duel.collect_timeline(Path(wd), wall0)
@@ -369,7 +381,7 @@ def serve(artist: Any, cfg: dict[str, Any], profile: dict[str, Any], log_dir: Pa
 # Version 3 = blind choice of six + checklist (2: checklist with a self-compared guess, 1: free grade).
 BESTIARY_JURY_VERSION = 3
 CHECK_POINTS = {"animal": 4, "signature": 3, "colors": 1, "clean": 2}
-GUESS_PROMPT = ("Das ist ein kleines Pixel-Sprite (32×32) eines Fantasie-Monsters, weich vergrößert. Beschreibe kurz, "
+GUESS_PROMPT = ("Das ist ein kleines Pixel-Sprite ({size}) eines Fantasie-Monsters, weich vergrößert. Beschreibe kurz, "
                 "was du siehst (Körperform, Kopf, Augen, Anbauten, Farben). Wähle dann, auf welchem dieser Tiere es "
                 "am ehesten beruht: {options}. Antworte nur mit JSON.")
 
@@ -387,7 +399,7 @@ def animal_options(m: dict[str, Any], n: int = 6) -> list[str]:
     opts = rng.sample(others, n - 1) + [m["animal"]]
     rng.shuffle(opts)
     return opts
-CHECK_PROMPT = """Du prüfst ein kleines Pixel-Sprite (32×32) für ein Monster-Lexikon. Ein Sprite dieser Größe kann
+CHECK_PROMPT = """Du prüfst ein kleines Pixel-Sprite ({size}) für ein Monster-Lexikon. Ein Sprite dieser Größe kann
 keine Feinheiten zeigen (Fell, Glanz, kleine Blüten); prüfe nur die großen Merkmale.
 
 Steckbrief: {name}, beruht auf: {animal}. Hauptfarbe: {main}, Akzent: {accent}.
@@ -408,11 +420,15 @@ def checklist_points(check: dict[str, Any]) -> int:
 
 def judge_monster(client: Any, png: bytes, m: dict[str, Any], seed: int) -> dict[str, Any]:
     """Blind guess, then the checklist. Returns a verdict dict or {"status": "error"}."""
+    from PIL import Image
+
     from atelier.client import ChatError
     from atelier.jury import _sprite_for_jury
     from atelier.tasks.builders import image_message
 
     img = _sprite_for_jury(png)
+    with Image.open(io.BytesIO(png)) as im:  # older monsters are 32x32, newer 48x48
+        size = f"{im.width}×{im.height}"
 
     def ask(text: str, schema: dict[str, Any]) -> dict[str, Any]:
         comp = client.chat([image_message(text, img)], max_tokens=600, temperature=0.0, seed=seed, reasoning="off",
@@ -421,10 +437,10 @@ def judge_monster(client: Any, png: bytes, m: dict[str, Any], seed: int) -> dict
 
     try:
         opts = animal_options(m)
-        g = ask(GUESS_PROMPT.format(options=", ".join(opts)), guess_schema(opts))
+        g = ask(GUESS_PROMPT.format(size=size, options=", ".join(opts)), guess_schema(opts))
         guess = str(g.get("tier", ""))
         seen = str(g.get("beschreibung", ""))[:500]
-        c = ask(CHECK_PROMPT.format(name=m["name"], animal=m["animal"], signature=m["signature"],
+        c = ask(CHECK_PROMPT.format(size=size, name=m["name"], animal=m["animal"], signature=m["signature"],
                                     main=COLORS.get(m["main_color"], m["main_color"]),
                                     accent=COLORS.get(m["accent_color"], m["accent_color"])), CHECK_SCHEMA)
     except (ChatError, TimeoutError, ValueError, KeyError, TypeError) as exc:

@@ -121,3 +121,26 @@ def test_mammal_parts_render():
                  {"pattern": {"style": "whiskers", "color": "D"}, "head": {"size": "m"}}):
         grid, notes = creature.render({"body": {"shape": "oval", "color": "N"}, **spec})
         assert not notes and len(grid) == 32
+
+
+def test_mammal_scenes_on_48():
+    # Parts that made hand-built mammals recognizable for the jury at 48x48 (docs/bestiarium.md).
+    for spec in ({"arms": {"style": "long_arms"}, "extra": {"style": "branch"}, "head": {"size": "m", "color": "O"}},
+                 {"snout": {"style": "pointed", "color": "S"}, "arms": {"style": "claws", "color": "S"},
+                  "extra": {"style": "mound"}},
+                 {"pattern": {"style": "bands", "color": "P"}, "snout": {"style": "pointed", "color": "S"},
+                  "head": {"size": "s"}, "ears": {"style": "round"}}):
+        grid, notes = creature.render({"body": {"shape": "round", "color": "N"}, **spec}, 48, 48)
+        assert not notes and len(grid) == 48 and all(len(r) == 48 for r in grid)
+    grid, _ = creature.render({"body": {"color": "B"}, "extra": {"style": "branch"}}, 48, 48)
+    assert sum(r.count("G") for r in grid) >= 6  # leaves on the branch
+    assert creature.normalize_spec({"extra": {"style": "mound"}})[0]["extra"]["color"] == "N"  # brown by default
+
+
+def test_face_grows_with_canvas():
+    spec = {"body": {"shape": "round", "color": "B"}, "eyes": {"style": "shiny"}}
+    small, _ = creature.render(spec, 32, 32)
+    big, _ = creature.render(spec, 48, 48)
+    eyes = lambda g: sum(1 for y, r in enumerate(g) for x, c in enumerate(r)  # noqa: E731
+                         if c == "K" and 0 < x < len(r) - 1 and r[x - 1] != "." and r[x + 1] != "." and g[y - 1][x] != ".")
+    assert eyes(big) > eyes(small)

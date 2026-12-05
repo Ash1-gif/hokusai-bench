@@ -28,7 +28,7 @@ OPTIONS: dict[str, dict[str, list[str]]] = {
     "ears": {"style": ["none", "pointy", "round", "long", "fins"]},
     "eyes": {"style": ["shiny", "big", "cute", "angry", "sleepy", "owl"]},
     "mouth": {"style": ["smile", "open", "fangs", "beak", "none"]},
-    "snout": {"style": ["none", "small", "long", "beak", "needle", "nose"]},
+    "snout": {"style": ["none", "small", "long", "beak", "needle", "nose", "pointed"]},
     "belly": {"style": ["none", "oval"]},
     "arms": {"style": ["none", "paws", "flippers", "wings", "leaves", "big_wings", "folded_wings",
                        "long_arms", "claws"]},
@@ -37,7 +37,7 @@ OPTIONS: dict[str, dict[str, list[str]]] = {
     "crest": {"style": ["none", "spikes", "leaves", "flame", "bolt", "horns", "leaves_back", "spikes_back",
                         "feathers", "antennae", "crystals_back", "antlers"]},
     "pattern": {"style": ["none", "cheeks", "spots", "stripes", "bolt", "mask", "facial_disc", "chevrons", "bands", "whiskers"]},
-    "extra": {"style": ["none", "bubble", "flower", "tentacles", "bolt_tentacles", "sparks", "shell", "halo"]},
+    "extra": {"style": ["none", "bubble", "flower", "tentacles", "bolt_tentacles", "sparks", "shell", "halo", "branch", "mound"]},
 }
 
 DEFAULTS: dict[str, dict[str, str]] = {
@@ -111,6 +111,9 @@ def normalize_spec(spec: dict[str, Any]) -> tuple[dict[str, dict[str, str]], lis
     snout_given = spec.get("snout") if isinstance(spec.get("snout"), dict) else {}
     if out["snout"]["style"] in ("beak", "needle") and not snout_given.get("color"):
         out["snout"]["color"] = "O"
+    extra_given = spec.get("extra") if isinstance(spec.get("extra"), dict) else {}
+    if out["extra"]["style"] in ("branch", "mound") and not extra_given.get("color"):
+        out["extra"]["color"] = "N"
     if out["snout"]["style"] == "nose" and not snout_given.get("color"):
         out["snout"]["color"] = "S"
     # A beak must stand out from the face, else it vanishes (white beak on a white owl).
@@ -375,6 +378,15 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
             p.fill(p.mask_ellipse(fx, fy, 0.9 * k, 1.4 * k), tip, z, shade=False, mirror=True)
 
     ex_s = s["extra"]
+    branch_y = None
+    if ex_s["style"] == "branch":
+        # A branch across the top with two leaves; long arms reach up and hold it (sloth).
+        z = p.layer(True)
+        branch_y = max(2.5 * k, f.ftop - 2.5 * k)
+        p.fill(p.mask_stroke([(1.5 * k, branch_y + 0.8 * k), (cx, branch_y), (w - 1 - 1.5 * k, branch_y - 0.6 * k)],
+                             1.3 * k, 1.1 * k), ex_s["color"], z, shade=False)
+        for lx_, ly_, ang in ((3.5 * k, branch_y + 2.6 * k, 0.6), (w - 1 - 5 * k, branch_y + 2.2 * k, -0.5)):
+            p.fill(p.mask_ellipse(lx_, ly_, 1.3 * k, 2.6 * k, angle=ang), "G", z, shade=False)
     if ex_s["style"] == "shell":
         # Spiral shell on the back (upper right), like a snail.
         z = p.layer(True)
@@ -475,6 +487,18 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
         m = p.mask_ellipse(cx, bcy, brx, bry, taper=0.35 if shape == "pear" else 0.0)
     p.fill(m, body["color"], z, cy=bcy, ry=bry)
 
+    if ex_s["style"] == "mound":
+        # The creature looks out of a dirt mound that hides its lower body (mole); arms rest on it.
+        z = p.layer(True)
+        mtop = bcy + bry * 0.35
+        mound = [q for q in p.mask_ellipse(cx, bottom + 2 * k, min(cx - 1, brx + 4 * k), bottom + 2 * k - mtop)
+                 if q[1] <= min(h - 2, bottom + 1 * k)]
+        p.fill(mound, ex_s["color"], z, shade=False)
+        dark = SHADE.get(ex_s["color"], OUTLINE)
+        for dx, dy in ((-0.55, 0.45), (-0.2, 0.75), (0.15, 0.4), (0.5, 0.7)):
+            p.fill(p.mask_ellipse(cx + dx * (brx + 3 * k), mtop + dy * (bottom - mtop), 0.9 * k, 0.6 * k), dark, z,
+                   shade=False)
+
     if arms["style"] == "folded_wings":
         # Wings lying along the body sides, from the shoulder down, with darker feather tips.
         z = p.layer(True)
@@ -498,16 +522,21 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
                              (ax + 1 * k, ay + 2 * k)])
         elif arms["style"] == "long_arms":
             # Long hanging arms down past the belly (sloth, ape), with a hooked hand.
-            m = p.mask_stroke([(ax + 0.5 * k, ay - 1 * k), (ax - 1.8 * k, ay + 4 * k), (ax - 1.5 * k, ay + 8 * k)],
-                              1.4 * k, 1.1 * k)
-            m = [q for q in m if q[1] < h - 1]
+            if branch_y is not None:  # reaching up to the branch, hands over it
+                m = p.mask_stroke([(ax + 1.0 * k, ay - 1 * k), (ax - 1.6 * k, (ay + branch_y) / 2),
+                                   (ax - 0.8 * k, branch_y - 0.5 * k)], 1.5 * k, 1.3 * k)
+                m = [q for q in m if q[1] >= 1]
+            else:
+                m = p.mask_stroke([(ax + 0.5 * k, ay - 1 * k), (ax - 1.8 * k, ay + 4 * k), (ax - 1.5 * k, ay + 8 * k)],
+                                  1.4 * k, 1.1 * k)
+                m = [q for q in m if q[1] < h - 1]
         elif arms["style"] == "claws":
             # Big flat digging paws with three light claws (mole).
             m = p.mask_ellipse(ax - 0.8 * k, ay + 1.5 * k, 2.8 * k, 2.2 * k)
         else:  # leaves
             m = p.mask_ellipse(ax - 2 * k, ay + 1 * k, 1.6 * k, 3.4 * k, angle=0.9)
         p.fill(m, arms["color"], z, shade=False, mirror=True)
-        if arms["style"] in ("claws", "long_arms") and m:
+        if arms["style"] in ("claws", "long_arms") and m and not (branch_y is not None and arms["style"] == "long_arms"):
             bot = max(q[1] for q in m)
             left = min(q[0] for q in m if q[1] >= bot - 1)
             for i in range(3):
@@ -535,10 +564,22 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
                         p.put(x, yy, pat["color"], z, mirror=True)
         elif pat["style"] == "bands":
             # Armor bands across the back (armadillo, pill bug): dark lines over the upper body.
-            for yy in (bcy - bry * 0.55, bcy - bry * 0.2, bcy + bry * 0.15, bcy + bry * 0.5):
+            # The bands bend down at the sides, like rings around a barrel; short notches between them
+            # mark the single plates, so the bands read as armor and not as stripes.
+            thick = max(1, int(k + 0.5))
+            rows = (bcy - bry * 0.55, bcy - bry * 0.2, bcy + bry * 0.15, bcy + bry * 0.5)
+            bend = bry * 0.22
+            for i, yy in enumerate(rows):
                 for x in range(int(cx - brx), int(cx + brx) + 1):
-                    if (x, int(yy)) in body_px:
-                        p.put(x, int(yy), pat["color"], z)
+                    yb = int(yy + bend * ((x - cx) / brx) ** 2)
+                    for dy in range(thick):
+                        if (x, yb + dy) in body_px:
+                            p.put(x, yb + dy, pat["color"], z)
+                    nxt = rows[i + 1] if i + 1 < len(rows) else None
+                    if nxt is not None and k >= 1.4 and int(round(x - cx)) % 4 == (0 if i % 2 else 2):
+                        mid = int((yy + nxt) / 2 + bend * ((x - cx) / brx) ** 2)
+                        if (x, mid) in body_px:
+                            p.put(x, mid, pat["color"], z)
         elif pat["style"] == "chevrons":
             # Small V marks on the chest, like owl feathers.
             for row, yy in enumerate((bcy + bry * 0.05, bcy + bry * 0.4)):
@@ -639,6 +680,16 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
         p.fill(p.mask_ellipse(cx, ny_, 2.4 * k, 1.8 * k), snout["color"], z, shade=False)
         p.put(int(cx) - 1, int(round(ny_)), OUTLINE, z, mirror=True)
         mouth_y = -100.0
+    elif snout["style"] == "pointed":
+        # Long tapering snout pointing down past the face, dark nose tip (armadillo, shrew, anteater).
+        z = p.layer(True)
+        sy0 = eye_y + 0.5 * k
+        tip_y = min(eye_y + fr * 0.55 + 3.0 * k, h - 3.0)
+        top_r = max(2.0 * k, fr * 0.5)
+        p.fill(p.mask_poly([(cx - top_r, sy0), (cx + top_r, sy0), (cx + 1.2 * k, tip_y), (cx - 1.2 * k, tip_y)]),
+               snout["color"], z, shade=False)
+        p.fill(p.mask_ellipse(cx, tip_y - 0.4 * k, 1.6 * k, 1.1 * k), OUTLINE, z, shade=False)
+        mouth_y = -100.0
     elif snout["style"] != "none":
         z = p.layer(False)
         srx = fr * (0.42 if snout["style"] == "small" else 0.5)
@@ -658,23 +709,31 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
                 if (xx, yy) in face and abs(xx - cx) > 0.6:
                     p.put(xx, yy, pat["color"], z, mirror=True)
     style = s["eyes"]["style"]
+
+    def sz(n: int) -> int:  # face details grow with the canvas (32x32: unchanged)
+        return max(n, int(n * k + 0.5))
+
+    def rect(x0: int, y0: int, ww: int, hh: int, c: str, round_: bool = False) -> None:
+        for dx in range(ww):
+            for dy in range(hh):
+                corner = dx in (0, ww - 1) and dy in (0, hh - 1)
+                if not (round_ and corner and ww >= 3 and hh >= 5):
+                    p.put(x0 + dx, y0 + dy, c, z, mirror=True)
+
     if style in ("big", "angry"):
-        for dx in (-1, 0, 1):
-            for dy in (-2, -1, 0, 1):
-                p.put(lx + dx, ey + dy, "W", z, mirror=True)
-        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
-            p.put(lx + dx, ey + dy, OUTLINE, z, mirror=True)
+        rect(lx - sz(1), ey - sz(2), sz(3), sz(4), "W", round_=True)
+        rect(lx + sz(3) - sz(1) - sz(2), ey + sz(4) - sz(2) - sz(2), sz(2), sz(2), OUTLINE)
         if style == "angry":
-            for dx, dy in ((-1, -4), (0, -3), (1, -3)):
-                p.put(lx + dx, ey + dy, OUTLINE, z, mirror=True)
+            for i in range(sz(3)):
+                p.put(lx - sz(1) + i, ey - sz(2) - 2 + (1 if i >= sz(3) // 3 else 0), OUTLINE, z, mirror=True)
     elif style == "shiny":
-        # Dark oval eye, 2x4, with a white catch light on the upper left of both eyes (light from the left).
-        for dx in (0, 1):
-            for dy in (-2, -1, 0, 1):
-                p.put(lx + dx, ey + dy, OUTLINE, z, mirror=True)
-        p.put(lx, ey - 2, "W", z)
-        p.put(w - 2 - lx, ey - 2, "W", z)
-        p.put(lx + 1, ey + 1, "D", z, mirror=True)
+        # Dark oval eye, 2x4 at 32 px, with a white catch light on the upper left of both eyes (light from the left).
+        ew, eh = sz(2), sz(4)
+        rect(lx, ey - sz(2), ew, eh, OUTLINE, round_=True)
+        top = ey - sz(2) + (1 if eh >= 5 else 0)
+        p.put(lx, top, "W", z)
+        p.put(w - ew - lx, top, "W", z)
+        p.put(lx + ew - 1, ey - sz(2) + eh - 1 - (1 if eh >= 5 else 0), "D", z, mirror=True)
     elif style == "owl":
         # Large round eyes: light ring, yellow iris, dark pupil with a catch light.
         r = owl_r
@@ -688,14 +747,12 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
             for q in ring:
                 p.put(q[0], q[1], OUTLINE, z)
     elif style == "cute":
-        for dx in (0, 1):
-            for dy in (-1, 0, 1):
-                p.put(lx + dx, ey + dy, OUTLINE, z, mirror=True)
-        p.put(lx, ey - 1, "W", z, mirror=True)
+        rect(lx, ey - sz(1), sz(2), sz(3), OUTLINE)
+        p.put(lx, ey - sz(1), "W", z, mirror=True)
     else:  # sleepy
-        for dx in (-1, 0, 1):
-            p.put(lx + dx, ey, OUTLINE, z, mirror=True)
-        p.put(lx - 1, ey - 1, OUTLINE, z, mirror=True)
+        for i in range(sz(3)):
+            p.put(lx - sz(1) + i, ey, OUTLINE, z, mirror=True)
+        p.put(lx - sz(1), ey - 1, OUTLINE, z, mirror=True)
 
     if beak_late:
         for q in beak_late[0]:
@@ -708,15 +765,19 @@ def render(spec: dict[str, Any], w: int = 32, h: int = 32) -> tuple[list[str], l
             for i in range(int(fr * 0.75) + 2):
                 p.put(x0 - i, wy + dy + (dy * i) // 4, pat["color"], z, mirror=True)
     if pat["style"] == "cheeks":
-        cyc = ey + 2
-        for dx in (-2, -1):
-            p.put(lx + dx, cyc, pat["color"], z, mirror=True)
+        cyc = ey + sz(2)
+        for dx in range(-sz(2), 0):
+            for dy in range(sz(1)):
+                p.put(lx + dx, cyc + dy, pat["color"], z, mirror=True)
     my = int(round(mouth_y))
     mx = int(cx)  # left of the two middle columns
     mstyle = s["mouth"]["style"] if mouth_y > 0 else "none"
     if mstyle in ("smile", "fangs"):
         p.put(mx, my, OUTLINE, z, mirror=True)
         p.put(mx - 1, my - 1, OUTLINE, z, mirror=True)
+        if k >= 1.4:  # wider smile on bigger canvases
+            p.put(mx - 1, my, OUTLINE, z, mirror=True)
+            p.put(mx - 2, my - 1, OUTLINE, z, mirror=True)
         if mstyle == "fangs":
             p.put(mx - 1, my, "W", z, mirror=True)
     elif mstyle == "open":

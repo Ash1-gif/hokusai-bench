@@ -102,3 +102,17 @@ def test_animal_options_are_fixed_and_contain_the_answer():
     a, b = bst.animal_options(m), bst.animal_options(m)
     assert a == b and len(a) == 6 and a.count("Otter") == 1
     assert bst.animal_options({"id": 9, "animal": "Drachenwurm"}).count("Drachenwurm") == 1
+
+
+def test_bestiary_draws_on_48():
+    from atelier.canvas import creature
+    from atelier.graders import Outcome, get_grader
+
+    task = bst.artist_task({**BRIEF, "id": 1})
+    assert bst.SIZE == 48 and task.grader_args["width"] == 48 and task.grader_args["height"] == 48
+    assert "32×32" not in task.prompt and "48×48" in task.prompt and "0 bis 47" in task.prompt
+    assert "extra: branch" in task.prompt and "snout: pointed" in task.prompt
+    grid, notes = creature.render({"body": {"shape": "oval", "color": "Y"}, "crest": {"style": "antennae"},
+                                   "arms": {"style": "big_wings", "color": "O"}}, 48, 48)
+    g = get_grader(task)(task, Outcome(mock_state={"grid": grid, "submitted": True}))
+    assert not notes and g.score > 0 and len(grid) == 48
