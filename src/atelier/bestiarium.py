@@ -78,6 +78,8 @@ Beschreibe ein niedliches, gut zeichenbares Monster ({size}×{size} Pixel, Kampf
   Schnabel oder Schnauze, Flügel, Schwanz, Hörner, Panzer, grobe Muster (Flecken, Streifen).
   Keine Texturen und Feinheiten (Fell, Schuppen, Glanz, Schimmer, durchsichtig, Spiralen im Fell).
   Die typischen Merkmale des Grundtiers müssen drin sein (Eule: große runde Augen, Schnabel, Federohren).
+  Nur Körperteile, die das Grundtier wirklich hat: Säugetiere haben keinen Schnabel, keine Federn und keine
+  Flügel (außer der Fledermaus), Insekten keinen Schnabel. Typ-Merkmale (Flammen, Blitze, Kristalle) sind erlaubt.
 - signature: das eine große Merkmal, an dem man es sofort erkennt (ein Körperteil, keine Eigenschaft)
 - main_color, accent_color: Palettenzeichen ({colors}). main_color ist die Farbe, die in look den
   größten Teil des Körpers bedeckt; beide Farben müssen zu look passen.
@@ -223,12 +225,35 @@ def color_fix(brief: dict[str, Any]) -> str | None:
     return f"Hauptfarbe {old} passte nicht zum Aussehen, jetzt {brief['main_color']}"
 
 
+# Body parts an animal does not have. A raccoon with a beak and wings (seen in a real gptoss run) cannot be
+# recognized as a raccoon by anyone; such profiles are invented again.
+MAMMALS = {"fuchs", "igel", "otter", "fledermaus", "maulwurf", "hase", "waschbär", "faultier", "luchs", "gürteltier",
+           "robbe", "lama", "wal", "panda", "hirsch", "dachs", "erdmännchen"}
+INSECTS = {"libelle", "käfer", "motte", "biene", "nashornkäfer"}
+FOREIGN_PARTS = {"Schnabel": r"schnabel|\bbeak", "Federn": r"feder|feather", "Flügel": r"flügel|\bwings?\b"}
+
+
+def foreign_parts(brief: dict[str, Any]) -> list[str]:
+    """Parts in look/signature that the base animal does not have (only for known mammals and insects)."""
+    animal = str(brief.get("animal", "")).strip().lower()
+    if animal in MAMMALS:
+        banned = ["Schnabel", "Federn"] + ([] if animal == "fledermaus" else ["Flügel"])
+    elif animal in INSECTS:
+        banned = ["Schnabel", "Federn"]
+    else:
+        return []
+    text = f"{brief.get('look', '')} {brief.get('signature', '')}".lower()
+    return [part for part in banned if re.search(FOREIGN_PARTS[part], text)]
+
+
 def novelty_problem(con: sqlite3.Connection, brief: dict[str, Any]) -> str | None:
     if con.execute("SELECT 1 FROM monsters WHERE name = ?", (brief["name"],)).fetchone():
         return f"Name {brief['name']} gibt es schon"
     if con.execute("SELECT 1 FROM monsters WHERE lower(animal) = lower(?) AND type = ?",
                    (brief["animal"], brief["type"])).fetchone():
         return f"{brief['animal']} vom Typ {brief['type']} gibt es schon"
+    if foreign := foreign_parts(brief):
+        return f"{brief['animal']} mit {', '.join(foreign)}: das hat das Tier nicht"
     return None
 
 

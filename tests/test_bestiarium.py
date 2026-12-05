@@ -116,3 +116,15 @@ def test_bestiary_draws_on_48():
                                    "arms": {"style": "big_wings", "color": "O"}}, 48, 48)
     g = get_grader(task)(task, Outcome(mock_state={"grid": grid, "submitted": True}))
     assert not notes and g.score > 0 and len(grid) == 48
+
+
+def test_foreign_parts_are_rejected(tmp_path):
+    con = bst.connect(tmp_path / "b.db")
+    raccoon = {**BRIEF, "name": "Schattig", "animal": "Waschbär", "look": "Runder Körper, kurzer Schnabel, kleine Flügel.",
+               "signature": "Schattiger Flügel"}
+    assert bst.foreign_parts(raccoon) == ["Schnabel", "Flügel"]
+    assert "Schnabel" in bst.novelty_problem(con, raccoon)
+    assert bst.foreign_parts({**raccoon, "animal": "Fledermaus", "look": "Große Flügel, Ohren."}) == []
+    assert bst.foreign_parts({**raccoon, "animal": "Eule", "look": "Schnabel, Federohren."}) == []
+    assert bst.foreign_parts({**raccoon, "animal": "Biene", "look": "Spitzer Schnabel, Flügel."}) == ["Schnabel"]
+    assert bst.foreign_parts({**raccoon, "look": "Black mask, round ears.", "signature": "ringed tail"}) == []
