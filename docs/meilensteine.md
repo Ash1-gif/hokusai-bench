@@ -90,6 +90,14 @@ Prüfpunkt erfüllt: Beide zeichnen ein 16×16-Sprite über MCP, prüfen es mit 
 - Stromverbrauch: Schätzung nur im Akkubetrieb (Akku-Entladung); RAPL ist auf diesem Gerät ohne root nicht lesbar.
 - Reasoning bei gpt-oss lässt sich nicht abschalten; „Denken aus“ bedeutet dort niedrigste Stufe (`reasoning_effort=low`) und ist im Bericht als „nicht abschaltbar“ markiert.
 
+## Modelle mit N-Gramm-Tabelle (Qwen4, 2026-12-06)
+
+- Anlass: Qwen4-35B-A3B UD-Q2_K_XL (27,7 GB) auf dem Testlaptop (30,7 GB RAM, Arc B390, gemeinsamer Speicher). Build b12977 kennt die Architektur `qwen4exp`. Alles auf der GPU: llama-server wird beim Laden vom Kernel beendet (OOM). Mit Tabelle im RAM: lädt in 23 s, dann 4,4 und 1,2 t/s, RAM voll, wieder OOM.
+- Ursache: `per_layer_token_embd` (N-Gramm-Tabelle) ist ein einzelner Tensor mit 10,7 GiB.
+- Erkennung: `gguf.inspect` misst die Größe aus den Tensor-Offsets (`cpu_tensor_bytes`). Server, llama-bench und llama-perplexity bekommen dann `-ot per_layer_token_embd=CPU` (mmap, nur genutzte Zeilen werden gelesen). Modelle ohne Tabelle: Flags unverändert, alte Ergebnisse bleiben vergleichbar.
+- „Passt auf deinen PC?“: Bei gemeinsamem Speicher gibt es kein „knapp“ mehr. GPU-Puffer lassen sich nicht auslagern, ein zu großes Modell läuft dort nicht langsam, sondern wird beendet. Zusätzlich 2 GB Reserve (`tuning.unified_reserve_mb`) für Desktop und Treiber. Ergebnis auf dem Testlaptop: qwen4 Q2_K_XL „zu groß“, qwen3.6-35b-a3b Q4 (22,4 GB) weiter „passt“.
+- Startfehler durch SIGKILL ohne Log-Meldung heißt jetzt „vom System beendet, vermutlich zu wenig Arbeitsspeicher“.
+
 ## Werkbank-Erweiterung: Monster-Baukasten (nach M2)
 
 Anlass: Freies Zeichnen mit Formen oder Pixelrastern ergab bei lokalen Modellen nur farbige Grundformen; eine Cloud-Jury (Codex, gpt-6.2-sol) gab höchstens 3/10 („Motiv nicht erkennbar“).

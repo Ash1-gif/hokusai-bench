@@ -119,12 +119,12 @@ def server_args(model: GGUFInfo | dict, cfg: dict, tuned: dict | None, ctx: int,
                 vision: bool) -> list[str]:
     info = model if isinstance(model, dict) else model.to_dict()
     scfg = cfg["server"]
-    from atelier.models import needs_split
+    from atelier.models import cpu_tensor_args, gpu_bytes, needs_split
 
     # A model larger than the graphics card's own memory: let llama.cpp's --fit (on by default)
     # choose how many layers stay on the GPU, the rest runs from RAM. Unified memory: all on GPU.
-    ngl = "auto" if needs_split(int(info.get("file_size") or 0)) else str(scfg["ngl"])
-    args = ["-m", info["path"], "-ngl", ngl, "-fa", scfg["flash_attn"],
+    ngl = "auto" if needs_split(gpu_bytes(info)) else str(scfg["ngl"])
+    args = ["-m", info["path"], "-ngl", ngl, *cpu_tensor_args(info), "-fa", scfg["flash_attn"],
             "-c", str(ctx), "-np", "1", "--no-webui", "--jinja"]
     if scfg.get("cache_ram_mb") is not None:
         args += ["--cache-ram", str(int(scfg["cache_ram_mb"]))]
@@ -226,6 +226,9 @@ class LlamaServer:
         low = text.lower()
         if "out of memory" in low or "failed to allocate" in low or "erroroutofdevicememory" in low:
             hint += " (zu wenig GPU-Speicher)"
+        elif self.proc is not None and self.proc.returncode == -9:
+            # SIGKILL without a message in the log: on Linux usually the kernel's OOM killer.
+            hint += " (vom System beendet, vermutlich zu wenig Arbeitsspeicher)"
         return f"{hint}. Letzte Zeilen:\n{text}"
 
     def stop(self) -> None:

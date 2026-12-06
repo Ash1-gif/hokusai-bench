@@ -60,3 +60,19 @@ def test_quant_from_name():
     assert gguf.quant_from_name("Qwen-UD-Q4_K_S.gguf") == "UD-Q4_K_S"
     assert gguf.quant_from_name("x-IQ4_XS.gguf") == "IQ4_XS"
     assert gguf.quant_from_name("x-Q4_0.gguf") == "Q4_0"
+
+
+def test_cpu_tensor_bytes_from_offsets(tmp_path):
+    """The n-gram table (per_layer_token_embd) is measured from the tensor offsets."""
+    kv = _s("general.architecture") + struct.pack("<I", 8) + _s("qwen4exp")
+    tensors = [("token_embd.weight", [4], 0), ("per_layer_token_embd.weight", [8], 64)]
+    body = b"GGUF" + struct.pack("<I", 3) + struct.pack("<Q", len(tensors)) + struct.pack("<Q", 1) + kv
+    for name, dims, off in tensors:
+        body += _s(name) + struct.pack("<I", len(dims)) + b"".join(struct.pack("<Q", d) for d in dims)
+        body += struct.pack("<I", 0) + struct.pack("<Q", off)
+    body += b"\0" * (-len(body) % 32) + b"\1" * (64 + 300)
+    f = tmp_path / "m" / "Qwen4-Q2_K.gguf"
+    f.parent.mkdir()
+    f.write_bytes(body)
+    info = gguf.inspect(f)
+    assert info.cpu_tensor_bytes == 300

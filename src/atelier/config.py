@@ -81,6 +81,8 @@ DEFAULTS: dict[str, Any] = {
         "kv_types": ["f16", "q8_0"],
         # RAM kept free for the desktop when a higher GPU memory limit is tried (MB).
         "ram_reserve_mb": 1536,
+        # Unified memory: desktop and graphics driver live in the same RAM as the model.
+        "unified_reserve_mb": 2048,
     },
     "warnings": {
         "cpu_busy_percent": 25,

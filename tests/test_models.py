@@ -253,3 +253,18 @@ def test_parallel_download_falls_back_without_range(tmp_path, small_pieces):
     c, _ = _serve_ranges(payload, honor_range=False)
     assert hub.download_file(c, "o/r", "rev", "m.gguf", tmp_path / "m.gguf", sha, len(payload)) == sha
     assert (tmp_path / "m.gguf").read_bytes() == payload
+
+
+def test_fit_unified_has_no_tight():
+    """Unified memory: GPU buffers cannot be paged out, so too big is too big."""
+    assert models.fit(30 * 2**30, DEFAULTS, total_mb=32768, unified=True)["level"] == "too_big"
+    assert models.fit(4 * 2**30, DEFAULTS, total_mb=32768, unified=True)["level"] == "ok"
+    # Qwen4-35B-A3B UD-Q2_K_XL (27.7 GB) on the 30.7 GB test laptop: was killed while loading.
+    assert models.fit(27_681_796_384, DEFAULTS, total_mb=31446, unified=True)["level"] == "too_big"
+
+
+def test_cpu_tensor_args():
+    big = {"file_size": 26 * 2**30, "cpu_tensor_bytes": 10 * 2**30}
+    assert models.cpu_tensor_args(big) == ["-ot", "per_layer_token_embd=CPU"]
+    assert models.gpu_bytes(big) == 16 * 2**30
+    assert models.cpu_tensor_args({"file_size": 1}) == [] and models.gpu_bytes({"file_size": 7}) == 7

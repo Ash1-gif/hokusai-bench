@@ -27,6 +27,9 @@ QUANT_RE = re.compile(
     re.IGNORECASE,
 )
 SPLIT_RE = re.compile(r"-(\d{5})-of-(\d{5})\.gguf$")
+# Tensors that llama-server keeps in CPU RAM (mmap, file-backed) instead of the GPU: the
+# per-layer n-gram embedding table (Qwen4, Gemma 3n) is huge but only a few rows are read per token.
+CPU_TENSORS = ("per_layer_token_embd",)
 # Files that are not standalone chat models.
 AUX_WORDS = ("mmproj", "eagle", "draft", "mtp-", "dflash", "imatrix", "vocab")
 
@@ -53,6 +56,7 @@ class GGUFInfo:
     split_files: list[str] = field(default_factory=list)
     mmproj: str | None = None
     chat_template: bool = False
+    cpu_tensor_bytes: int = 0   # bytes of CPU_TENSORS, they stay off the GPU (server_args: -ot)
 
     @property
     def is_moe(self) -> bool:
@@ -95,8 +99,12 @@ def _read_value(fh: BinaryIO, vtype: int, keep_arrays: bool):
     raise GGUFError(f"unknown value type {vtype}")
 
 
-def read_header(path: Path) -> tuple[dict[str, Any], list[tuple[str, list[int]]]]:
-    """Return (metadata, [(tensor_name, shape)]). Large arrays are reduced to their length."""
+def read_header(path: Path, sizes: dict[str, int] | None = None
+                ) -> tuple[dict[str, Any], list[tuple[str, list[int]]]]:
+    """Return (metadata, [(tensor_name, shape)]). Large arrays are reduced to their length.
+
+    sizes: if given, filled with the byte size of every tensor in this file (from the offsets).
+    """
     with open(path, "rb") as raw:
         import io
 
@@ -114,13 +122,23 @@ def read_header(path: Path) -> tuple[dict[str, Any], list[tuple[str, list[int]]]
             vtype = _read(fh, "<I")
             meta[key] = _read_value(fh, vtype, keep_arrays=False)
         tensors = []
+        offsets: list[tuple[int, str]] = []
         for _ in range(n_tensors):
             name = _read_str(fh)
             n_dims = _read(fh, "<I")
             dims = [_read(fh, "<Q") for _ in range(n_dims)]
             _read(fh, "<I")  # ggml type
-            _read(fh, "<Q")  # offset
+            offsets.append((_read(fh, "<Q"), name))
             tensors.append((name, dims))
+        if sizes is not None and offsets:
+            align = meta.get("general.alignment")
+            align = align if isinstance(align, int) and align > 0 else 32
+            data_start = -(-fh.tell() // align) * align
+            data_len = Path(path).stat().st_size - data_start
+            offsets.sort()
+            for i, (off, name) in enumerate(offsets):
+                end = offsets[i + 1][0] if i + 1 < len(offsets) else data_len
+                sizes[name] = max(0, end - off)
     return meta, tensors
 
 
@@ -159,7 +177,8 @@ def _base_name(meta: dict[str, Any]) -> str | None:
 
 def inspect(path: Path) -> GGUFInfo:
     path = Path(path)
-    meta, tensors = read_header(path)
+    sizes: dict[str, int] = {}
+    meta, tensors = read_header(path, sizes)
     parts = [path]
     m = SPLIT_RE.search(path.name)
     if m and int(m.group(2)) > 1:
@@ -168,7 +187,7 @@ def inspect(path: Path) -> GGUFInfo:
                  for i in range(1, total + 1)]
         for part in parts[1:]:
             if part.exists():
-                tensors += read_header(part)[1]
+                tensors += read_header(part, sizes)[1]
 
     arch = meta.get("general.architecture")
     expert_count = meta.get(f"{arch}.expert_count")
@@ -213,6 +232,8 @@ def inspect(path: Path) -> GGUFInfo:
         split_files=[str(p) for p in parts] if len(parts) > 1 else [],
         mmproj=mmproj,
         chat_template="tokenizer.chat_template" in meta,
+        cpu_tensor_bytes=sum(n for name, n in sizes.items()
+                             if any(name.startswith(c + ".") for c in CPU_TENSORS)),
     )
 
 

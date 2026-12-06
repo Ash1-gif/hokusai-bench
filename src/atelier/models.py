@@ -170,6 +170,23 @@ def dedicated_vram_mb(fresh: bool = False) -> int:
     return sum(int(g.get("vram_free_mb") or g.get("vram_total_mb") or 0) for g in mem.get("gpus") or [])
 
 
+def cpu_tensor_args(model: dict) -> list[str]:
+    """llama.cpp flags that keep CPU_TENSORS (n-gram table of Qwen4 / Gemma 3n) in RAM.
+
+    On the GPU this table alone needs 10+ GB and with unified memory it cannot be paged out, so
+    the model is killed for lack of memory; via mmap in RAM only the rows in use are read.
+    """
+    from atelier.detect.gguf import CPU_TENSORS
+    if not int(model.get("cpu_tensor_bytes") or 0):
+        return []
+    return ["-ot", "|".join(CPU_TENSORS) + "=CPU"]
+
+
+def gpu_bytes(model: dict) -> int:
+    """Bytes of the model that go to the GPU (file size without CPU_TENSORS)."""
+    return max(0, int(model.get("file_size") or 0) - int(model.get("cpu_tensor_bytes") or 0))
+
+
 def needs_split(size_bytes: int, extra_mb: float = 1536) -> bool:
     """True when a model does not fit completely into a dedicated GPU (layers must go to RAM).
 
@@ -179,12 +196,16 @@ def needs_split(size_bytes: int, extra_mb: float = 1536) -> bool:
     return bool(vram) and size_bytes / 2**20 * 1.05 + extra_mb > vram
 
 
-def fit(size_bytes: int, cfg: dict, total_mb: int | None = None) -> dict[str, Any]:
+def fit(size_bytes: int, cfg: dict, total_mb: int | None = None,
+        unified: bool | None = None) -> dict[str, Any]:
     """Does a model of this size fit into this PC? Estimate like the check before loading.
 
     Capacity = RAM plus the VRAM of dedicated GPUs (llama.cpp splits layers between both). With
     unified memory (integrated GPU, Apple Silicon) it is the RAM alone.
     ok: fits · tight: only with swapping/mmap, slow · too_big: does not fit · unknown: RAM unknown.
+    With unified memory there is no "tight": all layers sit in GPU buffers, which cannot be paged
+    out, so a model larger than the RAM is killed for lack of memory instead of running slowly
+    (seen with Qwen4-35B-A3B Q2_K_XL, 27.7 GB, on 30.7 GB RAM).
     """
     need = size_bytes / 2**20 * 1.05
     need += float(cfg["server"].get("overhead_mb", 2048)) + float(cfg["tuning"].get("ram_reserve_mb", 1536))
@@ -193,13 +214,17 @@ def fit(size_bytes: int, cfg: dict, total_mb: int | None = None) -> dict[str, An
     else:
         mem = pc_memory()
         total = mem["ram_total_mb"]
+        if unified is None:
+            unified = bool(mem.get("unified"))
         if total:
             total += sum(g["vram_total_mb"] or 0 for g in mem["gpus"])
+    if unified:
+        need += float(cfg["tuning"].get("unified_reserve_mb", 2048))
     if not total:
         level = "unknown"
     elif need <= total:
         level = "ok"
-    elif need <= total * 1.3:
+    elif need <= total * 1.3 and not unified:
         level = "tight"
     else:
         level = "too_big"

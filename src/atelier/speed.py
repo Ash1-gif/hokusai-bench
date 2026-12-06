@@ -18,15 +18,15 @@ def llama_bench(binary: str, model: dict, cfg: dict, bench_args: list[str], prom
                 timeout_s: float = 1800, env: dict[str, str] | None = None,
                 ngl: int | None = None) -> list[dict[str, Any]]:
     """Run llama-bench and return one entry per test (pp/tg × depth). ngl fixes the GPU layers."""
-    from atelier.models import needs_split
+    from atelier.models import cpu_tensor_args, gpu_bytes, needs_split
 
-    size = model.get("file_size") or (Path(model["path"]).stat().st_size if Path(model["path"]).exists() else 0)
+    size = gpu_bytes(model) or (Path(model["path"]).stat().st_size if Path(model["path"]).exists() else 0)
     # Too big for the graphics card's own memory: llama-bench fits the layers itself (1 GB margin).
     if ngl is not None:
         gpu = ["-ngl", str(ngl)]
     else:
         gpu = ["-fitt", "1024"] if needs_split(int(size)) else ["-ngl", str(cfg["server"]["ngl"])]
-    cmd = [binary, "-m", model["path"], *gpu,
+    cmd = [binary, "-m", model["path"], *gpu, *cpu_tensor_args(model),
            "-fa", "1" if cfg["server"]["flash_attn"] == "on" else "0",
            "-p", str(prompt_tokens), "-n", str(gen_tokens),
            "-d", ",".join(str(d) for d in depths), "-r", str(reps), "-o", "json", *bench_args]

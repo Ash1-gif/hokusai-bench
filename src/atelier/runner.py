@@ -14,7 +14,7 @@ from rich.console import Console
 
 from atelier import capabilities as capmod
 from atelier import offline as offline_mod
-from atelier import speed, tuning
+from atelier import models, speed, tuning
 from atelier.agent_loop import run_loop
 from atelier.client import ChatClient, ChatError
 from atelier.detect import state_snapshot, system
@@ -536,8 +536,8 @@ class Session:
         a = task.builder_args
         reps = self.s.repetitions
         flags = [*(f"{k}={v}" for k, v in (tuned.get("env") or {}).items()),
-                 "-ngl", str(self.cfg["server"]["ngl"]), "-fa", self.cfg["server"]["flash_attn"],
-                 *tuned.get("bench_args", [])]
+                 "-ngl", str(self.cfg["server"]["ngl"]), *models.cpu_tensor_args(artist.gguf),
+                 "-fa", self.cfg["server"]["flash_attn"], *tuned.get("bench_args", [])]
         self.console.print("[dim]llama-bench läuft …[/]")
         try:
             results = speed.llama_bench(llama["bench"], artist.gguf, self.cfg, tuned.get("bench_args", []),
@@ -577,7 +577,7 @@ class Session:
                    for k in self.log.done):
                 continue
             flags = [*(f"{k}={v}" for k, v in (tuned.get("env") or {}).items()), "-ngl", str(lvl),
-                     "-fa", self.cfg["server"]["flash_attn"]]
+                     *models.cpu_tensor_args(artist.gguf), "-fa", self.cfg["server"]["flash_attn"]]
             self.console.print(f"[dim]llama-bench mit {label} GPU-Schichten …[/]")
             try:
                 results = speed.llama_bench(llama["bench"], artist.gguf, self.cfg, [],
@@ -626,8 +626,9 @@ class Session:
         members = self.quant_groups.get(gkey, [artist.name])
         ref_name = members[0]
         ref = next(a for a in self.artists if a.name == ref_name)
-        size = int(ref.gguf.get("file_size") or 0)
-        gpu = ["-fit", "on", "-fitt", "1024"] if needs_split(size) else ["-ngl", str(self.cfg["server"]["ngl"])]
+        from atelier.models import cpu_tensor_args, gpu_bytes
+        gpu = ["-fit", "on", "-fitt", "1024"] if needs_split(gpu_bytes(ref.gguf)) else ["-ngl", str(self.cfg["server"]["ngl"])]
+        gpu += cpu_tensor_args(ref.gguf)
         base = self.out / "quant" / (hashlib.sha256(gkey.encode()).hexdigest()[:12] + ".kld")
         logs = self.out / "logs"
         row.update(quant_group=gkey, quant_reference=f"{ref.name} ({ref.quant})", server_flags=" ".join(gpu))
