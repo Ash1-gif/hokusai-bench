@@ -93,6 +93,9 @@ _hits: dict[str, list[float]] = {}
 def limited(key: str, per_min: int) -> bool:
     now = time.time()
     with _lock:
+        if len(_hits) > 10000:  # forget old keys, the dict must not grow forever
+            for k in [k for k, v in _hits.items() if not v or now - v[-1] >= 60]:
+                del _hits[k]
         h = [t for t in _hits.get(key, []) if now - t < 60]
         h.append(now)
         _hits[key] = h
@@ -211,10 +214,18 @@ class Handler(BaseHTTPRequestHandler):
         self.send(code, {"error": msg})
 
     def client_ip(self) -> str:
-        return (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+        # A proxy appends the address it saw, so only the last entry is trustworthy. Earlier entries
+        # can come from the client and could be faked to dodge the rate limit.
+        return (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[-1].strip()
 
     def body(self, limit: int) -> bytes | None:
-        n = int(self.headers.get("Content-Length") or 0)
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = -1
+        if n < 0:
+            self.err(400, "bad length")
+            return None
         if n > limit:
             self.err(413, "too large")
             return None

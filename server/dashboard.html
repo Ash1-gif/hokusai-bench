@@ -74,7 +74,7 @@ function hardware(p) {
   return [
     `<span><b>CPU</b> ${esc(h.cpu || "?")}</span>`,
     `<span><b>GPU</b> ${esc(gpu || "?")}</span>`,
-    `<span><b>RAM</b> ${h.ram_gb ?? (m.ram_total_mb ? (m.ram_total_mb/1024).toFixed(0) : "?")} GB</span>`,
+    `<span><b>RAM</b> ${esc(h.ram_gb ?? (m.ram_total_mb ? (m.ram_total_mb/1024).toFixed(0) : "?"))} GB</span>`,
     `<span><b>OS</b> ${esc(os.system || "")} ${esc((os.release || "").split(".").slice(0,2).join("."))}</span>`,
     p.llama_cpp?.backend ? `<span><b>Backend</b> ${esc(p.llama_cpp.backend)}</span>` : "",
     p.power ? `<span><b>Power</b> ${p.power.on_ac_power === false ? "battery ⚠" : "plugged in"}</span>` : "",
@@ -89,13 +89,13 @@ function stateBox(now, st) {
   let text = esc(st.text || st.phase || "");
   if (!live && st.phase !== "idle") text += ` <span class="muted">(last update ${ago(now, st.ts)})</span>`;
   return `<div class="state"><div><span class="pill ${st.phase === "error" ? "fail" : live ? "run" : ""}">${esc(st.phase || "?")}</span> ${text}</div>
-    ${pct != null ? `<div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><div class="small muted">${st.unit === "bytes" ? `${gb(st.done)} of ${gb(st.total)}` : `${st.done} of ${st.total}`}${st.rate ? ` · ${(st.rate/1e6).toFixed(1)} MB/s` : ""}</div>` : ""}</div>`;
+    ${pct != null ? `<div class="bar"><i style="width:${fmt(pct)}%"></i></div><div class="small muted">${st.unit === "bytes" ? `${esc(gb(st.done))} of ${esc(gb(st.total))}` : `${esc(st.done)} of ${esc(st.total)}`}${st.rate ? ` · ${fmt(st.rate/1e6)} MB/s` : ""}</div>` : ""}</div>`;
 }
 
 function scoreBox(s) {
   if (!s || s.overall == null && !s.models) return "";
-  const per = Object.entries(s.models || s.per_model || {}).map(([id, m]) => `<tr><td>${esc(id)}</td><td>${esc(m.tier || "")}</td><td class="num">${m.points ?? "–"}</td></tr>`).join("");
-  return `<div><span class="muted">PC score</span> <span class="score">${s.overall ?? "–"}</span> ${s.complete === false ? `<span class="muted small">(incomplete)</span>` : ""}
+  const per = Object.entries(s.models || s.per_model || {}).map(([id, m]) => `<tr><td>${esc(id)}</td><td>${esc(m.tier || "")}</td><td class="num">${esc(m.points ?? "–")}</td></tr>`).join("");
+  return `<div><span class="muted">PC score</span> <span class="score">${esc(s.overall ?? "–")}</span> ${s.complete === false ? `<span class="muted small">(incomplete)</span>` : ""}
     ${per ? `<details><summary class="small">per model</summary><table><tr><th>Model</th><th>Class</th><th class="num">Points</th></tr>${per}</table></details>` : ""}</div>`;
 }
 
@@ -111,12 +111,12 @@ function sessionTable(dev, s) {
     const tps = ok.map(r => r.decode_tps ?? r.tps).filter(v => v != null);
     const passed = ok.filter(r => r.passed).length;
     const bad = g.rows.find(r => r.status !== "ok");
-    const status = bad && !ok.length ? `<span class="pill fail">${esc(bad.status)}</span>` : scores.length ? `<span class="pill ${passed === ok.length ? "ok" : passed ? "run" : "fail"}">${passed}/${ok.length}</span>` : `<span class="pill ok">ok</span>`;
+    const status = bad && !ok.length ? `<span class="pill fail">${esc(bad.status)}</span>` : scores.length ? `<span class="pill ${passed === ok.length ? "ok" : passed ? "run" : "fail"}">${esc(passed)}/${esc(ok.length)}</span>` : `<span class="pill ok">ok</span>`;
     return `<tr><td>${esc(g.model)}</td><td>${esc(g.task)}${g.case ? ` <span class="muted">${esc(g.case)}</span>` : ""}</td><td>${status}</td>
       <td class="num">${scores.length ? fmt(scores.reduce((a,b)=>a+b,0)/scores.length, 0) : "–"}</td>
       <td class="num">${tps.length ? fmt(tps.reduce((a,b)=>a+b,0)/tps.length) : "–"}</td></tr>`;
   }).join("");
-  const files = s.files.map(f => `<a href="/admin/files/${dev.id}/${encodeURIComponent(s.id)}/${encodeURIComponent(f)}" target="_blank" rel="noopener">${esc(f)}</a>`).join(" · ");
+  const files = s.files.map(f => `<a href="/admin/files/${encodeURIComponent(dev.id)}/${encodeURIComponent(s.id)}/${encodeURIComponent(f)}" target="_blank" rel="noopener">${esc(f)}</a>`).join(" · ");
   const key = dev.id + s.id;
   return `<details data-key="${esc(key)}" ${open.has(key) ? "open" : ""}><summary><b>${esc(s.type)}</b> ${esc(s.id)} · ${s.rows.length} results ·
     ${s.finished ? `<span class="pill ok">finished</span>` : `<span class="pill run">running / unfinished</span>`}
