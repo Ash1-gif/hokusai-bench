@@ -81,6 +81,10 @@ The builds are not code-signed yet, so your system warns you the first time:
 - **macOS:** right-click the app → *Open* → *Open*.
 - **Linux AppImage:** `chmod +x Hokusai*.AppImage`, then start it.
 
+Code signing costs money and is planned for later. Until then, download installers only from the release page of
+this repository. GitHub shows a SHA-256 checksum next to every file; you can compare it with your download
+(`sha256sum <file>` on Linux, `shasum -a 256 <file>` on macOS, `Get-FileHash <file>` in PowerShell).
+
 ## Using the app, step by step
 
 You need no AI knowledge. Plan about 10 GB of free disk space for the quick set, and plug in your charger.
@@ -214,3 +218,10 @@ git tag v0.x.y && git push origin v0.x.y   # build installers (draft release)
 ```
 
 Architecture: detection → runner → graders → report, connected only through files. A task is a small TOML file plus a grader function, and an agent is one adapter file. Requirements are in [docs/PRD.md](docs/PRD.md), the current plan is in [docs/plan-app-baukasten.md](docs/plan-app-baukasten.md) (both in German).
+
+The live server for the live link is in [server/](server/) (one Python file, standard library only). Run your own
+with Docker and set `ADMIN_TOKEN` to a long random value.
+
+## License
+
+[MIT](LICENSE). Model files are downloaded from Hugging Face and keep their own licenses; llama.cpp is MIT-licensed.

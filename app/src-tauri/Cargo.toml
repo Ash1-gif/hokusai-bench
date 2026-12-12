@@ -3,6 +3,7 @@ name = "hokusai-bench"
 version = "0.2.9"
 description = "Hokusai Bench: local AI models and PC performance"
 edition = "2021"
+license = "MIT"
 
 [lib]
 name = "hokusai_bench_lib"
