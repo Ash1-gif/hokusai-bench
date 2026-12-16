@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -261,8 +262,15 @@ class Session:
             return tuning.default_flags(artist.gguf)
         total = (llama.get("devices") or [{}])[0].get("memory_total_mb")
         self.console.print("[bold]Auto-Tuning[/] (einmalig pro Modell und llama.cpp-Version)")
-        result = tuning.tune(artist.gguf, self.cfg, llama, self.out / "logs", total,
-                             progress=lambda m: self.console.print(f"  [dim]{m}[/]"))
+        try:
+            result = tuning.tune(artist.gguf, self.cfg, llama, self.out / "logs", total,
+                                 progress=lambda m: self.console.print(f"  [dim]{m}[/]"))
+        except RuntimeError as exc:  # llama-bench failed for every option: run with llama.cpp defaults
+            self.console.print(f"  [red]{exc}[/]\n  [dim]Weiter mit llama.cpp-Standard "
+                               f"(nicht getunt, nicht gespeichert). Protokoll: logs/tune-{artist.name}-*.log[/]")
+            out = tuning.default_flags(artist.gguf)
+            out["notes"] = [f"Tuning fehlgeschlagen: {str(exc)[:300]}"]
+            return out
         self.tune_store.put(key, result)
         c = result["chosen"]
         self.console.print(f"  gewählt: {tuning.describe(result)} "
@@ -273,6 +281,10 @@ class Session:
         llama = self.profile["llama_cpp"]
         if not llama or not llama.get("server"):
             raise ServerError("llama-server nicht gefunden")
+        if llama.get("missing_lib"):
+            lib = llama["missing_lib"]
+            hint = (f" Unter Fedora: sudo dnf install '{lib}()(64bit)'" if sys.platform.startswith("linux") else "")
+            raise ServerError(f"llama.cpp startet nicht: Bibliothek {lib} fehlt auf diesem System.{hint}")
         meta = self.meta.setdefault(artist.name, {})
         tuned = self._tuned(artist)
         meta["tuning"] = {k: tuned.get(k) for k in ("chosen", "objective", "server_args", "env", "notes", "seconds")}

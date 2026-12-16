@@ -148,7 +148,8 @@ def tune(model: dict, cfg: dict, llama: dict, log_dir: Path, gpu_total_mb: int |
             best_here = t["turn_s"] if best_here is None else min(best_here, t["turn_s"])
     win = best_of(stage1)
     if win is None:
-        raise RuntimeError("Tuning: keine Startoption lief erfolgreich (zu wenig Speicher?)")
+        err = next((t["error"] for t in stage1 if t.get("error")), "keine Messwerte")
+        raise RuntimeError(f"Tuning: keine Startoption lief erfolgreich. Letzter Fehler: {err}")
 
     # Stage 2: load mode.
     for lm in tcfg["load_modes"]:

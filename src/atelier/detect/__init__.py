@@ -69,6 +69,11 @@ def llama_cpp(cfg: dict) -> dict[str, Any] | None:
         return None
     exe = server or bench
     version_out = _run([exe, "--version"])
+    # Downloaded build linked against a library this system lacks (e.g. libssl.so.3 on newer distros).
+    missing = re.search(r"error while loading shared libraries: (\S+?):", version_out)
+    if missing and any(exe.startswith(d) for d in managed) and llamacpp.repair_libs(Path(exe).parent):
+        version_out = _run([exe, "--version"])  # bundled OpenSSL copied next to the binaries: try again
+        missing = re.search(r"error while loading shared libraries: (\S+?):", version_out)
     commit = re.search(r"commit ([0-9a-f]+)", version_out)
     version = re.search(r"version:\s*(\S+)", version_out)
     devices = []
@@ -90,6 +95,7 @@ def llama_cpp(cfg: dict) -> dict[str, Any] | None:
         "devices": devices,
         # Shared-memory Intel GPU with the Mesa ANV driver: GPU heap capped at 75 % of RAM by default.
         "anv_uma": _is_anv_uma(devices),
+        "missing_lib": missing.group(1) if missing else None,
     }
 
 

@@ -104,6 +104,40 @@ def managed_bin_dirs() -> list[str]:
     return [r["bin"] for r in rows]
 
 
+# The Linux builds link OpenSSL 3. Newer distributions may ship only a later OpenSSL, so the
+# installer carries both libraries (packaging/build_core.py) and they are copied next to the
+# binaries, which look in their own folder first (RUNPATH $ORIGIN).
+COMPAT_LIBS = ("libssl.so.3", "libcrypto.so.3")
+
+
+def compat_dir() -> Path | None:
+    base = getattr(sys, "_MEIPASS", None)
+    d = Path(base) / "compat" if base else None
+    return d if d and d.is_dir() else None
+
+
+def _system_has(lib: str) -> bool:
+    import ctypes
+    try:
+        ctypes.CDLL(lib)
+        return True
+    except OSError:
+        return False
+
+
+def repair_libs(bin_folder: Path) -> list[str]:
+    """Copy bundled OpenSSL 3 next to the llama.cpp binaries if the system lacks it (Linux only)."""
+    src = compat_dir()
+    if not sys.platform.startswith("linux") or not src:
+        return []
+    copied = []
+    for lib in COMPAT_LIBS:
+        if (src / lib).is_file() and not (bin_folder / lib).exists() and not _system_has(lib):
+            shutil.copy2(src / lib, bin_folder / lib)
+            copied.append(lib)
+    return copied
+
+
 def status() -> dict[str, Any]:
     b = choose()
     return {"tag": builds()["tag"], "recommended": b.backend if b else None,
@@ -171,6 +205,7 @@ def install(backend: str | None = None, emit: Emit = lambda e: None,
          "sha256": b.sha256, "list_version": meta["version"]}, indent=1), encoding="utf-8")
     archive.unlink(missing_ok=True)
     bd = bin_dir(folder)
+    repair_libs(bd)
     emit({"event": "done", "backend": b.backend, "tag": meta["tag"], "bin": str(bd)})
     return {"bin": str(bd), "backend": b.backend, "tag": meta["tag"]}
 

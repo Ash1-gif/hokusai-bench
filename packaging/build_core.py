@@ -22,6 +22,17 @@ SANDBOX_STDLIB = [
 ]
 
 
+def bundle_openssl(dest: Path) -> None:
+    """The downloaded llama.cpp Linux builds need OpenSSL 3; ship it for systems that lack it."""
+    dest.mkdir(parents=True, exist_ok=True)
+    for lib in ("libssl.so.3", "libcrypto.so.3"):
+        found = next((Path(d) / lib for d in ("/usr/lib/x86_64-linux-gnu", "/usr/lib64", "/usr/lib",
+                                               "/lib/x86_64-linux-gnu") if (Path(d) / lib).is_file()), None)
+        if not found:
+            sys.exit(f"{lib} not found on the build machine")
+        shutil.copy2(found.resolve(), dest / lib)
+
+
 def main() -> None:
     work = HERE / "build"
     dist = HERE / "dist"
@@ -35,6 +46,8 @@ def main() -> None:
     for m in SANDBOX_STDLIB:
         cmd += ["--hidden-import", m]
     subprocess.run(cmd, check=True)
+    if sys.platform.startswith("linux"):
+        bundle_openssl(dist / "bench" / "_internal" / "compat")
     exe = dist / "bench" / ("bench.exe" if sys.platform == "win32" else "bench")
     out = subprocess.run([str(exe), "detect", "--json", "-"], capture_output=True, text=True, timeout=120)
     if out.returncode != 0 or "profile" not in out.stdout:

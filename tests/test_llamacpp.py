@@ -49,3 +49,20 @@ def test_unpack_finds_server(tmp_path):
         t.addfile(info, io.BytesIO(b"#!"))
     llamacpp._extract(good, tmp_path / "out")
     assert llamacpp.bin_dir(tmp_path / "out") == tmp_path / "out" / "llama-b1"
+
+
+def test_repair_libs_copies_bundled_openssl(tmp_path, monkeypatch):
+    import sys
+    from atelier import llamacpp
+    bundle = tmp_path / "bundle"
+    (bundle / "compat").mkdir(parents=True)
+    for lib in llamacpp.COMPAT_LIBS:
+        (bundle / "compat" / lib).write_bytes(b"x")
+    bins = tmp_path / "bin"
+    bins.mkdir()
+    monkeypatch.setattr(sys, "_MEIPASS", str(bundle), raising=False)
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(llamacpp, "_system_has", lambda lib: lib == "libcrypto.so.3")
+    assert llamacpp.repair_libs(bins) == ["libssl.so.3"]
+    assert (bins / "libssl.so.3").exists() and not (bins / "libcrypto.so.3").exists()
+    assert llamacpp.repair_libs(bins) == []  # already there
