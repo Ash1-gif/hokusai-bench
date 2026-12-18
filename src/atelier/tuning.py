@@ -12,6 +12,11 @@ Search in stages instead of the full grid:
 2. Load mode (`-lm none` vs `mmap`) with the stage-1 winner.
 3. KV cache q8_0 vs f16: q8_0 halves the context memory and wins unless it costs > 3 % speed.
 
+4. CPU threads (`-t`), only when the CPU does real work: llama.cpp without a GPU, or MoE experts
+   offloaded to the CPU (-ncmoe > 0). llama.cpp's own default can be far off (2 of 16 threads seen
+   on a hybrid Intel CPU). Candidates: performance cores, physical cores, half of them, all logical
+   CPUs, plus llama.cpp's default. Shorter prompt (512 tokens) because CPU prompts are slow.
+
 Models with an n-gram table (Qwen4, `cpu_tensor_bytes`): load mode is always mmap with lazy mode
 (models.cpu_tensor_args). `-lm none` reads the whole 10+ GB table into memory the kernel cannot
 free; in a short llama-bench it looked faster, the server was then killed for lack of memory.
@@ -96,11 +101,43 @@ def tuned_env(heap: int) -> dict[str, str]:
     return {HEAP_ENV: str(heap)} if heap else {}
 
 
+def cpu_only(llama: dict) -> bool:
+    """llama.cpp sees no GPU: everything runs on the CPU."""
+    return not llama.get("devices")
+
+
+def thread_candidates(cores: dict[str, int | None]) -> list[int]:
+    """Thread counts worth a try (0 = llama.cpp default). At most five llama-bench runs."""
+    logical = int(cores.get("logical") or 0)
+    physical = int(cores.get("physical") or 0) or logical
+    perf = int(cores.get("performance") or 0)
+    wanted = [perf, physical // 2 if not perf else 0, physical, logical]
+    out = [0]
+    for n in wanted:
+        if n >= 1 and n not in out:
+            out.append(n)
+    return out
+
+
+def needs_thread_stage(llama: dict, chosen: dict | None) -> bool:
+    return cpu_only(llama) or int((chosen or {}).get("ncmoe") or 0) > 0
+
+
+def stale(entry: dict | None, llama: dict) -> bool:
+    """Stored tuning from before the thread stage, on a PC where the CPU does the work."""
+    c = (entry or {}).get("chosen")
+    return bool(c) and "threads" not in c and needs_thread_stage(llama, c)
+
+
 def flags_for(lm: str, ncmoe: int, kv: str, is_moe: bool,
-              lazy: bool = False) -> tuple[list[str], list[str]]:
-    """lazy: model with an n-gram table, the load mode comes from models.cpu_tensor_args (mmap)."""
+              lazy: bool = False, threads: int = 0) -> tuple[list[str], list[str]]:
+    """lazy: model with an n-gram table, the load mode comes from models.cpu_tensor_args (mmap).
+    threads: 0 = llama.cpp default (no -t)."""
     bench = [] if lazy else ["-lm", lm]
     server = [] if lazy else ["-lm", lm]
+    if threads:
+        bench += ["-t", str(threads)]
+        server += ["-t", str(threads)]
     if is_moe:
         bench += ["-ncmoe", str(ncmoe)]
         server += ["--n-cpu-moe", str(ncmoe)]
@@ -123,15 +160,18 @@ def tune(model: dict, cfg: dict, llama: dict, log_dir: Path, gpu_total_mb: int |
     for n in notes:
         progress(n)
 
-    def trial(lm: str, ncmoe: int, kv: str, heap: int) -> dict[str, Any]:
-        bench_args, _ = flags_for(lm, ncmoe, kv, is_moe, lazy)
+    def trial(lm: str, ncmoe: int, kv: str, heap: int, threads: int = 0,
+              prompt_tokens: int = 2048) -> dict[str, Any]:
+        bench_args, _ = flags_for(lm, ncmoe, kv, is_moe, lazy, threads)
         label = " ".join(bench_args or ["-lm", lm]) + (f" {HEAP_ENV}={heap}" if heap else "")
         progress(f"Tuning {model['name']}: {label}")
         t: dict[str, Any] = {"load_mode": lm, "ncmoe": ncmoe, "kv": kv, "heap_percent": heap}
+        if threads or prompt_tokens != 2048:
+            t["threads"] = threads
         try:
-            res = llama_bench(llama["bench"], model, cfg, bench_args, prompt_tokens=2048, gen_tokens=64,
+            res = llama_bench(llama["bench"], model, cfg, bench_args, prompt_tokens=prompt_tokens, gen_tokens=64,
                               depths=[0], reps=1, env=tuned_env(heap),
-                              log_path=log_dir / f"tune-{model['name']}-{lm}-{ncmoe}-{kv}-{heap}.log",
+                              log_path=log_dir / f"tune-{model['name']}-{lm}-{ncmoe}-{kv}-{heap}-t{threads}.log",
                               timeout_s=900)
             pp = next((r["tps"] for r in res if r["kind"] == "pp"), None)
             tg = next((r["tps"] for r in res if r["kind"] == "tg"), None)
@@ -146,7 +186,8 @@ def tune(model: dict, cfg: dict, llama: dict, log_dir: Path, gpu_total_mb: int |
         return min(ok, key=lambda t: t["turn_s"]) if ok else None
 
     # Stage 1: memory limit × MoE offload.
-    ncmoe_values = sorted(set(int(n) for n in tcfg["ncmoe"])) if is_moe else [0]
+    # Without a GPU every expert is on the CPU anyway: -ncmoe changes nothing there.
+    ncmoe_values = sorted(set(int(n) for n in tcfg["ncmoe"])) if is_moe and not cpu_only(llama) else [0]
     stage1 = []
     for heap in heaps:
         best_here = None
@@ -176,12 +217,26 @@ def tune(model: dict, cfg: dict, llama: dict, log_dir: Path, gpu_total_mb: int |
             if t.get("turn_s") and t["turn_s"] <= win["turn_s"] * 1.03:
                 win = t
 
-    bench_args, server_args = flags_for(win["load_mode"], win["ncmoe"], win["kv"], is_moe, lazy)
+    # Stage 4: CPU threads, only when the CPU does the work. All candidates at the same prompt
+    # length (the default as baseline), so they compare with each other, not with stage 1-3.
+    threads = 0
+    if needs_thread_stage(llama, win):
+        cores = system.cpu_cores()
+        stage4 = [trial(win["load_mode"], win["ncmoe"], win["kv"], win["heap_percent"], threads=n,
+                        prompt_tokens=512) for n in thread_candidates(cores)]
+        best = best_of(stage4)
+        if best is not None:
+            threads = int(best.get("threads") or 0)
+            win = best
+        notes.append(f"Threads getestet: {', '.join(str(t.get('threads') or 'Standard') for t in stage4)} "
+                     f"(Kerne: {cores.get('physical') or '?'}, davon Leistungskerne: {cores.get('performance') or '–'})")
+
+    bench_args, server_args = flags_for(win["load_mode"], win["ncmoe"], win["kv"], is_moe, lazy, threads)
     if lazy:
         notes.append("N-Gramm-Tabelle: nur -lm mmap mit Lazy Mode getestet (-lm none hält sie fest im Speicher)")
     return {
         "chosen": {**{k: win[k] for k in ("load_mode", "ncmoe", "kv", "heap_percent", "pp_tps", "tg_tps")},
-                   "lazy": lazy},
+                   "lazy": lazy, "threads": threads},
         "bench_args": bench_args,
         "server_args": server_args,
         "env": tuned_env(win["heap_percent"]),
@@ -201,6 +256,8 @@ def describe(tuned: dict[str, Any] | None) -> str:
         return (tuned or {}).get("objective") or "llama.cpp-Standard"
     lm = f"-lm {c['load_mode']}" + (" -lzm on" if c.get("lazy") else "")
     parts = [lm, f"-ncmoe {c['ncmoe']}", f"KV {c.get('kv', 'f16')}"]
+    if c.get("threads"):
+        parts.append(f"-t {c['threads']}")
     if c.get("heap_percent"):
         parts.append(f"{HEAP_ENV}={c['heap_percent']}")
     return " · ".join(parts)

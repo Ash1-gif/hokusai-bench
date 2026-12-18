@@ -42,3 +42,54 @@ def test_heap_skipped_when_ram_is_short(monkeypatch):
     heaps, notes = tuning.heap_candidates(MODEL, load_config(), LLAMA)
     assert heaps == [0] and len(notes) == 2
     assert tuning.heap_candidates(MODEL, load_config(), {"anv_uma": False})[0] == [0]
+
+
+def test_thread_candidates():
+    # Hybrid Intel (Core Ultra X7 358H): 16 cores, 4 performance cores, no SMT.
+    assert tuning.thread_candidates({"logical": 16, "physical": 16, "performance": 4}) == [0, 4, 16]
+    # Desktop with SMT: 8 cores, 16 threads.
+    assert tuning.thread_candidates({"logical": 16, "physical": 8, "performance": None}) == [0, 4, 8, 16]
+    # Physical cores unknown (other OS).
+    assert tuning.thread_candidates({"logical": 4, "physical": None, "performance": None}) == [0, 2, 4]
+
+
+def cpu_bench(seen):
+    """CPU-only fake: speed peaks at 8 threads, -ncmoe must not be tried."""
+    def run(binary, model, cfg, args, **kw):
+        seen.append(list(args))
+        n = int(args[args.index("-t") + 1]) if "-t" in args else 2   # llama.cpp default: 2
+        tg = 20 - abs(8 - n)
+        return [{"kind": "pp", "tps": 10.0 * tg}, {"kind": "tg", "tps": float(tg)}]
+    return run
+
+
+def test_cpu_only_tunes_threads(monkeypatch):
+    seen = []
+    monkeypatch.setattr(tuning, "llama_bench", cpu_bench(seen))
+    monkeypatch.setattr(tuning.system, "cpu_cores", lambda: {"logical": 16, "physical": 8, "performance": None})
+    res = tuning.tune(MODEL, load_config(), {"bench": "llama-bench", "devices": []},
+                      __import__("pathlib").Path("/tmp"), None)
+    assert res["chosen"]["threads"] == 8
+    assert res["server_args"][res["server_args"].index("-t") + 1] == "8"
+    assert "-t 8" in tuning.describe(res)
+    assert all(a[a.index("-ncmoe") + 1] == "0" for a in seen)  # no offload search without a GPU
+    assert any("Threads getestet" in n for n in res["notes"])
+
+
+def test_gpu_without_offload_skips_thread_stage(monkeypatch):
+    seen = []
+    monkeypatch.setattr(tuning, "llama_bench", cpu_bench(seen))
+    monkeypatch.setattr(tuning.system, "mem_available_mb", lambda: 28000)
+    monkeypatch.setattr(tuning.system, "mem_total_mb", lambda: 31446)
+    gpu = {"bench": "llama-bench", "devices": [{"backend": "Vulkan", "memory_total_mb": 23000}]}
+    res = tuning.tune(MODEL, load_config(), gpu, __import__("pathlib").Path("/tmp"), None)
+    assert res["chosen"]["threads"] == 0 and "-t" not in res["server_args"]
+    assert not any("-t" in a for a in seen)
+
+
+def test_old_entry_is_stale_only_where_cpu_works():
+    old = {"chosen": {"load_mode": "none", "ncmoe": 0, "kv": "f16"}}
+    assert tuning.stale(old, {"devices": []})
+    assert not tuning.stale(old, {"devices": [{"backend": "Vulkan"}]})
+    assert tuning.stale({"chosen": {"ncmoe": 2}}, {"devices": [{"backend": "Vulkan"}]})
+    assert not tuning.stale({"chosen": {"ncmoe": 0, "threads": 0}}, {"devices": []})

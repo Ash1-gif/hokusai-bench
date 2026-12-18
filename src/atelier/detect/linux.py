@@ -177,3 +177,29 @@ def battery_energy_wh() -> float | None:
         if charge and volt and charge.isdigit() and volt.isdigit():
             return int(charge) * int(volt) / 1e12
     return None
+
+
+def _cpu_list(text: str | None) -> set[int]:
+    """'0-3,8,10-11' -> {0, 1, 2, 3, 8, 10, 11}."""
+    out: set[int] = set()
+    for part in (text or "").split(","):
+        a, _, b = part.strip().partition("-")
+        if a.isdigit():
+            out.update(range(int(a), int(b) + 1) if b.isdigit() else [int(a)])
+    return out
+
+
+def cpu_cores(root: str | Path = "/sys/devices") -> dict[str, int | None]:
+    """Logical CPUs, physical cores and performance cores (Intel hybrid: /sys/devices/cpu_core)."""
+    root = Path(root)
+    cores: dict[str, set[int]] = {}
+    for topo in sorted(root.glob("system/cpu/cpu[0-9]*/topology")):
+        sib = _read(topo / "core_cpus_list") or _read(topo / "thread_siblings_list")
+        cpu = int(topo.parent.name[3:])
+        cores.setdefault(sib or str(cpu), set()).add(cpu)
+    logical = sum(len(c) for c in cores.values()) or None
+    perf = None
+    p_cpus = _cpu_list(_read(root / "cpu_core" / "cpus"))
+    if p_cpus and _read(root / "cpu_atom" / "cpus"):  # hybrid: count cores, not SMT threads
+        perf = sum(1 for c in cores.values() if c & p_cpus) or None
+    return {"logical": logical, "physical": len(cores) or None, "performance": perf}

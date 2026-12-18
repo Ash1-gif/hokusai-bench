@@ -96,3 +96,14 @@ def energy_uj() -> int | None:
 
 def battery_energy_wh() -> float | None:
     return None
+
+
+def cpu_cores() -> dict[str, int | None]:
+    """Logical CPUs, physical cores, performance cores (Apple Silicon: perflevel0)."""
+    def num(name: str) -> int | None:
+        v = _sysctl(name)
+        return int(v) if v and v.isdigit() else None
+    physical = num("hw.physicalcpu")
+    perf = num("hw.perflevel0.physicalcpu")
+    return {"logical": num("hw.logicalcpu") or os.cpu_count(), "physical": physical,
+            "performance": perf if perf and physical and perf < physical else None}

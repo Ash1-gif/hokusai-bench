@@ -48,3 +48,7 @@ def battery_energy_wh() -> float | None:
 
 def dedicated_gpus() -> list[dict[str, Any]]:
     return []
+
+
+def cpu_cores() -> dict[str, int | None]:
+    return {"logical": os.cpu_count(), "physical": None, "performance": None}

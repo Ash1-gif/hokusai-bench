@@ -118,3 +118,11 @@ Anlass: Freies Zeichnen mit Formen oder Pixelrastern ergab bei lokalen Modellen 
 - Bericht: Stufe auf der Karte heißt „vorläufig“, wenn nur ein Bereich getestet wurde. Kopfzeile nennt Künstler, deren Denken vom Wunsch abweicht (z. B. gptoss: nicht abschaltbar).
 - Jury (`bench jury`): Bildmodell bewertet, ob das Motiv erkennbar ist (0–10), getrennt in `jury.jsonl`, nicht in der Rangliste. Lokal (Standard: Gemma mit mmproj) oder `--provider codex` (Cloud, nicht für Offline-Läufe).
 - Erster Lauf mit gpt-oss (Baukasten v4): 3 von 5 bestanden (95–98 Punkte), vorher 0 von 5. Danach behoben: vergessene `new_canvas`, Übermalen mit `draw_pixels`, unpassende Teilwahl.
+
+### Thread-Tuning für Läufe auf der CPU (2026-12-18)
+
+- Anlass: Ohne `-t` nimmt llama.cpp hier 2 von 16 Threads (`n_threads = 2 / 16`, Core Ultra X7 358H). Mit GPU spielt das keine Rolle, ohne GPU bremst es stark.
+- Stufe 4 im Tuning, nur wenn die CPU rechnet: kein GPU-Gerät in llama.cpp, oder MoE-Experten auf der CPU (`-ncmoe > 0`). Kandidaten: llama.cpp-Standard, Leistungskerne, halbe physische Kerne (nur ohne Hybrid-Info), physische Kerne, alle logischen CPUs. Alle mit 512 Prompt-Tokens, damit es auf langsamen CPUs schnell geht. Der Sieger landet als `-t N` in den Server- und llama-bench-Flags, im Bericht steht `-t N`.
+- Kerne pro OS (`cpu_cores()`): Linux über `/sys/devices/system/cpu/*/topology` und `/sys/devices/cpu_core` (Intel-Hybrid), Windows über `GetLogicalProcessorInformationEx` (EfficiencyClass), macOS über `hw.physicalcpu` und `hw.perflevel0.physicalcpu`. Die Windows-Variante ist auf echter Hardware noch nicht geprüft.
+- Ohne GPU wird `-ncmoe` nicht mehr durchprobiert (bewirkt dort nichts).
+- Alte Tuning-Einträge ohne Thread-Angabe werden nur dort neu getunt, wo die CPU rechnet. PCs mit GPU und ohne Auslagerung behalten ihr Tuning.

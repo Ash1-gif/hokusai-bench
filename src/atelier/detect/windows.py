@@ -155,3 +155,38 @@ def energy_uj() -> int | None:
 
 def battery_energy_wh() -> float | None:
     return None
+
+
+def cpu_cores() -> dict[str, int | None]:
+    """Logical CPUs, physical cores and performance cores (GetLogicalProcessorInformationEx).
+
+    Each RelationProcessorCore record is one physical core; its EfficiencyClass is higher on
+    performance cores of hybrid CPUs (all equal on other CPUs).
+    """
+    out: dict[str, int | None] = {"logical": os.cpu_count(), "physical": None, "performance": None}
+    try:
+        k32 = ctypes.WinDLL("kernel32")  # type: ignore[attr-defined]
+        size = ctypes.c_ulong(0)
+        k32.GetLogicalProcessorInformationEx(0, None, ctypes.byref(size))  # RelationProcessorCore = 0
+        buf = ctypes.create_string_buffer(size.value)
+        if not size.value or not k32.GetLogicalProcessorInformationEx(0, buf, ctypes.byref(size)):
+            return out
+        raw = buf.raw[:size.value]
+        classes: list[int] = []
+        pos = 0
+        while pos + 10 <= len(raw):
+            rel = int.from_bytes(raw[pos:pos + 4], "little")
+            rec = int.from_bytes(raw[pos + 4:pos + 8], "little")
+            if rec <= 0:
+                break
+            if rel == 0:
+                classes.append(raw[pos + 9])  # Flags at +8, EfficiencyClass at +9
+            pos += rec
+        if classes:
+            out["physical"] = len(classes)
+            top = max(classes)
+            if min(classes) != top:
+                out["performance"] = classes.count(top)
+    except (AttributeError, OSError, ValueError):
+        pass
+    return out
