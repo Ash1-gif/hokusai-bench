@@ -14,3 +14,7 @@ app/src-tauri/gen/
 *.part
 experiments/npu/result.json
 experiments/npu/vulkan-server.log
+experiments/npu/result-*.json
+experiments/npu/server-*.log
+experiments/npu/result-*.log
+experiments/thermal/result-*.json
