@@ -667,6 +667,12 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
                 tun_s += f"<br><span class='sd'>{escape(note)}</span>"
             mem_s = memory_line(meta.get("memory"))
             mem_s = f"<br><span class='sd'>{escape(mem_s)}</span>" if mem_s else ""
+            faults = meta.get("major_faults_work")
+            if faults is not None:  # pages read from disk while working (n-gram table rows)
+                mem_s += ("<br><span class='sd' title=\"" + escape(t("Seiten, die während der Aufträge von der SSD "
+                          "nachgeladen wurden (Linux, /proc). Bei Modellen mit N-Gramm-Tabelle: Zeilen, die nicht "
+                          "im Seiten-Cache lagen.")) + "\">" + escape(t("Seitenfehler bei der Arbeit: {n}", n=fmt(faults, 0)))
+                          + "</span>")
             out.append(f"<tr><td>{escape(name)}</td><td><code>{escape(' '.join(meta.get('server_flags') or []))}</code> "
                        f"{t('Kontext')} {fmt(meta.get('ctx_size'), 0)}{mem_s}</td><td>{tun_s}</td><td>{escape(cap_s)}</td></tr>")
         out.append("</tbody></table>")

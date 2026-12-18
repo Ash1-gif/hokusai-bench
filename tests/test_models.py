@@ -265,6 +265,6 @@ def test_fit_unified_has_no_tight():
 
 def test_cpu_tensor_args():
     big = {"file_size": 26 * 2**30, "cpu_tensor_bytes": 10 * 2**30}
-    assert models.cpu_tensor_args(big) == ["-ot", "per_layer_token_embd=CPU"]
+    assert models.cpu_tensor_args(big) == ["-ot", "per_layer_token_embd=CPU", "-lm", "mmap", "-lzm", "on"]
     assert models.gpu_bytes(big) == 16 * 2**30
     assert models.cpu_tensor_args({"file_size": 1}) == [] and models.gpu_bytes({"file_size": 7}) == 7

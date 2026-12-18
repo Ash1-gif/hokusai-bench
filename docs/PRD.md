@@ -281,6 +281,7 @@ Der Runner schickt jeden Auftrag an einen Künstler; beide Arten von Künstlern 
 | `tool_calls_valid`, `tool_calls_total`, `errors` | `5`, `5`, `[]` |
 | `cost_usd`, `energy_wh_est` | `0`, `0.4` |
 | `device_profile_hash`, `on_ac_power` | `a3f…`, `true` |
+| `major_faults` (nur llama-server unter Linux) | `1840` (Seiten, die während des Versuchs von der SSD kamen) |
 | `timeline` (nur MCP-Aufträge) | `works/…__1.timeline.json` (Zeitleiste für das Duell, siehe docs/duell.md) |
 
 ### Nicht-funktionale Anforderungen

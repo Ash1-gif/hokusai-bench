@@ -11,6 +11,10 @@ Search in stages instead of the full grid:
    with -ncmoe saves no physical memory there, it only works around the cap, at a speed cost.
 2. Load mode (`-lm none` vs `mmap`) with the stage-1 winner.
 3. KV cache q8_0 vs f16: q8_0 halves the context memory and wins unless it costs > 3 % speed.
+
+Models with an n-gram table (Qwen4, `cpu_tensor_bytes`): load mode is always mmap with lazy mode
+(models.cpu_tensor_args). `-lm none` reads the whole 10+ GB table into memory the kernel cannot
+free; in a short llama-bench it looked faster, the server was then killed for lack of memory.
 """
 
 from __future__ import annotations
@@ -24,7 +28,9 @@ from atelier.config import data_dir
 from atelier.detect import system
 from atelier.speed import llama_bench
 
-TUNING_VERSION = 2
+# 3: models with an n-gram table are tuned with mmap + lazy mode only; v2 entries had chosen
+# `-lm none` for them. All models are tuned again once.
+TUNING_VERSION = 3
 OBJECTIVE = "Zeit für 4096 Prompt-Tokens + 256 Antwort-Tokens"
 HEAP_ENV = "ANV_SYS_MEM_LIMIT"
 
@@ -65,7 +71,8 @@ def heap_candidates(model: dict, cfg: dict, llama: dict) -> tuple[list[int], lis
     wanted = [int(p) for p in cfg["tuning"].get("heap_percent", [0, 85, 90])]
     avail = system.mem_available_mb()
     total = system.mem_total_mb()
-    need = model["file_size"] / 2**20 * 1.05
+    from atelier.models import gpu_bytes
+    need = gpu_bytes(model) / 2**20 * 1.05  # an n-gram table stays off the GPU heap
     reserve = int(cfg["tuning"].get("ram_reserve_mb", 1536))
     if total and need < 0.9 * 0.75 * total:
         return [0], notes  # fits comfortably under the driver default: a higher limit cannot help
@@ -89,9 +96,11 @@ def tuned_env(heap: int) -> dict[str, str]:
     return {HEAP_ENV: str(heap)} if heap else {}
 
 
-def flags_for(lm: str, ncmoe: int, kv: str, is_moe: bool) -> tuple[list[str], list[str]]:
-    bench = ["-lm", lm]
-    server = ["-lm", lm]
+def flags_for(lm: str, ncmoe: int, kv: str, is_moe: bool,
+              lazy: bool = False) -> tuple[list[str], list[str]]:
+    """lazy: model with an n-gram table, the load mode comes from models.cpu_tensor_args (mmap)."""
+    bench = [] if lazy else ["-lm", lm]
+    server = [] if lazy else ["-lm", lm]
     if is_moe:
         bench += ["-ncmoe", str(ncmoe)]
         server += ["--n-cpu-moe", str(ncmoe)]
@@ -103,8 +112,11 @@ def flags_for(lm: str, ncmoe: int, kv: str, is_moe: bool) -> tuple[list[str], li
 
 def tune(model: dict, cfg: dict, llama: dict, log_dir: Path, gpu_total_mb: int | None,
          progress: Callable[[str], None] = lambda s: None) -> dict[str, Any]:
+    from atelier.models import has_cpu_tensors
     tcfg = cfg["tuning"]
     is_moe = bool(model.get("is_moe"))
+    lazy = has_cpu_tensors(model)
+    load_modes = ["mmap"] if lazy else list(tcfg["load_modes"])
     trials: list[dict[str, Any]] = []
     t0 = time.perf_counter()
     heaps, notes = heap_candidates(model, cfg, llama)
@@ -112,8 +124,8 @@ def tune(model: dict, cfg: dict, llama: dict, log_dir: Path, gpu_total_mb: int |
         progress(n)
 
     def trial(lm: str, ncmoe: int, kv: str, heap: int) -> dict[str, Any]:
-        bench_args, _ = flags_for(lm, ncmoe, kv, is_moe)
-        label = " ".join(bench_args) + (f" {HEAP_ENV}={heap}" if heap else "")
+        bench_args, _ = flags_for(lm, ncmoe, kv, is_moe, lazy)
+        label = " ".join(bench_args or ["-lm", lm]) + (f" {HEAP_ENV}={heap}" if heap else "")
         progress(f"Tuning {model['name']}: {label}")
         t: dict[str, Any] = {"load_mode": lm, "ncmoe": ncmoe, "kv": kv, "heap_percent": heap}
         try:
@@ -139,7 +151,7 @@ def tune(model: dict, cfg: dict, llama: dict, log_dir: Path, gpu_total_mb: int |
     for heap in heaps:
         best_here = None
         for n in ncmoe_values:
-            t = trial("none", n, "f16", heap)
+            t = trial(load_modes[0], n, "f16", heap)
             stage1.append(t)
             if t.get("turn_s") is None:
                 continue  # did not fit: offload more
@@ -152,7 +164,7 @@ def tune(model: dict, cfg: dict, llama: dict, log_dir: Path, gpu_total_mb: int |
         raise RuntimeError(f"Tuning: keine Startoption lief erfolgreich. Letzter Fehler: {err}")
 
     # Stage 2: load mode.
-    for lm in tcfg["load_modes"]:
+    for lm in load_modes:
         if lm != win["load_mode"]:
             trial(lm, win["ncmoe"], "f16", win["heap_percent"])
     win = best_of(trials)
@@ -164,9 +176,12 @@ def tune(model: dict, cfg: dict, llama: dict, log_dir: Path, gpu_total_mb: int |
             if t.get("turn_s") and t["turn_s"] <= win["turn_s"] * 1.03:
                 win = t
 
-    bench_args, server_args = flags_for(win["load_mode"], win["ncmoe"], win["kv"], is_moe)
+    bench_args, server_args = flags_for(win["load_mode"], win["ncmoe"], win["kv"], is_moe, lazy)
+    if lazy:
+        notes.append("N-Gramm-Tabelle: nur -lm mmap mit Lazy Mode getestet (-lm none hält sie fest im Speicher)")
     return {
-        "chosen": {k: win[k] for k in ("load_mode", "ncmoe", "kv", "heap_percent", "pp_tps", "tg_tps")},
+        "chosen": {**{k: win[k] for k in ("load_mode", "ncmoe", "kv", "heap_percent", "pp_tps", "tg_tps")},
+                   "lazy": lazy},
         "bench_args": bench_args,
         "server_args": server_args,
         "env": tuned_env(win["heap_percent"]),
@@ -184,7 +199,8 @@ def describe(tuned: dict[str, Any] | None) -> str:
     c = (tuned or {}).get("chosen")
     if not c:
         return (tuned or {}).get("objective") or "llama.cpp-Standard"
-    parts = [f"-lm {c['load_mode']}", f"-ncmoe {c['ncmoe']}", f"KV {c.get('kv', 'f16')}"]
+    lm = f"-lm {c['load_mode']}" + (" -lzm on" if c.get("lazy") else "")
+    parts = [lm, f"-ncmoe {c['ncmoe']}", f"KV {c.get('kv', 'f16')}"]
     if c.get("heap_percent"):
         parts.append(f"{HEAP_ENV}={c['heap_percent']}")
     return " · ".join(parts)

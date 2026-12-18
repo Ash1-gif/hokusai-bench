@@ -122,7 +122,8 @@ def run(cfg: dict, ids: list[str] | None = None, quick: bool = False, emit: Emit
             continue
         if not (own or (ids and g["name"] in ids)):
             continue
-        if models_mod.fit(int(g.get("file_size") or 0), cfg)["level"] == "too_big":
+        if models_mod.fit(int(g.get("file_size") or 0), cfg,
+                          cpu_tensor_bytes=int(g.get("cpu_tensor_bytes") or 0))["level"] == "too_big":
             skipped[g["name"]] = "too_big"
             continue
         todo.append((models_mod.RefModel(id=g["name"], tier="own", kind="own", repo="", revision="",

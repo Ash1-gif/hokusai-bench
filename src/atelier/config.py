@@ -20,6 +20,9 @@ DEFAULTS: dict[str, Any] = {
             "~/.cache/huggingface/hub",
             "~/.lmstudio/models",
         ],
+        # Extra Ollama model stores (in addition to $OLLAMA_MODELS, ~/.ollama/models and the
+        # Linux service folders). Ollama's blobs are GGUF files without extension.
+        "ollama_dirs": [],
         # Searched for llama-server / llama-bench (in addition to PATH).
         "llama_cpp_dirs": ["~/llm-bench/llama.cpp/build/bin", "~/llama.cpp/build/bin"],
         # true: use the own build from llama_cpp_dirs even when `bench llama install` downloaded one.
@@ -83,6 +86,9 @@ DEFAULTS: dict[str, Any] = {
         "ram_reserve_mb": 1536,
         # Unified memory: desktop and graphics driver live in the same RAM as the model.
         "unified_reserve_mb": 2048,
+        # Models with an n-gram table (Qwen4), unified memory only: RAM left for the page cache that
+        # holds the table's hot rows. First guess, to be calibrated with major_faults in runs.jsonl.
+        "page_cache_reserve_mb": 3072,
     },
     "warnings": {
         "cpu_busy_percent": 25,

@@ -98,6 +98,14 @@ Prüfpunkt erfüllt: Beide zeichnen ein 16×16-Sprite über MCP, prüfen es mit 
 - „Passt auf deinen PC?“: Bei gemeinsamem Speicher gibt es kein „knapp“ mehr. GPU-Puffer lassen sich nicht auslagern, ein zu großes Modell läuft dort nicht langsam, sondern wird beendet. Zusätzlich 2 GB Reserve (`tuning.unified_reserve_mb`) für Desktop und Treiber. Ergebnis auf dem Testlaptop: qwen4 Q2_K_XL „zu groß“, qwen3.6-35b-a3b Q4 (22,4 GB) weiter „passt“.
 - Startfehler durch SIGKILL ohne Log-Meldung heißt jetzt „vom System beendet, vermutlich zu wenig Arbeitsspeicher“.
 
+### Nachtrag 2026-12-18: Lazy Mode statt `-lm none`
+
+- Eigentliche Ursache des OOM: Das Auto-Tuning hatte für beide Qwen4-Quants `-lm none` gewählt (kurzer llama-bench, 32 statt 30 t/s). Lazy Mode (`-lzm`, ab b12977 vorhanden) braucht aber mmap. Mit `-lm none` liest llama.cpp die ganze Tabelle in Speicher, den der Kernel nicht freigeben kann.
+- Jetzt: Modelle mit Tabelle bekommen immer `-ot per_layer_token_embd=CPU -lm mmap -lzm on`. `models.lazy_safe` entfernt `-lm`, `-lzm`, `--no-mmap` und `--mlock` aus Tuning-, Modell- und Zusatz-Flags. Das Tuning probiert nur noch mmap. `TUNING_VERSION = 3`: Alle Modelle werden einmal neu getunt, die alten Qwen4-Einträge mit `-lm none` werden nicht mehr genutzt. Modelle ohne Tabelle dürfen weiter `-lm none` nutzen.
+- „Passt?“ und die RAM-Prüfung vor dem Laden zählen nur den GPU-Teil plus bei gemeinsamem Speicher eine Reserve für den Seiten-Cache der Tabelle: vorerst 3 GB (`tuning.page_cache_reserve_mb`), geschätzt. Testlaptop: IQ2_S, Q2_K_XL und IQ4_XS passen, Q4_K_M ist zu groß.
+- Messung: `major_faults` in `runs.jsonl` zählt pro Versuch die Seiten, die llama-server von der SSD nachladen musste (Linux, Feld 12 von `/proc/<pid>/stat`). `artists.json` speichert zusätzlich `major_faults_load` (Seiten beim Laden) und `major_faults_work` (Seiten während der Aufträge); der Bericht zeigt `major_faults_work`. Mit diesen Zahlen soll die Reserve kalibriert werden.
+- Qwen4 kommt erst nach einer echten Messung mit diesem Fix ins Referenz-Set.
+
 ## Werkbank-Erweiterung: Monster-Baukasten (nach M2)
 
 Anlass: Freies Zeichnen mit Formen oder Pixelrastern ergab bei lokalen Modellen nur farbige Grundformen; eine Cloud-Jury (Codex, gpt-6.2-sol) gab höchstens 3/10 („Motiv nicht erkennbar“).

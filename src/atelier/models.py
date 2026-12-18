@@ -170,21 +170,68 @@ def dedicated_vram_mb(fresh: bool = False) -> int:
     return sum(int(g.get("vram_free_mb") or g.get("vram_total_mb") or 0) for g in mem.get("gpus") or [])
 
 
+def has_cpu_tensors(model: dict) -> bool:
+    """True for models with an n-gram table (CPU_TENSORS, e.g. Qwen4 / Gemma 3n)."""
+    return int(model.get("cpu_tensor_bytes") or 0) > 0
+
+
 def cpu_tensor_args(model: dict) -> list[str]:
     """llama.cpp flags that keep CPU_TENSORS (n-gram table of Qwen4 / Gemma 3n) in RAM.
 
     On the GPU this table alone needs 10+ GB and with unified memory it cannot be paged out, so
-    the model is killed for lack of memory; via mmap in RAM only the rows in use are read.
+    the model is killed for lack of memory. In RAM it must stay file-backed: mmap plus lazy mode
+    reads only the rows in use, and the kernel may drop them from the page cache when memory runs
+    short. `-lm none` (or mlock) would read the whole table into memory that cannot be freed.
     """
     from atelier.detect.gguf import CPU_TENSORS
-    if not int(model.get("cpu_tensor_bytes") or 0):
+    if not has_cpu_tensors(model):
         return []
-    return ["-ot", "|".join(CPU_TENSORS) + "=CPU"]
+    return ["-ot", "|".join(CPU_TENSORS) + "=CPU", "-lm", "mmap", "-lzm", "on"]
+
+
+# Flags that would pin the n-gram table in memory, with the number of values they take.
+_PINNING_FLAGS = {"-lm": 1, "--load-mode": 1, "-lzm": 1, "--lazy-mode": 1, "--no-mmap": 0, "--mlock": 0}
+
+
+def lazy_safe(model: dict, args: list[str]) -> list[str]:
+    """Remove load-mode flags from tuned or user args for models with an n-gram table.
+
+    cpu_tensor_args() sets `-lm mmap -lzm on`; llama.cpp takes the last value of a flag, so a later
+    `-lm none` from an old tuning entry or a config override would switch lazy mode off again.
+    Models without a table: args unchanged (`-lm none` stays allowed, it can double prompt speed).
+    """
+    if not has_cpu_tensors(model):
+        return list(args)
+    out: list[str] = []
+    skip = 0
+    for a in args:
+        if skip:
+            skip -= 1
+            continue
+        flag = a.split("=", 1)[0]
+        if flag in _PINNING_FLAGS:
+            skip = 0 if "=" in a else _PINNING_FLAGS[flag]
+            continue
+        out.append(a)
+    return out
 
 
 def gpu_bytes(model: dict) -> int:
     """Bytes of the model that go to the GPU (file size without CPU_TENSORS)."""
     return max(0, int(model.get("file_size") or 0) - int(model.get("cpu_tensor_bytes") or 0))
+
+
+def page_cache_reserve_mb(cpu_tensor_bytes: int, cfg: dict, unified: bool) -> float:
+    """RAM to leave free for the page cache that holds the hot rows of an n-gram table.
+
+    Only with unified memory, where the GPU part of the model takes RAM the page cache would need.
+    Without it a model "fits" but reads the table from the SSD all the time. The value
+    (tuning.page_cache_reserve_mb) is a first guess; the major page faults per attempt
+    (runs.jsonl `major_faults`) show whether it is enough and are meant to calibrate it.
+    """
+    if cpu_tensor_bytes <= 0 or not unified:
+        return 0.0
+    return float(cfg["tuning"].get("page_cache_reserve_mb", 3072))
 
 
 def needs_split(size_bytes: int, extra_mb: float = 1536) -> bool:
@@ -197,7 +244,7 @@ def needs_split(size_bytes: int, extra_mb: float = 1536) -> bool:
 
 
 def fit(size_bytes: int, cfg: dict, total_mb: int | None = None,
-        unified: bool | None = None) -> dict[str, Any]:
+        unified: bool | None = None, cpu_tensor_bytes: int = 0) -> dict[str, Any]:
     """Does a model of this size fit into this PC? Estimate like the check before loading.
 
     Capacity = RAM plus the VRAM of dedicated GPUs (llama.cpp splits layers between both). With
@@ -206,8 +253,11 @@ def fit(size_bytes: int, cfg: dict, total_mb: int | None = None,
     With unified memory there is no "tight": all layers sit in GPU buffers, which cannot be paged
     out, so a model larger than the RAM is killed for lack of memory instead of running slowly
     (seen with Qwen4-35B-A3B Q2_K_XL, 27.7 GB, on 30.7 GB RAM).
+    cpu_tensor_bytes: size of an n-gram table inside size_bytes. It is not loaded, only read on
+    demand through the page cache; instead of the table a page-cache reserve is counted.
     """
-    need = size_bytes / 2**20 * 1.05
+    cpu = max(0, min(int(cpu_tensor_bytes or 0), int(size_bytes)))
+    need = (size_bytes - cpu) / 2**20 * 1.05
     need += float(cfg["server"].get("overhead_mb", 2048)) + float(cfg["tuning"].get("ram_reserve_mb", 1536))
     if total_mb is not None:
         total = total_mb
@@ -218,6 +268,8 @@ def fit(size_bytes: int, cfg: dict, total_mb: int | None = None,
             unified = bool(mem.get("unified"))
         if total:
             total += sum(g["vram_total_mb"] or 0 for g in mem["gpus"])
+    cache = page_cache_reserve_mb(cpu, cfg, bool(unified))
+    need += cache
     if unified:
         need += float(cfg["tuning"].get("unified_reserve_mb", 2048))
     if not total:
@@ -228,7 +280,8 @@ def fit(size_bytes: int, cfg: dict, total_mb: int | None = None,
         level = "tight"
     else:
         level = "too_big"
-    return {"level": level, "need_mb": round(need), "ram_mb": total}
+    return {"level": level, "need_mb": round(need), "ram_mb": total,
+            "page_cache_mb": round(cache)}
 
 
 FIT_TEXT = {"ok": "passt", "tight": "knapp", "too_big": "zu groß", "unknown": "unbekannt"}

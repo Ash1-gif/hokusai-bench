@@ -109,6 +109,24 @@ def parse_memory(log: str) -> dict[str, Any] | None:
     return out
 
 
+def major_faults(pid: int) -> int | None:
+    """Major page faults of a process so far (Linux: field 12 of /proc/<pid>/stat), else None.
+
+    A major fault means a page had to be read from disk. For a model with an n-gram table that is
+    mostly table rows that were not (or no longer) in the page cache.
+    """
+    try:
+        stat = Path(f"/proc/{pid}/stat").read_text(encoding="ascii", errors="replace")
+    except OSError:
+        return None
+    # The process name (field 2) may contain spaces; the fields after it start with field 3.
+    rest = stat.rsplit(")", 1)[-1].split()
+    try:
+        return int(rest[12 - 3])
+    except (IndexError, ValueError):
+        return None
+
+
 def free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.bind(("127.0.0.1", 0))
@@ -119,7 +137,7 @@ def server_args(model: GGUFInfo | dict, cfg: dict, tuned: dict | None, ctx: int,
                 vision: bool) -> list[str]:
     info = model if isinstance(model, dict) else model.to_dict()
     scfg = cfg["server"]
-    from atelier.models import cpu_tensor_args, gpu_bytes, needs_split
+    from atelier.models import cpu_tensor_args, gpu_bytes, lazy_safe, needs_split
 
     # A model larger than the graphics card's own memory: let llama.cpp's --fit (on by default)
     # choose how many layers stay on the GPU, the rest runs from RAM. Unified memory: all on GPU.
@@ -130,12 +148,12 @@ def server_args(model: GGUFInfo | dict, cfg: dict, tuned: dict | None, ctx: int,
         args += ["--cache-ram", str(int(scfg["cache_ram_mb"]))]
     if vision and info.get("mmproj"):
         args += ["--mmproj", info["mmproj"]]
-    if tuned:
-        args += tuned.get("server_args", [])
+    extra = list((tuned or {}).get("server_args", []))
     override = cfg.get("models", {}).get(info["name"], {})
-    args += list(override.get("server_args", []))
-    args += list(scfg.get("extra_args", []))
-    return args
+    extra += list(override.get("server_args", []))
+    extra += list(scfg.get("extra_args", []))
+    # n-gram table: tuned or configured load modes must not switch lazy mode off again.
+    return args + lazy_safe(info, extra)
 
 
 class LlamaServer:
@@ -152,6 +170,9 @@ class LlamaServer:
         self.api_key = secrets.token_urlsafe(24)
         self.proc: subprocess.Popen | None = None
         self.load_seconds: float | None = None
+
+    def major_faults(self) -> int | None:
+        return major_faults(self.proc.pid) if self.proc and self.proc.poll() is None else None
 
     @property
     def base_url(self) -> str:

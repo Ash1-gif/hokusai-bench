@@ -129,6 +129,9 @@ class Session:
         self.quant_groups: dict[str, list[str]] = {}
         if any(t.kind == "quant" for t in tasks):
             self._order_for_quant()
+        # Major page faults of the running llama-server (Linux): counter at the start of the attempt.
+        self._srv: Any = None
+        self._fault_mark: int | None = None
         self.meta_path = out_dir / "artists.json"
         try:
             self.meta = json.loads(self.meta_path.read_text(encoding="utf-8"))
@@ -157,6 +160,8 @@ class Session:
         self.meta_path.write_text(json.dumps(self.meta, indent=1, ensure_ascii=False), encoding="utf-8")
 
     def base_row(self, artist: Artist, task: Task, state: dict, flags: list[str]) -> dict[str, Any]:
+        if self._srv is not None:  # a new attempt starts: faults count from here
+            self._fault_mark = self._srv.major_faults()
         return {
             "run_id": self.run_id,
             "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
@@ -188,6 +193,10 @@ class Session:
                        event.get("total"), session=self.run_id)
 
     def emit(self, row: dict[str, Any]) -> None:
+        if self._srv is not None and self._fault_mark is not None and row.get("status") != "unsupported":
+            now = self._srv.major_faults()
+            if now is not None:  # pages read from disk during this attempt (n-gram table rows)
+                row["major_faults"] = now - self._fault_mark
         self.log.write(row)
         from atelier import live
 
@@ -338,6 +347,8 @@ class Session:
             meta["ctx_size"] = ctx
             meta["load_seconds"] = round(srv.load_seconds or 0, 1)
             meta["memory"] = srv.memory_report()
+            meta["major_faults_load"] = srv.major_faults()
+            self._srv = srv
             self.save_meta()
             from atelier import live
 
@@ -350,7 +361,12 @@ class Session:
                                    f"{mem.get('layers_total', '?')} Schichten auf der GPU, Rest im RAM (langsamer).[/]")
             client = ChatClient(srv.base_url, srv.api_key, timeout_s=self.proto["task_timeout_s"])
             self.run_tasks(artist, client, chat_tasks, srv.public_args, ctx, state, vision)
+            faults = srv.major_faults()
+            if faults is not None and meta.get("major_faults_load") is not None:
+                meta["major_faults_work"] = faults - meta["major_faults_load"]
+                self.save_meta()
         finally:
+            self._srv = self._fault_mark = None
             srv.stop()
 
     def run_server(self, artist: Artist) -> None:
@@ -549,7 +565,8 @@ class Session:
         reps = self.s.repetitions
         flags = [*(f"{k}={v}" for k, v in (tuned.get("env") or {}).items()),
                  "-ngl", str(self.cfg["server"]["ngl"]), *models.cpu_tensor_args(artist.gguf),
-                 "-fa", self.cfg["server"]["flash_attn"], *tuned.get("bench_args", [])]
+                 "-fa", self.cfg["server"]["flash_attn"],
+                 *models.lazy_safe(artist.gguf, tuned.get("bench_args", []))]
         self.console.print("[dim]llama-bench läuft …[/]")
         try:
             results = speed.llama_bench(llama["bench"], artist.gguf, self.cfg, tuned.get("bench_args", []),
@@ -723,8 +740,15 @@ def is_bench_task(task: Task) -> bool:
 
 
 def ram_need_mb(model: dict, vision: bool, cfg: dict) -> float:
-    """RAM a local model needs: file, image encoder if used, buffers, and the reserve for the desktop."""
-    need = model["file_size"] / 2**20 * 1.05
+    """RAM a local model needs: file, image encoder if used, buffers, and the reserve for the desktop.
+
+    An n-gram table is not loaded (mmap, lazy mode); instead RAM for its page cache is counted.
+    """
+    from atelier.models import gpu_bytes, page_cache_reserve_mb, pc_memory
+    need = gpu_bytes(model) / 2**20 * 1.05
+    cpu = int(model.get("cpu_tensor_bytes") or 0)
+    if cpu:
+        need += page_cache_reserve_mb(cpu, cfg, bool(pc_memory().get("unified")))
     if vision and model.get("mmproj"):
         mm = Path(model["mmproj"])
         need += mm.stat().st_size / 2**20 if mm.exists() else 1024

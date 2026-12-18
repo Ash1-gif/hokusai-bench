@@ -18,7 +18,7 @@ def llama_bench(binary: str, model: dict, cfg: dict, bench_args: list[str], prom
                 timeout_s: float = 1800, env: dict[str, str] | None = None,
                 ngl: int | None = None) -> list[dict[str, Any]]:
     """Run llama-bench and return one entry per test (pp/tg × depth). ngl fixes the GPU layers."""
-    from atelier.models import cpu_tensor_args, gpu_bytes, needs_split
+    from atelier.models import cpu_tensor_args, gpu_bytes, lazy_safe, needs_split
 
     size = gpu_bytes(model) or (Path(model["path"]).stat().st_size if Path(model["path"]).exists() else 0)
     # Too big for the graphics card's own memory: llama-bench fits the layers itself (1 GB margin).
@@ -29,7 +29,8 @@ def llama_bench(binary: str, model: dict, cfg: dict, bench_args: list[str], prom
     cmd = [binary, "-m", model["path"], *gpu, *cpu_tensor_args(model),
            "-fa", "1" if cfg["server"]["flash_attn"] == "on" else "0",
            "-p", str(prompt_tokens), "-n", str(gen_tokens),
-           "-d", ",".join(str(d) for d in depths), "-r", str(reps), "-o", "json", *bench_args]
+           "-d", ",".join(str(d) for d in depths), "-r", str(reps), "-o", "json",
+           *lazy_safe(model, bench_args)]
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with open(log_path, "wb") as log:
         p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=log, timeout=timeout_s,

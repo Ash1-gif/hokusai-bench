@@ -243,6 +243,11 @@ EN = {
     "Aufträge: ": "Tasks: ",
     "Hokusai Bench · erzeugt ohne Internet · Rohdaten in runs.jsonl": "Hokusai Bench · made without internet · raw data in runs.jsonl",
     "{g}/{n} Schichten auf der GPU": "{g}/{n} layers on the GPU",
+    "Seitenfehler bei der Arbeit: {n}": "Page faults while working: {n}",
+    "Seiten, die während der Aufträge von der SSD nachgeladen wurden (Linux, /proc). Bei Modellen mit "
+    "N-Gramm-Tabelle: Zeilen, die nicht im Seiten-Cache lagen.":
+        "Pages read from the SSD during the tasks (Linux, /proc). For models with an n-gram table: "
+        "rows that were not in the page cache.",
     "Modell": "model",
     "KV-Cache": "KV cache",
     "Passt nicht ganz in den GPU-Speicher: {g} von {n} Schichten auf der GPU, der Rest läuft aus dem RAM. "
