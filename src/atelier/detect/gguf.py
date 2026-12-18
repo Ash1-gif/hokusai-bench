@@ -237,8 +237,110 @@ def inspect(path: Path) -> GGUFInfo:
     )
 
 
-def find_models(dirs: list[Path]) -> tuple[list[GGUFInfo], list[dict[str, str]]]:
-    """Scan folders for chat-model GGUF files. Returns (models, problems)."""
+OLLAMA_MODEL = "application/vnd.ollama.image.model"
+OLLAMA_PROJECTOR = "application/vnd.ollama.image.projector"
+
+
+def ollama_dirs(extra: list[Path] | None = None) -> list[Path]:
+    """Where Ollama keeps its models: $OLLAMA_MODELS, the user folder, the Linux service folders."""
+    import os
+    dirs = list(extra or [])
+    if os.environ.get("OLLAMA_MODELS"):
+        dirs.append(Path(os.environ["OLLAMA_MODELS"]).expanduser())
+    dirs += [Path.home() / ".ollama" / "models",
+             Path("/usr/share/ollama/.ollama/models"), Path("/var/lib/ollama/.ollama/models")]
+    out: list[Path] = []
+    for d in dirs:
+        if d not in out:
+            out.append(d)
+    return out
+
+
+def _blob(base: Path, digest: str) -> Path:
+    return base / "blobs" / digest.replace(":", "-")
+
+
+def find_ollama_models(dirs: list[Path], seen: set[Path]) -> tuple[list[GGUFInfo], list[dict[str, str]]]:
+    """Models pulled with Ollama. The files are GGUF, but stored as blobs/sha256-<hash> without
+    extension; manifests/<host>/<namespace>/<model>/<tag> (JSON) name them. Each model becomes
+    `<model>-<tag>` (`<namespace>-<model>-<tag>` outside the official library)."""
+    import json
+    found: list[GGUFInfo] = []
+    problems: list[dict[str, str]] = []
+    for base in dirs:
+        root = base / "manifests"
+        try:
+            if not root.is_dir():
+                continue
+            manifests = sorted(p for p in root.rglob("*") if p.is_file())
+        except OSError:
+            continue
+        for man in manifests:
+            rel = man.relative_to(root).parts  # host, namespace, model, tag
+            if len(rel) < 3:
+                continue
+            ns, model, tag = (rel[-3], rel[-2], rel[-1]) if len(rel) >= 4 else ("library", rel[-2], rel[-1])
+            try:
+                layers = json.loads(man.read_text(encoding="utf-8")).get("layers") or []
+            except (OSError, ValueError) as exc:
+                problems.append({"path": str(man), "error": f"Ollama-Manifest unlesbar: {exc}"})
+                continue
+            digest = next((l.get("digest") for l in layers if l.get("mediaType") == OLLAMA_MODEL), None)
+            if not digest:
+                continue
+            blob = _blob(base, digest)
+            real = blob.resolve()
+            if real in seen:
+                continue
+            seen.add(real)
+            try:
+                info = inspect(blob)
+            except (GGUFError, OSError) as exc:
+                problems.append({"path": str(blob), "error": f"Ollama-Modell {model}:{tag}: {exc}"})
+                continue
+            name = f"{model}-{tag}" if ns == "library" else f"{ns}-{model}-{tag}"
+            info.name = re.sub(r"[^A-Za-z0-9._-]+", "-", name).lower()
+            proj = next((l.get("digest") for l in layers if l.get("mediaType") == OLLAMA_PROJECTOR), None)
+            info.mmproj = str(_blob(base, proj)) if proj and _blob(base, proj).exists() else None
+            found.append(info)
+    return found, problems
+
+
+def ollama_cli_blobs(binary: str | None = None, timeout_s: float = 5) -> dict[str, Path]:
+    """Fallback when Ollama's store is somewhere else (e.g. OLLAMA_MODELS only set for the service):
+    ask the running Ollama. `ollama list` names the models, `ollama show --modelfile` gives the
+    blob path in its FROM line. Empty if Ollama is not installed or not running."""
+    import shutil
+    import subprocess
+    exe = binary or shutil.which("ollama")
+    if not exe:
+        return {}
+
+    def run(*args: str) -> str:
+        try:
+            p = subprocess.run([exe, *args], capture_output=True, text=True, timeout=timeout_s,
+                               encoding="utf-8", errors="replace")
+        except (OSError, subprocess.SubprocessError):
+            return ""
+        return p.stdout if p.returncode == 0 else ""
+
+    out: dict[str, Path] = {}
+    for line in run("list").splitlines()[1:]:  # header: NAME ID SIZE MODIFIED
+        name = line.split()[0] if line.strip() else ""
+        if not name:
+            continue
+        for mf in run("show", "--modelfile", name).splitlines():
+            if mf.startswith("FROM "):
+                path = Path(mf[5:].strip())
+                if path.is_file():
+                    out[name] = path
+                break
+    return out
+
+
+def find_models(dirs: list[Path], ollama: list[Path] | None = None,
+                ollama_cli: bool = False) -> tuple[list[GGUFInfo], list[dict[str, str]]]:
+    """Scan folders for chat-model GGUF files, plus Ollama's model store. Returns (models, problems)."""
     found: list[GGUFInfo] = []
     problems: list[dict[str, str]] = []
     seen: set[Path] = set()
@@ -257,6 +359,23 @@ def find_models(dirs: list[Path]) -> tuple[list[GGUFInfo], list[dict[str, str]]]
                 found.append(inspect(path))
             except (GGUFError, OSError) as exc:
                 problems.append({"path": str(path), "error": str(exc)})
+    if ollama:
+        more, bad = find_ollama_models(ollama, seen)
+        found += more
+        problems += bad
+    if ollama_cli:
+        for name, blob in ollama_cli_blobs().items():
+            if blob.resolve() in seen:
+                continue  # already found through the store
+            seen.add(blob.resolve())
+            try:
+                info = inspect(blob)
+            except (GGUFError, OSError) as exc:
+                problems.append({"path": str(blob), "error": f"Ollama-Modell {name}: {exc}"})
+                continue
+            model, _, tag = name.rpartition("/")[2].partition(":")
+            info.name = re.sub(r"[^A-Za-z0-9._-]+", "-", f"{model}-{tag or 'latest'}").lower()
+            found.append(info)
     # Unique names: two files in one folder get the quant as suffix.
     counts: dict[str, int] = {}
     for info in found:

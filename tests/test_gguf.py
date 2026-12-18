@@ -76,3 +76,63 @@ def test_cpu_tensor_bytes_from_offsets(tmp_path):
     f.write_bytes(body)
     info = gguf.inspect(f)
     assert info.cpu_tensor_bytes == 300
+
+
+def _ollama_store(root, model, tag, layers, ns="library"):
+    import json
+    man = root / "manifests" / "registry.ollama.ai" / ns / model / tag
+    man.parent.mkdir(parents=True, exist_ok=True)
+    man.write_text(json.dumps({"schemaVersion": 2, "layers": layers}))
+
+
+def test_find_ollama_models(tmp_path):
+    """Ollama stores GGUF as blobs/sha256-<hash> without extension, named by manifests."""
+    store = tmp_path / "ollama"
+    (store / "blobs").mkdir(parents=True)
+    write_gguf(store / "blobs" / "sha256-aaa")
+    (store / "blobs" / "sha256-ppp").write_bytes(b"GGUF")
+    write_gguf(store / "blobs" / "sha256-bbb")
+    _ollama_store(store, "qwen3", "8b", [
+        {"mediaType": "application/vnd.ollama.image.model", "digest": "sha256:aaa"},
+        {"mediaType": "application/vnd.ollama.image.projector", "digest": "sha256:ppp"},
+        {"mediaType": "application/vnd.ollama.image.template", "digest": "sha256:ttt"},
+    ])
+    _ollama_store(store, "qwen3", "latest", [  # same blob under a second tag: listed once
+        {"mediaType": "application/vnd.ollama.image.model", "digest": "sha256:aaa"}])
+    _ollama_store(store, "My Model", "q4", [
+        {"mediaType": "application/vnd.ollama.image.model", "digest": "sha256:bbb"}], ns="someone")
+    _ollama_store(store, "gone", "latest", [
+        {"mediaType": "application/vnd.ollama.image.model", "digest": "sha256:missing"}])
+    models, problems = gguf.find_models([tmp_path / "none"], [store])
+    by_name = {m.name: m for m in models}
+    assert set(by_name) == {"qwen3-8b", "someone-my-model-q4"}
+    assert by_name["qwen3-8b"].mmproj.endswith("sha256-ppp")
+    assert by_name["qwen3-8b"].is_moe and by_name["someone-my-model-q4"].mmproj is None
+    assert len(problems) == 1 and "gone:latest" in problems[0]["error"]
+
+
+def test_ollama_dirs_env(monkeypatch, tmp_path):
+    monkeypatch.setenv("OLLAMA_MODELS", str(tmp_path))
+    dirs = gguf.ollama_dirs()
+    assert dirs[0] == tmp_path and len(dirs) == len(set(dirs))
+
+
+def test_ollama_cli_fallback(monkeypatch, tmp_path):
+    """Store not found: `ollama list` + `ollama show --modelfile` give the blob path."""
+    import subprocess
+    blob = tmp_path / "sha256-ccc"
+    write_gguf(blob)
+
+    def run(cmd, **kw):
+        if cmd[1] == "list":
+            out = "NAME            ID      SIZE    MODIFIED\nllama3.2:3b     abc     2.0 GB  1 day ago\n"
+        else:
+            out = f"# Modelfile\nFROM {blob}\nTEMPLATE x\n"
+        return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr="")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    monkeypatch.setattr("shutil.which", lambda name: "/usr/bin/ollama")
+    models, problems = gguf.find_models([], None, ollama_cli=True)
+    assert [m.name for m in models] == ["llama3.2-3b"] and not problems
+    monkeypatch.setattr("shutil.which", lambda name: None)
+    assert gguf.find_models([], None, ollama_cli=True)[0] == []

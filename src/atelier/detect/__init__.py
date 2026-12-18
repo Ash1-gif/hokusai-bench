@@ -227,7 +227,9 @@ def detect(cfg: dict, offline: bool = False) -> dict[str, Any]:
     t0 = time.perf_counter()
     hw = system.hardware()
     llama = llama_cpp(cfg)
-    models, problems = gguf.find_models(model_dirs(cfg))
+    extra = [expand(d) for d in cfg["paths"].get("ollama_dirs") or []]
+    # Offline: no `ollama` subprocess (it talks to its local server, but stay strict).
+    models, problems = gguf.find_models(model_dirs(cfg), gguf.ollama_dirs(extra), ollama_cli=not offline)
     profile = {
         "memory": memory(),
         "schema": 1,
