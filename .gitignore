@@ -12,3 +12,5 @@ app/src-tauri/target/
 app/src-tauri/gen/
 *.gguf
 *.part
+experiments/npu/result.json
+experiments/npu/vulkan-server.log
