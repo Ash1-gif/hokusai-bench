@@ -32,7 +32,8 @@ ap.add_argument("--workdir", required=True)
 ap.add_argument("--bench", choices=["raw", "narrow"], required=True)
 ap.add_argument("--no-look", action="store_true")
 ap.add_argument("--size-param", choices=["size", "diameter", "radius"], default="size")
-ap.add_argument("--place", action="store_true", help="narrow: add the relative placement tool")
+ap.add_argument("--place", choices=["off", "on", "v2"], default="off",
+                help="narrow: relative placement tool; v2: side is required, plus move_by")
 opts = ap.parse_args()
 WORK = Path(opts.workdir)
 WORK.mkdir(parents=True, exist_ok=True)
@@ -126,7 +127,26 @@ else:
     mcp.tool()(add_shape)
     mcp.tool()(transform)
 
-    if opts.place:
+    if opts.place == "v2":
+        @mcp.tool()
+        def place(name: str, target: str, side: Literal["top", "bottom", "front", "back", "left", "right"],
+                  offset: list[float] | None = None) -> str:
+            """Setzt das Objekt name so an target, dass sich beide berühren. Du musst die Position nicht ausrechnen.
+            side ist die Seite von target, an die es kommt: front = -y (Gesicht), back = +y, left = -x, right = +x,
+            top = oben drauf. target 'ground' mit side 'top' stellt es auf den Boden. offset [x, y, z] in Metern
+            verschiebt es seitlich von der Mitte von target aus.
+            Beispiel linkes Auge vorn am Kopf: name 'auge_links', target 'kopf', side 'front', offset [-0.08, 0, 0.06].
+            Reihenfolge: erst drehen, dann setzen. Von unten nach oben, erst target, dann die Teile daran."""
+            return _call({"op": "tool", "name": "place", "args": {"name": name, "target": target, "side": side,
+                                                                  "offset": offset}})
+
+        @mcp.tool()
+        def move_by(name: str, by: list[float]) -> str:
+            """Verschiebt ein Objekt um [x, y, z] Meter von seiner jetzigen Position aus.
+            (transform mit location setzt dagegen eine feste Position in der Szene.)"""
+            return _call({"op": "tool", "name": "move_by", "args": {"name": name, "by": by}})
+
+    if opts.place == "on":
         @mcp.tool()
         def place(name: str, target: str, side: Literal["top", "bottom", "front", "back", "left", "right"] = "top",
                   offset: list[float] | None = None) -> str:

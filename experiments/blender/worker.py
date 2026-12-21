@@ -185,6 +185,12 @@ def tool(name, a):
         return {"ok": True}
     if name == "place":
         return place(get(a.get("name")), a.get("target"), a.get("side", "top"), a.get("offset"))
+    if name == "move_by":
+        obj, by = get(a.get("name")), vec(a.get("by"), name="by")
+        obj.matrix_world.translation += Vector(by)
+        bpy.context.view_layer.update()
+        lo, hi = world_bbox(obj)
+        return {"ok": True, "center": [round((p + q) / 2, 3) for p, q in zip(lo, hi)]}
     if name == "set_color":
         material(get(a.get("name")), parse_color(a.get("color")))
         return {"ok": True}

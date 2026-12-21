@@ -1,0 +1,197 @@
+{
+ "title": "(nicht abgegeben)",
+ "objects": [
+  {
+   "name": "chest_body",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.4,
+    0.25,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.8,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "chest_body_tmp",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.4,
+    0.25,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.8,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "chest_body_real",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.4,
+    0.25,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.8,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "lid_part",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4243,
+    -0.05,
+    0.0757
+   ],
+   "bbox_max": [
+    0.4243,
+    0.45,
+    0.9243
+   ],
+   "center": [
+    0.0,
+    0.2,
+    0.5
+   ],
+   "size": [
+    0.8486,
+    0.5,
+    0.8486
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": "chest_body_real",
+   "verts": 8
+  },
+  {
+   "name": "lock_base",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.425,
+    0.225
+   ],
+   "bbox_max": [
+    0.025,
+    -0.375,
+    0.275
+   ],
+   "center": [
+    0.0,
+    -0.4,
+    0.25
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    1.0,
+    0.8,
+    0.0
+   ],
+   "parent": "chest_body_real",
+   "verts": 8
+  },
+  {
+   "name": "lock_bar",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.015,
+    -0.415,
+    0.26
+   ],
+   "bbox_max": [
+    0.015,
+    -0.385,
+    0.34
+   ],
+   "center": [
+    0.0,
+    -0.4,
+    0.3
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.08
+   ],
+   "color": [
+    1.0,
+    0.8,
+    0.0
+   ],
+   "parent": "chest_body_real",
+   "verts": 64
+  }
+ ]
+}

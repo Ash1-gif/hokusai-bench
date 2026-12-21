@@ -38,6 +38,14 @@ MODELS = {
         "path": Path.home() / "llm-bench/models/qwen3.6-35b-a3b-ud-iq4_xs/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf"},
     "gemma4-26b-a4b": {"path": Path.home() / "llm-bench/models/gemma4-26b-a4b/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf",
                        "mmproj": Path.home() / "llm-bench/models/gemma4-26b-a4b/mmproj-BF16.gguf"},
+    # Only for blueprint.py: it loads with the core's flags, which keep the n-gram table on the SSD.
+    "qwen4-35b-a3b-iq2_s": {
+        "path": Path.home() / "llm-bench/models/qwen4-35b-a3b-ud-iq2_s/Qwen4-35B-A3B-UD-IQ2_S-00001-of-00002.gguf"},
+    # Light mode candidates (16 GB laptops)
+    "phi-4-mini": {"path": Path.home() / "llm-bench/models/phi-4-mini/Phi-4-mini-instruct-Q4_K_M.gguf"},
+    "qwen3-4b": {"path": Path.home() / "llm-bench/models/qwen3-4b/Qwen3-4B-Q4_K_M.gguf"},
+    "qwen3-vl-8b": {"path": Path.home() / "llm-bench/models/jury-qwen3-vl-8b/Qwen3VL-8B-Instruct-Q4_K_M.gguf",
+                    "mmproj": Path.home() / "llm-bench/models/jury-qwen3-vl-8b/mmproj-Qwen3VL-8B-Instruct-F16.gguf"},
 }
 COMMON = ("Koordinaten: Meter, Boden ist z = 0, -y zeigt nach vorn zur Kamera, +z nach oben. "
           "Nichts darf schweben: jedes Teil steht auf dem Boden oder berührt ein anderes Teil.")
@@ -86,10 +94,10 @@ def tool_schema(t) -> dict:
 
 
 async def attempt(client: ChatClient, vision: bool, task: str, bench: str, look: bool, work: Path, seed: int,
-                  size_param: str = "size", place: bool = False, max_steps: int = 25, timeout_s: float = 600) -> dict:
-    args = [str(HERE / "blender_mcp.py"), "--workdir", str(work), "--bench", bench, "--size-param", size_param] + (["--place"] if place else []) + ([] if look else ["--no-look"])
+                  size_param: str = "size", place: str = "off", max_steps: int = 25, timeout_s: float = 600) -> dict:
+    args = [str(HERE / "blender_mcp.py"), "--workdir", str(work), "--bench", bench, "--size-param", size_param] + ["--place", place] + ([] if look else ["--no-look"])
     params = StdioServerParameters(command=sys.executable, args=args)
-    prompt = f"{TASKS[task]}\n\n{BENCH[bench]}{PLACE if place else ''} {COMMON}{LOOK if look else ''} Am Ende rufst du submit_work auf."
+    prompt = f"{TASKS[task]}\n\n{BENCH[bench]}{PLACE if place != 'off' else ''} {COMMON}{LOOK if look else ''} Am Ende rufst du submit_work auf."
     msgs: list[dict] = [{"role": "user", "content": prompt}]
     stats = {"turns": 0, "calls": 0, "errors": 0, "looks": 0, "nudges": 0, "submitted": False, "tokens": 0,
              "stopped": None}
@@ -176,7 +184,7 @@ def main() -> None:
     ap.add_argument("--benches", nargs="+", default=["narrow", "raw"])
     ap.add_argument("--look", nargs="+", default=["on"], choices=["on", "off"])
     ap.add_argument("--size-params", nargs="+", default=["size"], choices=["size", "diameter", "radius"])
-    ap.add_argument("--place", nargs="+", default=["off"], choices=["on", "off"])
+    ap.add_argument("--place", nargs="+", default=["off"], choices=["on", "off", "v2"])
     ap.add_argument("--reps", type=int, default=2)
     a = ap.parse_args()
     out = HERE / "results.jsonl"
@@ -204,17 +212,17 @@ def main() -> None:
             client = ChatClient(server.base_url, server.api_key, timeout_s=600)
             for task, bench, look, size_param, place, rep in itertools.product(
                     a.tasks, a.benches, a.look, a.size_params, a.place, range(a.reps)):
-                if bench == "raw" and (size_param != "size" or place == "on"):
+                if bench == "raw" and (size_param != "size" or place != "off"):
                     continue  # raw has only run_bpy
                 seed = 42 + rep
                 if (name, task, bench, look, seed, size_param, place) in done:
                     continue
-                suffix = ("" if size_param == "size" else f"-{size_param}") + ("-place" if place == "on" else "")
+                suffix = ("" if size_param == "size" else f"-{size_param}") + {"off": "", "on": "-place", "v2": "-place2"}[place]
                 work = HERE / "work" / f"{name}-{task}-{bench}-look{look}{suffix}-{seed}"
                 t0 = time.perf_counter()
                 try:
                     res = asyncio.run(attempt(client, vision, task, bench, look == "on", work, seed, size_param,
-                                              place == "on"))
+                                              place))
                 except BaseException as exc:  # noqa: BLE001 - record, go on
                     while isinstance(exc, BaseExceptionGroup) and exc.exceptions:
                         exc = exc.exceptions[0]

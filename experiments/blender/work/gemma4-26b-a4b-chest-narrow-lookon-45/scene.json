@@ -1,0 +1,101 @@
+{
+ "title": "(nicht abgegeben)",
+ "objects": [
+  {
+   "name": "chest_main",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.3,
+    0.2,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.6,
+    0.4,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "chest_lid",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.113,
+    0.3,
+    0.1987
+   ],
+   "bbox_max": [
+    0.113,
+    0.7,
+    0.8013
+   ],
+   "center": [
+    0.0,
+    0.5,
+    0.5
+   ],
+   "size": [
+    0.226,
+    0.4,
+    0.6026
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": "chest_main",
+   "verts": 8
+  },
+  {
+   "name": "lock",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.025,
+    -0.225,
+    0.075
+   ],
+   "bbox_max": [
+    0.025,
+    -0.175,
+    0.225
+   ],
+   "center": [
+    0.0,
+    -0.2,
+    0.15
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.15
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": "chest_main",
+   "verts": 64
+  }
+ ]
+}

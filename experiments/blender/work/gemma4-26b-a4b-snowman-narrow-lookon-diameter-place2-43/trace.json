@@ -1,0 +1,152 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffffff\",\"diameter\":[0.6,0.6,0.6],\"kind\":\"sphere\",\"location\":[0,0,0.3],\"name\":\"koerper_unten\"}",
+  "result": "{\"ok\": true, \"name\": \"koerper_unten\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "place",
+  "args": "{\"name\":\"koerper_unten\",\"side\":\"top\",\"target\":\"ground\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 0.3]}"
+ },
+ {
+  "turn": 3,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffffff\",\"diameter\":[0.4,0.4,0.4],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"koerper_mitte\"}",
+  "result": "{\"ok\": true, \"name\": \"koerper_mitte\"}"
+ },
+ {
+  "turn": 4,
+  "tool": "place",
+  "args": "{\"name\":\"koerper_mitte\",\"side\":\"top\",\"target\":\"koerper_unten\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 0.78]}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffffff\",\"diameter\":[0.25,0.25,0.25],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"kopf\"}",
+  "result": "{\"ok\": true, \"name\": \"kopf\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "place",
+  "args": "{\"name\":\"kopf\",\"side\":\"top\",\"target\":\"koerper_mitte\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 1.093]}"
+ },
+ {
+  "turn": 7,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.04,0.04,0.04],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"auge_links\"}",
+  "result": "{\"ok\": true, \"name\": \"auge_links\"}"
+ },
+ {
+  "turn": 8,
+  "tool": "place",
+  "args": "{\"name\":\"auge_links\",\"offset\":[-0.05,-0.08,0.05],\"side\":\"front\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [-0.05, -0.12, 1.142]}"
+ },
+ {
+  "turn": 9,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.04,0.04,0.04],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"auge_rechts\"}",
+  "result": "{\"ok\": true, \"name\": \"auge_rechts\"}"
+ },
+ {
+  "turn": 10,
+  "tool": "place",
+  "args": "{\"name\":\"auge_rechts\",\"offset\":[0.05,-0.08,0.05],\"side\":\"front\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [0.05, -0.12, 1.142]}"
+ },
+ {
+  "turn": 11,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffa500\",\"diameter\":[0.03,0.03,0.1],\"kind\":\"cone\",\"location\":[0,0,0],\"name\":\"nase\"}",
+  "result": "{\"ok\": true, \"name\": \"nase\"}"
+ },
+ {
+  "turn": 12,
+  "tool": "transform",
+  "args": "{\"name\":\"nase\",\"rotation\":[90,0,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 13,
+  "tool": "place",
+  "args": "{\"name\":\"nase\",\"offset\":[0,-0.1,0],\"side\":\"front\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.17, 1.092]}"
+ },
+ {
+  "turn": 14,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.05,0.05,0.05],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"knopf_1\"}",
+  "result": "{\"ok\": true, \"name\": \"knopf_1\"}"
+ },
+ {
+  "turn": 15,
+  "tool": "place",
+  "args": "{\"name\":\"knopf_1\",\"offset\":[0,-0.2,0],\"side\":\"front\",\"target\":\"koerper_mitte\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.222, 0.78]}"
+ },
+ {
+  "turn": 16,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.05,0.05,0.05],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"knopf_2\"}",
+  "result": "{\"ok\": true, \"name\": \"knopf_2\"}"
+ },
+ {
+  "turn": 17,
+  "tool": "place",
+  "args": "{\"name\":\"knopf_2\",\"offset\":[0,-0.2,0],\"side\":\"front\",\"target\":\"koerper_mitte\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.222, 0.78]}"
+ },
+ {
+  "turn": 18,
+  "tool": "transform",
+  "args": "{\"location\":[0,-0.222,0.78],\"name\":\"knopf_2\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 19,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.05,0.05,0.05],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"knopf_2_neu\"}",
+  "result": "{\"ok\": true, \"name\": \"knopf_2_neu\"}"
+ },
+ {
+  "turn": 20,
+  "tool": "place",
+  "args": "{\"name\":\"knopf_2_neu\",\"offset\":[0,-0.2,0],\"side\":\"front\",\"target\":\"koerper_mitte\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.222, 0.78]}"
+ },
+ {
+  "turn": 21,
+  "tool": "transform",
+  "args": "{\"location\":[0,-0.222,0.78],\"name\":\"knopf_2_neu\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 22,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.05,0.05,0.05],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"knopf_2_korrekt\"}",
+  "result": "{\"ok\": true, \"name\": \"knopf_2_korrekt\"}"
+ },
+ {
+  "turn": 23,
+  "tool": "place",
+  "args": "{\"name\":\"knopf_2_korrekt\",\"offset\":[0,-0.2,0],\"side\":\"front\",\"target\":\"koerper_mitte\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.222, 0.78]}"
+ },
+ {
+  "turn": 24,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.05,0.05,0.05],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"knopf_2_final\"}",
+  "result": "{\"ok\": true, \"name\": \"knopf_2_final\"}"
+ },
+ {
+  "turn": 25,
+  "tool": "place",
+  "args": "{\"name\":\"knopf_2_final\",\"offset\":[0,-0.2,0],\"side\":\"front\",\"target\":\"koerper_mitte\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.222, 0.78]}"
+ }
+]

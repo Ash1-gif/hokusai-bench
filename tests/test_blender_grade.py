@@ -75,6 +75,13 @@ def test_snowman_gap_costs_contact_and_floating_points():
     assert score == 70 and "Lücke unter head" in notes
 
 
+def test_snowman_may_have_a_long_nose_but_a_scarf_is_none():
+    scene = without(snowman_scene(), "nose")
+    assert grade.snowman(scene + [o("nose", "cone", [0, -0.4, 1.5], [0.07, 0.5, 0.07], [1.0, 0.5, 0.0])]) == (100.0, [])
+    scarf = o("scarf", "cylinder", [0, -0.02, 1.35], [0.4, 0.4, 0.1], RED)
+    assert "keine orange Nase vorn am Kopf" in grade.snowman(scene + [scarf])[1]
+
+
 def test_table_faults():
     assert grade.table(table_scene(back=-1))[0] == 85  # backrests between seat and table
     three = grade.table(table_scene(sides=((1, 0), (-1, 0), (0, 1))))

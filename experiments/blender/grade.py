@@ -114,7 +114,10 @@ def snowman(objs: list[Obj]) -> tuple[float, list[str]]:
             pts += 15
         else:
             notes.append("kein Augenpaar vorn oben am Kopf")
-        noses = [o for o in front if _hue(o["color"]) in ("orange", "red", "yellow")]
+        # A carrot may be long: judge how thin it is, not its length. (A scarf is wide in two directions.)
+        noses = [o for o in objs if o not in stack and sorted(o["size"])[1] < hr and max(o["size"]) < hr * 4
+                 and o["center"][1] < head["center"][1] and _touch(o, head, 0.04)
+                 and _hue(o["color"]) in ("orange", "red", "yellow")]
         if noses:
             pts += 10
             nose = noses[0]

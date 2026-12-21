@@ -1,0 +1,152 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true, \"name\": \"truhe_korpus_massiv\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#3e2723\",\"diameter\":[0.5,0.3,0.3],\"kind\":\"cube\",\"location\":[0,0,0.15],\"name\":\"cutter_hohl\"}",
+  "result": "{\"ok\": true, \"name\": \"cutter_hohl\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"cutter_hohl\",\"operation\":\"difference\",\"target\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 4,
+  "tool": "delete",
+  "args": "{\"name\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"truhe_korpus\"}",
+  "result": "{\"ok\": true, \"name\": \"truhe_korpus\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#3e2723\",\"diameter\":[0.5,0.3,0.3],\"kind\":\"cube\",\"location\":[0,0,0.15],\"name\":\"cutter_hohl_2\"}",
+  "result": "{\"ok\": true, \"name\": \"cutter_hohl_2\"}"
+ },
+ {
+  "turn": 7,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"cutter_hohl_2\",\"operation\":\"difference\",\"target\":\"truhe_korpus\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 8,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_basis\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_basis\"}"
+ },
+ {
+  "turn": 9,
+  "tool": "transform",
+  "args": "{\"name\":\"deckel_basis\",\"rotation\":[0,0,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 10,
+  "tool": "place",
+  "args": "{\"name\":\"deckel_basis\",\"offset\":[0,0,0],\"side\":\"back\",\"target\":\"truhe_korpus\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.38, 0.2]}"
+ },
+ {
+  "turn": 11,
+  "tool": "transform",
+  "args": "{\"name\":\"deckel_basis\",\"rotation\":[0,0,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 12,
+  "tool": "transform",
+  "args": "{\"name\":\"deckel_basis\",\"rotation\":[0,45,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 13,
+  "tool": "place",
+  "args": "{\"name\":\"deckel_basis\",\"offset\":[0,0,0],\"side\":\"back\",\"target\":\"truhe_korpus\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.38, 0.2]}"
+ },
+ {
+  "turn": 14,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffd700\",\"diameter\":[0.05,0.05,0.05],\"kind\":\"cube\",\"location\":[0,0,0],\"name\":\"schloss\"}",
+  "result": "{\"ok\": true, \"name\": \"schloss\"}"
+ },
+ {
+  "turn": 15,
+  "tool": "place",
+  "args": "{\"name\":\"schloss\",\"offset\":[0,0,0],\"side\":\"front\",\"target\":\"truhe_korpus\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.222, 0.2]}"
+ },
+ {
+  "turn": 16,
+  "tool": "parent",
+  "args": "{\"child\":\"deckel_basis\",\"parent\":\"truhe_korpus\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 17,
+  "tool": "parent",
+  "args": "{\"child\":\"schloss\",\"parent\":\"truhe_korpus\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 18,
+  "tool": "place",
+  "args": "{\"name\":\"deckel_basis\",\"offset\":[0,0,0],\"side\":\"back\",\"target\":\"truhe_korpus\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.38, 0.2]}"
+ },
+ {
+  "turn": 19,
+  "tool": "transform",
+  "args": "{\"name\":\"deckel_basis\",\"rotation\":[0,45,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 20,
+  "tool": "place",
+  "args": "{\"name\":\"deckel_basis\",\"offset\":[0,0,0],\"side\":\"back\",\"target\":\"truhe_korpus\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.38, 0.2]}"
+ },
+ {
+  "turn": 21,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- truhe_korpus (cube): Mitte x=0.00 y=0.00 z=0.20, Größe 0.60×0.40×0.40, unten z=0.00, oben z=0.40, #5d4037\n- deckel_basis (cube): Mitte x=0.00 y=0.38 z=0.20, Größe 0.63×0.40×0.42, unten z=-0.01, oben z=0.41, #5d4037, Eltern truhe_korpus\n- schloss (cube): Mitte x=0.00 y=-0.22 z=0.20, Größe 0.05×0.05×0.05, unten z=0.17, oben z=0.23, #ffd600, Eltern truhe_korpus"
+ },
+ {
+  "turn": 22,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"truhe_korpus\"}",
+  "result": "{\"ok\": true, \"name\": \"truhe_korpus.001\"}"
+ },
+ {
+  "turn": 23,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#3e2723\",\"diameter\":[0.5,0.3,0.3],\"kind\":\"cube\",\"location\":[0,0,0.15],\"name\":\"cutter_hohl_3\"}",
+  "result": "{\"ok\": true, \"name\": \"cutter_hohl_3\"}"
+ },
+ {
+  "turn": 24,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"cutter_hohl_3\",\"operation\":\"difference\",\"target\":\"truhe_korpus\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 25,
+  "tool": "delete",
+  "args": "{\"name\":\"truhe_korpus.001\"}",
+  "result": "{\"ok\": true}"
+ }
+]

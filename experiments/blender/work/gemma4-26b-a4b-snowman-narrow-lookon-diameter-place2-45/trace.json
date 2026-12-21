@@ -1,0 +1,146 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffffff\",\"diameter\":[0.6,0.6,0.6],\"kind\":\"sphere\",\"location\":[0,0,0.3],\"name\":\"koerper_unten\"}",
+  "result": "{\"ok\": true, \"name\": \"koerper_unten\"}"
+ },
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffffff\",\"diameter\":[0.4,0.4,0.4],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"koerper_mitte\"}",
+  "result": "{\"ok\": true, \"name\": \"koerper_mitte\"}"
+ },
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffffff\",\"diameter\":[0.25,0.25,0.25],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"kopf\"}",
+  "result": "{\"ok\": true, \"name\": \"kopf\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "place",
+  "args": "{\"name\":\"koerper_unten\",\"side\":\"top\",\"target\":\"ground\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 0.3]}"
+ },
+ {
+  "turn": 2,
+  "tool": "place",
+  "args": "{\"name\":\"koerper_mitte\",\"side\":\"top\",\"target\":\"koerper_unten\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 0.78]}"
+ },
+ {
+  "turn": 2,
+  "tool": "place",
+  "args": "{\"name\":\"kopf\",\"side\":\"top\",\"target\":\"koerper_mitte\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 1.092]}"
+ },
+ {
+  "turn": 3,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.04,0.04,0.04],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"auge_links\"}",
+  "result": "{\"ok\": true, \"name\": \"auge_links\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.04,0.04,0.04],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"auge_rechts\"}",
+  "result": "{\"ok\": true, \"name\": \"auge_rechts\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffa500\",\"diameter\":[0.03,0.03,0.1],\"kind\":\"cone\",\"location\":[0,0,0],\"name\":\"nase\"}",
+  "result": "{\"ok\": true, \"name\": \"nase\"}"
+ },
+ {
+  "turn": 4,
+  "tool": "place",
+  "args": "{\"name\":\"auge_links\",\"offset\":[-0.05,0,0],\"side\":\"front\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [-0.05, -0.132, 1.092]}"
+ },
+ {
+  "turn": 4,
+  "tool": "place",
+  "args": "{\"name\":\"auge_rechts\",\"offset\":[0.05,0,0],\"side\":\"front\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [0.05, -0.132, 1.092]}"
+ },
+ {
+  "turn": 4,
+  "tool": "place",
+  "args": "{\"name\":\"nase\",\"offset\":[0,0,0],\"side\":\"front\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.138, 1.092]}"
+ },
+ {
+  "turn": 5,
+  "tool": "transform",
+  "args": "{\"name\":\"nase\",\"rotation\":[90,0,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 6,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.05,0.05,0.05],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"knopf_1\"}",
+  "result": "{\"ok\": true, \"name\": \"knopf_1\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.05,0.05,0.05],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"knopf_2\"}",
+  "result": "{\"ok\": true, \"name\": \"knopf_2\"}"
+ },
+ {
+  "turn": 7,
+  "tool": "place",
+  "args": "{\"name\":\"knopf_1\",\"offset\":[0,0,0],\"side\":\"front\",\"target\":\"koerper_mitte\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.222, 0.78]}"
+ },
+ {
+  "turn": 7,
+  "tool": "place",
+  "args": "{\"name\":\"knopf_2\",\"offset\":[0,0,0],\"side\":\"front\",\"target\":\"koerper_unten\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.322, 0.3]}"
+ },
+ {
+  "turn": 8,
+  "tool": "parent",
+  "args": "{\"child\":\"auge_links\",\"parent\":\"kopf\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 8,
+  "tool": "parent",
+  "args": "{\"child\":\"auge_rechts\",\"parent\":\"kopf\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 8,
+  "tool": "parent",
+  "args": "{\"child\":\"nase\",\"parent\":\"kopf\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 8,
+  "tool": "parent",
+  "args": "{\"child\":\"knopf_1\",\"parent\":\"koerper_mitte\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 8,
+  "tool": "parent",
+  "args": "{\"child\":\"knopf_2\",\"parent\":\"koerper_unten\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 9,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- koerper_unten (sphere): Mitte x=0.00 y=0.00 z=0.30, Größe 0.60×0.60×0.60, unten z=0.00, oben z=0.60, #ffffff\n- koerper_mitte (sphere): Mitte x=0.00 y=0.00 z=0.78, Größe 0.40×0.40×0.40, unten z=0.58, oben z=0.98, #ffffff\n- kopf (sphere): Mitte x=0.00 y=0.00 z=1.09, Größe 0.25×0.25×0.25, unten z=0.97, oben z=1.22, #ffffff\n- auge_links (sphere): Mitte x=-0.05 y=-0.13 z=1.09, Größe 0.04×0.04×0.04, unten z=1.07, oben z=1.11, #000000, Eltern kopf\n- auge_rechts (sphere): Mitte x=0.05 y=-0.13 z=1.09, Größe 0.04×0.04×0.04, unten z=1.07, oben z=1.11, #000000, Eltern kopf\n- nase (cone): Mitte x=0.00 y="
+ },
+ {
+  "turn": 10,
+  "tool": "submit_work",
+  "args": "{\"title\":\"Schneemann mit Augen, Nase und Knöpfen\"}",
+  "result": "{\"ok\": true, \"objects\": 8}"
+ }
+]

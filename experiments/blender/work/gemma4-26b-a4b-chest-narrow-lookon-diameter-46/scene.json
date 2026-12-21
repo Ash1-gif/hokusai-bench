@@ -1,0 +1,133 @@
+{
+ "title": "Schatztruhe aus Holz mit goldenem Schloss",
+ "objects": [
+  {
+   "name": "body_block",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.4,
+    0.25,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.8,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "lid_block",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.5175,
+    0.0,
+    0.1714
+   ],
+   "bbox_max": [
+    0.5175,
+    0.3,
+    0.7286
+   ],
+   "center": [
+    0.0,
+    0.15,
+    0.45
+   ],
+   "size": [
+    1.035,
+    0.3,
+    0.5572
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": "body_block",
+   "verts": 8
+  },
+  {
+   "name": "lock",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.04,
+    -0.45,
+    0.21
+   ],
+   "bbox_max": [
+    0.04,
+    -0.35,
+    0.29
+   ],
+   "center": [
+    0.0,
+    -0.4,
+    0.25
+   ],
+   "size": [
+    0.08,
+    0.1,
+    0.08
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": "body_block",
+   "verts": 8
+  },
+  {
+   "name": "lock_bolt",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.46,
+    0.24
+   ],
+   "bbox_max": [
+    0.01,
+    -0.34,
+    0.26
+   ],
+   "center": [
+    0.0,
+    -0.4,
+    0.25
+   ],
+   "size": [
+    0.02,
+    0.12,
+    0.02
+   ],
+   "color": [
+    0.553,
+    0.431,
+    0.388
+   ],
+   "parent": "lock",
+   "verts": 64
+  }
+ ]
+}

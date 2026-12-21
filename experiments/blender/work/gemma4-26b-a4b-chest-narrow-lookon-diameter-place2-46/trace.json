@@ -1,0 +1,122 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"korpus_block\"}",
+  "result": "{\"ok\": true, \"name\": \"korpus_block\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#3e2723\",\"diameter\":[0.55,0.35,0.35],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"aussparung\"}",
+  "result": "{\"ok\": true, \"name\": \"aussparung\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"aussparung\",\"operation\":\"difference\",\"target\":\"korpus_block\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 4,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.3,0.3],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_block\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_block\"}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#3e2723\",\"diameter\":[0.55,0.25,0.25],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_aussparung\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_aussparung\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"deckel_aussparung\",\"operation\":\"difference\",\"target\":\"deckel_block\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 7,
+  "tool": "place",
+  "args": "{\"name\":\"deckel_block\",\"offset\":[0,0,0],\"side\":\"top\",\"target\":\"korpus_block\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 0.535]}"
+ },
+ {
+  "turn": 8,
+  "tool": "transform",
+  "args": "{\"name\":\"deckel_block\",\"rotation\":[0,0,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 9,
+  "tool": "transform",
+  "args": "{\"name\":\"deckel_block\",\"rotation\":[0,45,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 10,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffd700\",\"diameter\":[0.05,0.05,0.05],\"kind\":\"cube\",\"location\":[0,0,0],\"name\":\"schloss\"}",
+  "result": "{\"ok\": true, \"name\": \"schloss\"}"
+ },
+ {
+  "turn": 11,
+  "tool": "place",
+  "args": "{\"name\":\"schloss\",\"offset\":[0,-0.2,0.05],\"side\":\"front\",\"target\":\"korpus_block\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.222, 0.25]}"
+ },
+ {
+  "turn": 12,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#8d6e63\",\"diameter\":[0.62,0.42,0.42],\"kind\":\"cube\",\"location\":[0,0,0.21],\"name\":\"rand_vorne\"}",
+  "result": "{\"ok\": true, \"name\": \"rand_vorne\"}"
+ },
+ {
+  "turn": 13,
+  "tool": "place",
+  "args": "{\"name\":\"rand_vorne\",\"offset\":[0,0,0],\"side\":\"front\",\"target\":\"korpus_block\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.39, 0.2]}"
+ },
+ {
+  "turn": 14,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffd700\",\"diameter\":[0.02,0.02,0.08],\"kind\":\"cylinder\",\"location\":[0,0,0],\"name\":\"schloss_stange\"}",
+  "result": "{\"ok\": true, \"name\": \"schloss_stange\"}"
+ },
+ {
+  "turn": 15,
+  "tool": "place",
+  "args": "{\"name\":\"schloss_stange\",\"offset\":[0,0,0],\"side\":\"front\",\"target\":\"schloss\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.257, 0.25]}"
+ },
+ {
+  "turn": 16,
+  "tool": "parent",
+  "args": "{\"child\":\"deckel_block\",\"parent\":\"korpus_block\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 17,
+  "tool": "parent",
+  "args": "{\"child\":\"schloss\",\"parent\":\"korpus_block\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 18,
+  "tool": "parent",
+  "args": "{\"child\":\"schloss_stange\",\"parent\":\"schloss\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 19,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- korpus_block (cube): Mitte x=0.00 y=0.00 z=0.20, Größe 0.60×0.40×0.40, unten z=0.00, oben z=0.40, #5d4037\n- deckel_block (cube): Mitte x=0.00 y=0.00 z=0.54, Größe 0.81×0.30×0.54, unten z=0.27, oben z=0.80, #5d4037, Eltern korpus_block\n- schloss (cube): Mitte x=0.00 y=-0.22 z=0.25, Größe 0.05×0.05×0.05, unten z=0.23, oben z=0.28, #ffd600, Eltern korpus_block\n- rand_vorne (cube): Mitte x=0.00 y=-0.39 z=0.20, Größe 0.62×0.42×0.42, unten z=-0.01, oben z=0.41, #8d6d62\n- schloss_stange (cylinder): Mitte x=0.00 y=-0.26 z=0.25, Größe 0.02×0.02×0.08, unten z=0.21, oben z=0.29, #ffd600, Eltern schloss"
+ },
+ {
+  "turn": 20,
+  "tool": "submit_work",
+  "args": "{\"title\":\"Schatztruhe aus Holz\"}",
+  "result": "{\"ok\": true, \"objects\": 5}"
+ }
+]

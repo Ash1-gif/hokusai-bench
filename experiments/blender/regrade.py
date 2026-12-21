@@ -1,9 +1,12 @@
 """Grade the stored scenes again after a grader change; keeps the first score as score_first.
 
-  .venv/bin/python experiments/blender/regrade.py
+  .venv/bin/python experiments/blender/regrade.py [blueprint-results.jsonl]
+
+Not while a run is writing to the same file.
 """
 
 import json
+import sys
 from pathlib import Path
 
 from grade import GRADERS
@@ -12,7 +15,7 @@ HERE = Path(__file__).parent
 
 
 def main() -> None:
-    path = HERE / "results.jsonl"
+    path = HERE / (sys.argv[1] if len(sys.argv) > 1 else "results.jsonl")
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     for r in rows:
         scene = HERE / r["work"] / "scene.json"

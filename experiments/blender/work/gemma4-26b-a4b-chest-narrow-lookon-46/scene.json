@@ -1,0 +1,261 @@
+{
+ "title": "(nicht abgegeben)",
+ "objects": [
+  {
+   "name": "body_block",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.5,
+    -0.3,
+    0.0
+   ],
+   "bbox_max": [
+    0.5,
+    0.3,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    1.0,
+    0.6,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "lid_block",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3889,
+    0.0,
+    0.1111
+   ],
+   "bbox_max": [
+    0.3889,
+    0.6,
+    0.8889
+   ],
+   "center": [
+    0.0,
+    0.3,
+    0.5
+   ],
+   "size": [
+    0.7778,
+    0.6,
+    0.7778
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "lock_base",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.325,
+    0.175
+   ],
+   "bbox_max": [
+    0.05,
+    -0.275,
+    0.325
+   ],
+   "center": [
+    0.0,
+    -0.3,
+    0.25
+   ],
+   "size": [
+    0.1,
+    0.05,
+    0.15
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": "body_block",
+   "verts": 8
+  },
+  {
+   "name": "lock_knob",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.325,
+    0.325
+   ],
+   "bbox_max": [
+    0.025,
+    -0.275,
+    0.375
+   ],
+   "center": [
+    0.0,
+    -0.3,
+    0.35
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": "lock_base",
+   "verts": 482
+  },
+  {
+   "name": "hinge_left",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2282,
+    0.2834,
+    0.3072
+   ],
+   "bbox_max": [
+    -0.1253,
+    0.4966,
+    0.41
+   ],
+   "center": [
+    -0.1767,
+    0.39,
+    0.3586
+   ],
+   "size": [
+    0.1029,
+    0.2132,
+    0.1028
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": "lid_block",
+   "verts": 64
+  },
+  {
+   "name": "hinge_right",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.09,
+    0.2834,
+    0.6253
+   ],
+   "bbox_max": [
+    0.1928,
+    0.4966,
+    0.7282
+   ],
+   "center": [
+    0.1414,
+    0.39,
+    0.6767
+   ],
+   "size": [
+    0.1028,
+    0.2132,
+    0.1029
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": "lid_block",
+   "verts": 64
+  },
+  {
+   "name": "hinge_left_fixed",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.46,
+    0.275,
+    0.49
+   ],
+   "bbox_max": [
+    -0.44,
+    0.325,
+    0.51
+   ],
+   "center": [
+    -0.45,
+    0.3,
+    0.5
+   ],
+   "size": [
+    0.02,
+    0.05,
+    0.02
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": "lid_block",
+   "verts": 64
+  },
+  {
+   "name": "hinge_right_fixed",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.44,
+    0.275,
+    0.49
+   ],
+   "bbox_max": [
+    0.46,
+    0.325,
+    0.51
+   ],
+   "center": [
+    0.45,
+    0.3,
+    0.5
+   ],
+   "size": [
+    0.02,
+    0.05,
+    0.02
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

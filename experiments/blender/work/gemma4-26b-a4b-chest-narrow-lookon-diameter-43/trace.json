@@ -1,0 +1,152 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.8,0.5,0.5],\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"chest_body_solid\"}",
+  "result": "{\"ok\": true, \"name\": \"chest_body_solid\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#4e342e\",\"diameter\":[0.7,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"cutter_inner\"}",
+  "result": "{\"ok\": true, \"name\": \"cutter_inner\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"cutter_inner\",\"operation\":\"difference\",\"target\":\"chest_body_solid\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 4,
+  "tool": "delete",
+  "args": "{\"name\":\"chest_body_solid\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.8,0.5,0.5],\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"chest_body\"}",
+  "result": "{\"ok\": true, \"name\": \"chest_body\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#4e342e\",\"diameter\":[0.7,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"cutter_inner_v2\"}",
+  "result": "{\"ok\": true, \"name\": \"cutter_inner_v2\"}"
+ },
+ {
+  "turn": 7,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"cutter_inner_v2\",\"operation\":\"difference\",\"target\":\"chest_body\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 8,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.8,0.5,0.5],\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"chest_body_tmp\"}",
+  "result": "{\"ok\": true, \"name\": \"chest_body_tmp\"}"
+ },
+ {
+  "turn": 9,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#4e342e\",\"diameter\":[0.7,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"cutter_inner_v3\"}",
+  "result": "{\"ok\": true, \"name\": \"cutter_inner_v3\"}"
+ },
+ {
+  "turn": 10,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"cutter_inner_v3\",\"operation\":\"difference\",\"target\":\"chest_body_tmp\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 11,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.8,0.5,0.5],\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"chest_body_final_solid\"}",
+  "result": "{\"ok\": true, \"name\": \"chest_body_final_solid\"}"
+ },
+ {
+  "turn": 12,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#4e342e\",\"diameter\":[0.7,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"cutter_inner_final\"}",
+  "result": "{\"ok\": true, \"name\": \"cutter_inner_final\"}"
+ },
+ {
+  "turn": 13,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"cutter_inner_final\",\"operation\":\"difference\",\"target\":\"chest_body_final_solid\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 14,
+  "tool": "delete",
+  "args": "{\"name\":\"chest_body_final_solid\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 15,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.8,0.5,0.5],\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"chest_body_real\"}",
+  "result": "{\"ok\": true, \"name\": \"chest_body_real\"}"
+ },
+ {
+  "turn": 16,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#4e342e\",\"diameter\":[0.7,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"cutter_real_inner\"}",
+  "result": "{\"ok\": true, \"name\": \"cutter_real_inner\"}"
+ },
+ {
+  "turn": 17,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"cutter_real_inner\",\"operation\":\"difference\",\"target\":\"chest_body_real\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 18,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.8,0.5,0.4],\"kind\":\"cube\",\"location\":[0,0.4,0.2],\"name\":\"lid_part\"}",
+  "result": "{\"ok\": true, \"name\": \"lid_part\"}"
+ },
+ {
+  "turn": 19,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.2,0.5],\"name\":\"lid_part\",\"rotation\":[0,0,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 20,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.2,0.5],\"name\":\"lid_part\",\"rotation\":[0,-45,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 21,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffcc00\",\"diameter\":[0.05,0.05,0.05],\"kind\":\"cube\",\"location\":[0,-0.4,0.25],\"name\":\"lock_base\"}",
+  "result": "{\"ok\": true, \"name\": \"lock_base\"}"
+ },
+ {
+  "turn": 22,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffcc00\",\"diameter\":[0.03,0.03,0.08],\"kind\":\"cylinder\",\"location\":[0,-0.4,0.3],\"name\":\"lock_bar\"}",
+  "result": "{\"ok\": true, \"name\": \"lock_bar\"}"
+ },
+ {
+  "turn": 23,
+  "tool": "parent",
+  "args": "{\"child\":\"lock_base\",\"parent\":\"chest_body_real\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 24,
+  "tool": "parent",
+  "args": "{\"child\":\"lock_bar\",\"parent\":\"chest_body_real\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 25,
+  "tool": "parent",
+  "args": "{\"child\":\"lid_part\",\"parent\":\"chest_body_real\"}",
+  "result": "{\"ok\": true}"
+ }
+]
