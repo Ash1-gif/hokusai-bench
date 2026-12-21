@@ -668,7 +668,7 @@ TYPE_HUE = {"Feuer": 18, "Wasser": 205, "Pflanze": 130, "Elektro": 50, "Eis": 19
             "Traum": 330}
 
 PAGE_CSS = """
-.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;max-width:1180px;margin:0 auto;padding:0 24px 40px}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;max-width:1080px;margin:0 auto;padding:0 24px 40px}
 .mon{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
 .mat{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;background:radial-gradient(circle at 50% 60%,hsl(var(--hue) 70% 93%),var(--surface2) 70%)}
 .mat img{width:86%;height:86%;object-fit:contain;image-rendering:pixelated}

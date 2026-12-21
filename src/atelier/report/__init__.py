@@ -9,7 +9,6 @@ from pathlib import Path
 from typing import Any
 
 from atelier import summary
-from atelier.pixelfont import svg_text
 from atelier.quant import PPL_PLAUSIBLE_MAX
 from atelier.report.i18n import lang, set_lang, t, task_title
 from atelier.report.style import CSS
@@ -89,7 +88,7 @@ def _quant_section(rows: list[dict[str, Any]], models: list[dict[str, Any]]) -> 
     groups: dict[str, list[dict[str, Any]]] = {}
     for r in q:
         groups.setdefault(r.get("quant_group") or r["model"], []).append(r)
-    out = ['<section><h2>' + svg_text(t("QUANTISIERUNG"), 3) + "</h2><p class='muted small'>"
+    out = ['<section><h2>' + t("Quantisierung") + "</h2><p class='muted small'>"
            + t("Gleiches Modell, verschiedene Versionen. KLD misst, wie stark die Wahrscheinlichkeiten für das "
                "nächste Wort von der genauesten Version abweichen (0 = gleich, kleiner ist besser). Gemessen mit "
                "llama-perplexity auf einem festen Text (Kafka, „Die Verwandlung“, {n} Tokens).",
@@ -198,7 +197,7 @@ def _works_table(runs: list[dict[str, Any]], rows: list[dict[str, Any]], models:
     status_text = {"timeout": t("Zeitlimit"), "error": t("Fehler"), "unsupported": t("nicht unterstützt")}
     head = "".join(f"<th>{escape(m)}" + (f"<br><span class='sd'>{escape(d)}</span>" if multi_device else "")
                    + "</th>" for d, m, _ in cols)
-    out = ['<section><h2>' + svg_text(t("WERKE"), 3) + '</h2><div class="tablewrap"><table class="works"><thead><tr>'
+    out = ['<section><h2>' + t("Werke") + '</h2><div class="tablewrap"><table class="works' + (" single" if len(cols) == 1 else "") + '"><thead><tr>'
            f"<th>{t('Auftrag')}</th>{head}</tr></thead><tbody>"]
     for tid in task_ids:
         title = task_title(tid, next((r["task_title"] for r in rows if r["task_id"] == tid), tid))
@@ -265,7 +264,7 @@ def _ranking(models: list[dict[str, Any]], multi_device: bool) -> str:
     ]
     columns = [(h, f) for h, f in columns if any(f(e) is not None for e in models)]
     order = sorted(models, key=lambda e: -sum(v or 0 for v in e["suite_scores"].values()))
-    out = ['<section><h2>' + svg_text(t("RANGLISTE"), 3) + '</h2><div class="tablewrap"><table><thead><tr>'
+    out = ['<section><h2>' + t("Rangliste") + '</h2><div class="tablewrap"><table><thead><tr>'
            + (f"<th>{t('Gerät')}</th>" if multi_device else "") + f"<th>{t('Künstler')}</th><th>{t('Denken')}</th>"
            + "".join(f"<th>{h}</th>" for h, _ in columns) + "</tr></thead><tbody>"]
     for e in order:
@@ -305,13 +304,35 @@ def _best_work(rows: list[dict[str, Any]], e: dict[str, Any]) -> dict[str, Any] 
     return max(works, key=lambda r: ((r.get("jury") or {}).get("punkte", -1), r.get("score") or 0), default=None)
 
 
+TIE_POINTS = 5  # closer than this counts as level: a few points are within the spread of repeated runs
+
+
+def _headline(models: list[dict[str, Any]], multi_device: bool) -> str:
+    """The answer first. Falls back to a neutral title when the scores do not support one."""
+    neutral = t("Gemeinsame Galerie") if multi_device else t("Vernissage")
+    ranked = sorted((e for e in models if e["atelier"]["score"] is not None), key=lambda e: -e["atelier"]["score"])
+    if not ranked or len({e["model"] for e in ranked}) != len(ranked):  # same model twice: a name is no answer
+        return neutral
+    first = ranked[0]
+    if len(ranked) == 1:
+        return t("{a} erreicht {s} von 100 Punkten", a=first["model"], s=f"{first['atelier']['score']:.0f}")
+    if len({tuple(e["atelier"]["tested"]) for e in ranked}) > 1 or any(e.get("not_comparable") for e in ranked):
+        return neutral
+    level = [e["model"] for e in ranked if first["atelier"]["score"] - e["atelier"]["score"] < TIE_POINTS]
+    if len(level) > 3:
+        return t("{n} Künstler liegen fast gleichauf", n=len(level))
+    if len(level) > 1:
+        return t("{a} und {b} liegen fast gleichauf", a=", ".join(level[:-1]), b=level[-1])
+    return t("{a} liegt vorn", a=first["model"])
+
+
 def _score_cards(runs: list[dict[str, Any]], rows: list[dict[str, Any]], models: list[dict[str, Any]],
                  multi_device: bool) -> str:
     order = sorted(models, key=lambda e: -(e["atelier"]["score"] or -1))
     tested_sets = {tuple(e["atelier"]["tested"]) for e in order}
-    out = ['<section><h2>' + svg_text(t("GESAMTWERTUNG"), 3) + '</h2><p class="lead">'
+    out = ['<section><h2>' + t("Gesamtwertung") + '</h2><p class="lead">'
            + t("Ein Wert pro Künstler von 0 bis 100, gemittelt aus den getesteten Bereichen. "
-               "Darunter siehst du, woraus er besteht.")
+               "Ein Klick auf die Zeile zeigt, woraus er besteht.")
            + f' <a href="#score-erklaert">{t("Wie entsteht der Score?")}</a></p>']
     if len(tested_sets) > 1:
         out.append('<p class="caution">' + t("Nicht alle Künstler wurden in denselben Bereichen getestet. "
@@ -341,12 +362,12 @@ def _score_cards(runs: list[dict[str, Any]], rows: list[dict[str, Any]], models:
         if len(a["tested"]) < len(summary.AREAS):
             facts.append(t("Basis: {n} von {m} Bereichen", n=len(a['tested']), m=len(summary.AREAS)))
         best = _best_work(rows, e)
-        thumb = ""
+        thumb = '<span class="cardimg none"></span>'
         if best:
             run = next((x for x in runs if x["label"] == e["device"]), runs[0])
             src = _work(run["dir"], best)
             if src:
-                thumb = f'<img class="cardimg" src="{src}" alt="{t('bestes Werk')}" width="96" height="96">'
+                thumb = f'<img class="cardimg" src="{src}" alt="{t('bestes Werk')}" width="72" height="72">'
         score_txt = "–" if a["score"] is None else f"{a['score']:.0f}"
         if a["score"] is not None and len(a["tested"]) < 2:  # one area is not enough for an overall tier
             tier_html = (f'<span class="tier prelim" title="{escape(t("Stufe beruht nur auf einem Bereich"))}">'
@@ -361,12 +382,12 @@ def _score_cards(runs: list[dict[str, Any]], rows: list[dict[str, Any]], models:
         if split_warning(mem):
             warn += f'<div class="caution small" title="{escape(memory_line(mem))}">{escape(split_warning(mem))}</div>'
         out.append(
-            f'<article class="card"><div class="rank">#{rank}</div>{thumb}'
-            f'<h3>{escape(e["model"])}</h3><div class="sd">{escape(e.get("quant") or "")}{think}</div>{dev}'
-            f'<div class="scoreline"><span class="big">{score_txt}</span><span class="of">/ 100</span>'
-            f'{tier_html}</div>'
-            f'<div class="bars">{"".join(bars)}</div>'
-            f'<div class="facts">{" · ".join(facts)}</div>{warn}</article>')
+            f'<details class="card"{" open" if rank == 1 else ""}><summary>{thumb}'
+            f'<span class="who"><b>{escape(e["model"])}</b><span class="sd">{escape(e.get("quant") or "")}{think}</span>{dev}</span>'
+            f'<span class="track"><span class="fill" style="width:{a["score"] or 0:.0f}%"></span></span>'
+            f'<span class="scoreline"><span class="big">{score_txt}</span>{tier_html}</span></summary>'
+            f'<div class="parts"><div class="bars">{"".join(bars)}</div>'
+            f'<div class="facts">{" · ".join(facts)}</div></div>{warn}</details>')
     out.append("</div></section>")
     return "".join(out)
 
@@ -378,7 +399,7 @@ def _task_matrix(rows: list[dict[str, Any]], models: list[dict[str, Any]], multi
         return ""
     head = "".join(f"<th>{escape(m)}" + (f"<br><span class='sd'>{escape(d)}</span>" if multi_device else "")
                    + "</th>" for d, m, _ in cols)
-    out = ['<section><h2>' + svg_text(t("AUFTRÄGE IM ÜBERBLICK"), 3) + '</h2><p class="lead">'
+    out = ['<section><h2>' + t("Alle Aufträge im Überblick") + '</h2><p class="lead">'
            + t("Punkte pro Auftrag (0–100). Kräftigere Farbe heißt mehr Punkte. ✓ bestanden. "
                "Maus über eine Zelle zeigt die Einzelwertung.") + '</p>'
            f'<div class="tablewrap"><table class="matrix"><thead><tr><th>{t("Auftrag")}</th>{head}</tr></thead><tbody>']
@@ -422,7 +443,7 @@ def _score_explainer(cfg: dict[str, Any]) -> str:
     items = "".join(f"<li><b>{t(name)}</b> ({w.get(k, 0)} %): {escape(t(AREA_HELP[k]))}</li>"
                     for k, name in summary.AREAS)
     tiers = " · ".join(f"{t('ab {n}', n=lim)}: {t(name)}" for lim, name in summary.TIERS)
-    return ('<section id="score-erklaert" class="explain"><h2>' + svg_text(t("SO ENTSTEHT DER SCORE"), 3) + '</h2>'
+    return ('<section id="score-erklaert" class="explain"><h2>' + t("So entsteht der Score") + '</h2>'
             f'<ul>{items}</ul><p>'
             + t('Der Gesamtwert ist der gewichtete Mittelwert der Bereiche, die getestet wurden. Nicht getestete '
                 'Bereiche zählen nicht als 0, sondern fallen heraus (die Karte zeigt sie als „nicht getestet“). '
@@ -452,7 +473,7 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
     prof = first["profile"]
     hw = prof.get("hardware", {})
     plan = first["plan"]
-    title = t("VERNISSAGE") if not multi_device else t("GEMEINSAME GALERIE")
+    title = _headline(models, multi_device)
 
     out: list[str] = [f"<!DOCTYPE html><html lang='{lang()}'><head><meta charset='utf-8'>",
                       "<meta name='viewport' content='width=device-width,initial-scale=1'>",
@@ -462,7 +483,7 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
         other = "English" if lang() == "de" else "Deutsch"
         out.append(f'<nav class="langswitch" aria-label="{t("Sprache")}"><b>{"Deutsch" if lang() == "de" else "English"}</b>'
                    f' · <a href="{escape(alt_href)}" hreflang="{"en" if lang() == "de" else "de"}">{other}</a></nav>')
-    out.append('<header class="hero">' + svg_text(title, 6, "#1a1c2c", shadow="#73eff7"))
+    out.append('<header class="hero">' + f'<div class="kind">{t("Gemeinsame Galerie") if multi_device else t("Vernissage")}</div><h1>{escape(title)}</h1>')
     if multi_device:
         out.append(f'<p class="sub">{t("{n} Läufe · {d} Geräte", n=len(runs), d=len({r["device_label"] for r in rows}))}</p>')
     else:
@@ -506,7 +527,7 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
 
     # Gallery wall (only without sprites: then it shows the artists' plates)
     if not works_rows:
-        out.append('<section><h2>' + svg_text(t("GALERIEWAND"), 3) + '</h2><div class="wall">')
+        out.append('<section><h2>' + t("Galeriewand") + '</h2><div class="wall">')
         for entry in models:
             run = next(r for r in runs if r["label"] == entry["device"])
             works = [r for r in rows if r["model"] == entry["model"] and r["device_label"] == entry["device"]
@@ -524,7 +545,7 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
                 frames.append(f'<figure class="frame empty"><div>{t("kein Bild")}</div><figcaption>{t("noch kein Werk")}</figcaption></figure>')
             rs = f' · {t("Denken")} {escape(t(entry["reasoning"]))}' if entry["reasoning"] not in ("-",) else ""
             dev = f'<div class="dev">{escape(entry["device"])}</div>' if multi_device else ""
-            out.append(f'<article class="artist"><h3>{svg_text(entry["model"].upper()[:22], 2)}</h3>'
+            out.append(f'<article class="artist"><h3>{escape(entry["model"])}</h3>'
                        f'<div class="meta">{escape(entry.get("provider") or "")} · {escape(entry.get("quant") or "")}{rs}</div>{dev}'
                        f'<div class="frames">{"".join(frames)}</div>{_plate(entry)}</article>')
         out.append("</div></section>")
@@ -539,7 +560,7 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
     tg = sorted(uniq, key=lambda e: -(e["decode_tps"] or 0))
     pp = sorted(uniq, key=lambda e: -(e["prefill_tps"] or 0))
     has_speed = any(e.get("decode_tps") or e.get("prefill_tps") for e in uniq)
-    out.append('<section class="charts"><h2>' + svg_text(t("TEMPO"), 3) + "</h2>" if has_speed else "<section hidden>")
+    out.append('<section class="charts"><h2>' + t("Tempo") + "</h2>" if has_speed else "<section hidden>")
     out.append(bar_chart(t("Antwort-Tempo (Tokens pro Sekunde, mehr ist besser)"),
                          [(lab(e), e["decode_tps"], e.get("source") or "") for e in tg], "t/s"))
     out.append(bar_chart(t("Prompt-Einlesen (Tokens pro Sekunde, mehr ist besser)"),
@@ -584,7 +605,7 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
                "Antworten, Messprotokoll") + '</summary>')
     out.append(_ranking(models, multi_device))
     # Task details
-    out.append('<section><h2>' + svg_text(t("AUFTRÄGE"), 3) + '</h2><div class="tablewrap"><table><thead><tr>'
+    out.append('<section><h2>' + t("Aufträge") + '</h2><div class="tablewrap"><table><thead><tr>'
                + (f"<th>{t('Gerät')}</th>" if multi_device else "")
                + "".join(f"<th>{t(h)}</th>" for h in ("Künstler", "Auftrag", "Denken", "n", "Status", "Punkte",
                                                     "bestanden", "Prompt t/s", "Antwort t/s", "Zeit s", "Prüfer"))
@@ -604,7 +625,7 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
     # Jury (estimate by a local vision model, kept apart from the measured points)
     judged = [r for r in rows if (r.get("jury") or {}).get("status") == "ok"]
     if judged:
-        out.append('<section><h2>' + svg_text(t("JURY"), 3) + '</h2><p class="hint">'
+        out.append('<section><h2>' + t("Jury") + '</h2><p class="hint">'
                    + t("Schätzung eines Bildmodells (lokal oder Cloud): "
                        "Wie gut zeigt das Bild das verlangte Motiv? 0–10, getrennt von den gemessenen Punkten und "
                        "nicht in der Rangliste. „eigenes Werk“: Das Jury-Modell bewertet sein eigenes Bild.")
@@ -626,7 +647,7 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
         out.append("</tbody></table></div></section>")
 
     # Answers
-    out.append('<section><h2>' + svg_text(t("ANTWORTEN"), 3) + '</h2><p class="hint">' + t("Jede Zahl oben lässt sich hier bis zur "
+    out.append('<section><h2>' + t("Antworten") + '</h2><p class="hint">' + t("Jede Zahl oben lässt sich hier bis zur "
                "vollständigen Antwort zurückverfolgen (Rohdaten: runs.jsonl).") + "</p>")
     for r in rows:
         if r["suite"] == "A" or r["status"] == "unsupported":
@@ -646,7 +667,7 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
     out.append("</section>")
 
     # Protocol
-    out.append('<section class="protocol"><h2>' + svg_text(t("PROTOKOLL"), 3) + "</h2>")
+    out.append('<section class="protocol"><h2>' + t("Protokoll") + "</h2>")
     for run in runs:
         p, pl = run["profile"], run["plan"]
         llama = p.get("llama_cpp") or {}

@@ -191,7 +191,7 @@ TEXT = {
 }
 
 DUEL_CSS = r"""
-.duel{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1180px;margin:0 auto;padding:0 24px}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1080px;margin:0 auto;padding:0 24px}
 @media (max-width:760px){.duel{grid-template-columns:1fr}}
 .side{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;box-shadow:var(--shadow)}
 .side h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
@@ -206,12 +206,12 @@ DUEL_CSS = r"""
 .result{margin-top:8px;font-size:14px;color:var(--ink2)}
 .result[hidden]{display:none}
 .result b{color:var(--ink)}
-.controls{max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.controls{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .controls input[type=range]{flex:1;min-width:200px}
 .controls .clock{font-variant-numeric:tabular-nums;min-width:90px;text-align:right}
 button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);cursor:pointer}
 button.on,button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.vote{max-width:1180px;margin:0 auto;padding:10px 24px 30px;text-align:center}
+.vote{max-width:1080px;margin:0 auto;padding:10px 24px 30px;text-align:center}
 .vote .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 .note{color:var(--muted);font-size:13px;max-width:760px;margin:8px auto 0}
 """
