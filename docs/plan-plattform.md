@@ -119,6 +119,19 @@ Grundlage ist das Experiment in [blender-experiment.md](blender-experiment.md) (
 
 Später, nicht in diesem Plan: Dokumente befragen (RAG über Vorlesungs-PDFs), Sprache.
 
+## Teil K · Hokusai Kento (Qualität)
+
+Eigener Baustein neben Run (Harness) und Bench. Kentō sind die Passmarken im Holzdruckstock, die jede Farbe exakt ausrichten. Kento richtet Modell, Prompt und Werkzeuge aufeinander aus.
+
+- **Aufteilung:** Kento erzeugt pro Modell ein Profil (Quantisierung, Sampling, Prompt, Werkzeug-Schema, Ablauf). Bench misst es gegen das nackte Modell. Run lädt fertige Profile nur, per Schalter abstellbar, und enthält selbst keine Qualitäts-Logik.
+- **Ehrlich:** „nackt“ und „mit Profil“ stehen getrennt in der Rangliste, nie gemischt.
+- **K1 · Modell passend machen:** Quantisierungen mit `quant.kld` und echten Aufträgen vergleichen, Speicherbedarf aus gemessenen Läufen, beste passende Quantisierung pro Laptop empfehlen.
+- **K2 · Werkzeuge und Prompts:** eindeutige Werkzeug-Schemas (Blender: `size` gegen `radius` und `diameter`), konkrete Rückmeldung statt nur Objektliste.
+- **K3 · Ablauf:** bauen, prüfen, reparieren, abgeben. Mehrere Entwürfe, Denk-Budget. Prüfhinweise nur aus allgemeinen Regeln, nie aus dem Grader.
+- **K4 · Training (LoRA mit Unsloth):** nur falls K1 bis K3 nicht reichen, Kosten vorher klären.
+- **Abnahme:** Entwicklungs- und Testaufträge getrennt, eine Änderung pro Test, mindestens 5 Seeds, Zeit und Tokens mitmessen. Übernommen wird nur, was auf Testaufträgen klar gewinnt und keine andere Suite verschlechtert.
+- **Reihenfolge:** Messfehler #2, dann K1, K2 mit Blender, K3, danach Entscheidung über K4.
+
 ## Teil D · Design erneuern
 
 Bisher: eine Seite mit ~2100 Zeilen Vanilla-JS, HTML und CSS (`app/ui/`). Für Chat, Models und Bench reicht das nicht mehr.

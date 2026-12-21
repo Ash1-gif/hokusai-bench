@@ -179,6 +179,7 @@ EN = {
         "most precise version (0 = identical, lower is better). Measured with llama-perplexity on a fixed text "
         "(Kafka, \"Die Verwandlung\", {n} tokens).",
     "Quantisierung": "Quantization",
+    "nicht verlässlich ({ppl})": "not reliable ({ppl})",
     "Größe GB": "Size GB",
     "gleiches Top-Token": "same top token",
     "(Referenz)": "(reference)",

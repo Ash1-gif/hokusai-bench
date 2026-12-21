@@ -10,6 +10,7 @@ from typing import Any
 
 from atelier import summary
 from atelier.pixelfont import svg_text
+from atelier.quant import PPL_PLAUSIBLE_MAX
 from atelier.report.i18n import lang, set_lang, t, task_title
 from atelier.report.style import CSS
 from atelier.tasks import SUITES
@@ -107,9 +108,12 @@ def _quant_section(rows: list[dict[str, Any]], models: list[dict[str, Any]]) -> 
                 continue
             ref = " " + t("(Referenz)") if r.get("quant_is_reference") else ""
             size = (r.get("file_size") or 0) / 1e9
+            ppl = r.get("ppl")  # judged here too: older runs have no ppl_reliable field
+            ppl_cell = (t("nicht verlässlich ({ppl})", ppl=fmt(ppl, 0))
+                        if ppl is not None and ppl > PPL_PLAUSIBLE_MAX else fmt(ppl, 2))
             out.append(f"<tr><td>{escape(r['model'])}{ref}</td><td>{escape(str(r.get('quant') or ''))}</td>"
                        f"<td>{fmt(size)}</td><td>{fmt(r.get('kld'), 4) if r.get('kld') is not None else '–'}</td>"
-                       f"<td>{fmt(r.get('same_top'))} %</td><td>{fmt(r.get('ppl'), 2)}</td>"
+                       f"<td>{fmt(r.get('same_top'))} %</td><td>{ppl_cell}</td>"
                        f"<td>{fmt(quality.get(r['model']), 0) if quality.get(r['model']) is not None else '–'}</td>"
                        f"<td>{fmt(speed.get(r['model'])) if speed.get(r['model']) else '–'}</td></tr>")
         out.append("</tbody></table></div>")

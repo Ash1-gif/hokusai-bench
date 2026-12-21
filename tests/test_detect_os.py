@@ -58,3 +58,5 @@ def test_linux_gpu_pool_counts_unlisted_memory():
     # Everything listed: no pool, never negative.
     assert linux.gpu_pool_mb("MemTotal: 1000 kB\nMemFree: 1000 kB\n") == 0
     assert linux.gpu_pool_mb("") == 0
+    # Newer kernel, real values while a 17 GB model was loaded: buffers in use are not free memory.
+    assert linux.gpu_pool_mb(meminfo + "GPUActive: 21052072 kB\nGPUReclaim: 164980 kB\n") == 161

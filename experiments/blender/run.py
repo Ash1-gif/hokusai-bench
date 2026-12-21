@@ -20,6 +20,10 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 from atelier.client import ChatClient, ChatError
+from atelier import memstore
+from atelier.config import load_config
+from atelier.detect import system
+from atelier.runner import ram_need_mb
 from atelier.server import LlamaServer
 
 HERE = Path(__file__).parent
@@ -30,6 +34,8 @@ LLAMA = Path.home() / ".local/share/atelier/llama.cpp/b12977-vulkan/llama-b12977
 MODELS = {
     "gptoss": {"path": Path.home() / "llm-bench/models/gptoss/gpt-oss-20b-MXFP4.gguf"},
     "qwen3.6-35b-a3b": {"path": Path.home() / "llm-bench/models/qwen3.6-35b-a3b/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf"},
+    "qwen3.6-35b-a3b-iq4_xs": {
+        "path": Path.home() / "llm-bench/models/qwen3.6-35b-a3b-ud-iq4_xs/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf"},
     "gemma4-26b-a4b": {"path": Path.home() / "llm-bench/models/gemma4-26b-a4b/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf",
                        "mmproj": Path.home() / "llm-bench/models/gemma4-26b-a4b/mmproj-BF16.gguf"},
 }
@@ -49,6 +55,16 @@ BENCH = {
     "narrow": "Du arbeitest mit Grundformen-Werkzeugen (add_shape, transform, set_color, boolean, parent, delete).",
 }
 NUDGE = "Du hast noch nicht mit submit_work abgegeben. Baue die Szene mit den Werkzeugen und rufe dann submit_work auf."
+
+
+CTX = 32768
+BLENDER_MB = 1024  # headless Blender plus MCP server, on top of the model
+
+
+def ram_gap_mb(m: dict) -> tuple[float, float]:
+    """(needed, available) MB for the model plus Blender. Same estimate as `bench run`."""
+    model = {"path": str(m["path"]), "file_size": m["path"].stat().st_size, "mmproj": str(m["mmproj"]) if "mmproj" in m else None}
+    return ram_need_mb(model, "mmproj" in m, load_config(), CTX) + BLENDER_MB, system.mem_available_mb() or 0
 
 
 def tool_schema(t) -> dict:
@@ -155,10 +171,19 @@ def main() -> None:
     for name in a.models:
         m = MODELS[name]
         vision = "mmproj" in m
-        srv = ["-m", str(m["path"]), "-ngl", "999", "-fa", "on", "-c", "32768", "-np", "1", "--no-webui", "--jinja"]
+        need, avail = ram_gap_mb(m)
+        if need > avail:
+            print(f"{name}: übersprungen, zu wenig freier Speicher ({avail / 1024:.1f} GB frei, "
+                  f"etwa {need / 1024:.1f} GB nötig)", flush=True)
+            continue
+        # --cache-ram 0 as in the benchmark: llama-server's default prompt cache may grow to 8 GB.
+        srv = ["-m", str(m["path"]), "-ngl", "999", "-fa", "on", "-c", str(CTX), "-np", "1", "--no-webui", "--jinja",
+               "--cache-ram", "0"]
         if vision:
             srv += ["--mmproj", str(m["mmproj"])]
         with LlamaServer(str(LLAMA), srv, HERE / f"server-{name}.log") as server:
+            memstore.record({"path": str(m["path"]), "file_size": m["path"].stat().st_size}, CTX,
+                            server.memory_report())
             client = ChatClient(server.base_url, server.api_key, timeout_s=600)
             for task in a.tasks:
                 for bench in a.benches:

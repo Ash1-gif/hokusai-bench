@@ -25,7 +25,16 @@ Fünf Varianten, je 3 Seeds, Temperatur 0,6, Denken aus (außer `think`). Prüfe
 
 ## Teil 2 · 3D in Blender über MCP
 
-**Stand: abgebrochen nach 1 von 24 Versuchen.** Am 2026-12-21 um 22:09 ist der Rechner wegen vollem Speicher abgestürzt. Laut Kernel-Log hat der systemweite Ollama-Dienst ein Modell geladen, während qwen3.6-35b lief (`ollama invoked oom-killer`). Es waren also zwei Modelle gleichzeitig geladen. Der Benchmark prüft bisher nicht, ob andere Inferenz-Server Speicher belegen.
+**Stand: abgebrochen nach 1 von 24 Versuchen.** Am 2026-12-21 war der Arbeitsspeicher samt Swap (8 GB) voll. Der Kernel beendete um 22:05 Spotify und um 22:09 orca-ide, danach wurde der Rechner neu gestartet.
+
+**Korrektur:** Ollama war nicht die Ursache. `ollama invoked oom-killer` nennt nur den Prozess, der gerade Speicher anforderte; um 22:05 war es `irqbalance`. Ollama hatte kein Modell installiert (`total blobs: 0`) und belegte höchstens 359 MB. Belegt haben den Speicher:
+
+- qwen3.6-35b: laut llama.cpp 21,6 GB geplant, nur 17,9 GB GPU-Speicher frei.
+- Prompt-Cache von llama-server: 2,1 GB beim Beginn des zweiten Versuchs, Grenze 8 GB. `run.py` hatte `--cache-ram 0` nicht gesetzt, der Benchmark setzt es.
+- Zwei Blender-Prozesse mit zusammen etwa 1,7 GB (RAM und Swap). Einer gehörte zum laufenden Versuch, der andere (1,6 GB) lief schon vor dem llama-server; Herkunft unklar.
+- Browser, Spotify, orca-ide und Desktop.
+
+`bench run` prüft den freien Speicher vor dem Laden (`ram_need_mb`), `run.py` umging diese Prüfung. Jetzt nutzt `run.py` dieselbe Schätzung plus 1 GB für Blender, überspringt zu große Modelle und schaltet den Prompt-Cache ab.
 
 Erster Versuch, qwen3.6-35b-a3b, Schneemann, schmale Werkzeuge, mit `look` (nur Text, kein Vision): **70 Punkte**, 23 Züge, 0 Fehler, 2× `look`, abgegeben, 101 s. Drei weiße Kugeln, Augen, Karottennase nach vorn, Hut, Arme: klar ein Schneemann (`experiments/blender/work/…/final-iso.png`). Einziger Fehler: Der Kopf schwebt 10 cm über dem Bauch, obwohl die Objektliste von `look` Unter- und Oberkante nennt. Zum Vergleich: Kein einziges Pixelbild aus Teil 1 war als Monster erkennbar.
 
@@ -35,7 +44,7 @@ Aufbau: Blender 5.2 headless in einer Sandbox (`unshare -rn`, eigenes HOME, `--f
 
 ## Nächste Schritte
 
-1. Blender-Lauf wiederholen, vorher Ollama stoppen (`systemctl stop ollama`). Danach erst Truhe, `raw` gegen `narrow`, gemma4 mit Bild-Rückmeldung, dann `look` aus.
-2. Benchmark und Run: vor dem Laden prüfen, ob andere Inferenz-Server laufen (Ollama, LM Studio) und wie viel Speicher frei ist. Warnen oder abbrechen statt abstürzen.
+1. Blender-Lauf wiederholen, vorher Browser, Spotify und offene Blender-Fenster schließen (Ollama muss nicht gestoppt werden). Danach erst Truhe, `raw` gegen `narrow`, gemma4 mit Bild-Rückmeldung, dann `look` aus.
+2. Benchmark und Run: Die Speicherprüfung gibt es schon. Ergänzen: (behoben am 2026-12-21: `gpu_pool_mb` zählte unter Linux auch belegten GPU-Speicher als frei, die Prüfung übersah darum bereits geladene Modelle.) Geladene Modelle anderer Server (Ollama, LM Studio) beim Namen nennen und den Speicher auch während des Laufs beobachten.
 3. Pixel-Aufträge: Leerzeichen-Format (ein Token pro Pixel) übernehmen, Denken für Raster-Aufträge begrenzen, Prüfer um Motiv-Merkmale erweitern (Augenpaar, Füllung, Form), damit eine Münze keine 92 Punkte bekommt.
 4. Rückkanal fürs Pixelzeichnen testen: Leinwand-Werkzeuge mit Render für Vision-Modelle und eine ASCII-Ansicht mit Zeilen- und Spaltennummern für die anderen.

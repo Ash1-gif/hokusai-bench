@@ -77,7 +77,9 @@ def gpu_pool_mb(meminfo: str | None = None) -> int:
 
     The kernel hands them back under memory pressure, but MemAvailable does not count them:
     after llama-bench on a shared-memory GPU, MemAvailable can be 10 GB too low.
-    Estimate: memory in no /proc/meminfo bucket, minus a fixed baseline.
+    Newer kernels report the pool as GPUReclaim, apart from GPUActive (buffers in use, e.g. a model
+    another program has loaded). Older kernels: estimate from memory in no /proc/meminfo bucket, minus
+    a fixed baseline. That estimate cannot tell the pool from buffers in use.
     """
     if meminfo is None:
         if not Path("/sys/module/ttm").exists():
@@ -86,6 +88,8 @@ def gpu_pool_mb(meminfo: str | None = None) -> int:
     v = {k: int(n) for k, n in re.findall(r"^(\w+):\s*(\d+)", meminfo, re.M)}
     if "MemTotal" not in v:
         return 0
+    if "GPUReclaim" in v:
+        return v["GPUReclaim"] // 1024
     listed = sum(v.get(k, 0) for k in ("MemFree", "Active", "Inactive", "Unevictable", "Slab",
                                         "KernelStack", "PageTables", "SecPageTables", "Percpu"))
     return max(0, (v["MemTotal"] - listed) // 1024 - _UNLISTED_BASELINE_MB)

@@ -15,7 +15,7 @@ from rich.console import Console
 
 from atelier import capabilities as capmod
 from atelier import offline as offline_mod
-from atelier import models, speed, tuning
+from atelier import memstore, models, speed, tuning
 from atelier.agent_loop import run_loop
 from atelier.client import ChatClient, ChatError
 from atelier.detect import state_snapshot, system
@@ -301,7 +301,9 @@ class Session:
         chat_tasks = [t for t in self.tasks if not is_bench_task(t)]
         # The image encoder (mmproj) is loaded only when a task in this session needs vision.
         vision = bool(artist.gguf.get("mmproj")) and any("vision" in t.needs for t in chat_tasks)
-        need_mb = ram_need_mb(artist.gguf, vision, self.cfg)
+        ctx_needed = max((int(n[4:]) + 2048 for t in chat_tasks for n in t.needs if n.startswith("ctx:")),
+                         default=0)
+        need_mb = ram_need_mb(artist.gguf, vision, self.cfg, ctx_needed)
         avail = state.get("ram_available_mb")
         if avail:  # a graphics card with its own memory holds part of the model
             from atelier.models import dedicated_vram_mb
@@ -338,8 +340,6 @@ class Session:
             self.save_meta()
             return
         self.console.print("[dim]Starte llama-server …[/]")
-        ctx_needed = max((int(n[4:]) + 2048 for t in chat_tasks for n in t.needs if n.startswith("ctx:")),
-                         default=0)
         srv, ctx = start_with_ctx_fallback(llama["server"], artist.gguf, self.cfg, tuned, vision,
                                            self.out / "logs" / f"server-{artist.name}.log", ctx_needed)
         try:
@@ -347,6 +347,7 @@ class Session:
             meta["ctx_size"] = ctx
             meta["load_seconds"] = round(srv.load_seconds or 0, 1)
             meta["memory"] = srv.memory_report()
+            memstore.record(artist.gguf, ctx, meta["memory"])
             meta["major_faults_load"] = srv.major_faults()
             self._srv = srv
             self.save_meta()
@@ -685,7 +686,7 @@ class Session:
                                     base_file=base, compare=True, env=tuned.get("env"))
                 row.update(grader_details=f"KLD {res.get('kld', 0):.4f} · gleiches Top-Token "
                                           f"{res.get('same_top', 0):.1f} % · gegen {ref.name} ({ref.quant})")
-            row.update(status="ok", **{k: res.get(k) for k in ("ppl", "ppl_err", "kld", "kld_err", "kld_99",
+            row.update(status="ok", **{k: res.get(k) for k in ("ppl", "ppl_err", "ppl_reliable", "kld", "kld_err", "kld_99",
                                                               "same_top", "tokens") if k in res})
         except Exception as exc:  # noqa: BLE001 - e.g. too big for the memory
             row.update(status="error", grader_details=f"nicht messbar: {str(exc)[:240]}")
@@ -742,20 +743,23 @@ def is_bench_task(task: Task) -> bool:
     return task.kind == "quant" or (task.kind == "speed" and task.id in ("speed.llama_bench", "speed.offload"))
 
 
-def ram_need_mb(model: dict, vision: bool, cfg: dict) -> float:
+def ram_need_mb(model: dict, vision: bool, cfg: dict, ctx: int = 0) -> float:
     """RAM a local model needs: file, image encoder if used, buffers, and the reserve for the desktop.
 
+    Uses the buffers measured at an earlier load of the same file (memstore), else a rule of thumb.
     An n-gram table is not loaded (mmap, lazy mode); instead RAM for its page cache is counted.
     """
     from atelier.models import gpu_bytes, page_cache_reserve_mb, pc_memory
-    need = gpu_bytes(model) / 2**20 * 1.05
+    measured = memstore.measured_mb(model, max(ctx, cfg["server"]["ctx_size"]))
+    need = measured if measured is not None else gpu_bytes(model) / 2**20 * 1.05
     cpu = int(model.get("cpu_tensor_bytes") or 0)
     if cpu:
         need += page_cache_reserve_mb(cpu, cfg, bool(pc_memory().get("unified")))
     if vision and model.get("mmproj"):
         mm = Path(model["mmproj"])
         need += mm.stat().st_size / 2**20 if mm.exists() else 1024
-    need += float(cfg["server"].get("overhead_mb", 2048))
+    if measured is None:
+        need += float(cfg["server"].get("overhead_mb", 2048))
     need += float(cfg["tuning"].get("ram_reserve_mb", 1536))
     return need
 
