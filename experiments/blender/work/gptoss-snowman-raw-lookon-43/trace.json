@@ -1,0 +1,26 @@
+[
+ {
+  "turn": 1,
+  "tool": "run_bpy",
+  "args": "{\"code\":\"import bpy\\nimport math\\n\\n# delete default objects\\nbpy.ops.object.select_all(action='SELECT')\\nbpy.ops.object.delete(use_global=False)\\n\\n# material helpers\\n\\ndef create_material(name, color, spec=0.5, rough=0.8):\\n    mat = bpy.data.materials.new(name)\\n    mat.use_nodes = True\\n    bsdf = mat.node_tree.nodes['Principled BSDF']\\n    bsdf.inputs['Base Color'].default_value = (*color,1)\\n    bsdf.inputs['Specular'].default_value = spec\\n    bsdf.inputs['Roughness'].default_value = rough\\n    return mat\\n\\nwhite = create_material('White', (1,1,1))\\nblack = create_material('Black', (0,0,0))\\norange = create_material('Orange', (1,0.5,0))\\nred = create_material('Red', (1,0,0))\\n\\n# create spheres\\nsizes = [0.5, 0.4, 0.3]  # radii from bottom to top\\npositions = [0, sizes[0]*2, sizes[0]*2 + sizes[1]*2]  # cumulative heights\\n\\nspheres = []\\nfor i, r in enumerate(sizes):\\n    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=(0,0,positions[i]+r))\\n    obj = bpy.context.active_object\\n    obj.name = f'Ball_{i}'\\n    obj.data.materials.append(white)\\n    spheres.append(obj)\\n\\n# eyes (small spheres) on top ball\\neye_radius = 0.03\\neye_offset_z = positions[2] + sizes[2]*2 - eye_radius  # on top surface\\neye_offset_y = 0.08\\neye_offset_x = 0.07\\nfor side in [-1,1]:\\n    bpy.ops.mesh.primitive_uv_sphere_add(radius=eye_radius, location=(eye_offset_x*side, eye_offset_y, eye_offset_z))\\n    eye = bpy.context.active_object\\n    eye.name = f'Eye_{side}'\\n    eye.data.materia",
+  "result": "{\"error\": \"KeyError: 'bpy_prop_collection[key]: key \\\"Specular\\\" not found'\", \"trace\": [\"    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\", \"  File \\\"<modell>\\\", line 19, in <module>\", \"  File \\\"<modell>\\\", line 15, in create_material\", \"KeyError: 'bpy_prop_collection[key]: key \\\"Specular\\\" not found'\"]}"
+ },
+ {
+  "turn": 2,
+  "tool": "run_bpy",
+  "args": "{\"code\":\"import bpy\\nimport math\\n\\n# delete default objects\\nbpy.ops.object.select_all(action='SELECT')\\nbpy.ops.object.delete(use_global=False)\\n\\n# material helper\\n\\ndef create_material(name, color):\\n    mat = bpy.data.materials.new(name)\\n    mat.use_nodes = True\\n    bsdf = mat.node_tree.nodes['Principled BSDF']\\n    bsdf.inputs['Base Color'].default_value = (*color,1)\\n    return mat\\n\\nwhite = create_material('White', (1,1,1))\\nblack = create_material('Black', (0,0,0))\\norange = create_material('Orange', (1,0.5,0))\\nred = create_material('Red', (1,0,0))\\n\\nsizes = [0.5, 0.4, 0.3]\\npositions = [0]\\nfor r in sizes:\\n    positions.append(positions[-1]+2*r)\\n\\nspheres=[]\\nfor i,r in enumerate(sizes):\\n    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=(0,0,positions[i]+r))\\n    obj=bpy.context.active_object\\n    obj.name=f'Ball_{i}'\\n    obj.data.materials.append(white)\\n    spheres.append(obj)\\n\\n# eyes\\neye_r=0.03\\nz_top=positions[2]+sizes[2]*2\\nfor side in [-1,1]:\\n    bpy.ops.mesh.primitive_uv_sphere_add(radius=eye_r, location=(0.07*side,0.08, z_top-0.01))\\n    e=bpy.context.active_object\\n    e.name=f'Eye_{side}'\\n    e.data.materials.append(black)\\n\\n# carrot nose\\nnose_len=0.15\\nnose_r=0.04\\nbpy.ops.mesh.primitive_cone_add(radius1=nose_r, radius2=0, depth=nose_len, location=(0,0.06, z_top-0.05))\\ncarrot=bpy.context.active_object\\ncarrot.name='Carrot'\\ncarrot.rotation_euler[0]=math.radians(90)\\ncarrot.data.materials.append(orange)\\n\\n# hat\\nhat_h=0.1\\nbpy.",
+  "result": "{\"ok\": true, \"stdout\": \"snowman created\\n\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- Ball_0 (sphere): Mitte x=0.00 y=0.00 z=0.50, Größe 1.00×1.00×1.00, unten z=0.00, oben z=1.00, #ffffff\n- Ball_1 (sphere): Mitte x=0.00 y=0.00 z=1.40, Größe 0.80×0.80×0.80, unten z=1.00, oben z=1.80, #ffffff\n- Ball_2 (sphere): Mitte x=0.00 y=0.00 z=2.10, Größe 0.60×0.60×0.60, unten z=1.80, oben z=2.40, #ffffff\n- Eye_-1 (sphere): Mitte x=-0.07 y=0.08 z=2.39, Größe 0.06×0.06×0.06, unten z=2.36, oben z=2.42, #000000\n- Eye_1 (sphere): Mitte x=0.07 y=0.08 z=2.39, Größe 0.06×0.06×0.06, unten z=2.36, oben z=2.42, #000000\n- Carrot (cone): Mitte x=0.00 y=0.06 z=2.35, Größe 0.08×0.15×0.08, unten z=2.31,"
+ },
+ {
+  "turn": 5,
+  "tool": "submit_work",
+  "args": "{\"title\":\"Blender Snowman\"}",
+  "result": "{\"ok\": true, \"objects\": 13}"
+ }
+]

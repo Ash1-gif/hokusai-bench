@@ -85,7 +85,7 @@ def snowman(objs: list[Obj]) -> tuple[float, list[str]]:
         notes.append(f"nur {n} Kugeln übereinander")
     gaps = [f"{stack[i + 1]['name']}" for i in range(n - 1) if not _touch(stack[i], stack[i + 1], 0.03)]
     if n >= 2 and not gaps:
-        pts += 10
+        pts += 20
     elif gaps:
         notes.append("Lücke unter " + ", ".join(gaps))
     if n >= 2:
@@ -189,4 +189,205 @@ def chest(objs: list[Obj]) -> tuple[float, list[str]]:
     return round(min(100.0, pts), 1), notes
 
 
-GRADERS = {"snowman": snowman, "chest": chest}
+def _groups(objs: list[Obj]) -> list[list[Obj]]:
+    """Connected components: objects that touch each other, directly or through others."""
+    left, out = list(objs), []
+    while left:
+        group = [left.pop()]
+        for o in group:  # grows while we walk it
+            near = [p for p in left if _touch(o, p)]
+            group += near
+            left = [p for p in left if not any(p is n for n in near)]
+        out.append(group)
+    return out
+
+
+def _bounds(objs: list[Obj]) -> tuple[list[float], list[float]]:
+    return ([min(o["bbox_min"][i] for o in objs) for i in range(3)],
+            [max(o["bbox_max"][i] for o in objs) for i in range(3)])
+
+
+def table(objs: list[Obj]) -> tuple[float, list[str]]:
+    """Table with four chairs, one on each side, all standing apart."""
+    notes: list[str] = []
+    pts = 0.0
+    sets = [g for g in _groups(objs) if _bounds(g)[0][2] <= 0.05 and len(g) >= 2]
+    if not sets:
+        return 0.0, ["kein Möbel aus mehreren Teilen steht auf dem Boden"]
+
+    def slab(group: list[Obj]) -> Obj:  # widest flat part: table top or seat
+        return max(group, key=lambda o: o["size"][0] * o["size"][1])
+
+    sets.sort(key=lambda g: -slab(g)["size"][0] * slab(g)["size"][1])
+    desk, chairs = sets[0], sets[1:]
+    pts += 5 * min(len(chairs), 4)
+    if len(chairs) != 4:
+        notes.append(f"{len(chairs)} frei stehende Stühle statt 4")
+    top = slab(desk)
+    if 0.6 <= top["bbox_max"][2] <= 0.95:
+        pts += 10
+    else:
+        notes.append(f"Tischhöhe {top['bbox_max'][2]:.2f} m")
+    legs = [o for o in desk if o is not top and o["bbox_min"][2] <= 0.05 and o["size"][2] > 2 * max(o["size"][:2])]
+    if len(legs) >= 4:
+        pts += 15
+    else:
+        notes.append(f"Tisch mit {len(legs)} Beinen")
+    sides, backs, seats = set(), 0, 0
+    for c in chairs[:4]:
+        lo, hi = _bounds(c)
+        mid = [(lo[i] + hi[i]) / 2 for i in range(2)]
+        d = [mid[i] - top["center"][i] for i in range(2)]
+        # Side of the table, relative to its shape, so a long table works too.
+        axis = 0 if abs(d[0]) / top["size"][0] > abs(d[1]) / top["size"][1] else 1
+        sign = 1 if d[axis] > 0 else -1
+        sides.add((axis, sign))
+        seat = slab(c)
+        if 0.3 <= seat["bbox_max"][2] <= 0.6 and seat["bbox_max"][2] < top["bbox_max"][2]:
+            seats += 1
+        # Backrest: rises well above the seat, on the side away from the table.
+        if any(o is not seat and o["bbox_max"][2] > seat["bbox_max"][2] + 0.2
+               and (o["center"][axis] - seat["center"][axis]) * sign > 0.2 * seat["size"][axis] for o in c):
+            backs += 1
+    pts += 5 * len(sides)
+    if len(sides) < 4:
+        notes.append(f"Stühle an {len(sides)} von 4 Seiten")
+    pts += 3.75 * backs + 2.5 * seats
+    if backs < 4:
+        notes.append(f"{backs} Lehnen auf der Außenseite")
+    if seats < 4:
+        notes.append(f"{seats} Sitze in passender Höhe")
+    flo = _floating(objs)
+    if not flo:
+        pts += 10
+    else:
+        notes.append("schwebt: " + ", ".join(flo[:4]))
+    return round(min(100.0, pts), 1), notes
+
+
+def lighthouse(objs: list[Obj]) -> tuple[float, list[str]]:
+    """Round tower with red and white rings, gallery, yellow lamp, roof, door in front."""
+    notes: list[str] = []
+    pts = 0.0
+    rings = [o for o in objs if _hue(o["color"]) in ("red", "white", "grey") and str(o["kind"]).lower() != "plane"]
+    if not rings:
+        return 0.0, ["kein rot-weißer Turm gefunden"]
+    base = max(rings, key=lambda o: o["size"][0] * o["size"][1] * o["size"][2])
+    ax, ay = base["center"][:2]
+    width = max(base["size"][:2])
+
+    def centred(o: Obj) -> bool:
+        return abs(o["center"][0] - ax) < 0.15 * width and abs(o["center"][1] - ay) < 0.15 * width
+
+    lamps = [o for o in objs if centred(o) and _hue(o["color"]) in ("yellow", "orange")]
+    lamp = max(lamps, key=lambda o: o["center"][2]) if lamps else None
+    # Tower: the rings below the lamp that are not flat discs.
+    tower = sorted([o for o in rings if centred(o) and o["size"][2] > 0.2 * max(o["size"][:2])
+                    and (lamp is None or o["center"][2] < lamp["center"][2])], key=lambda o: o["center"][2])
+    colours = ["red" if _hue(o["color"]) == "red" else "white" for o in tower]
+    changes = sum(a != b for a, b in zip(colours, colours[1:]))
+    pts += 25 * min(changes, 3) / 3
+    if changes < 3:
+        notes.append(f"{changes} Farbwechsel rot/weiß statt mindestens 3")
+    if tower:
+        lo, hi = _bounds(tower)
+        if hi[2] - lo[2] >= 2.9 * max(hi[0] - lo[0], hi[1] - lo[1]):
+            pts += 10
+        else:
+            notes.append("Turm nicht dreimal so hoch wie breit")
+        last = tower[-1]
+        gallery = [o for o in objs if centred(o) and all(o is not t for t in tower)
+                   and o["size"][2] < 0.4 * max(o["size"][:2]) and max(o["size"][:2]) > 1.1 * max(last["size"][:2])
+                   and abs(o["center"][2] - last["bbox_max"][2]) < 0.15 * (hi[2] - lo[2])
+                   and (lamp is None or o["center"][2] < lamp["center"][2])]
+        if gallery:
+            pts += 15
+        else:
+            notes.append("keine Galerie, die oben über den Turm hinausragt")
+        doors = [o for o in objs if all(o is not t for t in tower) and o["bbox_min"][2] <= lo[2] + 0.1 * (hi[2] - lo[2])
+                 and o["size"][2] < 0.4 * (hi[2] - lo[2]) and max(o["size"][:2]) < 0.8 * width
+                 and o["center"][1] < ay - 0.3 * width and abs(o["center"][0] - ax) < 0.3 * width
+                 and _touch(o, tower[0])]
+        if doors:
+            pts += 15
+        else:
+            notes.append("keine Tür unten vorn")
+    if lamp:
+        pts += 15
+        if any(centred(o) and o is not lamp and o["center"][2] > lamp["center"][2]
+               and o["bbox_max"][2] > lamp["bbox_max"][2] for o in objs):
+            pts += 10
+        else:
+            notes.append("kein Dach über der Lampe")
+    else:
+        notes.append("keine gelbe Lampe auf der Turmachse")
+    flo = _floating(objs)
+    if not flo:
+        pts += 10
+    else:
+        notes.append("schwebt: " + ", ".join(flo[:4]))
+    return round(min(100.0, pts), 1), notes
+
+
+def wheelbarrow(objs: list[Obj]) -> tuple[float, list[str]]:
+    """Tray off the ground, one wheel in front (-y), two legs and two handles at the back (+y)."""
+    notes: list[str] = []
+    pts = 0.0
+
+    def is_wheel(o: Obj) -> bool:
+        x, y, z = o["size"]
+        round_kind = str(o["kind"]).lower() in ("cylinder", "torus", "sphere") or (o["verts"] or 0) >= 24
+        return bool(round_kind and z > 0.1 and abs(y - z) < 0.15 * z and x < 0.7 * z and o["bbox_min"][2] <= 0.05)
+
+    wheels = [o for o in objs if is_wheel(o)]
+    rest = [o for o in objs if all(o is not w for w in wheels)]
+    if not rest:
+        return 0.0, ["keine Wanne gefunden"]
+    tray = max(rest, key=lambda o: o["size"][0] * o["size"][1])
+    cx, cy = tray["center"][:2]
+    if 0.1 <= tray["bbox_min"][2] <= 0.8:
+        pts += 15
+    else:
+        notes.append("Wanne nicht über dem Boden")
+    walls = [o for o in rest if o is not tray and _touch(o, tray) and o["bbox_max"][2] > tray["bbox_max"][2] + 0.05
+             and max(o["size"][:2]) > 0.6 * min(tray["size"][:2]) and min(o["size"][:2]) < 0.3 * min(tray["size"][:2])]
+    if (tray["verts"] or 0) > 8 or len(walls) >= 4:
+        pts += 10
+    else:
+        notes.append("Wanne ist nicht hohl")
+    front = [w for w in wheels if w["center"][1] < cy and abs(w["center"][0] - cx) < 0.2 * tray["size"][0]]
+    if front:
+        pts += 20
+    else:
+        notes.append("kein aufrechtes Rad vorn in der Mitte am Boden")
+    if len(wheels) == 1:
+        pts += 5
+    elif wheels:
+        notes.append(f"{len(wheels)} Räder statt 1")
+
+    def pair(cands: list[Obj]) -> bool:
+        w = tray["size"][0]
+        return any(abs(a["center"][0] + b["center"][0] - 2 * cx) < 0.15 * w and abs(a["center"][0] - b["center"][0]) > 0.3 * w
+                   for i, a in enumerate(cands) for b in cands[i + 1:])
+
+    bars = [o for o in rest if o is not tray]
+    if pair([o for o in bars if o["bbox_max"][1] > tray["bbox_max"][1] + 0.1 and o["size"][1] > 2 * o["size"][0]
+             and o["bbox_min"][2] > 0.05]):
+        pts += 20
+    else:
+        notes.append("kein Griffpaar, das nach hinten hinausragt")
+    if pair([o for o in bars if o["bbox_min"][2] <= 0.05 and o["center"][1] > cy and o["size"][2] > o["size"][0]]):
+        pts += 15
+    else:
+        notes.append("kein Stützenpaar hinten")
+    if len(_groups(objs)) == 1:
+        pts += 15
+    else:
+        notes.append(f"zerfällt in {len(_groups(objs))} Teile")
+    return round(min(100.0, pts), 1), notes
+
+
+# Dev tasks are used to improve prompts and tools. Test tasks only confirm an improvement at the end.
+DEV_TASKS = ("snowman", "chest")
+TEST_TASKS = ("table", "lighthouse", "wheelbarrow")
+GRADERS = {"snowman": snowman, "chest": chest, "table": table, "lighthouse": lighthouse, "wheelbarrow": wheelbarrow}

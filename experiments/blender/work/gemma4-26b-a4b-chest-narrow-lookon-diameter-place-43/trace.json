@@ -1,0 +1,152 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#8B4513\",\"diameter\":[0.6,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true, \"name\": \"truhe_korpus_massiv\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.5,0.3,0.3],\"kind\":\"cube\",\"location\":[0,0,0.15],\"name\":\"hollow_cutter\"}",
+  "result": "{\"ok\": true, \"name\": \"hollow_cutter\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"hollow_cutter\",\"operation\":\"difference\",\"target\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 4,
+  "tool": "delete",
+  "args": "{\"name\":\"hollow_cutter\"}",
+  "result": "{\"error\": \"ValueError: Objekt 'hollow_cutter' gibt es nicht. Vorhanden: ['truhe_korpus_massiv']\", \"trace\": [\"                            ~~~^^^^^^^^^^^^^^^\", \"  File \\\"experiments/blender/worker.py\\\", line 99, in get\", \"    raise ValueError(f\\\"Objekt '{name}' gibt es nicht. Vorhanden: {[o.name for o in bpy.data.objects]}\\\")\", \"ValueError: Objekt 'hollow_cutter' gibt es nicht. Vorhanden: ['truhe_korpus_massiv']\"]}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#8B4513\",\"diameter\":[0.6,0.2,0.3],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_massiv\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_massiv\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#FFD700\",\"diameter\":[0.05,0.05,0.08],\"kind\":\"cube\",\"location\":[0,-0.3,0.2],\"name\":\"schloss\"}",
+  "result": "{\"ok\": true, \"name\": \"schloss\"}"
+ },
+ {
+  "turn": 7,
+  "tool": "place",
+  "args": "{\"name\":\"deckel_massiv\",\"side\":\"top\",\"target\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 0.535]}"
+ },
+ {
+  "turn": 8,
+  "tool": "transform",
+  "args": "{\"name\":\"deckel_massiv\",\"rotation\":[0,45,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 9,
+  "tool": "place",
+  "args": "{\"name\":\"schloss\",\"side\":\"front\",\"target\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.222, 0.2]}"
+ },
+ {
+  "turn": 10,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- truhe_korpus_massiv (cube): Mitte x=0.00 y=0.00 z=0.20, Größe 0.60×0.40×0.40, unten z=0.00, oben z=0.40, #8a4513\n- deckel_massiv (cube): Mitte x=0.00 y=0.00 z=0.54, Größe 0.64×0.20×0.64, unten z=0.22, oben z=0.85, #8a4513\n- schloss (cube): Mitte x=0.00 y=-0.22 z=0.20, Größe 0.05×0.05×0.08, unten z=0.16, oben z=0.24, #ffd600"
+ },
+ {
+  "turn": 11,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5C4033\",\"diameter\":[0.6,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"truhe_korpus\"}",
+  "result": "{\"ok\": true, \"name\": \"truhe_korpus\"}"
+ },
+ {
+  "turn": 12,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.5,0.3,0.3],\"kind\":\"cube\",\"location\":[0,0,0.15],\"name\":\"hollow_cutter\"}",
+  "result": "{\"ok\": true, \"name\": \"hollow_cutter\"}"
+ },
+ {
+  "turn": 13,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"hollow_cutter\",\"operation\":\"difference\",\"target\":\"truhe_korpus\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 14,
+  "tool": "delete",
+  "args": "{\"name\":\"hollow_cutter\"}",
+  "result": "{\"error\": \"ValueError: Objekt 'hollow_cutter' gibt es nicht. Vorhanden: ['deckel_massiv', 'schloss', 'truhe_korpus', 'truhe_korpus_massiv']\", \"trace\": [\"                            ~~~^^^^^^^^^^^^^^^\", \"  File \\\"experiments/blender/worker.py\\\", line 99, in get\", \"    raise ValueError(f\\\"Objekt '{name}' gibt es nicht. Vorhanden: {[o.name for o in bpy.data.objects]}\\\")\", \"ValueError: Objekt 'hollow_cutter' gibt es nicht. Vorhanden: ['deckel_massiv', 'schloss', 'truhe_korpus', 'truhe_korpus_massiv']\"]}"
+ },
+ {
+  "turn": 15,
+  "tool": "delete",
+  "args": "{\"name\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 16,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#8B4513\",\"diameter\":[0.6,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"truhe_korpus_neu\"}",
+  "result": "{\"ok\": true, \"name\": \"truhe_korpus_neu\"}"
+ },
+ {
+  "turn": 17,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.5,0.3,0.3],\"kind\":\"cube\",\"location\":[0,0,0.15],\"name\":\"cutter_neu\"}",
+  "result": "{\"ok\": true, \"name\": \"cutter_neu\"}"
+ },
+ {
+  "turn": 18,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"cutter_neu\",\"operation\":\"difference\",\"target\":\"truhe_korpus_neu\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 19,
+  "tool": "delete",
+  "args": "{\"name\":\"cutter_neu\"}",
+  "result": "{\"error\": \"ValueError: Objekt 'cutter_neu' gibt es nicht. Vorhanden: ['deckel_massiv', 'schloss', 'truhe_korpus', 'truhe_korpus_neu']\", \"trace\": [\"                            ~~~^^^^^^^^^^^^^^^\", \"  File \\\"experiments/blender/worker.py\\\", line 99, in get\", \"    raise ValueError(f\\\"Objekt '{name}' gibt es nicht. Vorhanden: {[o.name for o in bpy.data.objects]}\\\")\", \"ValueError: Objekt 'cutter_neu' gibt es nicht. Vorhanden: ['deckel_massiv', 'schloss', 'truhe_korpus', 'truhe_korpus_neu']\"]}"
+ },
+ {
+  "turn": 20,
+  "tool": "transform",
+  "args": "{\"name\":\"deckel_massiv\",\"rotation\":[0,45,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 21,
+  "tool": "place",
+  "args": "{\"name\":\"schloss\",\"side\":\"front\",\"target\":\"truhe_korpus_neu\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.222, 0.2]}"
+ },
+ {
+  "turn": 22,
+  "tool": "parent",
+  "args": "{\"child\":\"schloss\",\"parent\":\"truhe_korpus_neu\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 23,
+  "tool": "parent",
+  "args": "{\"child\":\"deckel_massiv\",\"parent\":\"truhe_korpus_neu\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 24,
+  "tool": "delete",
+  "args": "{\"name\":\"truhe_korpus\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 25,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- deckel_massiv (cube): Mitte x=0.00 y=0.00 z=0.54, Größe 0.81×0.20×0.54, unten z=0.27, oben z=0.80, #8a4513, Eltern truhe_korpus_neu\n- schloss (cube): Mitte x=0.00 y=-0.22 z=0.20, Größe 0.05×0.05×0.08, unten z=0.16, oben z=0.24, #ffd600, Eltern truhe_korpus_neu\n- truhe_korpus_neu (cube): Mitte x=0.00 y=0.00 z=0.20, Größe 0.60×0.40×0.40, unten z=0.00, oben z=0.40, #8a4513"
+ }
+]

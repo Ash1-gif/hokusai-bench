@@ -1,0 +1,325 @@
+{
+ "title": "Schneemann mit Hut und Knöpfen",
+ "objects": [
+  {
+   "name": "fuss",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.3,
+    -0.3,
+    0.0
+   ],
+   "bbox_max": [
+    0.3,
+    0.3,
+    0.6
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.3
+   ],
+   "size": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "bauch",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    0.58
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    0.98
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.78
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "kopf",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.125,
+    -0.125,
+    0.9675
+   ],
+   "bbox_max": [
+    0.125,
+    0.125,
+    1.2175
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.0925
+   ],
+   "size": [
+    0.25,
+    0.25,
+    0.25
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "auge_links",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.09,
+    -0.1277,
+    1.1225
+   ],
+   "bbox_max": [
+    -0.05,
+    -0.0877,
+    1.1625
+   ],
+   "center": [
+    -0.07,
+    -0.1077,
+    1.1425
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.04
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": "kopf",
+   "verts": 482
+  },
+  {
+   "name": "auge_rechts",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.05,
+    -0.1277,
+    1.1225
+   ],
+   "bbox_max": [
+    0.09,
+    -0.0877,
+    1.1625
+   ],
+   "center": [
+    0.07,
+    -0.1077,
+    1.1425
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.04
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": "kopf",
+   "verts": 482
+  },
+  {
+   "name": "nase",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.015,
+    -0.1885,
+    1.0775
+   ],
+   "bbox_max": [
+    0.015,
+    -0.0885,
+    1.1075
+   ],
+   "center": [
+    0.0,
+    -0.1385,
+    1.0925
+   ],
+   "size": [
+    0.03,
+    0.1,
+    0.03
+   ],
+   "color": [
+    1.0,
+    0.647,
+    0.0
+   ],
+   "parent": "kopf",
+   "verts": 33
+  },
+  {
+   "name": "hut_basis",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.1,
+    -0.15,
+    1.2018
+   ],
+   "bbox_max": [
+    0.1,
+    0.05,
+    1.3018
+   ],
+   "center": [
+    0.0,
+    -0.05,
+    1.2518
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.1
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": "kopf",
+   "verts": 64
+  },
+  {
+   "name": "hut_oben",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.11,
+    -0.16,
+    1.2918
+   ],
+   "bbox_max": [
+    0.11,
+    0.06,
+    1.4918
+   ],
+   "center": [
+    0.0,
+    -0.05,
+    1.3918
+   ],
+   "size": [
+    0.22,
+    0.22,
+    0.2
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": "hut_basis",
+   "verts": 64
+  },
+  {
+   "name": "knopf_1",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.2475,
+    0.755
+   ],
+   "bbox_max": [
+    0.025,
+    -0.1975,
+    0.805
+   ],
+   "center": [
+    0.0,
+    -0.2225,
+    0.78
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": "bauch",
+   "verts": 482
+  },
+  {
+   "name": "knopf_2",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.035,
+    0.911
+   ],
+   "bbox_max": [
+    0.025,
+    0.015,
+    0.961
+   ],
+   "center": [
+    0.0,
+    -0.01,
+    0.936
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": "bauch",
+   "verts": 482
+  }
+ ]
+}

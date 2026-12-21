@@ -1,0 +1,146 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"base\",\"location\":[0,0,0.2],\"size\":[0.4,0.4,0.4],\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true, \"name\": \"base\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"middle\",\"location\":[0,0,0.2],\"size\":[0.3,0.3,0.3],\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true, \"name\": \"middle\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "transform",
+  "args": "{\"name\":\"middle\",\"location\":[0,0,0.35]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 4,
+  "tool": "delete",
+  "args": "{\"name\":\"middle\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"top\",\"location\":[0,0,0.6],\"size\":[0.2,0.2,0.2],\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true, \"name\": \"top\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"base\",\"location\":[0,0,0.2],\"size\":[0.4,0.4,0.4],\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true, \"name\": \"base.001\"}"
+ },
+ {
+  "turn": 7,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- base (sphere): Mitte x=0.00 y=0.00 z=0.20, Größe 0.40×0.40×0.40, unten z=0.00, oben z=0.40, #ffffff\n- top (sphere): Mitte x=0.00 y=0.00 z=0.60, Größe 0.20×0.20×0.20, unten z=0.50, oben z=0.70, #ffffff\n- base.001 (sphere): Mitte x=0.00 y=0.00 z=0.20, Größe 0.40×0.40×0.40, unten z=0.00, oben z=0.40, #ffffff"
+ },
+ {
+  "turn": 8,
+  "tool": "delete",
+  "args": "{\"name\":\"middle\"}",
+  "result": "{\"error\": \"ValueError: Objekt 'middle' gibt es nicht. Vorhanden: ['base', 'base.001', 'top']\", \"trace\": [\"                            ~~~^^^^^^^^^^^^^^^\", \"  File \\\"experiments/blender/worker.py\\\", line 99, in get\", \"    raise ValueError(f\\\"Objekt '{name}' gibt es nicht. Vorhanden: {[o.name for o in bpy.data.objects]}\\\")\", \"ValueError: Objekt 'middle' gibt es nicht. Vorhanden: ['base', 'base.001', 'top']\"]}"
+ },
+ {
+  "turn": 9,
+  "tool": "delete",
+  "args": "{\"name\":\"base.001\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 10,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"base\",\"location\":[0,0,0.2],\"size\":[0.4,0.4,0.4],\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true, \"name\": \"base.001\"}"
+ },
+ {
+  "turn": 11,
+  "tool": "delete",
+  "args": "{\"name\":\"base\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 12,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"bottom\",\"location\":[0,0,0.2],\"size\":[0.4,0.4,0.4],\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true, \"name\": \"bottom\"}"
+ },
+ {
+  "turn": 13,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"middle\",\"location\":[0,0,0.35],\"size\":[0.3,0.3,0.3],\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true, \"name\": \"middle\"}"
+ },
+ {
+  "turn": 14,
+  "tool": "transform",
+  "args": "{\"name\": \",\"}",
+  "result": "{\"error\": \"ValueError: Objekt ',' gibt es nicht. Vorhanden: ['base.001', 'bottom', 'middle', 'top']\", \"trace\": [\"    obj = get(a.get(\\\"name\\\"))\", \"  File \\\"experiments/blender/worker.py\\\", line 99, in get\", \"    raise ValueError(f\\\"Objekt '{name}' gibt es nicht. Vorhanden: {[o.name for o in bpy.data.objects]}\\\")\", \"ValueError: Objekt ',' gibt es nicht. Vorhanden: ['base.001', 'bottom', 'middle', 'top']\"]}"
+ },
+ {
+  "turn": 15,
+  "tool": "delete",
+  "args": "{\"name\":\"bottom\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 16,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"bottom\",\"location\":[0,0,0.2],\"size\":[0.4,0.4,0.4],\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true, \"name\": \"bottom\"}"
+ },
+ {
+  "turn": 17,
+  "tool": "delete",
+  "args": "{\"name\":\"bottom\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 19,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"base\",\"location\":[0,0,0.2],\"size\":[0.4,0.4,0.4],\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true, \"name\": \"base\"}"
+ },
+ {
+  "turn": 20,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"middle\",\"location\":[0,0,0.35],\"size\":[0.3,0.3,0.3],\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true, \"name\": \"middle.001\"}"
+ },
+ {
+  "turn": 21,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"top\",\"location\":[0,0,0.6],\"size\":[0.2,0.2,0.2],\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true, \"name\": \"top.001\"}"
+ },
+ {
+  "turn": 22,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- top (sphere): Mitte x=0.00 y=0.00 z=0.60, Größe 0.20×0.20×0.20, unten z=0.50, oben z=0.70, #ffffff\n- base.001 (sphere): Mitte x=0.00 y=0.00 z=0.20, Größe 0.40×0.40×0.40, unten z=0.00, oben z=0.40, #ffffff\n- middle (sphere): Mitte x=0.00 y=0.00 z=0.35, Größe 0.30×0.30×0.30, unten z=0.20, oben z=0.50, #ffffff\n- base (sphere): Mitte x=0.00 y=0.00 z=0.20, Größe 0.40×0.40×0.40, unten z=0.00, oben z=0.40, #ffffff\n- middle.001 (sphere): Mitte x=0.00 y=0.00 z=0.35, Größe 0.30×0.30×0.30, unten z=0.20, oben z=0.50, #ffffff\n- top.001 (sphere): Mitte x=0.00 y=0.00 z=0.60, Größe 0.20×0.20×0.20, unten z=0"
+ },
+ {
+  "turn": 23,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"eye_left\",\"location\":[-0.05,-0.08,0.68],\"size\":[0.02,0.02,0.02],\"color\":\"#000000\"}",
+  "result": "{\"ok\": true, \"name\": \"eye_left\"}"
+ },
+ {
+  "turn": 24,
+  "tool": "add_shape",
+  "args": "{\"kind\": \"sphere\", \"name\": \"eye_right\", \"location\": [0.05, -0.08, 0.68], \"size\": [0.02, 0.02, 0.02], \"color\": \"#000000\"}",
+  "result": "{\"ok\": true, \"name\": \"eye_right\"}"
+ },
+ {
+  "turn": 25,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cone\",\"name\":\"nose\",\"location\":[0,-0.08,0.64],\"size\":[0.08,0.08,0.25],\"rotation\":[90,0,0],\"color\":\"#ff8800\"}",
+  "result": "{\"ok\": true, \"name\": \"nose\"}"
+ }
+]

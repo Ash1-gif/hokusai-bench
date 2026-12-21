@@ -1,0 +1,140 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"chest_body_solid\",\"size\":[0.8,0.5,0.5]}",
+  "result": "{\"ok\": true, \"name\": \"chest_body_solid\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#3e2723\",\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"chest_hollow_cutter\",\"size\":[0.7,0.4,0.4]}",
+  "result": "{\"ok\": true, \"name\": \"chest_hollow_cutter\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"chest_hollow_cutter\",\"operation\":\"difference\",\"target\":\"chest_body_solid\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 4,
+  "tool": "delete",
+  "args": "{\"name\":\"chest_hollow_cutter\"}",
+  "result": "{\"error\": \"ValueError: Objekt 'chest_hollow_cutter' gibt es nicht. Vorhanden: ['chest_body_solid']\", \"trace\": [\"                            ~~~^^^^^^^^^^^^^^^\", \"  File \\\"experiments/blender/worker.py\\\", line 99, in get\", \"    raise ValueError(f\\\"Objekt '{name}' gibt es nicht. Vorhanden: {[o.name for o in bpy.data.objects]}\\\")\", \"ValueError: Objekt 'chest_hollow_cutter' gibt es nicht. Vorhanden: ['chest_body_solid']\"]}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#8d6e63\",\"kind\":\"cube\",\"location\":[0,0.2,0.1],\"name\":\"lid\",\"size\":[0.8,0.5,0.1]}",
+  "result": "{\"ok\": true, \"name\": \"lid\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.25,0.5],\"name\":\"lid\",\"rotation\":[0,0,0],\"size\":[0.8,0.5,0.1]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 7,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"chest_body_solid\",\"size\":[0.8,0.5,0.5]}",
+  "result": "{\"ok\": true, \"name\": \"chest_body_solid.001\"}"
+ },
+ {
+  "turn": 8,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"chest_body\",\"size\":[0.8,0.5,0.5]}",
+  "result": "{\"ok\": true, \"name\": \"chest_body\"}"
+ },
+ {
+  "turn": 9,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#3e2723\",\"kind\":\"cube\",\"location\":[0,0,0.3],\"name\":\"hollow_cutter\",\"size\":[0.7,0.4,0.4]}",
+  "result": "{\"ok\": true, \"name\": \"hollow_cutter\"}"
+ },
+ {
+  "turn": 10,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"hollow_cutter\",\"operation\":\"difference\",\"target\":\"chest_body\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 11,
+  "tool": "delete",
+  "args": "{\"name\":\"hollow_cutter\"}",
+  "result": "{\"error\": \"ValueError: Objekt 'hollow_cutter' gibt es nicht. Vorhanden: ['chest_body', 'chest_body_solid', 'chest_body_solid.001', 'lid']\", \"trace\": [\"                            ~~~^^^^^^^^^^^^^^^\", \"  File \\\"experiments/blender/worker.py\\\", line 99, in get\", \"    raise ValueError(f\\\"Objekt '{name}' gibt es nicht. Vorhanden: {[o.name for o in bpy.data.objects]}\\\")\", \"ValueError: Objekt 'hollow_cutter' gibt es nicht. Vorhanden: ['chest_body', 'chest_body_solid', 'chest_body_solid.001', 'lid']\"]}"
+ },
+ {
+  "turn": 12,
+  "tool": "delete",
+  "args": "{\"name\":\"chest_body_solid\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 13,
+  "tool": "delete",
+  "args": "{\"name\":\"chest_body_solid.001\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 14,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#FFD700\",\"kind\":\"cube\",\"location\":[0,-0.25,0.25],\"name\":\"lock\",\"size\":[0.1,0.05,0.15]}",
+  "result": "{\"ok\": true, \"name\": \"lock\"}"
+ },
+ {
+  "turn": 15,
+  "tool": "parent",
+  "args": "{\"child\":\"lock\",\"parent\":\"chest_body\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 16,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.25,0.5],\"name\":\"lid\",\"rotation\":[0,-60,0],\"size\":[0.8,0.5,0.1]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 17,
+  "tool": "parent",
+  "args": "{\"child\":\"lid\",\"parent\":\"chest_body\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 18,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.25,0.5],\"name\":\"lid\",\"rotation\":[0,-60,0],\"size\":[0.8,0.5,0.1]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 19,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#FFD700\",\"kind\":\"cylinder\",\"location\":[0,0.25,0.5],\"name\":\"hinge_point\",\"size\":[0.05,0.05,0.05]}",
+  "result": "{\"ok\": true, \"name\": \"hinge_point\"}"
+ },
+ {
+  "turn": 20,
+  "tool": "parent",
+  "args": "{\"child\":\"hinge_point\",\"parent\":\"chest_body\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 21,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.25,0.5],\"name\":\"lid\",\"rotation\":[0,-70,0],\"size\":[0.8,0.5,0.1]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 22,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- lid (cube): Mitte x=0.00 y=0.06 z=0.38, Größe 0.50×0.50×0.71, unten z=0.02, oben z=0.73, #8d6d62, Eltern chest_body\n- chest_body (cube): Mitte x=0.00 y=0.00 z=0.25, Größe 0.80×0.50×0.50, unten z=0.00, oben z=0.50, #5d4037\n- lock (cube): Mitte x=0.00 y=-0.25 z=0.25, Größe 0.10×0.05×0.15, unten z=0.17, oben z=0.33, #ffd600, Eltern chest_body\n- hinge_point (cylinder): Mitte x=0.00 y=0.25 z=0.50, Größe 0.05×0.05×0.05, unten z=0.47, oben z=0.53, #ffd600, Eltern chest_body"
+ },
+ {
+  "turn": 23,
+  "tool": "submit_work",
+  "args": "{\"title\":\"Schatztruhe mit goldenem Schloss\"}",
+  "result": "{\"ok\": true, \"objects\": 4}"
+ }
+]

@@ -1,0 +1,101 @@
+{
+ "title": "Schatztruhe aus Holz mit offenem Deckel und goldenem Schloss",
+ "objects": [
+  {
+   "name": "Chest_Body",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.0,
+    -0.6,
+    0.0
+   ],
+   "bbox_max": [
+    1.0,
+    0.6,
+    1.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "size": [
+    2.0,
+    1.2,
+    1.0
+   ],
+   "color": [
+    0.3,
+    0.15,
+    0.05
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "Chest_Lid",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.0,
+    0.1186,
+    0.9819
+   ],
+   "bbox_max": [
+    1.0,
+    0.6466,
+    2.1366
+   ],
+   "center": [
+    0.0,
+    0.3826,
+    1.5593
+   ],
+   "size": [
+    2.0,
+    0.528,
+    1.1547
+   ],
+   "color": [
+    0.3,
+    0.15,
+    0.05
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Gold_Lock",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -0.675,
+    0.35
+   ],
+   "bbox_max": [
+    0.1,
+    -0.625,
+    0.65
+   ],
+   "center": [
+    0.0,
+    -0.65,
+    0.5
+   ],
+   "size": [
+    0.2,
+    0.05,
+    0.3
+   ],
+   "color": [
+    1.0,
+    0.8,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

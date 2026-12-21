@@ -1,0 +1,152 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#8B4513\",\"diameter\":[0.6,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true, \"name\": \"truhe_korpus_massiv\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#4B2E1E\",\"diameter\":[0.55,0.35,0.35],\"kind\":\"cube\",\"location\":[0,0,0.175],\"name\":\"ausnehmer\"}",
+  "result": "{\"ok\": true, \"name\": \"ausnehmer\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"ausnehmer\",\"operation\":\"difference\",\"target\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 4,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#8B4513\",\"diameter\":[0.6,0.2,0.3],\"kind\":\"cube\",\"location\":[0,0.2,0.1],\"name\":\"deckel_basis\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_basis\"}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#8B4513\",\"diameter\":[0.6,0.1,0.3],\"kind\":\"cube\",\"location\":[0,0.2,0.25],\"name\":\"deckel_oben\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_oben\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"deckel_oben\",\"operation\":\"union\",\"target\":\"deckel_basis\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 7,
+  "tool": "place",
+  "args": "{\"name\":\"deckel_basis\",\"side\":\"back\",\"target\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.29, 0.2]}"
+ },
+ {
+  "turn": 8,
+  "tool": "transform",
+  "args": "{\"name\":\"deckel_basis\",\"rotation\":[0,45,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 9,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#FFD700\",\"diameter\":[0.05,0.05,0.08],\"kind\":\"cube\",\"location\":[0,-0.2,0.1],\"name\":\"schloss\"}",
+  "result": "{\"ok\": true, \"name\": \"schloss\"}"
+ },
+ {
+  "turn": 10,
+  "tool": "place",
+  "args": "{\"name\":\"schloss\",\"side\":\"front\",\"target\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.222, 0.2]}"
+ },
+ {
+  "turn": 11,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- truhe_korpus_massiv (cube): Mitte x=0.00 y=0.00 z=0.20, Größe 0.60×0.40×0.40, unten z=0.00, oben z=0.40, #8a4513\n- deckel_basis (cube): Mitte x=0.05 y=0.29 z=0.18, Größe 0.74×0.20×0.74, unten z=-0.19, oben z=0.55, #8a4513\n- schloss (cube): Mitte x=0.00 y=-0.22 z=0.20, Größe 0.05×0.05×0.08, unten z=0.16, oben z=0.24, #ffd600"
+ },
+ {
+  "turn": 12,
+  "tool": "delete",
+  "args": "{\"name\":\"deckel_oben\"}",
+  "result": "{\"error\": \"ValueError: Objekt 'deckel_oben' gibt es nicht. Vorhanden: ['deckel_basis', 'schloss', 'truhe_korpus_massiv']\", \"trace\": [\"                            ~~~^^^^^^^^^^^^^^^\", \"  File \\\"experiments/blender/worker.py\\\", line 99, in get\", \"    raise ValueError(f\\\"Objekt '{name}' gibt es nicht. Vorhanden: {[o.name for o in bpy.data.objects]}\\\")\", \"ValueError: Objekt 'deckel_oben' gibt es nicht. Vorhanden: ['deckel_basis', 'schloss', 'truhe_korpus_massiv']\"]}"
+ },
+ {
+  "turn": 13,
+  "tool": "transform",
+  "args": "{\"name\":\"deckel_basis\",\"rotation\":[0,45,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 14,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#8B4513\",\"diameter\":[0.6,0.2,0.3],\"kind\":\"cube\",\"location\":[0,0.3,0.4],\"name\":\"deckel_neu\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_neu\"}"
+ },
+ {
+  "turn": 15,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#8B4513\",\"diameter\":[0.6,0.1,0.3],\"kind\":\"cube\",\"location\":[0,0.3,0.5],\"name\":\"deckel_oben_neu\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_oben_neu\"}"
+ },
+ {
+  "turn": 16,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"deckel_oben_neu\",\"operation\":\"union\",\"target\":\"deckel_neu\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 17,
+  "tool": "place",
+  "args": "{\"name\":\"deckel_neu\",\"side\":\"back\",\"target\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.29, 0.2]}"
+ },
+ {
+  "turn": 18,
+  "tool": "transform",
+  "args": "{\"name\":\"deckel_neu\",\"rotation\":[0,45,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 19,
+  "tool": "delete",
+  "args": "{\"name\":\"deckel_basis\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 20,
+  "tool": "delete",
+  "args": "{\"name\":\"deckel_neu\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 21,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#8B4513\",\"diameter\":[0.6,0.2,0.3],\"kind\":\"cube\",\"location\":[0,0.3,0.3],\"name\":\"deckel_teil1\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_teil1\"}"
+ },
+ {
+  "turn": 22,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#8B4513\",\"diameter\":[0.6,0.1,0.3],\"kind\":\"cube\",\"location\":[0,0.3,0.4],\"name\":\"deckel_teil2\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_teil2\"}"
+ },
+ {
+  "turn": 23,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"deckel_teil2\",\"operation\":\"union\",\"target\":\"deckel_teil1\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 24,
+  "tool": "place",
+  "args": "{\"name\":\"deckel_teil1\",\"side\":\"back\",\"target\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.29, 0.2]}"
+ },
+ {
+  "turn": 25,
+  "tool": "transform",
+  "args": "{\"name\":\"deckel_teil1\",\"rotation\":[0,45,0]}",
+  "result": "{\"ok\": true}"
+ }
+]

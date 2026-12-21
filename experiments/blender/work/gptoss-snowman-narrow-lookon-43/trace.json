@@ -1,0 +1,134 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"base\",\"location\":[0,0,0.5],\"size\":[1,1,1]}",
+  "result": "{\"ok\": true, \"name\": \"base\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"middle\",\"location\":[0,0,1.3],\"size\":[0.6,0.6,0.6]}",
+  "result": "{\"ok\": true, \"name\": \"middle\"}"
+ },
+ {
+  "turn": 3,
+  "chat_error": "{'code': 500, 'message': 'The model produced output that does not match the expected peg-native format', 'type': 'server_error'}"
+ },
+ {
+  "turn": 4,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"top\",\"location\":[0,0,1.8],\"size\":[0.4,0.4,0.4]}",
+  "result": "{\"ok\": true, \"name\": \"top\"}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"eye1\",\"location\":[-0.1,0.18,1.9],\"size\":[0.05,0.05,0.05]}",
+  "result": "{\"ok\": true, \"name\": \"eye1\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"eye2\",\"location\":[0.1,0.18,1.9],\"size\":[0.05,0.05,0.05]}",
+  "result": "{\"ok\": true, \"name\": \"eye2\"}"
+ },
+ {
+  "turn": 7,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- base (sphere): Mitte x=0.00 y=0.00 z=0.50, Größe 1.00×1.00×1.00, unten z=0.00, oben z=1.00, ohne Farbe\n- middle (sphere): Mitte x=0.00 y=0.00 z=1.30, Größe 0.60×0.60×0.60, unten z=1.00, oben z=1.60, ohne Farbe\n- top (sphere): Mitte x=0.00 y=0.00 z=1.80, Größe 0.40×0.40×0.40, unten z=1.60, oben z=2.00, ohne Farbe\n- eye1 (sphere): Mitte x=-0.10 y=0.18 z=1.90, Größe 0.05×0.05×0.05, unten z=1.88, oben z=1.93, ohne Farbe\n- eye2 (sphere): Mitte x=0.10 y=0.18 z=1.90, Größe 0.05×0.05×0.05, unten z=1.88, oben z=1.93, ohne Farbe"
+ },
+ {
+  "turn": 8,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cone\",\"name\":\"nose\",\"location\":[0,0.12,1.9],\"size\":[0.08,0.08,0.25],\"rotation\":[90,0,0]}",
+  "result": "{\"ok\": true, \"name\": \"nose\"}"
+ },
+ {
+  "turn": 9,
+  "tool": "set_color",
+  "args": "{\"name\":\"base\",\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 10,
+  "chat_error": "{'code': 500, 'message': 'The model produced output that does not match the expected peg-native format', 'type': 'server_error'}"
+ },
+ {
+  "turn": 11,
+  "tool": "set_color",
+  "args": "{\"name\":\"middle\",\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 12,
+  "chat_error": "{'code': 500, 'message': 'The model produced output that does not match the expected peg-native format', 'type': 'server_error'}"
+ },
+ {
+  "turn": 13,
+  "tool": "set_color",
+  "args": "{\"name\":\"top\",\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 14,
+  "tool": "set_color",
+  "args": "{\"name\":\"eye1\",\"color\":\"#000000\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 15,
+  "chat_error": "{'code': 500, 'message': 'The model produced output that does not match the expected peg-native format', 'type': 'server_error'}"
+ },
+ {
+  "turn": 16,
+  "tool": "set_color",
+  "args": "{\"name\":\"eye2\",\"color\":\"#000000\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 17,
+  "tool": "set_color",
+  "args": "{\"name\":\"nose\",\"color\":\"#ff8800\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 18,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cone\",\"name\":\"hat\",\"location\":[0,0,2.0],\"size\":[0.2,0.2,0.2],\"rotation\":[90,0,0]}",
+  "result": "{\"ok\": true, \"name\": \"hat\"}"
+ },
+ {
+  "turn": 19,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cylinder\",\"name\":\"arm_left\",\"location\":[-0.6,0,1.2],\"size\":[0.1,0.1,0.4],\"rotation\":[0,90,0]}",
+  "result": "{\"ok\": true, \"name\": \"arm_left\"}"
+ },
+ {
+  "turn": 20,
+  "chat_error": "{'code': 500, 'message': 'The model produced output that does not match the expected peg-native format', 'type': 'server_error'}"
+ },
+ {
+  "turn": 21,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cylinder\",\"name\":\"arm_right\",\"location\":[0.6,0,1.2],\"size\":[0.1,0.1,0.4],\"rotation\":[0,90,0]}",
+  "result": "{\"ok\": true, \"name\": \"arm_right\"}"
+ },
+ {
+  "turn": 22,
+  "tool": "set_color",
+  "args": "{\"name\":\"arm_left\",\"color\":\"#8b5a2b\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 23,
+  "chat_error": "{'code': 500, 'message': 'The model produced output that does not match the expected peg-native format', 'type': 'server_error'}"
+ },
+ {
+  "turn": 24,
+  "tool": "submit_work",
+  "args": "{\"title\":\"Blender Schneemann\"}",
+  "result": "{\"ok\": true, \"objects\": 9}"
+ }
+]

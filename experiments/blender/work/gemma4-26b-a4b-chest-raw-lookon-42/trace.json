@@ -1,0 +1,26 @@
+[
+ {
+  "turn": 1,
+  "tool": "run_bpy",
+  "args": "{\"code\":\"import bpy\\n\\n# Clear existing objects\\nbpy.ops.object.select_all(action='SELECT')\\nbpy.ops.object.delete()\\n\\ndef create_material(name, color):\\n    mat = bpy.data.materials.new(name=name)\\n    mat.use_nodes = True\\n    nodes = mat.node_tree.nodes\\n    nodes[\\\"Principled BSDF\\\"].inputs[0].default_value = color\\n    return mat\\n\\nwood_mat = create_material(\\\"Wood\\\", (0.3, 0.15, 0.05, 1.0))\\ngold_mat = create_material(\\\"Gold\\\", (1.0, 0.8, 0.1, 1.0))\\n\\n# Parameters\\nwidth = 2.0\\ndepth = 1.2\\nheight = 1.0\\nwall_thickness = 0.1\\n\\n# 1. Create the hollow body\\n# We use a cube and boolean to hollow it out\\nbpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, height/2))\\nbody = bpy.context.active_object\\nbody.name = \\\"Chest_Body\\\"\\nbody.scale = (width, depth, height)\\nbpy.ops.object.transform_apply(scale=True)\\n\\n# Create the hollow part\\nbpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, height/2 + wall_thickness))\\nhollow = bpy.context.active_object\\nhollow.scale = (width - 2*wall_thickness, depth - 2*wall_thickness, height)\\nbpy.ops.object.transform_apply(scale=True)\\n\\n# Boolean to hollow out\\nbool_mod = body.modifiers.new(type=\\\"BOOLEAN\\\", name=\\\"Hollow\\\")\\nbool_mod.object = hollow\\nbool_mod.operation = 'DIFFERENCE'\\nbpy.context.view_layer.objects.active = body\\nbpy.ops.object.modifier_apply(modifier=\\\"Hollow\\\")\\n\\n# Remove the hollow object\\nbpy.data.objects.remove(hollow, do_unlink=True)\\nbody.data.materials.append(wood_mat)\\n\\n# 2. Create the Lid\\n# The lid",
+  "result": "{\"ok\": true, \"stdout\": \"\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "look",
+  "args": "{\"view\":\"front\"}",
+  "result": "- Chest_Body (cube): Mitte x=0.00 y=0.00 z=0.50, Größe 2.00×1.20×1.00, unten z=0.00, oben z=1.00, ohne Farbe\n- Lid (cube): Mitte x=0.00 y=0.57 z=1.63, Größe 2.00×0.53×1.15, unten z=1.05, oben z=2.21, #4c260c\n- Lock (cube): Mitte x=0.00 y=-0.60 z=0.50, Größe 0.20×0.10×0.20, unten z=0.40, oben z=0.60, #ffcc19\n- Plank_0 (cube): Mitte x=-0.67 y=-0.60 z=0.50, Größe 0.10×0.05×0.50, unten z=0.25, oben z=0.75, #4c260c\n- Plank_1 (cube): Mitte x=0.00 y=-0.60 z=0.50, Größe 0.10×0.05×0.50, unten z=0.25, oben z=0.75, #4c260c\n- Plank_2 (cube): Mitte x=0.67 y=-0.60 z=0.50, Größe 0.10×0.05×0.50, unten z=0.25,"
+ },
+ {
+  "turn": 3,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- Chest_Body (cube): Mitte x=0.00 y=0.00 z=0.50, Größe 2.00×1.20×1.00, unten z=0.00, oben z=1.00, ohne Farbe\n- Lid (cube): Mitte x=0.00 y=0.57 z=1.63, Größe 2.00×0.53×1.15, unten z=1.05, oben z=2.21, #4c260c\n- Lock (cube): Mitte x=0.00 y=-0.60 z=0.50, Größe 0.20×0.10×0.20, unten z=0.40, oben z=0.60, #ffcc19\n- Plank_0 (cube): Mitte x=-0.67 y=-0.60 z=0.50, Größe 0.10×0.05×0.50, unten z=0.25, oben z=0.75, #4c260c\n- Plank_1 (cube): Mitte x=0.00 y=-0.60 z=0.50, Größe 0.10×0.05×0.50, unten z=0.25, oben z=0.75, #4c260c\n- Plank_2 (cube): Mitte x=0.67 y=-0.60 z=0.50, Größe 0.10×0.05×0.50, unten z=0.25,"
+ },
+ {
+  "turn": 4,
+  "tool": "submit_work",
+  "args": "{\"title\":\"Schatztruhe aus Holz mit goldenem Schloss\"}",
+  "result": "{\"ok\": true, \"objects\": 6}"
+ }
+]

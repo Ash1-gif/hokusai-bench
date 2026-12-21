@@ -1,0 +1,26 @@
+[
+ {
+  "turn": 1,
+  "tool": "run_bpy",
+  "args": "{\"code\":\"import bpy\\nfrom mathutils import Vector\\n\\n# Clean up scene\\nbpy.ops.object.select_all(action='SELECT')\\nbpy.ops.object.delete(use_global=False)\\n\\n# Parameters\\nbody_width=1.0\\nbody_depth=0.6\\nbody_height=0.5\\nwall_thickness=0.05\\n# Create body as cube then hollow\\nbpy.ops.mesh.primitive_cube_add(size=1, location=(0,0,body_height/2))\\nbody=bpy.context.active_object\\nbody.scale=(body_width/2, body_depth/2, body_height/2)\\n# Subtract inner cube to hollow\\ninner_scale=(body_width/2 - wall_thickness, body_depth/2 - wall_thickness, body_height/2 - wall_thickness)\\n# Create inner cube\\nbpy.ops.mesh.primitive_cube_add(size=1, location=(0,0,body_height/2))\\ninner=bpy.context.active_object\\ninner.scale=inner_scale\\n# Boolean difference\\nbool_mod=body.modifiers.new(type='BOOLEAN', name='hollow')\\nbool_mod.operation='DIFFERENCE'\\nbool_mod.object=inner\\nbpy.context.view_layer.objects.active=body\\nbpy.ops.object.modifier_apply(modifier=bool_mod.name)\\n# Delete inner\\nbpy.data.objects.remove(inner, do_unlink=True)\\n\\n# Create lid as a thin box, offset slightly above body\\nlid_thickness=0.02\\nlid_width=body_width\\nlid_depth=body_depth\\nlid_height=0.1\\nbpy.ops.mesh.primitive_cube_add(size=1, location=(0,0,body_height + lid_height/2 + 0.01))\\nlid=bpy.context.active_object\\nlid.scale=(lid_width/2, lid_depth/2, lid_height/2)\\n# Position lid so it is hinged at back\\n# Move lid down to align back edge with back of body\\n# Back face at y = body_depth/2\\nlid.location.y -= (lid_depth/2 + ",
+  "result": "{\"ok\": true, \"stdout\": \"Created chest objects\\n\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- Cube (cube): Mitte x=0.00 y=0.00 z=0.25, Größe 0.50×0.30×0.25, unten z=0.12, oben z=0.38, ohne Farbe\n- Cube.001 (cube): Mitte x=0.00 y=-0.60 z=0.56, Größe 0.50×0.30×0.05, unten z=0.54, oben z=0.58, #cccccc\n- Sphere (sphere): Mitte x=0.00 y=-0.35 z=0.25, Größe 0.10×0.10×0.10, unten z=0.20, oben z=0.30, #cccccc"
+ },
+ {
+  "turn": 3,
+  "tool": "run_bpy",
+  "args": "{\"code\":\"import bpy\\n# delete previous objects\\nbpy.ops.object.select_all(action='SELECT')\\nbpy.ops.object.delete(use_global=False)\\n# body\\nbpy.ops.mesh.primitive_cube_add(size=1, location=(0,0,0.25))\\nbody=bpy.context.active_object\\nbody.scale=(0.5,0.3,0.25)\\n# hollow\\ninner=bpy.ops.mesh.primitive_cube_add(size=1, location=(0,0,0.25))\\ninner_obj=bpy.context.active_object\\ninner_obj.scale=(0.45,0.25,0.23)\\nbool_mod=body.modifiers.new(type='BOOLEAN', name='hollow')\\nbool_mod.operation='DIFFERENCE'\\nbool_mod.object=inner_obj\\nbpy.context.view_layer.objects.active=body\\nbpy.ops.object.modifier_apply(modifier=bool_mod.name)\\n# delete inner\\nbpy.data.objects.remove(inner_obj, do_unlink=True)\\n# lid\\nbpy.ops.mesh.primitive_cube_add(size=1, location=(0,0,0.5))\\nlid=bpy.context.active_object\\nlid.scale=(0.5,0.3,0.05)\\n# move to back edge\\nlid.location.y += 0.3\\n# rotate 90 deg around y to open\\nlid.rotation_euler[1]= -1.5708\\n# lock\\nbpy.ops.mesh.primitive_uv_sphere_add(radius=0.05, location=(0,-0.3,0.25))\\nlock=bpy.context.active_object\\n# materials\\nmat_brown=bpy.data.materials.new(name='Brown')\\nmat_brown.diffuse_color=(0.4,0.25,0.1,1)\\nbody.data.materials.append(mat_brown)\\nlid.data.materials.append(mat_brown)\\nmat_gold=bpy.data.materials.new(name='Gold')\\nmat_gold.diffuse_color=(1,0.843,0,1)\\nlock.data.materials.append(mat_gold)\\nprint('done')\"}",
+  "result": "{\"ok\": true, \"stdout\": \"done\\n\"}"
+ },
+ {
+  "turn": 4,
+  "tool": "submit_work",
+  "args": "{\"title\":\"Wooden Treasure Chest\"}",
+  "result": "{\"ok\": true, \"objects\": 3}"
+ }
+]

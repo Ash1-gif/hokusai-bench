@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import base64
+import itertools
 import json
 import sys
 import time
@@ -49,11 +49,24 @@ TASKS = {
     "chest": ("Baue in Blender eine Schatztruhe aus Holz (braun) mit offenem Deckel. Der Körper ist breiter als hoch "
               "und innen hohl (ausgehöhlt). Der Deckel ist hinten angeschlagen und aufgeklappt. Vorn (-y) sitzt "
               "ein goldenes Schloss. Die Truhe steht auf dem Boden."),
+    # Test tasks (grade.TEST_TASKS): never tune prompts or tools on these.
+    "table": ("Baue in Blender einen Tisch mit vier Stühlen. Der Tisch ist etwa 0,75 m hoch und hat vier Beine. An "
+              "jeder der vier Seiten steht ein Stuhl mit Sitz in etwa 0,45 m Höhe und einer Lehne auf der vom Tisch "
+              "abgewandten Seite. Die Stühle berühren den Tisch nicht. Jedes Teil bleibt ein eigenes Objekt."),
+    "lighthouse": ("Baue in Blender einen Leuchtturm: ein runder Turm, mindestens dreimal so hoch wie breit, aus "
+                   "mindestens vier abwechselnd roten und weißen Abschnitten. Oben ragt eine flache runde Galerie über "
+                   "den Turm hinaus, darauf sitzt eine gelbe Lampe und darüber ein Dach. Unten vorn (-y) ist eine Tür. "
+                   "Jedes Teil bleibt ein eigenes Objekt."),
+    "wheelbarrow": ("Baue in Blender eine Schubkarre: eine oben offene Wanne über dem Boden, vorn (-y) in der Mitte "
+                    "genau ein aufrechtes Rad, hinten zwei Stützen bis zum Boden und zwei lange Griffe, die nach hinten "
+                    "(+y) über die Wanne hinausragen. Alle Teile hängen zusammen. Jedes Teil bleibt ein eigenes "
+                    "Objekt."),
 }
 BENCH = {
     "raw": "Du arbeitest mit run_bpy: Du schreibst Python-Code mit bpy, der in Blender ausgeführt wird.",
     "narrow": "Du arbeitest mit Grundformen-Werkzeugen (add_shape, transform, set_color, boolean, parent, delete).",
 }
+PLACE = " Mit place setzt du ein Teil berührend an ein anderes, statt Koordinaten auszurechnen."
 NUDGE = "Du hast noch nicht mit submit_work abgegeben. Baue die Szene mit den Werkzeugen und rufe dann submit_work auf."
 
 
@@ -73,10 +86,10 @@ def tool_schema(t) -> dict:
 
 
 async def attempt(client: ChatClient, vision: bool, task: str, bench: str, look: bool, work: Path, seed: int,
-                  max_steps: int = 25, timeout_s: float = 600) -> dict:
-    args = [str(HERE / "blender_mcp.py"), "--workdir", str(work), "--bench", bench] + ([] if look else ["--no-look"])
+                  size_param: str = "size", place: bool = False, max_steps: int = 25, timeout_s: float = 600) -> dict:
+    args = [str(HERE / "blender_mcp.py"), "--workdir", str(work), "--bench", bench, "--size-param", size_param] + (["--place"] if place else []) + ([] if look else ["--no-look"])
     params = StdioServerParameters(command=sys.executable, args=args)
-    prompt = f"{TASKS[task]}\n\n{BENCH[bench]} {COMMON}{LOOK if look else ''} Am Ende rufst du submit_work auf."
+    prompt = f"{TASKS[task]}\n\n{BENCH[bench]}{PLACE if place else ''} {COMMON}{LOOK if look else ''} Am Ende rufst du submit_work auf."
     msgs: list[dict] = [{"role": "user", "content": prompt}]
     stats = {"turns": 0, "calls": 0, "errors": 0, "looks": 0, "nudges": 0, "submitted": False, "tokens": 0,
              "stopped": None}
@@ -148,7 +161,9 @@ async def attempt(client: ChatClient, vision: bool, task: str, bench: str, look:
             if not stats["submitted"]:
                 # Grade what is there, but mark it: not submitted.
                 await session.call_tool("submit_work", {"title": "(nicht abgegeben)"})
-    (work / "trace.json").write_text(json.dumps(trace, ensure_ascii=False, indent=1), encoding="utf-8")
+    # Tracebacks name this folder: keep user names and paths out of the saved logs.
+    log = json.dumps(trace, ensure_ascii=False, indent=1).replace(str(HERE), "experiments/blender")
+    (work / "trace.json").write_text(log, encoding="utf-8")
     scene = json.loads((work / "scene.json").read_text(encoding="utf-8"))
     score, notes = GRADERS[task](scene["objects"])
     return {**stats, "score": score, "notes": notes, "objects": len(scene["objects"])}
@@ -160,6 +175,8 @@ def main() -> None:
     ap.add_argument("--tasks", nargs="+", default=["snowman", "chest"])
     ap.add_argument("--benches", nargs="+", default=["narrow", "raw"])
     ap.add_argument("--look", nargs="+", default=["on"], choices=["on", "off"])
+    ap.add_argument("--size-params", nargs="+", default=["size"], choices=["size", "diameter", "radius"])
+    ap.add_argument("--place", nargs="+", default=["off"], choices=["on", "off"])
     ap.add_argument("--reps", type=int, default=2)
     a = ap.parse_args()
     out = HERE / "results.jsonl"
@@ -167,7 +184,7 @@ def main() -> None:
     if out.exists():
         for line in out.read_text(encoding="utf-8").splitlines():
             r = json.loads(line)
-            done.add((r["model"], r["task"], r["bench"], r["look"], r["seed"]))
+            done.add((r["model"], r["task"], r["bench"], r["look"], r["seed"], r.get("size_param", "size"), r.get("place", "off")))
     for name in a.models:
         m = MODELS[name]
         vision = "mmproj" in m
@@ -185,32 +202,34 @@ def main() -> None:
             memstore.record({"path": str(m["path"]), "file_size": m["path"].stat().st_size}, CTX,
                             server.memory_report())
             client = ChatClient(server.base_url, server.api_key, timeout_s=600)
-            for task in a.tasks:
-                for bench in a.benches:
-                    for look in a.look:
-                        for rep in range(a.reps):
-                            seed = 42 + rep
-                            key = (name, task, bench, look, seed)
-                            if key in done:
-                                continue
-                            work = HERE / "work" / f"{name}-{task}-{bench}-look{look}-{seed}"
-                            t0 = time.perf_counter()
-                            try:
-                                res = asyncio.run(attempt(client, vision, task, bench, look == "on", work, seed))
-                            except BaseException as exc:  # noqa: BLE001 - record, go on
-                                while isinstance(exc, BaseExceptionGroup) and exc.exceptions:
-                                    exc = exc.exceptions[0]
-                                res = {"score": 0.0, "notes": [f"Fehler: {type(exc).__name__}: {str(exc)[:200]}"],
-                                       "error": True}
-                            rec = {"model": name, "task": task, "bench": bench, "look": look, "seed": seed,
-                                   "vision": vision, "seconds": round(time.perf_counter() - t0, 1), **res,
-                                   "work": str(work.relative_to(HERE))}
-                            with open(out, "a", encoding="utf-8") as f:
-                                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-                            print(f"{name:16s} {task:8s} {bench:6s} look {look:3s} seed {seed}: {rec['score']:5.1f} "
-                                  f"sub {res.get('submitted')} turns {res.get('turns')} err {res.get('errors')} "
-                                  f"looks {res.get('looks')} {rec['seconds']} s · {'; '.join(res['notes'])[:140]}",
-                                  flush=True)
+            for task, bench, look, size_param, place, rep in itertools.product(
+                    a.tasks, a.benches, a.look, a.size_params, a.place, range(a.reps)):
+                if bench == "raw" and (size_param != "size" or place == "on"):
+                    continue  # raw has only run_bpy
+                seed = 42 + rep
+                if (name, task, bench, look, seed, size_param, place) in done:
+                    continue
+                suffix = ("" if size_param == "size" else f"-{size_param}") + ("-place" if place == "on" else "")
+                work = HERE / "work" / f"{name}-{task}-{bench}-look{look}{suffix}-{seed}"
+                t0 = time.perf_counter()
+                try:
+                    res = asyncio.run(attempt(client, vision, task, bench, look == "on", work, seed, size_param,
+                                              place == "on"))
+                except BaseException as exc:  # noqa: BLE001 - record, go on
+                    while isinstance(exc, BaseExceptionGroup) and exc.exceptions:
+                        exc = exc.exceptions[0]
+                    if isinstance(exc, KeyboardInterrupt):
+                        raise
+                    res = {"score": 0.0, "notes": [f"Fehler: {type(exc).__name__}: {str(exc)[:200]}"], "error": True}
+                rec = {"model": name, "task": task, "bench": bench, "look": look, "seed": seed,
+                       "size_param": size_param, "place": place, "vision": vision, "seconds": round(time.perf_counter() - t0, 1),
+                       **res, "work": str(work.relative_to(HERE))}
+                with open(out, "a", encoding="utf-8") as f:
+                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                print(f"{name:16s} {task:8s} {bench:6s} look {look:3s} {size_param:8s} place {place:3s} seed {seed}: "
+                      f"{rec['score']:5.1f} sub {res.get('submitted')} turns {res.get('turns')} "
+                      f"err {res.get('errors')} looks {res.get('looks')} {rec['seconds']} s · "
+                      f"{'; '.join(res['notes'])[:140]}", flush=True)
             client.close()
         time.sleep(20)
 

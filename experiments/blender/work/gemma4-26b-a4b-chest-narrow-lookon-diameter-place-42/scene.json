@@ -1,0 +1,101 @@
+{
+ "title": "Schatztruhe aus Holz mit goldenem Schloss",
+ "objects": [
+  {
+   "name": "truhe_korpus_massiv",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.3,
+    0.2,
+    0.4
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.2
+   ],
+   "size": [
+    0.6,
+    0.4,
+    0.4
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "deckel_basis",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3712,
+    -0.07,
+    -0.0275
+   ],
+   "bbox_max": [
+    0.3712,
+    0.13,
+    0.4675
+   ],
+   "center": [
+    0.0,
+    0.03,
+    0.22
+   ],
+   "size": [
+    0.7424,
+    0.2,
+    0.495
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": "truhe_korpus_massiv",
+   "verts": 8
+  },
+  {
+   "name": "schloss",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.2475,
+    0.165
+   ],
+   "bbox_max": [
+    0.025,
+    -0.1975,
+    0.235
+   ],
+   "center": [
+    0.0,
+    -0.2225,
+    0.2
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.07
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

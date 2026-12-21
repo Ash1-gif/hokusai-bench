@@ -11,6 +11,7 @@ Gesperrt: generation, asset import, cloud rendering (there are no such tools her
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 import sys
 from pathlib import Path
@@ -30,6 +31,8 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--workdir", required=True)
 ap.add_argument("--bench", choices=["raw", "narrow"], required=True)
 ap.add_argument("--no-look", action="store_true")
+ap.add_argument("--size-param", choices=["size", "diameter", "radius"], default="size")
+ap.add_argument("--place", action="store_true", help="narrow: add the relative placement tool")
 opts = ap.parse_args()
 WORK = Path(opts.workdir)
 WORK.mkdir(parents=True, exist_ok=True)
@@ -66,25 +69,74 @@ if opts.bench == "raw":
         Gibt Fehler oder print-Ausgaben zurück."""
         return _call({"op": "exec", "code": code})
 else:
-    @mcp.tool()
-    def add_shape(kind: Literal["cube", "sphere", "cylinder", "cone", "torus", "plane"], name: str,
-                  location: list[float], size: list[float], rotation: list[float] | None = None,
-                  color: str | None = None) -> str:
-        """Fügt eine Grundform hinzu. location = Mittelpunkt [x, y, z] in Metern (Boden z = 0, -y = vorn zur
-        Kamera). size = volle Ausdehnung [x, y, z] in Metern, gemessen VOR der Drehung. rotation in Grad [x, y, z].
-        color als Hex '#ff8800'. Kegel und Zylinder stehen ohne Drehung senkrecht (Höhe = size[2]).
-        Beispiel Karottennase nach vorn: kind 'cone', size [0.08, 0.08, 0.25], rotation [90, 0, 0]."""
+    Kind = Literal["cube", "sphere", "cylinder", "cone", "torus", "plane"]
+    # The three schemas differ only in name and meaning of the size parameter; the worker always gets
+    # the full extent.
+    SHAPE_DOC = """Fügt eine Grundform hinzu. location = Mittelpunkt [x, y, z] in Metern (Boden z = 0, -y = vorn zur
+        Kamera). {size}, gemessen VOR der Drehung. rotation in Grad [x, y, z].
+        color als Hex '#ff8800'. Kegel und Zylinder stehen ohne Drehung senkrecht (Höhe = {height}).
+        Beispiel Karottennase nach vorn: kind 'cone', {example}, rotation [90, 0, 0]."""
+    MOVE_DOC = "Verschiebt, skaliert ({what} in Metern) oder dreht (Grad) ein Objekt."
+
+    def _add(kind, name, location, size, rotation, color) -> str:
         return _call({"op": "tool", "name": "add_shape", "args": {"kind": kind, "name": name, "location": location,
                                                                   "size": size, "rotation": rotation or [0, 0, 0],
                                                                   "color": color}})
 
-    @mcp.tool()
-    def transform(name: str, location: list[float] | None = None, size: list[float] | None = None,
-                  rotation: list[float] | None = None) -> str:
-        """Verschiebt, skaliert (volle Ausdehnung in Metern) oder dreht (Grad) ein Objekt."""
+    def _move(name, location, size, rotation) -> str:
         args = {"name": name, **({"location": location} if location else {}), **({"size": size} if size else {}),
                 **({"rotation": rotation} if rotation else {})}
         return _call({"op": "tool", "name": "transform", "args": args})
+
+    if opts.size_param == "size":
+        def add_shape(kind: Kind, name: str, location: list[float], size: list[float],
+                      rotation: list[float] | None = None, color: str | None = None) -> str:
+            return _add(kind, name, location, size, rotation, color)
+
+        def transform(name: str, location: list[float] | None = None, size: list[float] | None = None,
+                      rotation: list[float] | None = None) -> str:
+            return _move(name, location, size, rotation)
+        words = {"size": "size = volle Ausdehnung [x, y, z] in Metern", "height": "size[2]",
+                 "example": "size [0.08, 0.08, 0.25]"}
+        what = "volle Ausdehnung"
+    elif opts.size_param == "diameter":
+        def add_shape(kind: Kind, name: str, location: list[float], diameter: list[float],
+                      rotation: list[float] | None = None, color: str | None = None) -> str:
+            return _add(kind, name, location, diameter, rotation, color)
+
+        def transform(name: str, location: list[float] | None = None, diameter: list[float] | None = None,
+                      rotation: list[float] | None = None) -> str:
+            return _move(name, location, diameter, rotation)
+        words = {"size": "diameter = Durchmesser [x, y, z] in Metern", "height": "diameter[2]",
+                 "example": "diameter [0.08, 0.08, 0.25]"}
+        what = "Durchmesser"
+    else:
+        def add_shape(kind: Kind, name: str, location: list[float], radius: list[float],
+                      rotation: list[float] | None = None, color: str | None = None) -> str:
+            return _add(kind, name, location, [2 * v for v in radius], rotation, color)
+
+        def transform(name: str, location: list[float] | None = None, radius: list[float] | None = None,
+                      rotation: list[float] | None = None) -> str:
+            return _move(name, location, [2 * v for v in radius] if radius else None, rotation)
+        words = {"size": "radius = Abstand von der Mitte bis zur Außenseite [x, y, z] in Metern",
+                 "height": "2 × radius[2]", "example": "radius [0.04, 0.04, 0.125]"}
+        what = "Radius"
+    add_shape.__doc__ = inspect.cleandoc(SHAPE_DOC.format(**words))
+    transform.__doc__ = MOVE_DOC.format(what=what)
+    mcp.tool()(add_shape)
+    mcp.tool()(transform)
+
+    if opts.place:
+        @mcp.tool()
+        def place(name: str, target: str, side: Literal["top", "bottom", "front", "back", "left", "right"] = "top",
+                  offset: list[float] | None = None) -> str:
+            """Setzt das Objekt name so an target, dass sich beide berühren. Du musst die Position nicht ausrechnen.
+            side: Seite von target (front = -y, back = +y, left = -x, right = +x). target 'ground' stellt es auf den
+            Boden. offset [x, y, z] in Metern verschiebt es seitlich von der Mitte von target aus.
+            Beispiel linkes Auge vorn am Kopf: name 'auge_links', target 'kopf', side 'front', offset [-0.08, 0, 0.06].
+            Reihenfolge: von unten nach oben, erst target setzen, dann die Teile daran."""
+            return _call({"op": "tool", "name": "place", "args": {"name": name, "target": target, "side": side,
+                                                                  "offset": offset}})
 
     @mcp.tool()
     def set_color(name: str, color: str) -> str:
