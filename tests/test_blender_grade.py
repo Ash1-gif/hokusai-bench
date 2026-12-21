@@ -75,6 +75,11 @@ def test_snowman_gap_costs_contact_and_floating_points():
     assert score == 70 and "Lücke unter head" in notes
 
 
+def test_snowman_balls_must_be_round():
+    eggs = [{**x, "size": [x["size"][0] / 2, x["size"][1] / 2, x["size"][2]]} if x["kind"] == "sphere" else x for x in snowman_scene()]
+    assert "Kugeln sind verzerrt" in grade.snowman(eggs)[1]
+
+
 def test_snowman_may_have_a_long_nose_but_a_scarf_is_none():
     scene = without(snowman_scene(), "nose")
     assert grade.snowman(scene + [o("nose", "cone", [0, -0.4, 1.5], [0.07, 0.5, 0.07], [1.0, 0.5, 0.0])]) == (100.0, [])

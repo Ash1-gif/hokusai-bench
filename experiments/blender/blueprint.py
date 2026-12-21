@@ -25,54 +25,113 @@ from atelier.server import LlamaServer, server_args
 
 # 2: height is the length along `points` (models read it that way: a nose of 0.1 x 0.1 x 0.4 pointing front),
 #    and shift, points, hollow and tilt may be left out, which shortens the answer.
-VERSION = 2
+# 3: parts in exactly the same place are reported (a model looped and stacked 40 equal boards), at most 30 parts,
+#    and the guide says when to use hollow and tilt.
+# 4: each shape has its own size fields. With width, depth and height for all, a 4B model took width as the radius
+#    and made every ball twice as high as wide. open_top replaces hollow, which it took for a part of its own.
+# 5: the example also shows a pair on the front (a 4B model copies the example's sides), two parts in one place are
+#    built without asking again, and the second question is only asked if it can change something.
+# 6: a tilted part takes the parts attached to it along (lamps fell apart), and --plan and --lang en as variants.
+VERSION = 6
 CTX = 8192  # one short answer: far less memory than the tool loop
 SHAPES = {"box": "cube", "sphere": "sphere", "cylinder": "cylinder", "cone": "cone", "torus": "torus"}
 SIDES = ["top", "bottom", "front", "back", "left", "right"]
 _num = {"type": "number"}
-PART = {
-    "name": {"type": "string", "maxLength": 30}, "shape": {"type": "string", "enum": list(SHAPES)},
-    "width": _num, "depth": _num, "height": _num, "color": {"type": "string", "pattern": "^#[0-9a-f]{6}$"},
-    "on": {"type": "string", "maxLength": 30}, "side": {"type": "string", "enum": SIDES},
-    "shift": {"type": "array", "items": _num, "minItems": 3, "maxItems": 3},
+_pos = {"type": "array", "items": _num, "minItems": 3, "maxItems": 3}
+COMMON_FIELDS = {
+    "color": {"type": "string", "pattern": "^#[0-9a-f]{6}$"}, "on": {"type": "string", "maxLength": 30},
+    "side": {"type": "string", "enum": SIDES}, "shift": _pos,
     "points": {"type": "string", "enum": ["up", "front", "back", "left", "right"]},
-    "hollow": {"type": "boolean"}, "tilt": _num,
-}
-REQUIRED = ["name", "shape", "width", "depth", "height", "color", "on", "side"]
-DEFAULTS = {"shift": [0, 0, 0], "points": "up", "hollow": False, "tilt": 0}
+    "open_top": {"type": "boolean"}, "tilt": _num}
+SIZE_FIELDS = {"sphere": ["diameter"], "cylinder": ["diameter", "length"], "cone": ["diameter", "length"],
+               "torus": ["diameter", "thickness"], "box": ["width", "depth", "height"]}
+OPTIONAL = ["shift", "points", "open_top", "tilt"]
+DEFAULTS = {"shift": [0, 0, 0], "points": "up", "open_top": False, "tilt": 0}
+
+
+def _part(shape: str) -> dict:
+    size = SIZE_FIELDS[shape]
+    props = {"name": {"type": "string", "maxLength": 30}, "shape": {"type": "string", "enum": [shape]}, **{k: _num for k in size}, **COMMON_FIELDS}
+    return {"type": "object", "additionalProperties": False, "properties": props,
+            "required": [k for k in props if k not in OPTIONAL]}
+
+
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["parts"], "properties": {"parts": {
-    "type": "array", "minItems": 1, "maxItems": 40,
-    "items": {"type": "object", "additionalProperties": False, "required": REQUIRED, "properties": PART}}}}
-# The example is neither a development nor a test task.
+    "type": "array", "minItems": 1, "maxItems": 30, "items": {"anyOf": [_part(k) for k in SIZE_FIELDS]}}}}
+PLAN_SCHEMA = {**SCHEMA, "required": ["plan", "parts"], "properties": {"plan": {"type": "string", "maxLength": 500}, **SCHEMA["properties"]}}
+# The example (a watering can) is neither a development nor a test task.
 EXAMPLE = {"parts": [
-    {"name": "stiel", "shape": "cylinder", "width": 0.3, "depth": 0.3, "height": 0.6, "color": "#f2e6d0", "on": "ground",
-     "side": "top"},
-    {"name": "hut", "shape": "sphere", "width": 0.9, "depth": 0.9, "height": 0.5, "color": "#c0392b", "on": "stiel",
-     "side": "top"},
-    {"name": "punkt", "shape": "sphere", "width": 0.12, "depth": 0.12, "height": 0.12, "color": "#ffffff", "on": "hut",
-     "side": "front", "shift": [-0.15, 0, 0.05]},
-    {"name": "ast", "shape": "cylinder", "width": 0.05, "depth": 0.05, "height": 0.3, "color": "#7a5230", "on": "stiel",
-     "side": "right", "points": "right"}]}
-GUIDE = (
+    {"name": "kanne", "shape": "cylinder", "diameter": 0.3, "length": 0.3, "color": "#3a7d44", "on": "ground", "side": "top",
+     "open_top": True},
+    {"name": "rohr", "shape": "cylinder", "diameter": 0.05, "length": 0.3, "color": "#3a7d44", "on": "kanne",
+     "side": "right", "shift": [0, 0, 0.05], "points": "right"},
+    {"name": "brause", "shape": "sphere", "diameter": 0.1, "color": "#c9a227", "on": "rohr", "side": "right"},
+    {"name": "griff", "shape": "box", "width": 0.04, "depth": 0.04, "height": 0.25, "color": "#1f4d2b", "on": "kanne",
+     "side": "left"},
+    {"name": "niete_links", "shape": "sphere", "diameter": 0.03, "color": "#d9d9d9", "on": "kanne", "side": "front",
+     "shift": [-0.07, 0, 0.08]},
+    {"name": "niete_rechts", "shape": "sphere", "diameter": 0.03, "color": "#d9d9d9", "on": "kanne", "side": "front",
+     "shift": [0.07, 0, 0.08]},
+    {"name": "stutzen", "shape": "cone", "diameter": 0.06, "length": 0.1, "color": "#c9a227", "on": "kanne",
+     "side": "front", "shift": [0, 0, -0.05], "points": "front"}]}
+
+
+PLAN_EXAMPLE = {"de": "Erkennbar an: offener Behälter, langes Rohr mit Brause, Griff gegenüber. Größe: Behälter 0,3 m breit und "
+                      "0,3 m hoch, Rohr so lang wie der Behälter hoch, Griff fast so hoch wie der Behälter.",
+                "en": "Recognisable by: open container, long spout with a rose, handle on the opposite side. Size: container "
+                      "0.3 m wide and 0.3 m high, spout as long as the container is high, handle almost as high."}
+
+
+def extents(p: dict) -> tuple[float, float, float]:
+    """Size along the shape's own axes, clamped to something buildable."""
+    dia = p.get("diameter", 0.1)
+    raw = {"box": (p.get("width"), p.get("depth"), p.get("height")), "sphere": (dia, dia, dia),
+           "torus": (dia, dia, p.get("thickness"))}.get(p["shape"], (dia, dia, p.get("length")))
+    return tuple(min(20.0, max(0.01, abs(float(v or 0.1)))) for v in raw)
+
+
+GUIDE = {"de": (
     "Du beschreibst das Objekt als Bauliste in JSON. Ein Programm baut sie und setzt die Teile aneinander, du rechnest "
     "keine Positionen aus. Felder pro Teil:\n"
     "- name: eindeutig. shape: box, sphere, cylinder, cone oder torus. color: Hex.\n"
-    "- width (x), depth (y), height (z): Maße in Metern. Zeigt das Teil mit points zur Seite, ist height seine Länge.\n"
+    "- Maße in Metern: box hat width (x), depth (y), height (z). sphere hat diameter. cylinder und cone haben diameter "
+    "und length. torus hat diameter und thickness.\n"
     "- on: Name des Teils, an dem es sitzt, oder ground für den Boden. side: an welche Seite von on es kommt, "
     "front = Vorderseite.\n"
     "Nur wenn nötig:\n- shift [x, y, z]: Abstand von der Mitte dieser Seite in Metern, x negativ = links, z positiv = höher.\n"
     "- points: wohin die Spitze oder Achse zeigt, zum Beispiel front.\n"
-    "- hollow: true höhlt das Teil von oben aus.\n"
-    "- tilt: Grad, um die das Teil an seiner hinteren Unterkante nach hinten aufklappt.\n"
-    "Nenne jedes sichtbare Teil einzeln. Beispiel für einen Pilz:\n")
+    "- open_top: true macht aus diesem Teil einen oben offenen Behälter. Kein eigenes Teil für den Hohlraum.\n"
+    "- tilt: Grad, um die das Teil an seiner hinteren Unterkante nach hinten aufklappt, für offene Klappen und Deckel zum Beispiel 70.\n"
+    "Nenne jedes sichtbare Teil einmal, meist reichen 5 bis 20 Teile. Achte auf stimmige Proportionen. Beispiel für eine Gießkanne:\n"), "en": (
+    "Describe the object as a parts list in JSON. A program builds it and sets the parts in contact, you do not calculate "
+    "positions. Fields per part:\n"
+    "- name: unique. shape: box, sphere, cylinder, cone or torus. color: hex.\n"
+    "- Sizes in metres: box has width (x), depth (y), height (z). sphere has diameter. cylinder and cone have diameter and "
+    "length. torus has diameter and thickness.\n"
+    "- on: name of the part it is attached to, or ground. side: the side of that part it touches, front = the front.\n"
+    "Only if needed:\n"
+    "- shift [x, y, z]: distance from the middle of that side in metres, x negative = left, z positive = higher.\n"
+    "- points: where the tip or axis points, for example front.\n"
+    "- open_top: true makes this part a container that is open at the top. No separate part for the hole.\n"
+    "- tilt: degrees by which the part swings open backwards at its lower back edge, for open lids for example 70.\n"
+    "Name every visible part once, usually 5 to 20 parts are enough. Keep the proportions right. Example for a watering can:\n")}
+PLAN = {"de": "Schreibe zuerst in plan, woran man genau dieses Objekt erkennt, welche Teile es dafür braucht und wie groß sie "
+              "im Verhältnis zueinander sind. Dann baue in parts genau das.\n",
+        "en": "First write in plan what makes exactly this object recognisable, which parts that takes and how big they are "
+              "compared with each other. Then build exactly that in parts.\n"}
+COMMON_EN = "Coordinates: metres, the ground is z = 0, -y points to the front, +z up. Nothing may float."
 
 HINGE = """
 import math
 from mathutils import Matrix, Vector
-o = bpy.data.objects[{name!r}]
+names = {names!r}
+o = bpy.data.objects[names[0]]
 pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
 p = Vector((0, max(v.y for v in pts), min(v.z for v in pts)))
-o.matrix_world = Matrix.Translation(p) @ Matrix.Rotation(math.radians(-{deg}), 4, 'X') @ Matrix.Translation(-p) @ o.matrix_world
+turn = Matrix.Translation(p) @ Matrix.Rotation(math.radians(-{deg}), 4, 'X') @ Matrix.Translation(-p)
+for n in names:
+    x = bpy.data.objects.get(n)
+    if x: x.matrix_world = turn @ x.matrix_world
 bpy.context.view_layer.update()
 """
 GROUND = """
@@ -82,6 +141,11 @@ low = min((o.matrix_world @ Vector(c)).z for o in objs for c in o.bound_box)
 for o in objs: o.matrix_world.translation.z -= low
 bpy.context.view_layer.update()
 """
+
+
+# Short, as a user would write them. No grader of their own: blind.py asks a vision model what it sees.
+SENTENCES = {"lamp": "Baue eine Stehlampe.", "tree": "Baue einen Laubbaum.", "house": "Baue ein kleines Haus.",
+             "car": "Baue ein Auto.", "mug": "Baue eine Kaffeetasse.", "well": "Baue einen alten Steinbrunnen."}
 
 
 def check(parts: list[dict]) -> tuple[list[dict], list[str]]:
@@ -97,6 +161,14 @@ def check(parts: list[dict]) -> tuple[list[dict], list[str]]:
             todo.append(p)
         if p["on"] != "ground" and p["on"] not in names:
             problems.append(f"'{p['name']}' sitzt an '{p['on']}', dieses Teil gibt es nicht. Vorhanden: {', '.join(names)}.")
+    places: dict[tuple, list[str]] = {}
+    for p in todo:
+        spot = (p["on"], p.get("side"), *(round(float(v), 2) for v in p.get("shift") or [0, 0, 0]))
+        places.setdefault(spot, []).append(p["name"])
+    for spot, same in places.items():
+        if len(same) > 2 and spot[0] != "ground":
+            problems.append(f"{', '.join(same[:4])} sitzen an genau derselben Stelle. Gib ihnen verschiedene shift-Werte "
+                            "oder lass doppelte Teile weg.")
     order, done = [], {"ground"}
     while ready := [p for p in todo if p["on"] in done]:
         order += ready
@@ -106,6 +178,15 @@ def check(parts: list[dict]) -> tuple[list[dict], list[str]]:
     if loop:
         problems.append(f"Kein Weg zum Boden: {', '.join(loop)}. Mindestens ein Teil braucht on = ground.")
     return order, problems
+
+
+def family(name: str, parts: list[dict]) -> list[str]:
+    """The part and everything attached to it, directly or through other parts (parts come in building order)."""
+    names = [name]
+    for p in parts:
+        if p["on"] in names and p["name"] not in names:
+            names.append(p["name"])
+    return names
 
 
 def build(b: Blender, parts: list[dict]) -> list[str]:
@@ -118,7 +199,7 @@ def build(b: Blender, parts: list[dict]) -> list[str]:
 
     built = []
     for p in order:
-        w, d, h = (min(20.0, max(0.01, abs(float(p[k])))) for k in ("width", "depth", "height"))
+        w, d, h = extents(p)
         rot = {"front": [90, 0, 0], "back": [-90, 0, 0], "left": [0, -90, 0], "right": [0, 90, 0]}.get(p["points"], [0, 0, 0])
         r = tool("add_shape", kind=SHAPES[p["shape"]], name=p["name"], size=[w, d, h], rotation=rot, color=p["color"])
         if "error" in r:
@@ -134,7 +215,7 @@ def build(b: Blender, parts: list[dict]) -> list[str]:
             problems.append(f"'{p['name']}' ließ sich nicht an '{p['on']}' setzen.")
         built.append((p, w, d, h))
     for p, w, d, h in built:  # after placing: a lid must rest on the rim, not fall into the hollow
-        if p["hollow"] and p["points"] == "up":
+        if p["open_top"] and p["points"] == "up":
             c = next(o for o in b.call({"op": "scene"})["objects"] if o["name"] == p["name"])["center"]
             wall = 0.12 * min(w, d)
             tool("add_shape", kind=SHAPES[p["shape"]], name="__cut", size=[w - 2 * wall, d - 2 * wall, h],
@@ -142,22 +223,27 @@ def build(b: Blender, parts: list[dict]) -> list[str]:
             tool("boolean", target=p["name"], cutter="__cut")
     for p, *_ in built:
         if abs(p["tilt"]) >= 1:
-            b.call({"op": "exec", "code": HINGE.format(name=p["name"], deg=min(120.0, abs(float(p["tilt"]))))})
+            b.call({"op": "exec", "code": HINGE.format(names=family(p["name"], order), deg=min(120.0, abs(float(p["tilt"]))))})
     if built:
         b.call({"op": "exec", "code": GROUND})
     return problems
 
 
-def attempt(client: ChatClient, task: str, work, seed: int, think: bool = False) -> dict:
+def attempt(client: ChatClient, task: str, work, seed: int, think: bool = False, plan: bool = False,
+            lang: str = "de") -> dict:
     work.mkdir(parents=True, exist_ok=True)
-    msgs = [{"role": "user", "content": f"{TASKS[task]}\n\n{COMMON}\n\n{GUIDE}{json.dumps(EXAMPLE, ensure_ascii=False)}"}]
+    example = {"plan": PLAN_EXAMPLE[lang], **EXAMPLE} if plan else EXAMPLE
+    msgs = [{"role": "user", "content": f"{TASKS.get(task) or SENTENCES[task]}\n\n{COMMON_EN if lang == 'en' else COMMON}\n\n"
+             f"{PLAN[lang] if plan else ''}{GUIDE[lang]}{json.dumps(example, ensure_ascii=False)}"}]
     trace, tokens, problems, asks, model_s = [], 0, [], 0, 0.0
     with Blender() as b:
         for asks in (1, 2):
             comp = client.chat(msgs, max_tokens=12000 if think else 4096, temperature=0.6, seed=seed + asks,
                                reasoning="on" if think else "off",
-                               response_format={"type": "json_schema", "json_schema": {"name": "parts", "schema": SCHEMA}},
+                               response_format={"type": "json_schema", "json_schema": {"name": "parts", "strict": True, "schema": PLAN_SCHEMA if plan else SCHEMA}},
                                deadline=time.perf_counter() + 600)
+            if trace and comp.content == trace[-1]["answer"]:
+                break  # the same list again: nothing to gain
             tokens += comp.output_tokens or 0
             model_s += comp.total_s or 0
             try:
@@ -175,7 +261,7 @@ def attempt(client: ChatClient, task: str, work, seed: int, think: bool = False)
             b.call({"op": "render", "path": str(work / f"final-{view}.png"), "size": 512, "view": view}, timeout=120)
     (work / "trace.json").write_text(json.dumps(trace, ensure_ascii=False, indent=1), encoding="utf-8")
     (work / "scene.json").write_text(json.dumps(scene, ensure_ascii=False, indent=1), encoding="utf-8")
-    score, notes = GRADERS[task](scene["objects"])
+    score, notes = GRADERS[task](scene["objects"]) if task in GRADERS else (None, ["nur Bildprüfung"])
     return {"score": score, "notes": notes, "objects": len(scene["objects"]), "asks": asks, "tokens": tokens,
             "model_seconds": round(model_s, 1), "open_problems": problems}
 
@@ -183,15 +269,47 @@ def attempt(client: ChatClient, task: str, work, seed: int, think: bool = False)
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="+", default=["qwen3-4b", "phi-4-mini"])
-    ap.add_argument("--tasks", nargs="+", default=["snowman", "chest"])
-    ap.add_argument("--reps", type=int, default=5)
+    ap.add_argument("--tasks", nargs="+", default=["snowman", "chest", *SENTENCES])
+    ap.add_argument("--reps", type=int, default=2)
+    ap.add_argument("--server", help="use a running OpenAI-compatible server, e.g. LM Studio: http://127.0.0.1:1234")
+    ap.add_argument("--plan", action="store_true", help="the model first says what makes the object recognisable")
+    ap.add_argument("--lang", default="de", choices=["de", "en"], help="language of the guide")
     ap.add_argument("--think", action="store_true", help="let the model reason before it answers")
     a = ap.parse_args()
+    variant = "".join([a.lang if a.lang != "de" else "", "-plan" if a.plan else "", "-think" if a.think else ""]).strip("-")
     out = HERE / "blueprint-results.jsonl"
     old = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()] if out.exists() else []
-    done = {(r["model"], r["task"], r["seed"], r["version"], r.get("think", False)) for r in old}
+    done = {(r["model"], r["task"], r["seed"], r["version"], r.get("variant", "")) for r in old}
     cfg = load_config()
     cfg["server"]["cache_ram_mb"] = 0
+
+    def run_tasks(client: ChatClient, name: str, ctx: int | None, memory: dict | None) -> None:
+        for task in a.tasks:
+            for seed in range(42, 42 + a.reps):
+                if (name, task, seed, VERSION, variant) in done:
+                    continue
+                folder = "".join(c if c.isalnum() or c in "-_." else "_" for c in name)
+                work = HERE / "work" / f"{folder}-{task}-blueprint{VERSION}{'-' + variant if variant else ''}-{seed}"
+                t0 = time.perf_counter()
+                try:
+                    res = attempt(client, task, work, seed, a.think, a.plan, a.lang)
+                except Exception as exc:  # noqa: BLE001 - record, go on
+                    res = {"score": 0.0, "notes": [f"Fehler: {type(exc).__name__}: {str(exc)[:200]}"], "error": True}
+                rec = {"model": name, "task": task, "bench": "blueprint", "version": VERSION, "seed": seed, "ctx": ctx,
+                       "think": a.think, "variant": variant, "memory": memory, "seconds": round(time.perf_counter() - t0, 1), **res,
+                       "work": str(work.relative_to(HERE))}
+                with open(out, "a", encoding="utf-8") as f:
+                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                score = "–" if rec["score"] is None else rec["score"]
+                print(f"{name:14s} {task:8s} seed {seed}: {score:>5} asks {res.get('asks')} tokens {res.get('tokens')} "
+                      f"{rec['seconds']} s · {'; '.join(res['notes'])[:150]}", flush=True)
+
+    if a.server:  # the person's own server holds the model: we neither load nor stop anything
+        for name in a.models:
+            client = ChatClient(a.server, None, model=name, timeout_s=900)
+            run_tasks(client, name, None, None)
+            client.close()
+        return
     for name in a.models:
         # Same flags as `bench run`. Models with an n-gram table (Qwen4) keep it on the SSD: mmap plus lazy mode.
         model = gguf.inspect(MODELS[name]["path"]).to_dict()
@@ -201,26 +319,11 @@ def main() -> None:
             print(f"{name}: übersprungen, zu wenig freier Speicher ({avail / 1024:.1f} GB frei, "
                   f"etwa {need / 1024:.1f} GB nötig)", flush=True)
             continue
-        srv = server_args(model, cfg, None, ctx, False)
-        with LlamaServer(str(LLAMA), srv, HERE / f"server-blueprint-{name}.log") as server:
-            client = ChatClient(server.base_url, server.api_key, timeout_s=600)
+        with LlamaServer(str(LLAMA), server_args(model, cfg, None, ctx, False), HERE / f"server-blueprint-{name}.log") as server:
+            client = ChatClient(server.base_url, server.api_key, timeout_s=900)
             memory = server.memory_report()  # model, KV cache and compute buffers as llama-server allocated them
             print(f"{name}: Speicher {memory}", flush=True)
-            for task in a.tasks:
-                for seed in range(42, 42 + a.reps):
-                    if (name, task, seed, VERSION, a.think) in done:
-                        continue
-                    work, t0 = HERE / "work" / f"{name}-{task}-blueprint{VERSION}{'-think' if a.think else ''}-{seed}", time.perf_counter()
-                    try:
-                        res = attempt(client, task, work, seed, a.think)
-                    except Exception as exc:  # noqa: BLE001 - record, go on
-                        res = {"score": 0.0, "notes": [f"Fehler: {type(exc).__name__}: {str(exc)[:200]}"], "error": True}
-                    rec = {"model": name, "task": task, "bench": "blueprint", "version": VERSION, "seed": seed, "ctx": ctx, "think": a.think, "memory": memory,
-                           "seconds": round(time.perf_counter() - t0, 1), **res, "work": str(work.relative_to(HERE))}
-                    with open(out, "a", encoding="utf-8") as f:
-                        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-                    print(f"{name:14s} {task:8s} seed {seed}: {rec['score']:5.1f} asks {res.get('asks')} "
-                          f"tokens {res.get('tokens')} {rec['seconds']} s · {'; '.join(res['notes'])[:150]}", flush=True)
+            run_tasks(client, name, ctx, memory)
             client.close()
         time.sleep(20)
 

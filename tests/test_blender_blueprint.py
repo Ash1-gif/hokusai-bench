@@ -24,8 +24,33 @@ def test_unknown_target_loop_and_double_name_are_named():
     assert len(problems) == 3 and "mehrfach" in problems[0] and "'x'" in problems[1] and "c, d" in problems[2]
 
 
+def test_parts_in_the_same_place_are_reported():
+    legs = [{**part(n, "platte"), "side": "bottom", "shift": [x, 0, 0]} for n, x in (("a", 0.3), ("b", -0.3), ("c", 0.3), ("d", 0.3))]
+    order, problems = blueprint.check([part("platte"), *legs])
+    assert len(order) == 5 and len(problems) == 1 and "a, c, d" in problems[0]
+
+
 def test_example_fits_the_schema():
     import jsonschema
 
     jsonschema.validate(blueprint.EXAMPLE, blueprint.SCHEMA)
     assert not blueprint.check(blueprint.EXAMPLE["parts"])[1]
+
+
+def test_each_shape_has_its_own_sizes():
+    assert blueprint.extents({"shape": "sphere", "diameter": 0.4}) == (0.4, 0.4, 0.4)
+    assert blueprint.extents({"shape": "cone", "diameter": 0.1, "length": 0.3}) == (0.1, 0.1, 0.3)
+    assert blueprint.extents({"shape": "box", "width": 1, "depth": 0.5, "height": 99}) == (1.0, 0.5, 20.0)
+
+
+def test_tilt_takes_attached_parts_along():
+    parts = [part("fuss"), part("arm", "fuss"), part("schirm", "arm"), part("knopf", "schirm"), part("kabel", "fuss")]
+    assert blueprint.family("arm", parts) == ["arm", "schirm", "knopf"]
+
+
+def test_blind_check_compares_words():
+    import blind
+
+    assert blind.rank("tree", ["Lutscher", "Laubbaum", "Pilz"]) == 2
+    assert blind.rank("car", ["Schrank", "Koffer", "Box"]) is None
+    assert set(blind.WORDS) >= {*blueprint.SENTENCES, "snowman", "chest"}

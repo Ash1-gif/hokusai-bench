@@ -83,6 +83,9 @@ def snowman(objs: list[Obj]) -> tuple[float, list[str]]:
     pts += {0: 0, 1: 5, 2: 10}.get(n, 15)
     if n < 3:
         notes.append(f"nur {n} Kugeln übereinander")
+    if any(max(o["size"]) > 1.35 * min(o["size"]) for o in stack):  # stretched to an egg
+        pts -= 10 if n >= 3 else 0
+        notes.append("Kugeln sind verzerrt")
     gaps = [f"{stack[i + 1]['name']}" for i in range(n - 1) if not _touch(stack[i], stack[i + 1], 0.03)]
     if n >= 2 and not gaps:
         pts += 20
