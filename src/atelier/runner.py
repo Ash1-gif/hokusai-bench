@@ -591,6 +591,8 @@ class Session:
         llama = self.profile["llama_cpp"]
         a = task.builder_args
         levels = speed.offload_levels(artist.gguf.get("block_count"), a["fractions"])
+        # v2: without op offload, pp at a layer count is measured where those layers live (#11).
+        op_offload = bool(a.get("op_offload", True))
         if not llama.get("bench") or not levels:
             key = attempt_key(artist.name, task, "-", 1, "all")
             if key not in self.log.done:
@@ -606,14 +608,15 @@ class Session:
                    for k in self.log.done):
                 continue
             flags = [*(f"{k}={v}" for k, v in (tuned.get("env") or {}).items()), "-ngl", str(lvl),
-                     *models.cpu_tensor_args(artist.gguf), "-fa", self.cfg["server"]["flash_attn"]]
+                     *models.cpu_tensor_args(artist.gguf), "-fa", self.cfg["server"]["flash_attn"],
+                     *([] if op_offload else ["-nopo", "1"])]
             self.console.print(f"[dim]llama-bench mit {label} GPU-Schichten …[/]")
             try:
                 results = speed.llama_bench(llama["bench"], artist.gguf, self.cfg, [],
                                             a["prompt_tokens"], a["gen_tokens"], [0], self.s.repetitions,
                                             self.out / "logs" / f"offload-{artist.name}-{label}.log",
                                             timeout_s=float(a.get("timeout_s", 900)), env=tuned.get("env"),
-                                            ngl=lvl)
+                                            ngl=lvl, op_offload=op_offload)
             except Exception as exc:  # noqa: BLE001 - e.g. not enough graphics memory for this level
                 row = self.base_row(artist, task, state, flags)
                 row.update(attempt_key=attempt_key(artist.name, task, "-", 1, f"tg@ngl{label}"),

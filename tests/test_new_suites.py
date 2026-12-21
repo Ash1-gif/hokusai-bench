@@ -125,6 +125,54 @@ def test_offload_levels_and_summary():
     assert h["context_curve"]["ctx16k"]["ttft_s"] == 3.2
 
 
+def _bench_cmd(monkeypatch, tmp_path, **kw):
+    """Run speed.llama_bench with a fake subprocess and return the command it would start."""
+    import subprocess
+    seen = {}
+
+    def fake_run(cmd, **_):
+        seen["cmd"] = cmd
+        return subprocess.CompletedProcess(cmd, 0, stdout=b"[]")
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    model = {"path": str(tmp_path / "m.gguf"), "size_bytes": 1}
+    cfg = {"server": {"ngl": 999, "flash_attn": "on"}}
+    speed.llama_bench("llama-bench", model, cfg, [], 512, 128, [0], 1, tmp_path / "l.log", **kw)
+    return seen["cmd"]
+
+
+def test_offload_curve_measures_pp_without_op_offload(monkeypatch, tmp_path):
+    # #11: at -ngl 0 llama.cpp still moves big prompt batches to the GPU unless -nopo 1 is set.
+    cmd = _bench_cmd(monkeypatch, tmp_path, ngl=0, op_offload=False)
+    i = cmd.index("-nopo")
+    assert cmd[i + 1] == "1" and cmd[cmd.index("-ngl") + 1] == "0"
+    assert "-nopo" not in _bench_cmd(monkeypatch, tmp_path, ngl=0)  # normal speed runs keep the default
+    task = next(t for t in load_tasks() if t.id == "speed.offload")
+    assert task.version >= 2 and task.builder_args["op_offload"] is False
+
+
+def test_report_labels_offload_cpu_point(tmp_path):
+    from test_report_i18n import _fake_run
+
+    from atelier.report import i18n, write_report
+    _fake_run(tmp_path)
+    base = {"model": "m1", "provider": "llama.cpp", "quant": "Q4", "reasoning": "off", "attempt": 1,
+            "task_version": 2, "task_hash": "h", "kind": "speed", "suite": "A", "task_id": "speed.offload",
+            "task_title": "Teil-Offload", "status": "ok", "measured_by": "llama-bench"}
+    rows = [dict(base, case="tg@ngl0", decode_tps=9.5, ngl=0, attempt_key="o1"),
+            dict(base, case="pp@ngl0", prefill_tps=88.0, ngl=0, attempt_key="o2"),
+            dict(base, case="tg@nglalle", decode_tps=40.0, ngl=999, attempt_key="o3"),
+            dict(base, case="pp@nglalle", prefill_tps=2574.0, ngl=999, attempt_key="o4")]
+    with open(tmp_path / "runs.jsonl", "a", encoding="utf-8") as f:
+        f.write("".join(json.dumps(r) + "\n" for r in rows))
+    i18n.MISSING.clear()
+    write_report([tmp_path], {}, tmp_path / "report.html")
+    de = (tmp_path / "report.html").read_text(encoding="utf-8")
+    en = (tmp_path / "report.en.html").read_text(encoding="utf-8")
+    assert "0 (nur CPU): 9,5 / 88 t/s" in de or "0 (nur CPU): 9.5 / 88 t/s" in de
+    assert "CPU only" in en and "without op offload" in en
+    assert not i18n.MISSING, sorted(i18n.MISSING)
+
+
 def test_animation_too_few_frames_fails():
     two = _bounce()[:2]
     res = animation.grade(two, 16, 16, pixel.WATER_PALETTE, frames_wanted=4, symmetric=True)

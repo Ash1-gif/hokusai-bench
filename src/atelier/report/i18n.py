@@ -182,7 +182,10 @@ EN = {
     "Größe GB": "Size GB",
     "gleiches Top-Token": "same top token",
     "(Referenz)": "(reference)",
-    "Teil-Offload (Antwort-Tempo je Anzahl GPU-Schichten)": "Partial offload (answer speed per number of GPU layers)",
+    "Teil-Offload (Tempo je Anzahl GPU-Schichten)": "Partial offload (speed per number of GPU layers)",
+    "Antwort / Prompt in t/s. Prompt ohne Op-Offload gemessen: 0 Schichten = nur CPU.":
+        "Answer / prompt in t/s. Prompt measured without op offload: 0 layers = CPU only.",
+    "nur CPU": "CPU only",
     "alle": "all",
     "nicht messbar": "not measurable",
     "Kontext-Kurve (Zeit bis zum ersten Token)": "Context curve (time to first token)",

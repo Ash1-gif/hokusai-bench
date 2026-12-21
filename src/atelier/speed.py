@@ -16,14 +16,18 @@ from atelier.tasks.builders import filler_text
 def llama_bench(binary: str, model: dict, cfg: dict, bench_args: list[str], prompt_tokens: int,
                 gen_tokens: int, depths: list[int], reps: int, log_path: Path,
                 timeout_s: float = 1800, env: dict[str, str] | None = None,
-                ngl: int | None = None) -> list[dict[str, Any]]:
-    """Run llama-bench and return one entry per test (pp/tg × depth). ngl fixes the GPU layers."""
+                ngl: int | None = None, op_offload: bool = True) -> list[dict[str, Any]]:
+    """Run llama-bench and return one entry per test (pp/tg × depth). ngl fixes the GPU layers.
+    op_offload=False passes -nopo 1: big prompt batches then stay on the device of their layer.
+    Otherwise llama.cpp moves them to the GPU even at -ngl 0, and pp@ngl0 is no CPU value (#11)."""
     from atelier.models import cpu_tensor_args, gpu_bytes, lazy_safe, needs_split
 
     size = gpu_bytes(model) or (Path(model["path"]).stat().st_size if Path(model["path"]).exists() else 0)
     # Too big for the graphics card's own memory: llama-bench fits the layers itself (1 GB margin).
     if ngl is not None:
         gpu = ["-ngl", str(ngl)]
+    if not op_offload:
+        gpu += ["-nopo", "1"]
     else:
         gpu = ["-fitt", "1024"] if needs_split(int(size)) else ["-ngl", str(cfg["server"]["ngl"])]
     cmd = [binary, "-m", model["path"], *gpu, *cpu_tensor_args(model),

@@ -550,12 +550,16 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
         out.append("</ul>")
     off = [e for e in uniq if e.get("offload")]
     if off:
-        out.append(f"<h3>{t('Teil-Offload (Antwort-Tempo je Anzahl GPU-Schichten)')}</h3><ul class='plain'>")
+        out.append(f"<h3>{t('Teil-Offload (Tempo je Anzahl GPU-Schichten)')}</h3>"
+                   f"<p class='sd'>{t('Antwort / Prompt in t/s. Prompt ohne Op-Offload gemessen: 0 Schichten = nur CPU.')}</p>"
+                   "<ul class='plain'>")
         for e in off:
             parts = []
             for lvl, v in e["offload"].items():
-                name = t("alle") if lvl == "alle" else lvl
-                parts.append(f"{escape(name)}: " + (f"{fmt(v.get('tg'))} t/s" if v.get("tg") else t("nicht messbar")))
+                name = t("alle") if lvl == "alle" else (f"0 ({t('nur CPU')})" if lvl == "0" else lvl)
+                val = (f"{fmt(v.get('tg'))} / {fmt(v.get('pp'), 0)} t/s" if v.get("pp")
+                       else f"{fmt(v.get('tg'))} t/s") if v.get("tg") else t("nicht messbar")
+                parts.append(f"{escape(name)}: {val}")
             out.append(f"<li><b>{escape(lab(e))}</b>: " + " · ".join(parts) + "</li>")
         out.append("</ul>")
     ctxc = [e for e in uniq if e.get("context_curve")]
