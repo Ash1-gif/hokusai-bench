@@ -1,0 +1,140 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"body_bottom\",\"location\":[0, 0, 0.4],\"size\":[0.8, 0.8, 0.8]}",
+  "result": "{\"ok\": true, \"name\": \"body_bottom\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"body_middle\",\"location\":[0, 0, 1.0],\"size\":[0.6, 0.6, 0.6]}",
+  "result": "{\"ok\": true, \"name\": \"body_middle\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"body_head\",\"location\":[0, 0, 1.6],\"size\":[0.4, 0.4, 0.4]}",
+  "result": "{\"ok\": true, \"name\": \"body_head\"}"
+ },
+ {
+  "turn": 4,
+  "tool": "set_color",
+  "args": "{\"name\":\"body_bottom\",\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 5,
+  "tool": "set_color",
+  "args": "{\"name\":\"body_middle\",\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 6,
+  "tool": "set_color",
+  "args": "{\"name\":\"body_head\",\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 7,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"eye_left\",\"location\":[-0.1, -0.18, 1.68],\"size\":[0.06, 0.06, 0.06]}",
+  "result": "{\"ok\": true, \"name\": \"eye_left\"}"
+ },
+ {
+  "turn": 8,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"eye_right\",\"location\":[0.1, -0.18, 1.68],\"size\":[0.06, 0.06, 0.06]}",
+  "result": "{\"ok\": true, \"name\": \"eye_right\"}"
+ },
+ {
+  "turn": 9,
+  "tool": "set_color",
+  "args": "{\"name\":\"eye_left\",\"color\":\"#000000\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 10,
+  "tool": "set_color",
+  "args": "{\"name\":\"eye_right\",\"color\":\"#000000\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 11,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cone\",\"name\":\"nose\",\"location\":[0, -0.22, 1.55],\"size\":[0.06, 0.06, 0.2],\"rotation\":[90, 0, 0]}",
+  "result": "{\"ok\": true, \"name\": \"nose\"}"
+ },
+ {
+  "turn": 12,
+  "tool": "set_color",
+  "args": "{\"name\":\"nose\",\"color\":\"#ff8800\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 13,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cylinder\",\"name\":\"hat_base\",\"location\":[0, 0, 1.92],\"size\":[0.2, 0.2, 0.2]}",
+  "result": "{\"ok\": true, \"name\": \"hat_base\"}"
+ },
+ {
+  "turn": 14,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cylinder\",\"name\":\"hat_brim\",\"location\":[0, 0, 1.82],\"size\":[0.3, 0.3, 0.05]}",
+  "result": "{\"ok\": true, \"name\": \"hat_brim\"}"
+ },
+ {
+  "turn": 15,
+  "tool": "set_color",
+  "args": "{\"name\":\"hat_base\",\"color\":\"#000000\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 16,
+  "tool": "set_color",
+  "args": "{\"name\":\"hat_brim\",\"color\":\"#000000\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 17,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cylinder\",\"name\":\"arm_left\",\"location\":[-0.45, 0, 1.0],\"size\":[0.06, 0.5, 0.06],\"rotation\":[0, 0, 60]}",
+  "result": "{\"ok\": true, \"name\": \"arm_left\"}"
+ },
+ {
+  "turn": 18,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cylinder\",\"name\":\"arm_right\",\"location\":[0.45, 0, 1.0],\"size\":[0.06, 0.5, 0.06],\"rotation\":[0, 0, -60]}",
+  "result": "{\"ok\": true, \"name\": \"arm_right\"}"
+ },
+ {
+  "turn": 19,
+  "tool": "set_color",
+  "args": "{\"name\":\"arm_left\",\"color\":\"#8b4513\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 20,
+  "tool": "set_color",
+  "args": "{\"name\":\"arm_right\",\"color\":\"#8b4513\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 21,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- body_bottom (sphere): Mitte x=0.00 y=0.00 z=0.40, Größe 0.80×0.80×0.80, unten z=0.00, oben z=0.80, #ffffff\n- body_middle (sphere): Mitte x=0.00 y=0.00 z=1.00, Größe 0.60×0.60×0.60, unten z=0.70, oben z=1.30, #ffffff\n- body_head (sphere): Mitte x=0.00 y=0.00 z=1.60, Größe 0.40×0.40×0.40, unten z=1.40, oben z=1.80, #ffffff\n- eye_left (sphere): Mitte x=-0.10 y=-0.18 z=1.68, Größe 0.06×0.06×0.06, unten z=1.65, oben z=1.71, #000000\n- eye_right (sphere): Mitte x=0.10 y=-0.18 z=1.68, Größe 0.06×0.06×0.06, unten z=1.65, oben z=1.71, #000000\n- nose (cone): Mitte x=0.00 y=-0.22 z=1.55, Größe 0.06×0.20"
+ },
+ {
+  "turn": 22,
+  "tool": "look",
+  "args": "{\"view\":\"front\"}",
+  "result": "- body_bottom (sphere): Mitte x=0.00 y=0.00 z=0.40, Größe 0.80×0.80×0.80, unten z=0.00, oben z=0.80, #ffffff\n- body_middle (sphere): Mitte x=0.00 y=0.00 z=1.00, Größe 0.60×0.60×0.60, unten z=0.70, oben z=1.30, #ffffff\n- body_head (sphere): Mitte x=0.00 y=0.00 z=1.60, Größe 0.40×0.40×0.40, unten z=1.40, oben z=1.80, #ffffff\n- eye_left (sphere): Mitte x=-0.10 y=-0.18 z=1.68, Größe 0.06×0.06×0.06, unten z=1.65, oben z=1.71, #000000\n- eye_right (sphere): Mitte x=0.10 y=-0.18 z=1.68, Größe 0.06×0.06×0.06, unten z=1.65, oben z=1.71, #000000\n- nose (cone): Mitte x=0.00 y=-0.22 z=1.55, Größe 0.06×0.20"
+ },
+ {
+  "turn": 23,
+  "tool": "submit_work",
+  "args": "{\"title\":\"Schneemann\"}",
+  "result": "{\"ok\": true, \"objects\": 10}"
+ }
+]

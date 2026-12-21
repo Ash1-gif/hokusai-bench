@@ -18,3 +18,7 @@ experiments/npu/result-*.json
 experiments/npu/server-*.log
 experiments/npu/result-*.log
 experiments/thermal/result-*.json
+experiments/pixel/server-*.log
+experiments/blender/server-*.log
+experiments/blender/*.log
+experiments/pixel/*.log
