@@ -24,7 +24,14 @@ JUDGE = "qwen3-vl-8b"
 JUDGE_VERSION = 2  # 1 picked from a fixed list and called trees snowmen; 2 names the object freely, code compares
 WORDS = {"snowman": "schneemann|snowman", "chest": "truhe|kiste|schatzkiste", "lamp": "lampe|leuchte|laterne", "tree": "baum|bäum",
          "house": "haus|hütte|gebäude|scheune", "car": "auto|wagen|fahrzeug|pkw|lkw|jeep", "mug": "tasse|becher|krug|mug",
-         "well": "brunnen", "table": "tisch", "lighthouse": "leuchtturm", "wheelbarrow": "schubkarre|karre"}
+         "well": "brunnen", "table": "tisch", "lighthouse": "leuchtturm", "wheelbarrow": "schubkarre|karre",
+         # templates
+         "rocket": "rakete|raumschiff", "mushroom": "pilz", "barrel": "fass|tonne", "bed": "bett", "train": "lok|zug|bahn",
+         "truck": "lastwagen|lkw|laster|truck", "plane": "flugzeug|flieger", "dog": "hund|tier", "tent": "zelt",
+         "cactus": "kaktus|kakteen", "windmill": "mühle", "castle": "burg|schloss|festung", "bucket": "eimer|kübel",
+         "shelf": "regal", "sword": "schwert|dolch|messer", "streetsign": "schild", "pencil": "stift",
+         "cake": "torte|kuchen", "duck": "ente|vogel", "sofa": "sofa|couch", "guitar": "gitarre", "campfire": "feuer",
+         "bridge": "brücke", "teapot": "kanne"}
 PROMPT = ("Zwei Ansichten desselben einfachen 3D-Modells aus Grundformen. Was soll es darstellen? Beschreibe kurz, was du siehst, "
           "und nenne dann deine drei besten Vermutungen, die wahrscheinlichste zuerst, je ein bis zwei Wörter. "
           "aussehen: 0 (unförmig) bis 10 (stimmige Proportionen, sauber gebaut).")
@@ -43,12 +50,13 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", type=int, default=4)
     ap.add_argument("--judge", default=JUDGE, help="second judge, for pictures of the first one's own model")
+    ap.add_argument("--tasks", nargs="+", help="only these objects")
     a = ap.parse_args()
     out = HERE / "blind-results.jsonl"
     old = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()] if out.exists() else []
     done = {r["work"] for r in old if r.get("judge_version") == JUDGE_VERSION and r["judge"] == a.judge}
     rows = [json.loads(line) for line in (HERE / "blueprint-results.jsonl").read_text(encoding="utf-8").splitlines()]
-    todo = [r for r in rows if r["version"] == a.version and not r.get("error") and r["work"] not in done and (HERE / r["work"] / "final-iso.png").exists()]
+    todo = [r for r in rows if (not a.tasks or r["task"] in a.tasks) and r["version"] == a.version and not r.get("error") and r["work"] not in done and (HERE / r["work"] / "final-iso.png").exists()]
     if not todo:
         print("nichts zu prüfen")
         return

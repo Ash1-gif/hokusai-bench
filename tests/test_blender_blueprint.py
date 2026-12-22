@@ -60,3 +60,11 @@ def test_examples_can_be_built_as_written():
     for ex in [blueprint.EXAMPLE, *(e for _, _, e in blueprint.MORE_EXAMPLES)]:
         order, problems = blueprint.check(ex["parts"])
         assert not problems and len(order) == len(ex["parts"])
+
+
+def test_library_holds_no_development_or_test_object():
+    import blind
+    import run
+
+    assert not set(blueprint.LIBRARY) & {*blueprint.SENTENCES, *run.TASKS}
+    assert set(blind.WORDS) >= set(blueprint.LIBRARY)

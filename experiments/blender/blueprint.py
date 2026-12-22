@@ -190,6 +190,29 @@ SENTENCES = {"lamp": "Baue eine Stehlampe.", "tree": "Baue einen Laubbaum.", "ho
              "car": "Baue ein Auto.", "mug": "Baue eine Kaffeetasse.", "well": "Baue einen alten Steinbrunnen."}
 
 
+# Templates for small models: a large model builds these once, library.py keeps the ones a vision model recognised.
+# A small model then picks the closest one and adapts it. No object of the development or test tasks may be in here.
+LIBRARY = {"rocket": "Baue eine Rakete.", "mushroom": "Baue einen Pilz.", "barrel": "Baue ein Holzfass.",
+           "bed": "Baue ein Bett.", "truck": "Baue einen Lastwagen.", "train": "Baue eine Dampflok.",
+           "plane": "Baue ein Flugzeug.", "dog": "Baue einen Hund.", "tent": "Baue ein Zelt.",
+           "cactus": "Baue einen Kaktus.", "windmill": "Baue eine Windmühle.", "castle": "Baue eine Burg.",
+           "bucket": "Baue einen Eimer mit Henkel.", "shelf": "Baue ein Bücherregal.", "sword": "Baue ein Schwert.",
+           "streetsign": "Baue ein Straßenschild.", "pencil": "Baue einen Bleistift.", "cake": "Baue eine Torte mit Kerzen.",
+           "duck": "Baue eine Ente.", "sofa": "Baue ein Sofa.", "guitar": "Baue eine Gitarre.",
+           "campfire": "Baue ein Lagerfeuer.", "bridge": "Baue eine kleine Holzbrücke.", "teapot": "Baue eine Teekanne."}
+LIBRARY_FILE = HERE / "library.json"
+
+
+def pick_template(client: ChatClient, order: str, library: dict, seed: int) -> str:
+    """The model names the template whose build comes closest to the order. The grammar allows only existing ones."""
+    schema = {"type": "object", "additionalProperties": False, "required": ["template"],
+              "properties": {"template": {"type": "string", "enum": sorted(library)}}}
+    comp = client.chat([{"role": "user", "content": f"Order: {order}\nWhich of these objects has the most similar shape and "
+                         f"parts? {', '.join(sorted(library))}"}], max_tokens=50, temperature=0, seed=seed, reasoning="off",
+                       response_format={"type": "json_schema", "json_schema": {"name": "pick", "strict": True, "schema": schema}})
+    return json.loads(comp.content)["template"]
+
+
 def check(parts: list[dict]) -> tuple[list[dict], list[str]]:
     """Order the parts so that every target exists first. Returns (buildable parts, problems)."""
     problems, names = [], [p["name"] for p in parts]
@@ -272,13 +295,21 @@ def build(b: Blender, parts: list[dict]) -> list[str]:
 
 
 def attempt(client: ChatClient, task: str, work, seed: int, think: bool = False, plan: bool = False,
-            lang: str = "de", examples: int = 1) -> dict:
+            lang: str = "de", examples: int = 1, library: dict | None = None) -> dict:
     work.mkdir(parents=True, exist_ok=True)
     example = {"plan": PLAN_EXAMPLE[lang], **EXAMPLE} if plan else EXAMPLE
+    order, picked = TASKS.get(task) or SENTENCES.get(task) or LIBRARY[task], None
     label = "Example" if lang == "en" else "Beispiel"
     more = "".join(f"\n{label} {en if lang == 'en' else de}:\n{json.dumps(ex, ensure_ascii=False)}"
                    for de, en, ex in MORE_EXAMPLES[:examples - 1])
-    msgs = [{"role": "user", "content": f"{TASKS.get(task) or SENTENCES[task]}\n\n{COMMON_EN if lang == 'en' else COMMON}\n\n"
+    if library:
+        picked = pick_template(client, order, library, seed)
+        more += (f"\n{label} {picked}:\n{json.dumps({'parts': library[picked]}, ensure_ascii=False)}\n"
+                 + ("Use this as a starting point: keep what fits, change shapes, sizes and colours, add what is missing and "
+                    "leave out what does not belong to: " if lang == "en" else
+                    "Nimm das als Ausgangspunkt: Behalte, was passt, ändere Formen, Maße und Farben, ergänze, was fehlt, und "
+                    "lass weg, was nicht dazugehört, für: ") + order)
+    msgs = [{"role": "user", "content": f"{order}\n\n{COMMON_EN if lang == 'en' else COMMON}\n\n"
              f"{PLAN[lang] if plan else ''}{GUIDE[lang]}{json.dumps(example, ensure_ascii=False)}{more}"}]
     trace, tokens, problems, asks, model_s = [], 0, [], 0, 0.0
     with Blender() as b:
@@ -308,7 +339,7 @@ def attempt(client: ChatClient, task: str, work, seed: int, think: bool = False,
     (work / "scene.json").write_text(json.dumps(scene, ensure_ascii=False, indent=1), encoding="utf-8")
     score, notes = GRADERS[task](scene["objects"]) if task in GRADERS else (None, ["nur Bildprüfung"])
     return {"score": score, "notes": notes, "objects": len(scene["objects"]), "asks": asks, "tokens": tokens,
-            "model_seconds": round(model_s, 1), "open_problems": problems}
+            "model_seconds": round(model_s, 1), "template": picked, "open_problems": problems}
 
 
 def main() -> None:
@@ -320,12 +351,14 @@ def main() -> None:
     ap.add_argument("--plan", action="store_true", help="the model first says what makes the object recognisable")
     ap.add_argument("--lang", default="de", choices=["de", "en"], help="language of the guide")
     ap.add_argument("--examples", type=int, default=1, choices=[1, 2, 3], help="examples in the guide")
+    ap.add_argument("--library", action="store_true", help="start from the closest template in library.json")
     ap.add_argument("--think", action="store_true", help="let the model reason before it answers")
     a = ap.parse_args()
-    variant = "".join([a.lang if a.lang != "de" else "", "-plan" if a.plan else "", f"-ex{a.examples}" if a.examples > 1 else "", "-think" if a.think else ""]).strip("-")
+    variant = "".join([a.lang if a.lang != "de" else "", "-plan" if a.plan else "", f"-ex{a.examples}" if a.examples > 1 else "", "-lib" if a.library else "", "-think" if a.think else ""]).strip("-")
     out = HERE / "blueprint-results.jsonl"
     old = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()] if out.exists() else []
     done = {(r["model"], r["task"], r["seed"], r["version"], r.get("variant", "")) for r in old if not r.get("error")}
+    library = json.loads(LIBRARY_FILE.read_text(encoding="utf-8")) if a.library else None
     cfg = load_config()
     cfg["server"]["cache_ram_mb"] = 0
 
@@ -338,7 +371,7 @@ def main() -> None:
                 work = HERE / "work" / f"{folder}-{task}-blueprint{VERSION}{'-' + variant if variant else ''}-{seed}"
                 t0 = time.perf_counter()
                 try:
-                    res = attempt(client, task, work, seed, a.think, a.plan, a.lang, a.examples)
+                    res = attempt(client, task, work, seed, a.think, a.plan, a.lang, a.examples, library)
                 except Exception as exc:  # noqa: BLE001 - record, go on
                     res = {"score": 0.0, "notes": [f"Fehler: {type(exc).__name__}: {str(exc)[:200]}"], "error": True}
                 rec = {"model": name, "task": task, "bench": "blueprint", "version": VERSION, "seed": seed, "ctx": ctx,
