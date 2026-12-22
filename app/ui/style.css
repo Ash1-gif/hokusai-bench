@@ -427,3 +427,36 @@ tr.group .muted { font-weight: 400; }
 .jury.good { background: var(--good-soft); color: var(--good); }
 .jury.mid { background: var(--warn-soft); color: var(--warn); }
 .jury.low { background: var(--bad-soft); color: var(--bad); }
+
+/* -- Euler --------------------------------------------------------------------------------- */
+#page-euler { max-width: none; }
+.eu { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 20px; height: calc(100vh - 56px); margin-bottom: -28px; }
+.eu-side { display: flex; flex-direction: column; min-height: 0; }
+.eu-top { display: flex; justify-content: space-between; align-items: center; min-height: 32px; margin-bottom: 12px; }
+.eu-chat { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 4px 12px 0; display: flex; flex-direction: column; gap: 12px; }
+.eu-chat p { margin: 0; overflow-wrap: anywhere; }
+.eu-chat .me { align-self: flex-end; max-width: 88%; background: var(--sunken); border-radius: 14px 14px 4px 14px; padding: 8px 13px; }
+.eu-chat .err { color: var(--bad); }
+.eu-ideas, .eu-recent { display: flex; flex-wrap: wrap; gap: 8px; }
+.eu-ideas button, .eu-recent button { border-radius: 999px; }
+.eu-chat details { color: var(--muted); font-size: 13px; }
+.eu-chat summary { cursor: pointer; width: fit-content; }
+.eu-chat details p { padding: 4px 0 0 14px; }
+.eu-work { display: flex; align-items: center; gap: 10px; color: var(--ink2); }
+.eu-wave { flex: none; width: 34px; height: 14px; overflow: hidden; color: var(--accent); }
+.eu-wave svg { display: block; width: 68px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; animation: eu-wave 1.5s linear infinite; }
+@keyframes eu-wave { to { transform: translateX(-34px); } }
+.eu-box { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 16px; padding: 12px; box-shadow: var(--shadow); }
+.eu-box:focus-within { border-color: var(--accent); }
+.eu-box textarea { display: block; width: 100%; resize: none; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; padding: 0 2px; }
+.eu-row { display: flex; gap: 8px; margin-top: 8px; }
+.eu-row select { flex: 1 1 0; min-width: 0; font-size: 12.5px; text-overflow: ellipsis; }
+.eu-row button { flex: none; }
+.eu-stage { position: relative; min-height: 0; background: var(--sunken); border-radius: 18px; overflow: hidden; }
+.eu-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.eu-stage canvas:active { cursor: grabbing; }
+#eu-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; pointer-events: none; }
+.eu-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding: 16px 18px; pointer-events: none; }
+.eu-bar .actions { pointer-events: auto; }
+.eu-bar strong { display: block; font-size: 17px; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .eu-wave svg { animation: none; } }

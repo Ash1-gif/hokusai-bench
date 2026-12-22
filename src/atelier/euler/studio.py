@@ -1,0 +1,373 @@
+"""Euler as a running process for the app: JSON commands on stdin, JSON events on stdout.
+
+Commands: hello · make {text, model, start: auto | free | <template>} · change {text, model} · undo · save · open {id} · stop
+Events:   hello · status · part · object · saved · stopped · error · done (ends every command)
+
+Every version is on disk before the app hears of it: <data_dir>/euler/<id>/object.json and v<n>.glb.
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+import queue
+import re
+import shutil
+import sys
+import threading
+import time
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Callable
+
+import platformdirs
+
+from atelier.client import ChatClient, ChatTimeout
+from atelier.config import data_dir
+from atelier.euler import edit, parts as P
+from atelier.euler.blender import Blender, BlenderError, find_blender
+from atelier.euler.start import find, templates
+from atelier.hub import tr
+
+CTX = 12288  # an order needs about 4000 tokens, a change to a large object more
+MAX_TEXT = 500
+# Best first, by blind recognition of freely built objects (docs/blender-experiment.md). Others may be chosen as well.
+RANKED = ("qwen4-35b", "qwen3.6-35b", "gemma4-26b", "qwen3.5-9b", "qwen3-vl-8b", "lfm2.5-8b", "qwen3-4b")
+FINISH = r'''
+import base64, json
+D = json.loads(base64.b64decode("{data}").decode())
+out = []
+for name in D["order"]:
+    o = bpy.data.objects.get(name)
+    if o is None or o.type != "MESH": continue
+    bpy.ops.object.select_all(action="DESELECT")
+    o.select_set(True); bpy.context.view_layer.objects.active = o
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    if o.get("atelier_kind") != "cube": bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
+    m = o.data; m.calc_loop_triangles()
+    seen, vert, tri = {{}}, [], []
+    for t in m.loop_triangles:
+        for loop, v in zip(t.loops, t.vertices):
+            n = tuple(round(x, 2) for x in m.corner_normals[loop].vector)
+            if (v, n) not in seen:
+                seen[v, n] = len(seen)
+                vert += [round(x, 4) for x in o.matrix_world @ m.vertices[v].co] + list(n)
+            tri.append(seen[v, n])
+    out.append({{"name": name, "vert": vert, "tri": tri}})
+bpy.ops.object.select_all(action="DESELECT")
+bpy.ops.export_scene.gltf(filepath=D["glb"], export_format="GLB", export_yup=True)
+open(D["mesh"], "w", encoding="utf-8").write(json.dumps(out))
+'''
+
+
+class Stopped(Exception):
+    pass
+
+
+class Refused(Exception):
+    """Something the user can act on; the text goes to the chat."""
+
+
+def emit(event: str, **data: Any) -> None:
+    sys.stdout.write(json.dumps({"event": event, **data}, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
+
+
+def slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:40].strip("-") or "object"
+
+
+def title_of(text: str) -> str:
+    from atelier.euler.start import ASKS
+    t = re.sub(r"^(a|an|the|eine?n?|der|die|das)\s+", "", ASKS.sub("", text.strip(" .!?\n"), count=1) if text[:1].islower()
+               else ASKS.sub("", text.strip(" .!?\n")[:1].lower() + text.strip(" .!?\n")[1:], count=1))
+    return (t[:1].upper() + t[1:])[:60] or "Object"
+
+
+class Studio:
+    def __init__(self, cfg: dict):
+        self.cfg = cfg
+        self.root = data_dir() / "euler"
+        self.stop = threading.Event()
+        self.server = self.client = self.blender = self.model = None
+        self.object: dict | None = None  # {id, title, versions: [{wish, parts, start, model, at}]}
+        self._models: list[dict] | None = None
+
+    # -- what is there ----------------------------------------------------------------------
+    def models(self) -> list[dict]:
+        if self._models is None:
+            from atelier.detect import gguf, model_dirs
+            extra = self.cfg["paths"].get("ollama_dirs") or []
+            found, _ = gguf.find_models(model_dirs(self.cfg), gguf.ollama_dirs(extra), ollama_cli=False)
+            self._models = [m if isinstance(m, dict) else m.to_dict() for m in found]
+        return self._models
+
+    def usable(self) -> list[dict]:
+        from atelier.detect import system
+        from atelier.runner import ram_need_mb
+        free, out = system.mem_available_mb() or 0, []
+        if current := next((m for m in self.models() if m["name"] == self.model), None):  # leaves before another one loads
+            free += ram_need_mb(current, False, self.cfg, CTX) - float(self.cfg["tuning"].get("ram_reserve_mb", 1536))
+        for m in self.models():
+            if not m.get("chat_template") or "embed" in m["name"].lower():
+                continue
+            rank = next((i for i, r in enumerate(RANKED) if m["name"].lower().startswith(r)), len(RANKED))
+            loaded = self.model == m["name"]
+            need = ram_need_mb(m, False, self.cfg, CTX)
+            out.append({"name": m["name"], "need_mb": round(need), "fits": loaded or need <= free, "rank": rank, "tested": rank < len(RANKED)})
+        return sorted(out, key=lambda m: (m["rank"], m["need_mb"], m["name"]))
+
+    def hello(self) -> None:
+        from atelier.detect import llama_cpp
+        models = self.usable()
+        emit("hello", blender=bool(find_blender(self.cfg)), engine=bool((llama_cpp(self.cfg) or {}).get("server")), models=models,
+             best=next((m["name"] for m in models if m["fits"] and m["tested"]), None), starts=sorted(templates()), objects=self.saved())
+
+    def saved(self) -> list[dict]:
+        out = []
+        for f in sorted(self.root.glob("*/object.json"), reverse=True)[:60]:
+            try:
+                o = json.loads(f.read_text(encoding="utf-8"))
+                out.append({"id": o["id"], "title": o["title"], "versions": len(o["versions"])})
+            except (OSError, ValueError, KeyError):
+                continue
+        return out
+
+    # -- model and Blender ------------------------------------------------------------------
+    def load(self, name: str) -> None:
+        if self.model == name and self.server and self.server.proc and self.server.proc.poll() is None:
+            return
+        self.unload()  # never two models at the same time
+        from atelier.detect import llama_cpp
+        from atelier.server import LlamaServer, server_args
+        model = next((m for m in self.models() if m["name"] == name), None)
+        if model is None:
+            raise Refused(tr(f"Modell {name} gibt es nicht.", f"There is no model called {name}."))
+        fit = next((m for m in self.usable() if m["name"] == name), None)
+        if fit and not fit["fits"]:
+            from atelier.detect import system
+            raise Refused(tr(f"{name} braucht etwa {fit['need_mb'] / 1024:.0f} GB freien Speicher, frei sind {(system.mem_available_mb() or 0) / 1024:.0f} GB. "
+                             "Schließe andere Programme oder nimm ein kleineres Modell.",
+                             f"{name} needs about {fit['need_mb'] / 1024:.0f} GB of free memory, {(system.mem_available_mb() or 0) / 1024:.0f} GB are free. "
+                             "Close other programs or choose a smaller model."))
+        binary = (llama_cpp(self.cfg) or {}).get("server")
+        if not binary:
+            raise Refused(tr("llama.cpp fehlt: bench llama install", "The AI engine is not installed yet. Install it under My PC."))
+        emit("status", phase="load", model=name)
+        server = LlamaServer(binary, server_args(model, self.cfg, None, CTX, False), self.root / "server.log")
+        server.start()
+        self.server, self.model = server, name
+        self.client = ChatClient(server.base_url, server.api_key, timeout_s=600)
+
+    def unload(self) -> None:
+        if self.client:
+            self.client.close()
+        if self.server:
+            self.server.stop()
+        self.server = self.client = self.model = None
+
+    def close(self) -> None:
+        self.unload()
+        if self.blender:
+            self.blender.stop()
+
+    def ask(self, msgs: list[dict], schema: dict, temperature: float, seed: int) -> dict:
+        """One JSON answer. Part names go to the app while the model still writes them."""
+        shown = 0
+
+        def on_text(text: str) -> None:
+            nonlocal shown
+            if self.stop.is_set():
+                raise Stopped
+            names = re.findall(r'"name":\s*"((?:[^"\\]|\\.)*)"', text)
+            for n in names[shown:]:
+                emit("part", name=n)
+            shown = len(names)
+        if self.stop.is_set():
+            raise Stopped
+        emit("status", phase="think")
+        comp = self.client.chat(msgs, max_tokens=4096, temperature=temperature, seed=seed, reasoning="off", on_text=on_text,
+                                deadline=time.perf_counter() + 600,
+                                response_format={"type": "json_schema", "json_schema": {"name": "parts", "strict": True, "schema": schema}})
+        return {"json": json.loads(comp.content), "text": comp.content}
+
+    def build(self, parts: list[dict], glb: Path) -> tuple[list[str], list[dict]]:
+        if self.stop.is_set():
+            raise Stopped
+        if not (self.blender and self.blender.alive()):
+            binary = find_blender(self.cfg)
+            if not binary:
+                raise Refused(tr("Blender fehlt. Kostenlos auf blender.org.", "Euler builds with Blender, and Blender is not installed. It is free at blender.org."))
+            self.blender = Blender(binary).start()
+        emit("status", phase="build")
+        problems = P.build(self.blender, parts)
+        glb.parent.mkdir(parents=True, exist_ok=True)
+        # The sandbox home is where Blender may write; the file moves to its place only when it is complete.
+        tmp, mesh = self.blender.tmp / "out.glb", self.blender.tmp / "mesh.json"
+        tmp.unlink(missing_ok=True)
+        data = base64.b64encode(json.dumps({"order": [p["name"] for p in parts], "glb": str(tmp), "mesh": str(mesh)}).encode()).decode()
+        r = self.blender.call({"op": "exec", "code": FINISH.format(data=data)}, timeout=120)
+        if "error" in r or not tmp.is_file():
+            raise BlenderError(r.get("error") or "GLB")
+        colors = {p["name"]: p["color"] for p in parts}
+        meshes = [{**m, "color": colors[m["name"]]} for m in json.loads(mesh.read_text(encoding="utf-8"))]
+        if not meshes:
+            raise Refused(tr("Daraus wurde kein Objekt. Versuch es mit anderen Worten.", "That did not become an object. Try other words."))
+        shutil.move(str(tmp), glb)
+        return problems, meshes
+
+    # -- commands ---------------------------------------------------------------------------
+    def make(self, text: str, model: str, start: str = "auto") -> None:
+        self.load(model)
+        base = find(text) if start == "auto" else start if start in templates() else None
+        emit("start", template=base, chosen=start != "auto")
+        now = datetime.now()
+        obj = {"id": f"{now:%Y%m%d-%H%M%S}-{slug(title_of(text))}", "title": title_of(text), "versions": []}
+        glb = self.root / obj["id"] / "v1.glb"
+        if base:
+            template = templates()[base]["parts"]
+            guide = P.GUIDE.rsplit("\n", 2)[0]
+            msgs = [{"role": "user", "content": f"{text}\n\n{P.COMMON_EN}\n\n{guide}\n\n{edit.EDIT.format(name=base)}"
+                     f"{json.dumps({'parts': template}, ensure_ascii=False)}\n\n{text}"}]
+            make: Callable[[dict], list[dict]] = lambda a: edit.apply_edit(template, a)
+            schema = edit.edit_schema(template)
+        else:
+            more = "".join(f"\nExample {en}:\n{json.dumps(ex, ensure_ascii=False)}" for _, en, ex in P.MORE_EXAMPLES)
+            msgs = [{"role": "user", "content": f"{text}\n\n{P.COMMON_EN}\n\n{P.GUIDE}{json.dumps(P.EXAMPLE, ensure_ascii=False)}{more}"}]
+            make, schema = (lambda a: a["parts"]), P.SCHEMA
+        seed = int(time.time()) % 1_000_000  # the same sentence twice may give two different objects
+        parts, problems, meshes = [], [], []
+        for turn in (1, 2):  # problems while building go back to the model once
+            try:
+                answer = self.ask(msgs, schema, 0.6, seed + turn)
+            except json.JSONDecodeError:
+                if parts or turn == 2:
+                    break
+                continue
+            parts = make(answer["json"])
+            problems, meshes = self.build(parts, glb)
+            if not problems or turn == 2:
+                break
+            emit("status", phase="repair")
+            msgs += [{"role": "assistant", "content": answer["text"]}, {"role": "user", "content":
+                     "There were problems while building:\n- " + "\n- ".join(problems) + "\nGive the whole corrected list."}]
+        if not meshes:
+            raise Refused(tr("Die Antwort des Modells war nicht vollständig. Versuch es noch einmal.", "The model did not finish its answer. Please try again."))
+        self.object = obj
+        self.keep(text, parts, meshes, model, base)
+
+    def change(self, text: str, model: str) -> None:
+        if not self.object:
+            raise Refused(tr("Noch kein Objekt da.", "There is no object to change yet."))
+        self.load(model)
+        before = self.object["versions"][-1]["parts"]
+        prompt = f"{edit.CHANGE}\n{P.COMMON_EN}\n\nObject:\n{json.dumps({'parts': before}, ensure_ascii=False)}\n\nThe user says: {text}"
+        try:
+            answer = self.ask([{"role": "user", "content": prompt}], edit.change_schema(before), 0.3, 42 + len(self.object["versions"]))
+        except json.JSONDecodeError:
+            raise Refused(tr("Die Antwort des Modells war nicht vollständig.", "The model did not finish its answer. Please try again.")) from None
+        after = edit.revise(before, answer["json"])
+        if after == before:
+            raise Refused(tr("Das Modell hat nichts geändert. Sag es genauer.", "The model changed nothing. Try naming the part, for example “the roof”."))
+        _, meshes = self.build(after, self.folder / f"v{len(self.object['versions']) + 1}.glb")
+        self.keep(text, after, meshes, model, None)
+
+    @property
+    def folder(self) -> Path:
+        return self.root / self.object["id"]
+
+    def keep(self, wish: str, parts: list[dict], meshes: list[dict], model: str, start: str | None) -> None:
+        self.object["versions"].append({"wish": wish, "parts": parts, "start": start, "model": model, "at": datetime.now().isoformat(timespec="seconds")})
+        self.write()
+        self.show(meshes)
+
+    def write(self) -> None:
+        tmp = self.folder / "object.json.tmp"
+        tmp.write_text(json.dumps(self.object, ensure_ascii=False, indent=1), encoding="utf-8")
+        tmp.replace(self.folder / "object.json")
+
+    def show(self, meshes: list[dict]) -> None:
+        last = self.object["versions"][-1]
+        emit("object", id=self.object["id"], title=self.object["title"], version=len(self.object["versions"]), start=last["start"],
+             parts=meshes, triangles=sum(len(m["tri"]) // 3 for m in meshes), wishes=[v["wish"] for v in self.object["versions"]])
+
+    def undo(self) -> None:
+        if not self.object or len(self.object["versions"]) < 2:
+            raise Refused(tr("Nichts zum Zurücknehmen.", "There is nothing to undo."))
+        n = len(self.object["versions"]) - 1
+        _, meshes = self.build(self.object["versions"][n - 1]["parts"], self.folder / f"v{n}.glb")
+        self.object["versions"].pop()
+        self.write()
+        self.show(meshes)
+
+    def open(self, id: str) -> None:
+        file = self.root / id / "object.json"
+        if file.resolve().parent.parent != self.root.resolve() or not file.is_file():
+            raise Refused(tr("Dieses Objekt gibt es nicht mehr.", "This object is no longer there."))
+        obj = json.loads(file.read_text(encoding="utf-8"))
+        _, meshes = self.build(obj["versions"][-1]["parts"], file.parent / f"v{len(obj['versions'])}.glb")
+        self.object = obj
+        self.show(meshes)
+
+    def save(self) -> None:
+        """Copy the newest GLB to the user's downloads, never over an existing file."""
+        if not self.object:
+            raise Refused(tr("Noch kein Objekt da.", "There is no object to save yet."))
+        target = Path(platformdirs.user_downloads_dir())
+        target.mkdir(parents=True, exist_ok=True)
+        name, n = slug(self.object["title"]), 1
+        while (file := target / (f"{name}.glb" if n == 1 else f"{name}-{n}.glb")).exists():
+            n += 1
+        shutil.copy2(self.folder / f"v{len(self.object['versions'])}.glb", file)
+        emit("saved", file=file.name, folder=target.name)
+
+    def run(self, cmd: dict) -> None:
+        op, text = cmd.get("op"), str(cmd.get("text") or "").strip()[:MAX_TEXT]
+        if op in ("make", "change") and not text:
+            return
+        if op == "hello":
+            self.hello()
+        elif op == "make":
+            self.make(text, str(cmd.get("model")), str(cmd.get("start") or "auto"))
+        elif op == "change":
+            self.change(text, str(cmd.get("model")))
+        elif op in ("undo", "save"):
+            getattr(self, op)()
+        elif op == "open":
+            self.open(str(cmd.get("id") or "-"))
+
+
+def serve(cfg: dict) -> int:
+    studio, todo = Studio(cfg), queue.Queue()
+    studio.root.mkdir(parents=True, exist_ok=True)
+
+    def read() -> None:
+        for line in sys.stdin:
+            try:
+                cmd = json.loads(line)
+            except ValueError:
+                continue
+            if cmd.get("op") == "stop":
+                studio.stop.set()  # takes effect at once, not after the running order
+            else:
+                todo.put(cmd)
+        studio.stop.set()
+        todo.put(None)  # the app is gone
+    threading.Thread(target=read, daemon=True).start()
+    try:
+        while (cmd := todo.get()) is not None:
+            studio.stop.clear()
+            try:
+                studio.run(cmd)
+            except Stopped:
+                emit("stopped")
+            except Refused as exc:
+                emit("error", message=str(exc))
+            except ChatTimeout:
+                emit("error", message=tr("Das hat zu lange gedauert.", "That took too long. Try a shorter order or a faster model."))
+            except Exception as exc:  # noqa: BLE001 - one failed order must not end the studio
+                emit("error", message=f"{type(exc).__name__}: {str(exc)[:200]}")
+            emit("done", op=cmd.get("op"))
+    finally:
+        studio.close()
+    return 0

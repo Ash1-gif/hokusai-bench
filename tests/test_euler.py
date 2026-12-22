@@ -1,0 +1,80 @@
+"""Euler core without model and Blender: starting points, titles, protocol, undo, files."""
+
+import json
+
+import pytest
+
+from atelier.euler import parts as P, studio
+from atelier.euler.start import find, templates
+
+
+@pytest.mark.parametrize("order, want", [
+    ("Build a small red cat", "cat"), ("Baue eine Katze, die auf einem Sofa sitzt.", "cat"), ("build a fishing boat with a flag", "ship"),
+    ("Bau mir ein Straßenschild", "streetsign"), ("Make me a castle please", "castle"), ("a double bed", "bed"),
+    ("build a cat house", None), ("Baue einen Ritterschild", None), ("Baue eine Achterbahn", None), ("build a scarf", None),
+    ("Build an umbrella", None), ("build a pancake", None), ("", None)])
+def test_find(order, want):
+    assert find(order) == want
+
+
+def test_templates_are_buildable_lists():
+    for name, t in templates().items():
+        order, problems = P.check([{**P.DEFAULTS, **p} for p in t["parts"]])
+        assert len(order) == len(t["parts"]) and not problems, name
+
+
+def test_title():
+    assert studio.title_of("Build me a red cat.") == "Red cat"
+    assert studio.title_of("Baue eine Burg") == "Burg"
+
+
+class FakeBlender:
+    def alive(self):
+        return True
+
+    def stop(self):
+        pass
+
+
+@pytest.fixture
+def st(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(studio, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(studio.platformdirs, "user_downloads_dir", lambda: str(tmp_path / "Downloads"))
+    s = studio.Studio({"paths": {}})
+    s.blender = FakeBlender()
+    monkeypatch.setattr(s, "load", lambda name: None)
+
+    def build(parts, glb):
+        glb.parent.mkdir(parents=True, exist_ok=True)
+        glb.write_bytes(b"glTF" + str(len(parts)).encode())
+        return [], [{"name": p["name"], "vert": [], "tri": [0, 1, 2], "color": p["color"]} for p in parts]
+    monkeypatch.setattr(s, "build", build)
+    return s
+
+
+BOX = {"name": "body", "shape": "box", "width": 1, "depth": 1, "height": 1, "color": "#112233", "on": "ground", "side": "top"}
+
+
+def test_make_change_undo_save_open(st, monkeypatch, capsys):
+    answers = iter([{"parts": [BOX]}, {"change": [{"name": "body", "color": "#ff0000"}], "remove": [], "add": []}])
+    monkeypatch.setattr(st, "ask", lambda *a: (lambda j: {"json": j, "text": json.dumps(j)})(next(answers)))
+    st.run({"op": "make", "text": "Build a gadget", "model": "m"})
+    st.run({"op": "change", "text": "make it red", "model": "m"})
+    assert [v["parts"][0]["color"] for v in st.object["versions"]] == ["#112233", "#ff0000"]
+    st.run({"op": "save"}), st.run({"op": "save"})
+    st.run({"op": "undo"})
+    assert st.object["versions"][-1]["parts"][0]["color"] == "#112233"
+    assert sorted(f.name for f in st.root.parent.glob("Downloads/*")) == ["gadget-2.glb", "gadget.glb"]
+    id = st.object["id"]
+    st.object = None
+    st.run({"op": "open", "id": id})
+    assert st.object["title"] == "Gadget" and st.saved()[0]["versions"] == 1
+    events = [json.loads(x) for x in capsys.readouterr().out.splitlines()]
+    assert [e["version"] for e in events if e["event"] == "object"] == [1, 2, 1, 1]
+    assert [e["file"] for e in events if e["event"] == "saved"] == ["gadget.glb", "gadget-2.glb"]
+
+
+def test_refuses(st):
+    for cmd in ({"op": "undo"}, {"op": "save"}, {"op": "change", "text": "x", "model": "m"}, {"op": "open", "id": "../secret"}):
+        with pytest.raises(studio.Refused):
+            st.run(cmd)

@@ -19,6 +19,8 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>My PC</button>
     <button class="nav" data-page="models">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg>Models</button>
+    <button class="nav" data-page="euler">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500 20.500 7v10L12 21.500 3.500 17V7L12 2.500Z"/><path d="M3.500 7 12 11.500 20.500 7M12 11.500v10"/></svg>Euler</button>
     <button class="nav" data-page="run">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M10 2h4"/></svg>Benchmark</button>
     <button class="nav" data-page="gallery">
@@ -71,6 +73,32 @@
           </div>
         </div>
         <div id="pc-models"></div>
+      </div>
+    </section>
+
+    <!-- Euler: one sentence to a 3D object -->
+    <section id="page-euler" class="page">
+      <div class="eu">
+        <div class="eu-side">
+          <header class="eu-top"><h1>Euler</h1><button id="eu-new" class="ghost small" type="button" hidden>New object</button></header>
+          <div id="eu-chat" class="eu-chat" aria-live="polite"></div>
+          <form id="eu-box" class="eu-box">
+            <textarea id="eu-text" rows="2" maxlength="500" aria-label="What should Euler build?"></textarea>
+            <div class="eu-row">
+              <select id="eu-start" aria-label="Starting point" title="Starting point"></select>
+              <select id="eu-model" aria-label="Model" title="Model"></select>
+              <button id="eu-send" class="primary" type="submit">Build</button>
+            </div>
+          </form>
+        </div>
+        <div class="eu-stage">
+          <canvas id="eu-gl" aria-label="3D object, drag to rotate, scroll to zoom"></canvas>
+          <p id="eu-empty" class="muted">Your object appears here.</p>
+          <div id="eu-bar" class="eu-bar" hidden>
+            <div><strong id="eu-title"></strong><small id="eu-facts" class="muted"></small></div>
+            <div class="actions"><button id="eu-undo" type="button">Undo</button><button id="eu-save" class="primary" type="button">Save GLB</button></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -358,6 +386,7 @@
   </dialog>
 
   <div id="toast" class="toast" hidden></div>
+  <script src="euler.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

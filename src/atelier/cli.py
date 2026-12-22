@@ -1073,6 +1073,12 @@ def _score_live(e: dict, sess: dict) -> None:
         live.send("score", sess["id"], **{k: v for k, v in e.items() if k != "event"})
 
 
+def cmd_euler(args, cfg) -> int:
+    from atelier.euler import studio
+
+    return studio.serve(cfg)
+
+
 def cmd_later(name: str, milestone: str):
     def run(args, cfg) -> int:
         console.print(f"[yellow]`bench {name}` folgt in Meilenstein {milestone}.[/]")
@@ -1245,6 +1251,9 @@ def build_parser() -> argparse.ArgumentParser:
     sc.add_argument("--json", action="store_true", help="Ausgabe als JSON-Zeilen (für die App)")
     sc.add_argument("--cooldown", type=float, help=argparse.SUPPRESS)
     sc.set_defaults(fn=cmd_score)
+
+    eu = sub.add_parser("euler", help="3D-Studio für die App: Befehle als JSON-Zeilen auf stdin, Ereignisse auf stdout")
+    eu.set_defaults(fn=cmd_euler, json=True)
 
     sub.add_parser("export", help="Lauf als .benchpack teilen (M3)").set_defaults(fn=cmd_later("export", "3"))
     sub.add_parser("merge", help="Ergebnisse zusammenführen (M3)").set_defaults(fn=cmd_later("merge", "3"))

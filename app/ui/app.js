@@ -56,6 +56,7 @@ function show(page) {
   if (page === "gallery" || page === "ranking") loadGallery();
   if (page === "run") renderRunModels();
   if (page === "bestiary") loadBestiary();
+  if (page === "euler") window.euler.enter();
 }
 $$(".nav").forEach(b => b.addEventListener("click", () => show(b.dataset.page)));
 document.addEventListener("click", e => {
@@ -381,6 +382,8 @@ const handlers = {};
 
 async function startJob(job, label, args, onLine, onExit) {
   if (state.jobs[job]) return toast(`${label} is already running`);
+  // Only one model at a time: Euler gives its memory back before anything is measured.
+  if (!job.startsWith("pull:") && !(await window.euler.release())) return toast("Euler is still building. Stop it first.", true);
   state.jobs[job] = { label, done: 0, total: 0, text: "starting …" };
   handlers[job] = { onLine, onExit };
   renderJobs();
@@ -402,6 +405,7 @@ function renderJobs() {
 }
 
 const busy = prefix => Object.keys(state.jobs).some(k => k.startsWith(prefix));
+window.eulerBlockers = () => Object.fromEntries(Object.entries(state.jobs).filter(([k]) => !k.startsWith("pull:")).map(([k, j]) => [k, j.label]));
 
 T.event.listen("bench://line", ({ payload }) => handlers[payload.job]?.onLine?.(payload));
 T.event.listen("bench://exit", ({ payload }) => {

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import time
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Callable
 
 import httpx
 
@@ -79,7 +79,9 @@ class ChatClient:
              max_tokens: int = 2048, temperature: float | None = None, seed: int | None = None,
              reasoning: str = "default", response_format: dict | None = None,
              deadline: float | None = None, extra: dict[str, Any] | None = None,
-             record_token_times: bool = False) -> Completion:
+             record_token_times: bool = False,
+             on_text: Callable[[str], None] | None = None) -> Completion:
+        """on_text gets the whole answer so far after every piece; an exception it raises ends the request."""
         body: dict[str, Any] = {
             "messages": messages,
             "max_tokens": max_tokens,
@@ -105,16 +107,17 @@ class ChatClient:
         if extra:
             body.update(extra)
         try:
-            return self._stream(body, deadline, record_token_times)
+            return self._stream(body, deadline, record_token_times, on_text)
         except ChatError as exc:
             # Qwen4's template rejects the pair as conflicting. Off is what we want, so send only that.
             if "reasoning_effort" not in body or "Conflicting thinking settings" not in str(exc):
                 raise
             self._effort_ok = False
             del body["reasoning_effort"]
-            return self._stream(body, deadline, record_token_times)
+            return self._stream(body, deadline, record_token_times, on_text)
 
-    def _stream(self, body: dict, deadline: float | None, record: bool) -> Completion:
+    def _stream(self, body: dict, deadline: float | None, record: bool,
+                on_text: Callable[[str], None] | None = None) -> Completion:
         out = Completion()
         calls: dict[int, dict[str, Any]] = {}
         t0 = time.perf_counter()
@@ -146,6 +149,8 @@ class ChatClient:
                         if delta.get("content"):
                             out.content += delta["content"]
                             got = True
+                            if on_text:
+                                on_text(out.content)
                         rc = delta.get("reasoning_content") or delta.get("reasoning")
                         if rc:
                             out.reasoning += rc
