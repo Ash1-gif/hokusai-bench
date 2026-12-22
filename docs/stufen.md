@@ -24,6 +24,14 @@ Stand: 22. Dezember 2026. Tests und Ergebnis-Seite geprüft, neue Werkzeug-Auftr
 - Ergebnis: Werkzeuge gehen, aber schlecht, 2 von 11 Aufträgen gelöst. Das Modell schreibt den Aufruf meist richtig als JSON, lässt aber die Markierung `<|tool_call|>` weg, dann ist es nur Text. Geprüft an den rohen Token, der Server verschluckt nichts.
 - Entschieden am 22. Dezember: Der Benchmark nimmt Aufrufe ohne Markierung nicht an, er misst das Modell ohne Hilfe. Volta soll sie später annehmen, für alle Modelle.
 
+## Schwere Aufträge für 3D und Vektor (22. Dezember, Modelle noch offen)
+
+Haus und Rakete schaffte jedes Modell, in 3D entschied damit allein der Schneemann. Neu, Stufe „schwer“:
+
+- `scene.castle`, `scene.temple`, `scene.train`: viele gleiche Teile, die zueinander passen müssen. Beziehungen zählen 60 von 100 Punkten, bestanden ab 90. Eine falsche Beziehung genügt also zum Durchfallen. Neue Prüfungen in `scene3d.py`: `grid` (Reihen mit gleichen Abständen), `each` (jedes Teil hat seinen Partner), `carried` (Dach liegt auf allen Säulen), `apart` (nichts steckt ineinander).
+- `svg.clock` (4:40, der Stundenzeiger steht zwischen 4 und 5) und `svg.bar_chart` (Höhen im Verhältnis der Zahlen): Geometrie wird nachgemessen, nicht geschätzt.
+- Die 3D-Bilder zeichneten Säulen vor das Dach darüber und ließen die Rückseite flacher Dächer weg. Behoben, Bilder älterer Läufe bleiben, wie sie sind.
+
 ## Rangliste
 
 - Zwei Modelle teilen sich einen Rang („level“), wenn ihr Abstand auf den gemeinsamen Aufträgen im Zufall liegt (gepaarter Vergleich, t-Verteilung, 95 %). Verglichen werden nur identische Aufträge (gleicher Hash), ohne die leichten. Dieselbe Regel gilt für den Ergebnis-Satz nach einem Lauf. Tempo ist gemessen, dort zählt jeder Unterschied.

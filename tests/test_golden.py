@@ -4,6 +4,7 @@ The wrong ones are near misses where possible: a grader that only recognises non
 """
 
 import json
+import math
 
 import pytest
 
@@ -81,6 +82,22 @@ ROCKET = ('<path d="M50 8 C66 22 68 48 64 70 L36 70 C32 48 34 22 50 8 Z" fill="#
 LOGO = ('<ellipse cx="100" cy="80" rx="34" ry="46" fill="#6b4226"/><path d="M100 36 Q86 80 100 124" stroke="#ffffff" stroke-width="6" fill="none"/>'
         '<text x="100" y="172" font-size="36" text-anchor="middle" fill="#6b4226">{}</text>')
 
+
+
+def _clock(hour, minute, ticks=12):
+    def end(angle, r):
+        return f'x2="{100 + r * math.sin(math.radians(angle)):.2f}" y2="{100 - r * math.cos(math.radians(angle)):.2f}"'
+    marks = "".join(f'<rect x="98.5" y="12" width="3" height="12" fill="#888888" transform="rotate({k * 360 / ticks} 100 100)"/>' for k in range(ticks))
+    return ('<circle cx="100" cy="100" r="95" fill="#ffffff" stroke="#222222" stroke-width="4"/>' + marks
+            + f'<line x1="100" y1="100" {end(hour, 45)} stroke="#1f5fd0" stroke-width="7"/><line x1="100" y1="100" {end(minute, 70)} stroke="#d02020" stroke-width="4"/>')
+
+
+def _chart(values, top=2):
+    days = ("Mo", "Di", "Mi", "Do", "Fr", "Sa")
+    return "".join(f'<rect x="{12 + 30 * i}" y="{175 - 4 * v}" width="22" height="{4 * v}" fill="{"#f08a24" if i == top - 1 else "#1f5fd0"}"/>'
+                   f'<text x="{23 + 30 * i}" y="190" font-size="11" text-anchor="middle" fill="#222222">{d}</text>' for i, (v, d) in enumerate(zip(values, days)))
+
+
 # id: (right answers, wrong answers)
 ANSWERS = {
     "code.bugfix_inventory": ([MERGE], [MERGE.replace("<= 0", "< 0").replace(".strip()", ""), "Der Code ist richtig."]),
@@ -103,6 +120,9 @@ ANSWERS = {
     "pixel.water_monster": (["```\n" + "\n".join(GOOD) + "\n```"], ["```\n" + "\n".join(["B" * 16] * 16) + "\n```", "```\n" + "\n".join(GOOD[:8]) + "\n```"]),
     "svg.weather_icon": ([SVG.format(100, ICON)], [SVG.format(100, '<circle cx="50" cy="50" r="20" fill="#ffd34d"/>'), "Eine Sonne hinter einer Wolke."]),
     "svg.rocket_icon": ([SVG.format(100, ROCKET)], [SVG.format(100, '<rect x="5" y="40" width="30" height="20" fill="#d1495b"/>')]),
+    "svg.clock": ([SVG.format(200, _clock(140, 240))], [SVG.format(200, _clock(120, 240)), SVG.format(200, _clock(240, 140)), SVG.format(200, _clock(140, 240, 10))]),
+    "svg.bar_chart": ([SVG.format(200, _chart((14, 35, 21, 8, 28, 17)))], [SVG.format(200, _chart((14, 35, 21, 8, 17, 28))), SVG.format(200, _chart((20, 35, 25, 15, 30, 22))),
+                                                                         SVG.format(200, _chart((14, 35, 21, 8, 28, 17), top=5))]),
     "svg.logo_nova": ([SVG.format(200, LOGO.format("NOVA"))], [SVG.format(200, '<text x="100" y="172" font-size="36" fill="#6b4226">NOWA</text>')]),
 }
 price, stock, order = (lambda i: call("get_price", item=i)), (lambda i: call("get_inventory", item=i)), (lambda i, n: call("place_order", item=i, quantity=n))
@@ -135,10 +155,15 @@ TURNS = {
 }
 
 
+def _flat(kind, x, y, z, w, h, color):
+    """Boxes of the hard scenes give their width as (w, d)."""
+    return (kind, x, y, z, *(w if isinstance(w, tuple) else (w, None)), h, color)
+
+
 def _scene(*shapes) -> list[dict]:
     sc = scene3d.Scene()
-    for kind, x, y, z, w, h, color in shapes:
-        sc.add_shape(kind, x, y, z, w=w, h=h, color=color)
+    for kind, x, y, z, w, d, h, color in (_flat(*s) for s in shapes):
+        sc.add_shape(kind, x, y, z, w=w, d=d, h=h, color=color)
     return sc.state()
 
 
@@ -148,10 +173,23 @@ HOUSE = [("box", 0, 0, 0, 3, 2, "beige"), ("pyramid", 0, 0, 2, 3.4, 1.5, "red"),
          ("cylinder", 3.5, 0, 0, .4, 1.2, "brown"), ("sphere", 3.5, 0, 1.1, 1.6, 1.6, "green")]
 SHIP = [("box", 0, 0, 0, 4, .3, "gray"), ("cylinder", 0, 0, .3, 1, 4, "white"), ("cone", 0, 0, 4.3, 1, 1, "red"), ("box", .6, 0, .3, .3, .8, "red"),
         ("box", -.6, 0, .3, .3, .8, "red"), ("box", 0, .6, .3, .3, .8, "red"), ("sphere", .45, 0, 3, .4, .4, "blue")]
+CASTLE = [*[(k, x, y, z, w, h, c) for x in (-3, 3) for y in (-3, 3) for k, z, w, h, c in (("cylinder", 0, 1.5, 4, "gray"), ("cone", 4, 1.8, 1.5, "red"))],
+          *[("box", 0, y, 0, (4.6, .5), 2.5, "beige") for y in (-3, 3)], *[("box", x, 0, 0, (.5, 4.6), 2.5, "beige") for x in (-3, 3)],
+          ("box", 0, 3.3, 0, (1.2, .2), 1.6, "brown")]
+TEMPLE = [("box", 0, 0, 0, (8, 6), .3, "gray"), ("box", 0, 0, .3, (7, 5), .3, "gray"),
+          *[("cylinder", x, y, .6, .6, 3, "white") for x in (-2.5, 0, 2.5) for y in (-1.8, 1.8)],
+          ("box", 0, 0, 3.6, (6.4, 4.6), .4, "white"), ("pyramid", 0, 0, 4, (6.4, 4.6), 1.5, "red")]
+TRAIN = [*[(k, x, 0, .5, (2.5, 1.4), 1.2, c) for x, k, c in ((3.2, "box", "red"), (0, "box", "blue"), (-3.2, "box", "blue"))],
+         *[("sphere", x + dx, dy, 0, .6, .6, "black") for x in (3.2, 0, -3.2) for dx in (-.8, .8) for dy in (-.6, .6)],
+         *[("box", x, 0, .7, (.7, .2), .2, "gray") for x in (1.6, -1.6)], ("cylinder", 3.8, 0, 1.7, .4, .8, "yellow")]
 SCENES = {
     "scene.snowman": (SNOWMAN, [[s for s in SNOWMAN if s[0] == "sphere" and s[6] == "white"][:1], [(k, i * 3, 0, 0, w, h, c) for i, (k, _, _, _, w, h, c) in enumerate(SNOWMAN[:3])]]),
     "scene.house_tree": (HOUSE, [HOUSE[:1], [HOUSE[0], ("pyramid", 0, 0, 6, 3.4, 1.5, "red")]]),
     "scene.rocket": (SHIP, [SHIP[:2], [("cone", 0, 0, 0, 1, 1, "red"), ("cylinder", 4, 0, 0, 1, 4, "white")]]),
+    "scene.castle": (CASTLE, [CASTLE[:8], [(k, x * .5, y, z, w, h, c) if k == "cylinder" and x > 0 else (k, x, y, z, w, h, c) for k, x, y, z, w, h, c in CASTLE],
+                              [s for s in CASTLE if s[0] != "cone"]]),
+    "scene.temple": (TEMPLE, [TEMPLE[:5], [(k, x + (.7 if i == 4 else 0), y, z, w, h - (.5 if i in (2, 3) else 0), c) for i, (k, x, y, z, w, h, c) in enumerate(TEMPLE)]]),
+    "scene.train": (TRAIN, [TRAIN[:6], [(k, x * .5, y, z, w, h, c) for k, x, y, z, w, h, c in TRAIN], [(k, 0, 0, 0, w, h, c) for k, x, y, z, w, h, c in TRAIN]]),
 }
 CREATURE = {
     "canvas.monster_feuer": {"body": {"shape": "pear", "size": "s", "color": "O"}, "head": {"size": "l"}, "ears": {"style": "pointy"}, "tail": {"style": "flame"}, "belly": {"style": "oval", "color": "Y"}},

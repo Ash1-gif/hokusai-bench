@@ -522,7 +522,62 @@ def _sel(doc: Doc, sel: dict[str, Any], min_area: float = 0.0) -> list[int]:
     return out
 
 
+def _bars(doc: Doc, r: dict[str, Any]) -> bool:
+    """Bars from left to right: right number, same width, same baseline, heights in the ratio of the values (5 %)."""
+    want = [float(v) for v in r["bars"]]
+    boxes = sorted(_bbox(doc.items[i]) for i in _sel(doc, r))
+    if len(boxes) != len(want):
+        return False
+    widths, heights, feet = [b[2] - b[0] for b in boxes], [b[3] - b[1] for b in boxes], [b[3] for b in boxes]
+    if min(widths) <= 0 or min(heights) <= 0:
+        return False
+    apart = all(a[2] <= b[0] + 0.5 for a, b in zip(boxes, boxes[1:]))
+    unit = sum(heights) / sum(want)
+    return (apart and max(widths) - min(widths) <= 0.05 * max(widths) and max(feet) - min(feet) <= 0.01 * doc.viewbox[3]
+            and all(abs(h - v * unit) <= 0.05 * max(want) * unit for h, v in zip(heights, want)))
+
+
+def _tallest(doc: Doc, r: dict[str, Any]) -> bool:
+    """Exactly one item has this colour, and none of the others is higher."""
+    marked = _sel(doc, r)
+    height = lambda i: (b := _bbox(doc.items[i]))[3] - b[1]  # noqa: E731
+    return len(marked) == 1 and all(height(marked[0]) > height(i) for i in _sel(doc, r["tallest_of"]) if i != marked[0])
+
+
+def _polar(doc: Doc, i: int) -> tuple[float, float, float]:
+    """Clock angle of an item's far end (0 = up, clockwise), and how close and how far it is from the middle of the picture (share of the width)."""
+    vx, vy, vw, vh = doc.viewbox
+    pts = [(x - vx - vw / 2, y - vy - vh / 2) for poly in doc.items[i].polys for x, y in poly]
+    dist = [math.hypot(x, y) for x, y in pts]
+    far = max(dist)
+    ends = [p for p, d in zip(pts, dist) if d >= 0.97 * far]  # both corners of a flat end count
+    x, y = sum(p[0] for p in ends) / len(ends), sum(p[1] for p in ends) / len(ends)
+    return math.degrees(math.atan2(x, -y)) % 360, min(dist) / vw, far / vw
+
+
+def _off(a: float, b: float) -> float:
+    return abs((a - b + 180) % 360 - 180)
+
+
+def _hand(doc: Doc, r: dict[str, Any]) -> bool:
+    """One item of this colour starts at the middle and points to the angle."""
+    hands = [p for i in _sel(doc, r) if (p := _polar(doc, i))[1] <= 0.08 and p[2] >= 0.12]
+    return len(hands) == 1 and _off(hands[0][0], float(r["hand"])) <= 4 and \
+        ("longer_than" not in r or any(hands[0][2] > 1.1 * p[2] for i in _sel(doc, r["longer_than"]) if (p := _polar(doc, i))[1] <= 0.08 and p[2] >= 0.12))
+
+
+def _ticks(doc: Doc, r: dict[str, Any]) -> bool:
+    """n marks around the middle, one at every n-th part of the circle, all at the same distance."""
+    n = int(r["ticks"])
+    marks = [p for i in _sel(doc, r) if (p := _polar(doc, i))[1] >= 0.2 and p[2] - p[1] <= 0.2]
+    return len(marks) == n and all(any(_off(p[0], k * 360 / n) <= 3 for p in marks) for k in range(n)) and \
+        max(p[2] for p in marks) - min(p[2] for p in marks) <= 0.03
+
+
 def _requirement(doc: Doc, r: dict[str, Any]) -> bool:
+    for key, check in (("bars", _bars), ("tallest_of", _tallest), ("hand", _hand), ("ticks", _ticks)):
+        if key in r:
+            return check(doc, r)
     if "text" in r:
         return any(r["text"].lower() in t.lower() for t in doc.texts)
     if "front" in r:  # "sun behind the cloud": back drawn first, boxes overlap noticeably

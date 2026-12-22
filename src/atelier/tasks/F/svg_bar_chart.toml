@@ -1,0 +1,27 @@
+id = "svg.bar_chart"
+version = 1
+suite = "F"
+title = "Design-Auftrag: Balkendiagramm aus Zahlen (SVG)"
+kind = "chat"
+quick = false
+level = "hard"
+max_tokens = 4096
+grader = "svg_design"
+grader_args = { pass_score = 80, max_colors = 5, jury = "ein Balkendiagramm mit sechs beschrifteten Balken, der höchste ist orange", requirements = [
+  { label = "sechs Balken in den richtigen Höhen", bars = [14, 35, 21, 8, 28, 17], tag = ["rect", "path", "polygon"], color = ["blue", "orange"] },
+  { label = "nur der höchste Balken ist orange", tag = ["rect", "path", "polygon"], color = "orange", tallest_of = { tag = ["rect", "path", "polygon"], color = ["blue", "orange"] } },
+  { label = "Beschriftung Mo", text = "Mo" }, { label = "Beschriftung Di", text = "Di" }, { label = "Beschriftung Mi", text = "Mi" },
+  { label = "Beschriftung Do", text = "Do" }, { label = "Beschriftung Fr", text = "Fr" }, { label = "Beschriftung Sa", text = "Sa" },
+] }
+prompt = """
+Zeichne ein Balkendiagramm als SVG: verkaufte Tränke pro Tag.
+Mo 14, Di 35, Mi 21, Do 8, Fr 28, Sa 17.
+
+Regeln:
+- viewBox="0 0 200 200", höchstens 5 Farben, keine Bilder, kein Skript.
+- Sechs senkrechte Balken von links nach rechts in dieser Reihenfolge, gleich breit, mit Lücken, alle auf derselben Grundlinie.
+- Die Höhen stehen genau im Verhältnis der Zahlen, die Grundlinie ist 0.
+- Die Balken sind blau (#1f5fd0), nur der höchste ist orange (#f08a24). Sonst ist nichts blau oder orange.
+- Unter jedem Balken steht der Tag als <text>-Element. Nutze die Fläche gut aus.
+- Antworte nur mit dem SVG in einem Codeblock ```svg … ```.
+"""

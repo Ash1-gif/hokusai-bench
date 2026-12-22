@@ -206,6 +206,36 @@ def _shade(hex_color: str, f: float) -> tuple[int, int, int]:
 FRAME_MARGIN = 0.5
 
 
+def _behind(a: Shape, b: Shape) -> bool | None:
+    """Does a have to be drawn before b? None when they cannot cover each other in the picture."""
+    ax0, ay0, ax1, ay1 = a.footprint()
+    bx0, by0, bx1, by1 = b.footprint()
+    # Picture coordinates: x - y across, (x + y) / 2 - z down.
+    if ax1 - ay0 <= bx0 - by1 or bx1 - by0 <= ax0 - ay1:
+        return None
+    if (ax1 + ay1) * S30 - a.z <= (bx0 + by0) * S30 - b.top or (bx1 + by1) * S30 - b.z <= (ax0 + ay0) * S30 - a.top:
+        return None
+    # The axis on which they are furthest apart (or overlap least) decides: smaller x, smaller y and lower is behind.
+    first = max(bx0 - ax1, by0 - ay1, b.z - a.top)
+    second = max(ax0 - bx1, ay0 - by1, a.z - b.top)
+    return first > second
+
+
+def paint_order(shapes: list[Shape]) -> list[Shape]:
+    """Back to front. Pairs decide, not the distance of the middles: a wide roof covers the columns under it."""
+    left = sorted(shapes, key=lambda s: (round(s.x + s.y, 2), s.z))
+    before = {id(b): {id(a) for a in left if a is not b and _behind(a, b)} for b in left}
+    out: list[Shape] = []
+    while left:
+        # Shapes pushed into each other can form a circle, then the old order decides.
+        s = next((s for s in left if not before[id(s)]), left[0])
+        left.remove(s)
+        out.append(s)
+        for waiting in before.values():
+            waiting.discard(id(s))
+    return out
+
+
 def render(scene: Scene, size: int = 512) -> bytes:
     """Isometric picture of the scene (front-right view, light from the top left)."""
     img = Image.new("RGB", (size, size), (238, 236, 230))
@@ -247,8 +277,7 @@ def render(scene: Scene, size: int = 512) -> bytes:
             r = max(s.w, s.d) / 2 * 1.1
             draw.polygon(ellipse_pts(s.x + 0.15, s.y + 0.15, 0, r), fill=(220, 217, 209))
 
-    # painter's order: far (small x+y) first, then lower first
-    for s in sorted(scene.shapes, key=lambda s: (round(s.x + s.y, 2), s.z)):
+    for s in paint_order(scene.shapes):
         col = COLORS[s.color]
         top, left, right = _shade(col, 1.08), _shade(col, 0.9), _shade(col, 0.7)
         edge = _shade(col, 0.45)
@@ -259,6 +288,8 @@ def render(scene: Scene, size: int = 512) -> bytes:
             draw.polygon([P(x0, y0, s.top), P(x1, y0, s.top), P(x1, y1, s.top), P(x0, y1, s.top)], fill=top, outline=edge)
         elif s.kind == "pyramid":
             apex = P(s.x, s.y, s.top)
+            for far in ((x1, y0), (x0, y1)):  # a flat roof shows its back too
+                draw.polygon([P(x0, y0, s.z), P(*far, s.z), apex], fill=top, outline=edge)
             draw.polygon([P(x1, y0, s.z), P(x1, y1, s.z), apex], fill=left, outline=edge)
             draw.polygon([P(x0, y1, s.z), P(x1, y1, s.z), apex], fill=right, outline=edge)
         elif s.kind in ("cylinder", "cone"):
@@ -324,8 +355,89 @@ def _stack(scene: Scene, sel: dict[str, Any], count: int, decreasing: bool) -> i
     return min(best, count)
 
 
+def _pick(scene: Scene, sel: dict[str, Any]) -> list[Shape]:
+    return [s for s in scene.shapes if _matches(s, sel)]
+
+
+def _touch(a: Shape, b: Shape) -> bool:
+    return Scene.attached(_Pair(a, b), a)
+
+
+def _stands_on(upper: Shape, lower: Shape) -> bool:
+    return _Pair(upper, lower).supporter(upper) is lower
+
+
+def _carried(scene: Scene, rel: dict[str, Any]) -> float:
+    """One upper shape (a roof) lies on `count` lower ones (columns) that reach its underside on all sides of its middle."""
+    best = 0.0
+    for up in _pick(scene, rel["upper"]):
+        x0, y0, x1, y1 = up.footprint()
+        low = [o for o in _pick(scene, rel["lower"]) if o is not up and abs(o.top - up.z) <= 0.12
+               and x0 - 0.05 <= o.x <= x1 + 0.05 and y0 - 0.05 <= o.y <= y1 + 0.05]
+        if not low:
+            continue
+        around = min(o.x for o in low) < up.x < max(o.x for o in low) and min(o.y for o in low) < up.y < max(o.y for o in low)
+        best = max(best, min(1.0, len(low) / int(rel["count"])) * (1.0 if around else 0.5))
+    return best
+
+
+def _each(scene: Scene, rel: dict[str, Any]) -> float:
+    """Share of the wanted `count` shapes that have at least `min` partners: touching them, or standing on them / carrying them."""
+    how = {"touch": _touch, "on": _stands_on, "carries": lambda a, b: _stands_on(b, a)}[rel.get("how", "touch")]
+    partners = _pick(scene, rel["has"])
+    good = sum(sum(how(s, o) for o in partners if o is not s) >= int(rel.get("min", 1)) for s in _pick(scene, rel["of"]))
+    return min(1.0, good / int(rel["count"]))
+
+
+def _even(values: list[float]) -> bool:
+    gaps = [b - a for a, b in zip(values, values[1:])]
+    return all(g > 0.2 for g in gaps) and max(gaps) - min(gaps) <= 0.15 * max(gaps) if gaps else True
+
+
+def _grid(scene: Scene, rel: dict[str, Any]) -> float:
+    """rows x cols equal shapes at equal distances. Half the points when all stand in rows but at uneven distances or in uneven sizes."""
+    shapes, want = _pick(scene, rel["of"]), sorted((int(rel["rows"]), int(rel["cols"])))
+    if len(shapes) != want[0] * want[1]:
+        return 0.0
+
+    def lines(values: list[float]) -> list[list[float]]:
+        out: list[list[float]] = []
+        for v in sorted(values):
+            if out and v - out[-1][-1] <= 0.15:
+                out[-1].append(v)
+            else:
+                out.append([v])
+        return out
+
+    xs, ys = lines([s.x for s in shapes]), lines([s.y for s in shapes])
+    if sorted((len(xs), len(ys))) != want or any(len(v) != len(ys) for v in xs) or any(len(v) != len(xs) for v in ys):
+        return 0.0
+    even = all(_even([sum(v) / len(v) for v in axis]) for axis in (xs, ys))
+    same = all(max(vals) - min(vals) <= 0.1 * max(vals) for vals in ([s.w for s in shapes], [s.h for s in shapes])) and \
+        max(s.z for s in shapes) - min(s.z for s in shapes) <= 0.1
+    return 1.0 if even and same else 0.5
+
+
+def _apart(scene: Scene, rel: dict[str, Any]) -> float:
+    """Shapes of one kind stand next to each other, none is pushed into another."""
+    shapes = _pick(scene, rel["of"])
+    if len(shapes) < int(rel["count"]):
+        return 0.0
+
+    def inside(a: Shape, b: Shape) -> bool:
+        ax0, ay0, ax1, ay1 = a.footprint()
+        bx0, by0, bx1, by1 = b.footprint()
+        return min(min(ax1, bx1) - max(ax0, bx0), min(ay1, by1) - max(ay0, by0), min(a.top, b.top) - max(a.z, b.z)) > 0.1
+
+    return float(not any(inside(a, b) for i, a in enumerate(shapes) for b in shapes[i + 1:]))
+
+
+RELATIONS = {"carried": _carried, "each": _each, "grid": _grid, "apart": _apart}
+
+
 def grade(scene: Scene, args: dict[str, Any]) -> dict[str, Any]:
-    """Score 0–100: brief objects 40, relations 35, physics 25. Notes say what is missing."""
+    """Score 0–100: brief objects 40, relations 35, physics 25 (or args["weights"]). Notes say what is missing."""
+    w_obj, w_rel, w_phys = (float(w) for w in args.get("weights", (40, 35, 25)))
     notes: list[str] = []
     shapes = scene.shapes
     if not shapes:
@@ -343,7 +455,7 @@ def grade(scene: Scene, args: dict[str, Any]) -> dict[str, Any]:
         elif n < need:
             notes.append(f"{r['label']}: {n} von {need}")
         got += part
-    req_score = 40.0 * got / len(reqs) if reqs else 40.0
+    req_score = w_obj * got / len(reqs) if reqs else w_obj
 
     rels = args.get("relations", [])
     rel_got = 0.0
@@ -363,15 +475,17 @@ def grade(scene: Scene, args: dict[str, Any]) -> dict[str, Any]:
             part = float(any(_matches(a, rel["a"]) and _matches(b, rel["b"]) and a is not b
                              and math.hypot(a.x - b.x, a.y - b.y) <= float(rel["max_dist"])
                              for a in shapes for b in shapes))
+        elif t in RELATIONS:
+            part = RELATIONS[t](scene, rel)
         else:
             raise ValueError(f"Unbekannte Relation {t}")
         rel_got += max(0.0, min(1.0, part))
         if part < 1:
             notes.append(f"{rel['label']} fehlt" if part == 0 else f"{rel['label']} nur teilweise")
-    rel_score = 35.0 * rel_got / len(rels) if rels else 35.0
+    rel_score = w_rel * rel_got / len(rels) if rels else w_rel
 
     floating = [s for s in shapes if scene.supported(s) == "floating"]
-    phys = 25.0 * (1 - len(floating) / len(shapes))
+    phys = w_phys * (1 - len(floating) / len(shapes))
     if floating:
         notes.append(f"{len(floating)} Form(en) schweben: " + ", ".join(f"#{s.id} {s.kind}" for s in floating[:5]))
     lo, hi = int(args.get("min_shapes", 1)), int(args.get("max_shapes", MAX_SHAPES))
