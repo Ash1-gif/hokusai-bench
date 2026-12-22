@@ -190,6 +190,21 @@ def test_loose_parts_are_set_in_contact():
             P.build(b, [legs, {**top, "shift": [0, 0, height]}], 1, moved := [])
             low = next(o for o in b.call({"op": "scene"})["objects"] if o["name"] == "top")["bbox_min"][2]
             assert abs(low - 0.7) < 0.01 and len(moved) == gaps
+        # A backrest higher than the thin rim of its seat stays at the rim, as high as planned.
+        seat = {"name": "seat", "shape": "box", "width": 0.44, "depth": 0.44, "height": 0.04, "color": "#ffffff", "on": "ground", "side": "top", "shift": [0, 0, 0.4]}
+        rest = {"name": "rest", "shape": "box", "width": 0.44, "depth": 0.03, "height": 0.4, "color": "#ffffff", "on": "seat", "side": "front", "shift": [0, 0, 0.19]}
+        foot = {"name": "foot", "shape": "box", "width": 0.04, "depth": 0.04, "height": 0.4, "color": "#ffffff", "on": "seat", "side": "bottom", "shift": [0.18, 0.18, 0], "around": 4}
+        P.build(b, [seat, rest, foot], 1)
+        got = {o["name"]: o for o in b.call({"op": "scene"})["objects"]}
+        assert got["rest"]["bbox_max"][1] < got["seat"]["bbox_min"][1] + 0.05
+        assert abs(got["rest"]["center"][2] - got["seat"]["center"][2] - 0.19) < 0.005
+        # Four equal groups planned without a distance stand apart, and clear of what is in the middle.
+        desk = {"name": "desk", "shape": "box", "width": 1.2, "depth": 1, "height": 0.7, "color": "#ffffff", "on": "ground", "side": "top"}
+        assert P.build(b, [desk, {**seat, "around": 4}, rest, foot], 1) == []
+        objs = b.call({"op": "scene"})["objects"]
+        seats = [o for o in objs if o["name"].startswith("seat")]
+        assert len(seats) == 4 and len({tuple(round(v, 1) for v in o["center"][:2]) for o in seats}) == 4
+        assert all(max(abs(v) for v in o["center"][:2]) > 0.8 for o in seats)
         P.build(b, [BOX, ball, leg], 1, moved := [])
         first = moved
         P.build(b, [BOX, {**ball, "mirror": True, "shape": "sphere"}], 1, moved := [])

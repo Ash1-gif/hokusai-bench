@@ -18,6 +18,7 @@ import traceback
 
 import bpy
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 KINDS = {"cube", "sphere", "cylinder", "cone", "torus", "plane"}
 
@@ -168,6 +169,24 @@ def place(obj, target, side, offset, nearest=False):
     return {"ok": True, "center": [round(v, 3) for v in want]}
 
 
+def beside(obj, target, side, offset):
+    """For a part planned past the edge of a thin surface, like a backrest higher than the rim of its seat: contact at the
+    nearest spot of that surface, position as planned. Refused when the two would not touch."""
+    before, off = obj.matrix_world.copy(), vec(offset, name="offset")
+    tgt, axis, sign = get(target), *SIDES[side]
+    tlo, thi = (Vector(v) for v in world_bbox(tgt))
+    near = [0 if i == axis else max(-0.45 * (thi[i] - tlo[i]), min(0.45 * (thi[i] - tlo[i]), off[i])) for i in range(3)]
+    place(obj, target, side, near)
+    obj.matrix_world.translation += Vector([0 if i == axis else off[i] - near[i] for i in range(3)])
+    bpy.context.view_layer.update()
+    trees = [BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons]) for o in (obj, tgt)]
+    if not trees[0].overlap(trees[1]):
+        obj.matrix_world = before
+        bpy.context.view_layer.update()
+        raise ValueError(f"{obj.name} würde {tgt.name} dort nicht berühren")
+    return {"ok": True}
+
+
 def smooth(path, closed, steps):
     """Catmull-Rom curve through the points, so a few points make a clean bend. Returns (position along the path, point)."""
     n, out = len(path), []
@@ -314,6 +333,8 @@ def tool(name, a):
         return add_free(a.get("kind"), a)
     if name == "start_at":
         return start_at(get(a["name"]), a.get("target"), a.get("side", "top"), a.get("offset"), a.get("nearest"))
+    if name == "beside":
+        return beside(get(a["name"]), a.get("target"), a.get("side", "top"), a.get("offset"))
     if name == "copies":
         return copies(a["names"], a.get("on"), a.get("mirror"), int(a.get("around") or 1))
     if name == "add_shape":

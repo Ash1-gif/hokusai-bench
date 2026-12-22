@@ -6,6 +6,7 @@ Taken over from experiments/blender/blueprint.py (version 7), where it was measu
 from __future__ import annotations
 
 import json
+import math
 
 from atelier.euler.blender import Blender
 
@@ -133,9 +134,10 @@ GUIDE = (
     "- shift [x, y, z]: distance from the middle of that side in metres, x negative = left, y negative = front, z positive = higher.\n"
     "- mirror: true for pairs. Describe the right one, the left one is made for you, with everything attached to it.\n"
     "- around: number of equal parts in a circle around the part it is attached to, for petals, spokes, legs of a stool. Describe one.\n"
+    "- Equal groups around something, like trees around a pond: describe one group, the front one. Its main part is on ground with around: 4 and a shift y negative that keeps it clear of the middle. Everything attached to it is copied too. What faces away from the middle goes on its front side.\n"
     "- points: where the tip or axis points. Without points the part stands upright. A vehicle faces front, so its wheels point right: describe one front wheel and one rear wheel on the right side with shift y negative and positive, both with mirror.\n"
     "- open_top: true makes a box or cylinder a container that is open at the top. tilt: degrees by which a lid swings open backwards.\n"
-    "Name every visible part once, usually 5 to 20 parts are enough. Keep the proportions right.\n")
+    "Describe every visible part, equal ones only once with mirror or around, usually 5 to 20 parts are enough. Keep the proportions right.\n")
 
 
 def order_text(order: str) -> str:
@@ -212,6 +214,9 @@ while loose and held:
         mine = [r for i in g for j in held if on.get(label(objs[i])) not in inside and on.get(label(objs[i])) == label(objs[j])
                 and (r := gap(S[i], S[j], best[0] * 1.5))] if best else []
         best = min(mine, key=lambda r: r[0], default=best)
+        low = min(S[i][2][2] for i in g)
+        if inside & base and low > 0 and (best is None or low <= best[0]):  # a chair with short legs goes down, not to the table
+            best = (low, Vector((0, 0, -low)))
         ways.append(best)
     k = min(range(len(loose)), key=lambda q: ways[q][0] if ways[q] else 1e9)
     g, way = loose.pop(k), ways[k]
@@ -288,6 +293,33 @@ def resized(p: dict, f: tuple[float, float, float] | list[float]) -> dict:
     return {**q, "end_thickness": r3(p["end_thickness"] * thick)} if p.get("end_thickness") else q
 
 
+def spread(b: Blender, names: list[str], around: int) -> None:
+    """Equal groups on the ground, planned without a distance, would all stand in one spot: four chairs inside each other under
+    the table. Move the first one to the front, clear of what stands in the middle and of its neighbours."""
+    objs = b.call({"op": "scene"})["objects"]
+
+    def box(group: list[dict]) -> tuple[list[float], list[float]]:
+        return [min(o["bbox_min"][i] for o in group) for i in range(2)], [max(o["bbox_max"][i] for o in group) for i in range(2)]
+    mine, rest = [o for o in objs if o["name"] in names], [o for o in objs if o["name"] not in names]
+    if not mine:
+        return
+    lo, hi = box(mine)
+    wide, deep = hi[0] - lo[0], hi[1] - lo[1]
+    if math.hypot((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2) > 0.1 * max(wide, deep):
+        return  # a distance was planned
+    middle = [o for o in rest if all(o["bbox_min"][i] < 0 < o["bbox_max"][i] for i in range(2))]
+    if not middle and max(wide, deep) > 1.5 * min(wide, deep):
+        return  # long parts crossing in the middle, like the logs of a fire
+    clear = 0.0
+    if middle:
+        a, z = box(middle)
+        half = [max(-a[i], z[i]) for i in range(2)]
+        clear = max(half) if around <= 4 else math.hypot(*half)
+    beside = (wide / 2) / math.tan(math.pi / around) if around > 2 else 0.0
+    way = max(clear, beside) + 0.65 * deep
+    b.call({"op": "exec", "code": f"for n in {names!r}: bpy.data.objects[n].matrix_world.translation.y -= {way!r}\nbpy.context.view_layer.update()"})
+
+
 def build(b: Blender, parts: list[dict], level: int = 3, moved: list | None = None) -> list[str]:
     """Build the parts in a fresh scene. Returns what went wrong, in words the model can act on.
     moved collects the groups that hung in the air and were set in contact, with the gap as a share of the whole object."""
@@ -317,6 +349,10 @@ def build(b: Blender, parts: list[dict], level: int = 3, moved: list | None = No
             r = tool(where, name=p["name"], target=p["on"], side=p["side"], offset=shift if turn < 7 else p["shift"], nearest=turn == 7)
             if "error" not in r:
                 break
+            if turn == 0 and where == "place" and p["side"] in ("front", "back", "left", "right"):
+                r = tool("beside", name=p["name"], target=p["on"], side=p["side"], offset=shift)
+                if "error" not in r:
+                    break
             shift = [v * 0.75 for v in shift]
         if "error" in r:
             problems.append(f"'{p['name']}' ließ sich nicht an '{p['on']}' setzen.")
@@ -334,6 +370,8 @@ def build(b: Blender, parts: list[dict], level: int = 3, moved: list | None = No
     groups = {p["name"]: [p["name"]] for p, *_ in built}
     for p, *_ in reversed(built):  # leaves first: a mirrored arm takes its mirrored fingers along
         around = min(24, max(1, int(p["around"])))
+        if around > 1 and p["on"] == "ground":
+            spread(b, [o for m in family(p["name"], order) for o in groups.get(m, [])], around)
         for mirror, n in ((bool(p["mirror"]), 1), (False, around)):
             if mirror or n > 1:
                 names = [o for m in family(p["name"], order) for o in groups.get(m, [])]
