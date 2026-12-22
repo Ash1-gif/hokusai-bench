@@ -1,6 +1,6 @@
 # Stufen und Varianten der Aufträge
 
-Stand: 22. Dezember 2026, gebaut, noch nicht geprüft.
+Stand: 22. Dezember 2026. Tests und Ergebnis-Seite geprüft, neue Werkzeug-Aufträge noch nicht mit Modellen geeicht.
 
 - **Leicht** (`level = "easy"`): In den gespeicherten Läufen kam jedes Modell auf mindestens 95 Punkte. Solche Aufträge zählen nur als bestanden oder nicht und fließen nicht in die Punkte ein. Hat ein Bereich nur leichte Aufträge, gelten deren Punkte. Sechs der neun wurden von höchstens drei Modellen bearbeitet, die Einstufung ist dort vorläufig.
 - **Mittel** (Standard) und **schwer** (`level = "hard"`) zählen gleich viel. „Schwer“ ist bisher nur eine Kennzeichnung für Aufträge, an denen die meisten Modelle scheitern.

@@ -798,8 +798,8 @@ const AREAS = [["Thinking and code", "B"], ["Using tools", "C"], ["Making art", 
 const MISSING = { tools: "tools do not work with it here", vision: "it cannot see pictures", ctx: "its memory for long texts is too small" };
 /** What a plain number hides. "It" speaks for a single model, else the name does. */
 const FLAGS = {
-  made_up: (who, n, r) => `${who} made up ${n === 1 ? "an answer" : n + " answers"} instead of looking it up (${n} of ${r.tools} tool tasks).`,
-  cut_off: (who, n) => `${who} hit the length limit in ${n} task${n === 1 ? "" : "s"}. The answer broke off unfinished, so it may not be wrong.`,
+  made_up: (who, n, r) => `${who} made up ${n === 1 ? "an answer" : n + " answers"} instead of looking ${n === 1 ? "it" : "them"} up (${n} of ${r.tools} tool tasks).`,
+  cut_off: (who, n) => `${who} hit the length limit in ${n} task${n === 1 ? "" : "s"}. ${n === 1 ? "The answer broke off unfinished, so it" : "The answers broke off unfinished, so they"} may not be wrong.`,
   timeout: (who, n) => `${who} ran out of time in ${n} task${n === 1 ? "" : "s"}.`,
 };
 /** ran: {model: {task: {suite, points, why, flag, level, passed}}}, points null = skipped because the model lacks something. One sentence that never hides skipped tasks,
@@ -824,7 +824,7 @@ function verdict(ran) {
   const [a, b] = rows, join = (...s) => s.filter(Boolean).join(" ");
   const flags = Object.entries(FLAGS).flatMap(([key, say]) => rows.map(r => [r, r.list.filter(x => x.flag === key).length]).filter(([, n]) => n)
     .map(([r, n]) => ({ key, text: say(rows.length > 1 ? r.model : "It", n, r) })));
-  for (const r of rows) if (r.easy.length) flags.push({ key: "basics", text: `${rows.length > 1 ? r.model + ": b" : "B"}asics, ${r.easy.filter(x => x.passed).length} of ${r.easy.length} passed. They do not count towards the points.` });
+  for (const r of rows) if (r.easy.length) flags.push({ key: "basics", text: `${rows.length > 1 ? r.model + ": b" : "B"}asics, ${r.easy.filter(x => x.passed).length} of ${r.easy.length} passed. ${r.easy.length < r.did ? "They do not count towards the points" : "Nothing harder was tested, so the points say little"}.` });
   if (!b) return { rows, flags, title: a.skipped ? `${a.model} did ${a.did} of ${a.of} tasks, with ${Math.round(a.own)} points on average` : `${a.model} reached ${Math.round(a.own)} of 100 points`, why: join(skips, "Test a second model to compare.") };
   if (!shared.length) return { rows, flags, title: "These models cannot be compared", why: join("They have no finished task in common.", skips) };
   const diff = shared.map(k => a.t[k].points - b.t[k].points), d = mean(diff), error = diff.length > 1 ? Math.sqrt(mean(diff.map(v => (v - d) ** 2)) / (diff.length - 1)) : Infinity;
