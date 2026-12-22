@@ -55,6 +55,7 @@ class ChatClient:
         headers = {"Content-Type": "application/json"}
         if api_key:
             headers["Authorization"] = f"Bearer {api_key}"
+        self._effort_ok = True  # False once a chat template refused reasoning_effort next to enable_thinking=false
         self.http = httpx.Client(headers=headers, timeout=httpx.Timeout(timeout_s, connect=10.0))
 
     def close(self) -> None:
@@ -97,12 +98,21 @@ class ChatClient:
             body["response_format"] = response_format
         if reasoning == "off":
             body["chat_template_kwargs"] = {"enable_thinking": False}
-            body["reasoning_effort"] = "low"
+            if self._effort_ok:  # gpt-oss cannot switch reasoning off, only down; it ignores enable_thinking
+                body["reasoning_effort"] = "low"
         elif reasoning == "on":
             body["chat_template_kwargs"] = {"enable_thinking": True}
         if extra:
             body.update(extra)
-        return self._stream(body, deadline, record_token_times)
+        try:
+            return self._stream(body, deadline, record_token_times)
+        except ChatError as exc:
+            # Qwen4's template rejects the pair as conflicting. Off is what we want, so send only that.
+            if "reasoning_effort" not in body or "Conflicting thinking settings" not in str(exc):
+                raise
+            self._effort_ok = False
+            del body["reasoning_effort"]
+            return self._stream(body, deadline, record_token_times)
 
     def _stream(self, body: dict, deadline: float | None, record: bool) -> Completion:
         out = Completion()
@@ -113,7 +123,7 @@ class ChatClient:
             with self.http.stream("POST", f"{self.base_url}/v1/chat/completions", json=body) as r:
                 if r.status_code != 200:
                     r.read()
-                    raise ChatError(f"HTTP {r.status_code}: {r.text[:300]}")
+                    raise ChatError(f"HTTP {r.status_code}: {r.text[:600]}")
                 for line in r.iter_lines():
                     if deadline and time.perf_counter() > deadline:
                         out.total_s = time.perf_counter() - t0
