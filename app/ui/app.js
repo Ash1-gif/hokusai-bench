@@ -121,10 +121,31 @@ const skeleton = n => `<div class="cards">${`<div class="mcard"><i class="sk mti
 // Every model family keeps its colour, taken from woodblock pigments. The tile says how large the model is.
 const FAMILY = [[/qwen/i, "#1f5f8b"], [/gemma/i, "#b8452f"], [/gpt/i, "#3d6b4f"], [/lfm/i, "#8a5a1c"], [/nemotron/i, "#567a1f"], [/glm/i, "#5a5f8f"], [/phi/i, "#95405f"], [/granite/i, "#4e6470"], [/llama/i, "#7a5138"], [/mistral|ministral/i, "#a8621a"]];
 const EYE = `<svg class="eye" viewBox="0 0 24 24" role="img" aria-label="Sees images"><title>Sees images</title><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>`;
+// Who made the model. Only names that are certain: "dolphin" is not Phi, "tinyllama" is not from Meta.
+const MAKER = [[/deepseek/i, "deepseek-ai", "DeepSeek"], [/nemotron/i, "nvidia", "NVIDIA"], [/qwen/i, "Qwen", "Qwen"], [/gemma/i, "google", "Google"], [/gpt-?oss/i, "openai", "OpenAI"], [/(^|[-_/])lfm/i, "LiquidAI", "Liquid AI"], [/(^|[-_/])glm/i, "zai-org", "Z.ai"], [/(^|[-_/])phi/i, "microsoft", "Microsoft"], [/(^|[-_/])granite/i, "ibm-granite", "IBM"], [/(^|[-_/])(meta-)?llama/i, "meta-llama", "Meta"], [/(^|[-_/])(mistral|ministral|magistral|devstral)/i, "mistralai", "Mistral AI"]];
+let logos = {}, logosAsked = false;
+/** Pictures already on this PC, or with fetch the missing ones from Hugging Face. Only where HF is used anyway. */
+async function loadLogos(fetch = false) {
+  if (fetch && logosAsked) return;
+  logosAsked ||= fetch;
+  try {
+    const [res] = await bench(["models", "--json", "logos", ...(fetch ? ["--fetch"] : [])]);
+    if (!res?.logos || Object.keys(res.logos).length <= Object.keys(logos).length) return;
+    logos = res.logos;
+    renderFits();
+    if (state.reference) rerenderModels();
+    if (state.runs) renderBoard();
+  } catch { /* the coloured tiles stay */ }
+}
+function logoOf(id) {
+  const maker = MAKER.find(x => x[0].test(id));
+  return maker && logos[maker[1]] ? `<img src="${logos[maker[1]]}" alt="${maker[2]}" title="${maker[2]}">` : "";
+}
 const familyColor = id => FAMILY.find(f => f[0].test(id))?.[1] || "#66707a";
 function modelTile(m) {
   const b = +(m.id.match(/(\d+(?:\.\d+)?)b(?![a-z])/i)?.[1] || (m.params || 0) / 1e9);
-  return `<span class="mtile" style="--c:${familyColor(m.id)}">${b ? `${b >= 10 ? Math.round(b) : +b.toFixed(1)}<small>B</small>` : "?"}</span>`;
+  const size = b ? `${b >= 10 ? Math.round(b) : +b.toFixed(1)}<small>B</small>` : "", logo = logoOf(m.id);
+  return logo ? `<span class="mtile logo">${logo}${size ? `<i>${size}</i>` : ""}</span>` : `<span class="mtile" style="--c:${familyColor(m.id)}">${size || "?"}</span>`;
 }
 /** m: {id, size, params, quant, sees, tps}. foot: buttons or progress. */
 function modelCard(m, { foot = "", dim = false, title = "" } = {}) {
@@ -429,6 +450,7 @@ function refJob(id) {
 function pull(key, label, args, onDone, queue) {
   if (busy("run") || busy("score")) return toast("Downloads are paused while a measurement runs (they skew the results).", true);
   const job = pullJob(key);
+  loadLogos(true);
   startJob(job, label, ["models", "--json", "pull", ...args], ({ json }) => {
     const j = state.jobs[job];
     if (!json || !j) return;
@@ -621,6 +643,7 @@ $("#token-form").addEventListener("submit", async e => {
 let searchSeq = 0;
 async function searchHF(q) {
   const seq = ++searchSeq;
+  loadLogos(true);
   state.hfLoaded = true;
   $("#hf-results").innerHTML = `<div class="muted">${q ? "Searching …" : "Loading popular models …"}</div>`;
   try {
@@ -1006,15 +1029,16 @@ function renderBoard() {
   const about = e => [MODE_EN[e.mode], e.quant, e.decode_tps && Math.round(e.decode_tps) + " tok/s"].filter(Boolean).map(esc).join(" · ");
   const partial = e => board.area === "all" && !full(e) ? badge("tight", "partial", missing(e)) : "";
   const color = e => familyColor(e.model);
+  const mark = e => logoOf(e.model).replace("<img", `<img class="mark"`);
   const open = e => e.run.report ? ` data-open="${esc(e.run.report)}" title="Open the session of ${esc(whenText(e.run))}, ${esc(e.run.device)}"` : ` disabled title="${esc(whenText(e.run))}, ${esc(e.run.device)}"`;
   const cut = e => board.area === "all" && !full(e), others = rows.slice(3);
   const ranks = list => list.length ? `<ol class="ranks">${list.map(e => { const v = val(e);
-    return `<li><button${open(e)}><em>${rows.indexOf(e) + 1}</em><span class="who"><b>${esc(e.model)}</b><span>${about(e)}</span></span>
+    return `<li><button${open(e)}><em>${rows.indexOf(e) + 1}</em><span class="who"><b>${mark(e)}${esc(e.model)}</b><span>${about(e)}</span></span>
       <span class="bar"><i style="width:${Math.min(100, v)}%;background:${color(e)}"></i></span><strong>${Math.round(v)}</strong>${areaBars(e)}</button></li>`; }).join("")}</ol>` : "";
   // The winner stands in the middle. The height of a step is the score.
   const top = rows.slice(0, 3), order = [1, 0, 2].filter(i => top[i]);
   box.innerHTML = `<div class="podium">${order.map(i => { const e = top[i], v = val(e);
-      return `<button class="step p${i + 1}" style="--c:${color(e)};--v:${Math.min(100, v)}"${open(e)}><span class="who"><b>${esc(e.model)}</b><span>${about(e)}</span>${partial(e)}</span>
+      return `<button class="step p${i + 1}" style="--c:${color(e)};--v:${Math.min(100, v)}"${open(e)}><span class="who">${mark(e)}<b>${esc(e.model)}</b><span>${about(e)}</span>${partial(e)}</span>
         <span class="block"><strong>${Math.round(v)}</strong><em>${i + 1}</em></span></button>`; }).join("")}</div>
     ${ranks(others.filter(e => !cut(e)))}${others.some(cut) ? `<h2 class="cut">Tested in part</h2>${ranks(others.filter(cut))}` : ""}`;
 }
@@ -1272,6 +1296,7 @@ $("#live-leave").addEventListener("click", async () => {
   catch (e) { toast(String(e), true); }
 });
 loadLive();
+loadLogos();
 
 // -- The names: a short story behind each part, only when somebody asks --------------------------
 const WHY = {

@@ -683,6 +683,15 @@ def cmd_models(args, cfg) -> int:
         if action == "pull":
             return _models_pull(args, cfg)
 
+        if action == "logos":
+            from atelier import logos
+            got = logos.fetch() if args.fetch and not args.offline else logos.cached()
+            if args.json:
+                _jsonl({"event": "logos", "logos": got})
+            else:
+                console.print(f"{len(got)} von {len(logos.ORGS)} Firmenbildern auf diesem PC: {', '.join(got) or 'keine'}")
+            return 0
+
         if action == "token":
             return _models_token(args)
     except hub.HubError as exc:
@@ -1211,6 +1220,9 @@ def build_parser() -> argparse.ArgumentParser:
     mp.add_argument("--revision", default="main")
     mp.add_argument("--no-mmproj", action="store_true", help="Bild-Encoder (mmproj) nicht mitladen")
     mp.add_argument("--offline", action="store_true")
+    ml = msub.add_parser("logos", help="Firmenbilder für die Modell-Kacheln (von Hugging Face, einmal geladen)")
+    ml.add_argument("--fetch", action="store_true", help="fehlende Bilder laden")
+    ml.add_argument("--offline", action="store_true")
     mt = msub.add_parser("token", help="Optionalen Hugging-Face-Token setzen, entfernen oder anzeigen")
     mt_g = mt.add_mutually_exclusive_group()
     mt_g.add_argument("--set", action="store_true", help="Token eingeben (Abfrage oder stdin, nie als Argument)")
