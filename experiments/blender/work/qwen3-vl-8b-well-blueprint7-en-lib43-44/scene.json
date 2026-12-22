@@ -1,0 +1,485 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "brunnenkessel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.6,
+    -0.6,
+    0.2
+   ],
+   "bbox_max": [
+    0.6,
+    0.6,
+    1.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6
+   ],
+   "size": [
+    1.2,
+    1.2,
+    0.8
+   ],
+   "color": [
+    0.545,
+    0.49,
+    0.416
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "brunnenbecken",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.9,
+    -0.15,
+    0.2
+   ],
+   "bbox_max": [
+    0.9,
+    0.15,
+    2.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.1
+   ],
+   "size": [
+    1.8,
+    0.3,
+    1.8
+   ],
+   "color": [
+    0.627,
+    0.545,
+    0.478
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "brunnenrand",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.75,
+    -0.15,
+    0.98
+   ],
+   "bbox_max": [
+    0.75,
+    0.15,
+    2.48
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.73
+   ],
+   "size": [
+    1.5,
+    0.3,
+    1.5
+   ],
+   "color": [
+    0.627,
+    0.545,
+    0.478
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "brunnenwand",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -1.18,
+    0.0
+   ],
+   "bbox_max": [
+    0.2,
+    -0.58,
+    0.4
+   ],
+   "center": [
+    0.0,
+    -0.88,
+    0.2
+   ],
+   "size": [
+    0.4,
+    0.6,
+    0.4
+   ],
+   "color": [
+    0.545,
+    0.49,
+    0.416
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "brunnenwand_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.18,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    -0.58,
+    0.2,
+    0.4
+   ],
+   "center": [
+    -0.88,
+    0.0,
+    0.2
+   ],
+   "size": [
+    0.6,
+    0.4,
+    0.4
+   ],
+   "color": [
+    0.545,
+    0.49,
+    0.416
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "brunnenwand_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.58,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    1.18,
+    0.2,
+    0.4
+   ],
+   "center": [
+    0.88,
+    0.0,
+    0.2
+   ],
+   "size": [
+    0.6,
+    0.4,
+    0.4
+   ],
+   "color": [
+    0.545,
+    0.49,
+    0.416
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "brunnenwand_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    0.58,
+    0.0
+   ],
+   "bbox_max": [
+    0.2,
+    1.18,
+    0.4
+   ],
+   "center": [
+    0.0,
+    0.88,
+    0.2
+   ],
+   "size": [
+    0.4,
+    0.6,
+    0.4
+   ],
+   "color": [
+    0.545,
+    0.49,
+    0.416
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "brunnenloch",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.1,
+    -0.05,
+    0.99
+   ],
+   "bbox_max": [
+    0.1,
+    0.05,
+    1.19
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.09
+   ],
+   "size": [
+    0.2,
+    0.1,
+    0.2
+   ],
+   "color": [
+    0.545,
+    0.49,
+    0.416
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "brunnenstein_oben",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.985
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    1.285
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.135
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "color": [
+    0.627,
+    0.545,
+    0.478
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "brunnenstein_unter",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.985
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    1.285
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.135
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "color": [
+    0.627,
+    0.545,
+    0.478
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "brunnenstein_zentral",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.985
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    1.285
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.135
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "color": [
+    0.627,
+    0.545,
+    0.478
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "brunnenstein_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.03,
+    -0.15,
+    0.385
+   ],
+   "bbox_max": [
+    -0.73,
+    0.15,
+    0.685
+   ],
+   "center": [
+    -0.88,
+    0.0,
+    0.535
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "color": [
+    0.627,
+    0.545,
+    0.478
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "brunnenstein_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.73,
+    -0.15,
+    0.385
+   ],
+   "bbox_max": [
+    1.03,
+    0.15,
+    0.685
+   ],
+   "center": [
+    0.88,
+    0.0,
+    0.535
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "color": [
+    0.627,
+    0.545,
+    0.478
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "brunnenstein_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    0.73,
+    0.385
+   ],
+   "bbox_max": [
+    0.15,
+    1.03,
+    0.685
+   ],
+   "center": [
+    0.0,
+    0.88,
+    0.535
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "color": [
+    0.627,
+    0.545,
+    0.478
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "brunnenstein_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -1.03,
+    0.385
+   ],
+   "bbox_max": [
+    0.15,
+    -0.73,
+    0.685
+   ],
+   "center": [
+    0.0,
+    -0.88,
+    0.535
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "color": [
+    0.627,
+    0.545,
+    0.478
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

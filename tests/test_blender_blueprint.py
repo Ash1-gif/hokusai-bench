@@ -67,4 +67,17 @@ def test_library_holds_no_development_or_test_object():
     import run
 
     assert not set(blueprint.LIBRARY) & {*blueprint.SENTENCES, *run.TASKS}
-    assert set(blind.WORDS) >= set(blueprint.LIBRARY)
+    assert set(blind.WORDS) >= {*blueprint.LIBRARY, *blueprint.HITS}
+    assert not set(blueprint.HITS) & {*blueprint.SENTENCES, *run.TASKS, *blueprint.LIBRARY}
+
+
+def test_every_template_has_one_category_and_orders_stay_apart():
+    import pick
+    import run
+
+    listed = [n for names in pick.CATEGORIES.values() for n in names]
+    assert sorted(listed) == sorted(blueprint.LIBRARY)
+    orders = " ".join(pick.ORDERS).lower()
+    assert not set(pick.ORDERS) & {*blueprint.SENTENCES.values(), *run.TASKS.values()}
+    for word in ("schneemann", "truhe", "lampe", "baum", "brunnen", "tasse", "tisch", "leuchtturm", "schubkarre"):
+        assert word not in orders

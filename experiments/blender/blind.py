@@ -25,6 +25,9 @@ JUDGE_VERSION = 2  # 1 picked from a fixed list and called trees snowmen; 2 name
 WORDS = {"snowman": "schneemann|snowman", "chest": "truhe|kiste|schatzkiste", "lamp": "lampe|leuchte|laterne", "tree": "baum|bäum",
          "house": "haus|hütte|gebäude|scheune", "car": "auto|wagen|fahrzeug|pkw|lkw|jeep", "mug": "tasse|becher|krug|mug",
          "well": "brunnen", "table": "tisch", "lighthouse": "leuchtturm", "wheelbarrow": "schubkarre|karre",
+         "coach": "bus", "swan": "schwan|ente|vogel|gans", "doublebed": "bett", "armchair": "sessel|sofa|couch|stuhl|thron",
+         "chapel": "kapelle|kirche", "stopsign": "schild", "dagger": "dolch|schwert|messer", "winebottle": "flasche",
+         "weddingcake": "torte|kuchen", "sunflower": "blume|blüte", "oven": "ofen|herd", "spaceship": "rakete|raumschiff|raumfähre",
          # templates
          "rocket": "rakete|raumschiff", "mushroom": "pilz", "barrel": "fass|tonne", "bed": "bett", "train": "lok|zug|bahn",
          "truck": "lastwagen|lkw|laster|truck", "plane": "flugzeug|flieger", "dog": "hund|tier", "tent": "zelt",

@@ -218,14 +218,25 @@ LIBRARY = {"rocket": "Baue eine Rakete.", "mushroom": "Baue einen Pilz.", "barre
 LIBRARY_FILE = HERE / "library.json"
 
 
-def pick_template(client: ChatClient, order: str, library: dict, seed: int) -> str:
-    """The model names the template whose build comes closest to the order. The grammar allows only existing ones."""
-    schema = {"type": "object", "additionalProperties": False, "required": ["template"],
-              "properties": {"template": {"type": "string", "enum": sorted(library)}}}
-    comp = client.chat([{"role": "user", "content": f"Order: {order}\nWhich of these objects has the most similar shape and "
-                         f"parts? {', '.join(sorted(library))}"}], max_tokens=50, temperature=0, seed=seed, reasoning="off",
+# Orders with a close template in the library: shows what a small model makes of a real hit.
+HITS = {"coach": "Baue einen Reisebus.", "swan": "Baue einen Schwan.", "doublebed": "Baue ein Doppelbett.",
+        "armchair": "Baue einen gemütlichen Sessel.", "chapel": "Baue eine Kapelle.", "stopsign": "Baue ein Stoppschild.",
+        "dagger": "Baue einen Dolch.", "winebottle": "Baue eine Weinflasche.", "weddingcake": "Baue eine Hochzeitstorte.",
+        "sunflower": "Baue eine Sonnenblume.", "oven": "Baue einen Backofen.", "spaceship": "Baue ein Raumschiff."}
+
+
+def pick_template(client: ChatClient, order: str, library: dict, seed: int) -> str | None:
+    """The model names the template whose build comes closest to the order, or none. The grammar allows only existing ones.
+    Best of four ways to ask, see pick.py: without "none" it took a cooker for a lamp."""
+    names = sorted(library)
+    schema = {"type": "object", "additionalProperties": False, "required": ["answer"],
+              "properties": {"answer": {"type": "string", "enum": [*names, "none"]}}}
+    comp = client.chat([{"role": "user", "content": f"Order: {order}\nWhich of these objects is the same kind of thing, or built "
+                         f"most like it? {', '.join(names)}. Answer none if no object on the list is built in a similar way."}],
+                       max_tokens=60, temperature=0, seed=seed, reasoning="off",
                        response_format={"type": "json_schema", "json_schema": {"name": "pick", "strict": True, "schema": schema}})
-    return json.loads(comp.content)["template"]
+    answer = json.loads(comp.content)["answer"]
+    return None if answer == "none" else answer
 
 
 def check(parts: list[dict]) -> tuple[list[dict], list[str]]:
@@ -313,12 +324,15 @@ def attempt(client: ChatClient, task: str, work, seed: int, think: bool = False,
             lang: str = "de", examples: int = 1, library: dict | None = None) -> dict:
     work.mkdir(parents=True, exist_ok=True)
     example = {"plan": PLAN_EXAMPLE[lang], **EXAMPLE} if plan else EXAMPLE
-    order, picked = TASKS.get(task) or SENTENCES.get(task) or LIBRARY[task], None
+    order, picked = TASKS.get(task) or SENTENCES.get(task) or HITS.get(task) or LIBRARY[task], None
+    if library:
+        picked = pick_template(client, order, library, seed)
+        if picked is None:  # nothing fits: the general examples instead
+            examples = 3
     label = "Example" if lang == "en" else "Beispiel"
     more = "".join(f"\n{label} {en if lang == 'en' else de}:\n{json.dumps(ex, ensure_ascii=False)}"
                    for de, en, ex in MORE_EXAMPLES[:examples - 1])
-    if library:
-        picked = pick_template(client, order, library, seed)
+    if picked:
         more += (f"\n{label} {picked}:\n{json.dumps({'parts': library[picked]}, ensure_ascii=False)}\n"
                  + ("Use this as a starting point: keep what fits, change shapes, sizes and colours, add what is missing and "
                     "leave out what does not belong to: " if lang == "en" else
@@ -370,7 +384,7 @@ def main() -> None:
     ap.add_argument("--think", action="store_true", help="let the model reason before it answers")
     a = ap.parse_args()
     library = json.loads(LIBRARY_FILE.read_text(encoding="utf-8")) if a.library else None
-    variant = "".join([a.lang if a.lang != "de" else "", "-plan" if a.plan else "", f"-ex{a.examples}" if a.examples > 1 else "", f"-lib{len(library)}" if library else "", "-think" if a.think else ""]).strip("-")
+    variant = "".join([a.lang if a.lang != "de" else "", "-plan" if a.plan else "", f"-ex{a.examples}" if a.examples > 1 else "", f"-lib{len(library)}n" if library else "", "-think" if a.think else ""]).strip("-")
     out = HERE / "blueprint-results.jsonl"
     old = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()] if out.exists() else []
     done = {(r["model"], r["task"], r["seed"], r["version"], r.get("variant", "")) for r in old if not r.get("error")}

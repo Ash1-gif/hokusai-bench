@@ -1,0 +1,229 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "truhe_korper",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.3,
+    0.2,
+    0.4
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.2
+   ],
+   "size": [
+    0.6,
+    0.4,
+    0.4
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "truhe_korper_innen",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.275,
+    -0.175,
+    0.3825
+   ],
+   "bbox_max": [
+    0.275,
+    0.175,
+    0.7325
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.5575
+   ],
+   "size": [
+    0.55,
+    0.35,
+    0.35
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "deckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    0.0632,
+    0.3975
+   ],
+   "bbox_max": [
+    0.3,
+    0.247,
+    0.7905
+   ],
+   "center": [
+    0.0,
+    0.1551,
+    0.594
+   ],
+   "size": [
+    0.6,
+    0.1838,
+    0.393
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schloss",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.17,
+    -0.238,
+    0.35
+   ],
+   "bbox_max": [
+    -0.13,
+    -0.198,
+    0.39
+   ],
+   "center": [
+    -0.15,
+    -0.218,
+    0.37
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.04
+   ],
+   "color": [
+    0.831,
+    0.686,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_schrauben_links",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.1225,
+    0.0884,
+    0.784
+   ],
+   "bbox_max": [
+    -0.1025,
+    0.114,
+    0.8096
+   ],
+   "center": [
+    -0.1125,
+    0.1012,
+    0.7968
+   ],
+   "size": [
+    0.02,
+    0.0256,
+    0.0256
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "deckel_schrauben_rechts",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.1025,
+    0.0884,
+    0.784
+   ],
+   "bbox_max": [
+    0.1225,
+    0.114,
+    0.8096
+   ],
+   "center": [
+    0.1125,
+    0.1012,
+    0.7968
+   ],
+   "size": [
+    0.02,
+    0.0256,
+    0.0256
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "deckel_schrauben_hinten",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.01,
+    0.2314,
+    0.3912
+   ],
+   "bbox_max": [
+    0.01,
+    0.257,
+    0.4168
+   ],
+   "center": [
+    0.0,
+    0.2442,
+    0.404
+   ],
+   "size": [
+    0.02,
+    0.0256,
+    0.0256
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}
