@@ -119,7 +119,8 @@ def place(obj, target, side, offset, nearest=False):
     lo, hi = (Vector(v) for v in world_bbox(obj))
     mid = (lo + hi) / 2
     if target == "ground":
-        obj.matrix_world.translation += Vector((off[0] - mid.x, off[1] - mid.y, -lo.z))
+        # A height counts: models plan a table top as "on the ground, 0.75 up". Ignored, it lay on the floor between its legs.
+        obj.matrix_world.translation += Vector((off[0] - mid.x, off[1] - mid.y, max(0.0, off[2]) - lo.z))
         bpy.context.view_layer.update()
         return {"ok": True, "center": [round(v, 3) for v in sum((Vector(v) for v in world_bbox(obj)), Vector()) / 2]}
     if side == "end":  # the tip of a tube, wherever it bends to

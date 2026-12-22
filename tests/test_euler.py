@@ -184,6 +184,12 @@ def test_loose_parts_are_set_in_contact():
         moved = []
         P.build(b, [BOX, ring], 1, moved)
         assert moved == []  # a ring around something may float
+        legs = {"name": "leg", "shape": "box", "width": 0.05, "depth": 0.05, "height": 0.7, "color": "#ffffff", "on": "ground", "side": "top", "shift": [0.4, 0, 0], "mirror": True}
+        top = {"name": "top", "shape": "box", "width": 1, "depth": 0.6, "height": 0.05, "color": "#ffffff", "on": "ground", "side": "top", "shift": [0, 0, 0.7]}
+        for height, gaps in ((0.7, 0), (0.9, 1)):  # a table top planned as a height above the ground rests on its legs
+            P.build(b, [legs, {**top, "shift": [0, 0, height]}], 1, moved := [])
+            low = next(o for o in b.call({"op": "scene"})["objects"] if o["name"] == "top")["bbox_min"][2]
+            assert abs(low - 0.7) < 0.01 and len(moved) == gaps
         P.build(b, [BOX, ball, leg], 1, moved := [])
         first = moved
         P.build(b, [BOX, {**ball, "mirror": True, "shape": "sphere"}], 1, moved := [])

@@ -154,7 +154,7 @@ bpy.context.view_layer.update()
 
 
 # Which parts hang in the air? Measured on the finished meshes: whatever has no contact, directly or through others, to a
-# part that stands on the ground. Such a group moves until it touches: towards the part it belongs to if that is
+# part that really stands on the ground. Such a group moves until it touches: towards the part it belongs to if that is
 # about as near, otherwise the shortest way. Rings around something stay.
 TOUCH = """
 import json
@@ -195,7 +195,7 @@ def group(i):
     return out
 held = set()
 for i in range(n):
-    if label(objs[i]) in base and i not in held: held |= group(i)
+    if label(objs[i]) in base and S[i][2][2] <= tol and i not in held: held |= group(i)
 loose, seen = [], set(held)
 for i in range(n):
     if i not in seen:

@@ -3,11 +3,15 @@
   .venv/bin/python experiments/blender/final.py make qwen3.5-9b | make qwen4 | judge | report
 
 Runs the app's own code. Written down before the first result:
-- exact: the order of run.py with all its conditions, five seeds, points 0 to 100 from grade.py. Goal of the plan: 75 for the small
+- exact: the order of run.py with all its conditions, three seeds, points 0 to 100 from grade.py. Goal of the plan: 75 for the small
   model, 90 for the large one, as the mean over all three objects.
-- short: "Build a lighthouse", two seeds. The judge (world.py) sees only pictures and has three guesses.
+- short: "Build a lighthouse", one seed. The judge (world.py) sees only pictures and has three guesses.
 - Nothing is repeated or tuned after looking. A failed build counts as 0 points and as not recognised.
 Results: final-results.jsonl.
+
+Restarted once, on 22 December, at the user's wish: the first table of the 9B (10 points, final-results-stopped.jsonl) showed that the
+builder ignored heights of parts that stand "on the ground". That was fixed and the test started again, with fewer seeds because the
+time was limited. So the table is no longer a fully neutral test.
 """
 
 import json
@@ -29,7 +33,7 @@ SHORT = {"table": "Build a table with four chairs", "lighthouse": "Build a light
 NAMES = {"table": r"table|dining|furniture", "lighthouse": "lighthouse|light house|beacon", "wheelbarrow": "wheelbarrow|barrow"}
 world.OUT = HERE / "final-results.jsonl"
 # The other names are only there so that the choice among eight stays a choice.
-world.THINGS = {**{f"{n} {k}{i}": ("", rx) for n, rx in NAMES.items() for k, c in (("exact", 5), ("short", 2)) for i in range(c)}}
+world.THINGS = {**{f"{n} {k}{i}": ("", rx) for n, rx in NAMES.items() for k, c in (("exact", 3), ("short", 1)) for i in range(c)}}
 
 
 def make(wanted: str) -> None:
