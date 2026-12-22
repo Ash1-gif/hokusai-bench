@@ -74,14 +74,16 @@ def detail_prompt(parts: list[dict], title: str, part: str) -> str:
     size = " x ".join(f"{v:.3g}" for v in extents(p))
     on_it = [q["name"] for q in parts if q["on"] == part]
     return (f"This is a finished 3D object: {title}. The user wants more detail on one part of it: {part} ({p['shape']}, {size} metres, color {p['color']}).\n"
-            f"Which small things does this part have on a real {title}? Add 3 to 8 of them. Each one sits on {part} or on another new part, is clearly "
+            f"Which small things does this part have on a real {title}? Add 3 to 5 of them. Each one sits on {part}, is clearly "
             f"smaller than {part}, and stays inside its outline. Already there: {', '.join(on_it) or 'nothing'}.\n\n"
             f"{COMMON_EN}\n{GUIDE}\nObject:\n{json.dumps({'parts': parts}, ensure_ascii=False)}")
 
 
-def detail_schema(parts: list[dict]) -> dict:
+def detail_schema(part: str) -> dict:
+    """Only parts on the chosen one: small models otherwise wander off to the rest of the object."""
+    kinds = [{**k, "properties": {**k["properties"], "on": {"type": "string", "enum": [part]}}} for k in SCHEMA["properties"]["parts"]["items"]["anyOf"]]
     return {"type": "object", "additionalProperties": False, "required": ["add"], "properties": {
-        "add": {"type": "array", "minItems": 1, "maxItems": 8, "items": SCHEMA["properties"]["parts"]["items"]}}}
+        "add": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"anyOf": kinds}}}}
 
 
 def detail(parts: list[dict], part: str, add: list[dict]) -> list[dict]:

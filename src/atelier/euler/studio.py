@@ -25,12 +25,14 @@ import platformdirs
 
 from atelier.client import ChatClient, ChatTimeout
 from atelier.config import data_dir
+from atelier import memstore
 from atelier.euler import edit, figure, parts as P
 from atelier.euler.blender import Blender, BlenderError, find_blender
 from atelier.euler.start import find, templates
 from atelier.hub import tr
 
 CTX = 12288  # an order needs about 4000 tokens, a change to a large object more
+OVERHEAD = 1024  # MB besides the model file at this CTX, until measured. 9B: 600 measured
 MAX_TEXT = 500
 # Best first, by blind recognition of freely built objects (docs/blender-experiment.md). Others may be chosen as well.
 RANKED = ("qwen4-35b", "qwen3.6-35b", "gemma4-26b", "qwen3.5-9b", "qwen3-vl-8b", "lfm2.5-8b", "qwen3-4b")
@@ -115,16 +117,19 @@ class Studio:
     def usable(self) -> list[dict]:
         from atelier.detect import system
         from atelier.runner import ram_need_mb
-        free, out = system.mem_available_mb() or 0, []
+        free, out, reserve = system.mem_available_mb() or 0, [], float(self.cfg["tuning"].get("ram_reserve_mb", 1536))
         if current := next((m for m in self.models() if m["name"] == self.model), None):  # leaves before another one loads
-            free += ram_need_mb(current, False, self.cfg, CTX) - float(self.cfg["tuning"].get("ram_reserve_mb", 1536))
+            free += ram_need_mb(current, False, self.cfg, CTX) - reserve
         for m in self.models():
             if not m.get("chat_template") or "embed" in m["name"].lower():
                 continue
             rank = next((i for i, r in enumerate(RANKED) if m["name"].lower().startswith(r)), len(RANKED))
             loaded = self.model == m["name"]
-            need = ram_need_mb(m, False, self.cfg, CTX)
-            out.append({"name": m["name"], "need_mb": round(need), "fits": loaded or need <= free, "rank": rank, "tested": rank < len(RANKED)})
+            need = ram_need_mb(m, False, self.cfg, CTX) - reserve
+            if not m.get("cpu_tensor_bytes") and memstore.measured_mb(m, max(CTX, self.cfg["server"]["ctx_size"])) is None:
+                need -= max(0.0, float(self.cfg["server"].get("overhead_mb", 2048)) - OVERHEAD)
+            # The reserve for the desktop decides between comfortable and tight, only the model itself decides whether it runs.
+            out.append({"name": m["name"], "need_mb": round(need), "fits": loaded or need <= free, "tight": not loaded and need <= free < need + reserve, "rank": rank, "tested": rank < len(RANKED)})
         return sorted(out, key=lambda m: (m["rank"], m["need_mb"], m["name"]))
 
     def hello(self) -> None:
@@ -132,7 +137,7 @@ class Studio:
         models = self.usable()
         from atelier.detect import system
         emit("hello", loaded=self.model, free_mb=system.mem_available_mb(), blender=bool(find_blender(self.cfg)), engine=bool((llama_cpp(self.cfg) or {}).get("server")), models=models,
-             best=next((m["name"] for m in models if m["fits"] and m["tested"]), None), starts=sorted(templates()), objects=self.saved())
+             best=next((m["name"] for m in sorted(models, key=lambda m: m["tight"]) if m["fits"] and m["tested"]), None), starts=sorted(templates()), objects=self.saved())
 
     def saved(self) -> list[dict]:
         out = []
@@ -168,6 +173,7 @@ class Studio:
         server = LlamaServer(binary, server_args(model, self.cfg, None, CTX, False), self.root / "server.log")
         server.start()
         self.server, self.model = server, name
+        memstore.record(model, CTX, server.memory_report())
         self.client = ChatClient(server.base_url, server.api_key, timeout_s=600)
 
     def unload(self) -> None:
@@ -317,7 +323,7 @@ class Studio:
             raise Refused(tr("Wähle zuerst ein Teil aus.", "Pick a part first."))
         self.load(model)
         try:
-            answer = self.ask([{"role": "user", "content": edit.detail_prompt(before, self.object["title"], part)}], edit.detail_schema(before), 0.4,
+            answer = self.ask([{"role": "user", "content": edit.detail_prompt(before, self.object["title"], part)}], edit.detail_schema(part), 0.4,
                               42 + len(self.object["versions"]))
         except json.JSONDecodeError:
             raise Refused(tr("Die Antwort des Modells war nicht vollständig.", "The model did not finish its answer. Please try again.")) from None

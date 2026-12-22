@@ -117,7 +117,7 @@ window.euler = (() => {
     hello(e) {
       const first = !info, keep = el("model").value, was = el("start").value || "auto";
       info = e;
-      el("model").replaceChildren(...e.models.map(m => new Option(m.fits ? m.name : `${m.name} (needs ${Math.ceil(m.need_mb / 1024)} GB free)`, m.name)));
+      el("model").replaceChildren(...e.models.map(m => new Option(m.fits ? m.name + (m.tight ? " (tight, close other apps)" : "") : `${m.name} (needs ${Math.ceil(m.need_mb / 1024)} GB free)`, m.name)));
       const best = e.models.some(m => m.name === keep) ? keep : e.best || e.models.find(m => m.fits)?.name;
       if (best) el("model").value = best;
       el("start").replaceChildren(...Object.entries(START).map(([v, t]) => new Option(t, v)),
@@ -185,6 +185,7 @@ window.euler = (() => {
     if (working) return invoke("bench_send", { job: "euler", message: { op: "stop" } }).catch(() => {});
     const text = el("text").value.trim(), model = el("model").value;
     if (!text) return el("text").focus();
+    if (!model) return say(info ? "There is no model on this PC yet. Get one under Models." : "One moment, I am still looking for your models.", "err");
     const other = Object.values(window.eulerBlockers?.() ?? {})[0];
     if (other) return say(`Wait until this is done: ${other}. Only one model runs at a time.`, "err");
     el("text").value = "";

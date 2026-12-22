@@ -41,6 +41,26 @@ def test_detail_only_adds():
     assert out[0] == BOX and [p["name"] for p in out] == ["body", "body_2", "dot"] and out[1]["diameter"] == 0.8
 
 
+def test_detail_stays_on_the_part():
+    from atelier.euler import edit
+    kinds = edit.detail_schema("body")["properties"]["add"]["items"]["anyOf"]
+    assert all(k["properties"]["on"] == {"type": "string", "enum": ["body"]} for k in kinds)
+    assert P.SCHEMA["properties"]["parts"]["items"]["anyOf"][0]["properties"]["on"] != {"type": "string", "enum": ["body"]}
+
+
+@pytest.mark.parametrize("free, fits, tight", [(6000, False, False), (7000, True, True), (9000, True, False)])
+def test_memory_of_a_small_laptop(free, fits, tight, monkeypatch, tmp_path):
+    from atelier import memstore
+    from atelier.config import load_config
+    from atelier.detect import system
+    monkeypatch.setattr(system, "mem_available_mb", lambda: free)
+    monkeypatch.setattr(memstore, "measured_mb", lambda *a: None)
+    s = studio.Studio(load_config())
+    s._models = [{"name": "qwen3.5-9b", "chat_template": True, "path": str(tmp_path / "m.gguf"), "file_size": 5680522464}]
+    m = s.usable()[0]
+    assert (m["fits"], m["tight"]) == (fits, tight)
+
+
 def test_title():
     assert studio.title_of("Build me a red cat.") == "Red cat"
     assert studio.title_of("Baue eine Burg") == "Burg"

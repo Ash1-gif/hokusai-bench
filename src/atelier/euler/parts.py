@@ -169,7 +169,8 @@ def check(parts: list[dict]) -> tuple[list[dict], list[str]]:
     places: dict[tuple, list[str]] = {}
     for p in todo:
         spot = (p["on"], p.get("side"), *(round(float(v), 2) for v in p.get("shift") or [0, 0, 0]))
-        places.setdefault(spot, []).append(p["name"])
+        if p["shape"] != "tube":  # several tubes may start at one point, like the frame of a bicycle
+            places.setdefault(spot, []).append(p["name"])
     for spot, same in places.items():
         if len(same) > 2 and spot[0] != "ground":
             problems.append(f"{', '.join(same[:4])} sitzen an genau derselben Stelle. Gib ihnen verschiedene shift-Werte "
