@@ -569,3 +569,5 @@ main:has(#page-euler.active) { padding: 0; overflow: hidden; }
 
 @media (max-width: 900px) { .hero-pc { grid-template-columns: 1fr; } .hero-pc .sea { height: 200px; } .ranks .areas { display: none; } .ranks button { grid-template-columns: 26px minmax(0, 1.3fr) minmax(60px, 1fr) 40px; } }
 @media (prefers-reduced-motion: reduce) { .sk, #eu-gl.busy, .eu-part.new { animation: none; } }
+
+.unload { display: block; padding: 0; margin-top: 4px; font-size: 12.5px; }

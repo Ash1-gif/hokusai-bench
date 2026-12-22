@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from atelier.euler import parts as P, studio
+from atelier.euler import edit, parts as P, studio
 from atelier.euler.start import find, templates
 
 
@@ -140,3 +140,61 @@ def test_refuses(st):
     for cmd in ({"op": "undo"}, {"op": "save"}, {"op": "change", "text": "x", "model": "m"}, {"op": "open", "id": "../secret"}):
         with pytest.raises(studio.Refused):
             st.run(cmd)
+
+
+def test_complaint_about_the_whole_object_builds_again(st, monkeypatch):
+    monkeypatch.setattr(st, "usable", lambda: [{"name": "small", "rank": 3}, {"name": "large", "rank": 0}])
+    asked = []
+    keep = {"stretch": [1, 1, 1], "remove": [], "recolor": [], "add": []}
+
+    def ask(msgs, schema, *a):
+        asked.append(msgs[0]["content"])
+        j = {"answer": "no"} if "answer" in schema.get("properties", {}) else {"rebuild": True} if "anyOf" in schema else keep if "stretch" in schema["properties"] else {"parts": [BOX]}
+        return {"json": j, "text": json.dumps(j)}
+    monkeypatch.setattr(st, "ask", ask)
+    st.run({"op": "make", "text": "Build a red car", "model": "small"})
+    st.run({"op": "change", "text": "this does not look like a car", "model": "small"})
+    assert [v["start"] for v in st.object["versions"]] == ["car", "car"]  # a small model stays with the template
+    st.run({"op": "change", "text": "this does not look like a car", "model": "large"})
+    assert st.object["versions"][-1]["start"] is None and "does not look like a car" in asked[-1]
+    st.run({"op": "undo"})
+    assert len(st.object["versions"]) == 2
+
+
+def test_open_wishes():
+    box = {**BOX, "name": "body", "color": "#c0392b"}
+    text = edit.facts([box, {**BOX, "name": "hat", "on": "body"}], [{**box, "color": "#1e66ff", "width": 2}, {**BOX, "name": "tail"}])
+    assert "body: red box" in text and "was blue" in text and "was 2 x 1 x 1 m" in text and "hat: " in text and "(NEW)" in text and "tail: REMOVED" in text
+    ask = {"wishes": [{"wish": "red body", "part": "body", "done": "yes"}, {"wish": "a hat", "part": "none", "done": "yes"}, {"wish": "wider", "part": "body", "done": "no"}]}
+    assert edit.missing(ask, [box]) == ["a hat", "wider"]
+
+
+def test_loose_parts_are_set_in_contact():
+    from atelier.config import load_config
+    from atelier.euler import parts as P
+    from atelier.euler.blender import Blender, find_blender
+    binary = find_blender(load_config())
+    if not binary:
+        pytest.skip("no Blender")
+    ring = {"name": "ring", "shape": "torus", "diameter": 4, "thickness": 0.1, "color": "#ffffff", "on": "body", "side": "middle"}
+    leg = {"name": "leg", "shape": "box", "width": 0.1, "depth": 0.1, "height": 0.1, "color": "#ffffff", "on": "ball", "side": "right", "around": 3}
+    ball = {"name": "ball", "shape": "sphere", "diameter": 0.4, "color": "#ffffff", "on": "body", "side": "front", "shift": [0.5, 0, 0]}
+    b = Blender(binary).start()
+    try:
+        moved = []
+        P.build(b, [BOX, ring], 1, moved)
+        assert moved == []  # a ring around something may float
+        P.build(b, [BOX, ball, leg], 1, moved := [])
+        first = moved
+        P.build(b, [BOX, {**ball, "mirror": True, "shape": "sphere"}], 1, moved := [])
+        assert all(gap < 0.5 for _, gap in first + moved)
+    finally:
+        b.stop()
+
+
+def test_unload_keeps_the_object(st):
+    stopped = []
+    st.object, st.model = {"id": "x"}, "m"
+    st.server = type("S", (), {"stop": lambda self: stopped.append(1)})()
+    st.run({"op": "unload"})
+    assert stopped == [1] and st.model is None and st.object

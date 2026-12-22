@@ -36,6 +36,7 @@ OVERHEAD = 1024  # MB besides the model file at this CTX, until measured. 9B: 60
 MAX_TEXT = 500
 # Best first, by blind recognition of freely built objects (docs/blender-experiment.md). Others may be chosen as well.
 RANKED = ("qwen4-35b", "qwen3.6-35b", "gemma4-26b", "qwen3.5-9b", "qwen3-vl-8b", "lfm2.5-8b", "qwen3-4b")
+SMALL = 3  # from this rank on, building without a template is rough (measured: 3 of 30 recognised, large models 15)
 FINISH = r'''
 import base64, json
 D = json.loads(base64.b64decode("{data}").decode())
@@ -91,6 +92,15 @@ def title_of(text: str) -> str:
     t = re.sub(r"^(a|an|the|eine?n?|der|die|das)\s+", "", ASKS.sub("", text.strip(" .!?\n"), count=1) if text[:1].islower()
                else ASKS.sub("", text.strip(" .!?\n")[:1].lower() + text.strip(" .!?\n")[1:], count=1))
     return (t[:1].upper() + t[1:])[:60] or "Object"
+
+
+def change_text(parts: list[dict], text: str) -> str:
+    return f"{edit.CHANGE}\n{P.COMMON_EN}\n\nObject:\n{json.dumps({'parts': parts}, ensure_ascii=False)}\n\nThe user says: {text}"
+
+
+def adapt_text(text: str, base: str) -> str:
+    return (f"{text}\n\n{P.COMMON_EN}\n\n{P.GUIDE}\n{edit.EDIT.format(name=base)}"
+            f"{json.dumps({'parts': templates()[base]['parts']}, ensure_ascii=False)}\n\n{text}")
 
 
 class Studio:
@@ -263,10 +273,15 @@ class Studio:
             _, meshes = self.build(fields, glb)
             self.object = obj
             return self.keep(text, fields, meshes, model, "animal")
+        parts, meshes = self.invent(text, base, glb)
+        self.object = obj
+        self.keep(text, parts, meshes, model, base)
+
+    def invent(self, text: str, base: str | None, glb: Path) -> tuple[list[dict], list[dict]]:
+        """A new object from the sentence, starting from a template if there is one."""
         if base:
             template = templates()[base]["parts"]
-            msgs = [{"role": "user", "content": f"{text}\n\n{P.COMMON_EN}\n\n{P.GUIDE}\n{edit.EDIT.format(name=base)}"
-                     f"{json.dumps({'parts': template}, ensure_ascii=False)}\n\n{text}"}]
+            msgs = [{"role": "user", "content": adapt_text(text, base)}]
             make: Callable[[dict], list[dict]] = lambda a: edit.apply_edit(template, a)
             schema = edit.edit_schema(template)
         else:
@@ -290,8 +305,35 @@ class Studio:
                      "There were problems while building:\n- " + "\n- ".join(problems) + "\nGive the whole corrected list."}]
         if not meshes:
             raise Refused(tr("Die Antwort des Modells war nicht vollständig. Versuch es noch einmal.", "The model did not finish its answer. Please try again."))
-        self.object = obj
-        self.keep(text, parts, meshes, model, base)
+        return parts, meshes
+
+    def adapt(self, text: str, base: str) -> list[dict]:
+        """A template adapted to the sentence, without building it."""
+        template = templates()[base]["parts"]
+        return edit.apply_edit(template, self.ask([{"role": "user", "content": adapt_text(text, base)}], edit.edit_schema(template), 0.6, 42)["json"])
+
+    def second_look(self, text: str, parts: list[dict], before: list[dict] | None = None) -> tuple[list[str], list[dict]]:
+        """Which wishes are still open, and the object with one try to fulfil them. Same rule for every object and every wish."""
+        look = self.ask([{"role": "user", "content": edit.missing_prompt(text, parts, before)}], edit.MISSING, 0, 42)["json"]
+        if not (todo := edit.missing(look, parts)):
+            return [], parts
+        wish = "Still missing, do exactly this and nothing else: " + "; ".join(todo)
+        answer = self.ask([{"role": "user", "content": change_text(parts, wish)}], edit.change_schema(parts), 0.3, 43)["json"]
+        return todo, parts if answer.get("rebuild") else edit.revise(parts, answer)
+
+    def again(self, complaint: str, model: str) -> None:
+        """The object as a whole was wrong: a new try from the first sentence, as a new version, so undo brings the old one back."""
+        first = self.object["versions"][0]
+        text = first["wish"]
+        used = [v["start"] for v in self.object["versions"] if v.get("start")]
+        base = find(text)
+        rank = next((m["rank"] for m in self.usable() if m["name"] == model), len(RANKED))
+        if base in used and rank < SMALL:  # the start was tried already; only large models do better without one
+            base = None
+        emit("start", template=base, chosen=False)
+        order = text if base else f"{text}\n\nA first try was not good. The user said about it: {complaint}"
+        parts, meshes = self.invent(order, base, self.folder / f"v{len(self.object['versions']) + 1}.glb")
+        self.keep(complaint, parts, meshes, model, base)
 
     def change(self, text: str, model: str, part: str = "") -> None:
         if not self.object:
@@ -304,13 +346,15 @@ class Studio:
             if after == before:
                 raise Refused(tr("Das Modell hat nichts geändert. Sag es genauer.", "The model changed nothing. Try the sliders on the right, or other words."))
             return self.next(text, after, model)
-        prompt = f"{edit.CHANGE}\n{P.COMMON_EN}\n\nObject:\n{json.dumps({'parts': before}, ensure_ascii=False)}\n\nThe user says: {text}"
+        prompt = change_text(before, text)
         if part in {p["name"] for p in before}:
             prompt += f"\nThe user points at the part {part}."
         try:
             answer = self.ask([{"role": "user", "content": prompt}], edit.change_schema(before), 0.3, 42 + len(self.object["versions"]))
         except json.JSONDecodeError:
             raise Refused(tr("Die Antwort des Modells war nicht vollständig.", "The model did not finish its answer. Please try again.")) from None
+        if answer["json"].get("rebuild"):
+            return self.again(text, model)
         after = edit.revise(before, answer["json"])
         if after == before:
             raise Refused(tr("Das Modell hat nichts geändert. Sag es genauer.", "The model changed nothing. Try naming the part, for example “the roof”."))
@@ -436,7 +480,7 @@ class Studio:
             self.set_field(str(cmd.get("field")), cmd.get("value"))
         elif op == "level":
             self.set_level(self.level)
-        elif op in ("undo", "save"):
+        elif op in ("undo", "save", "unload"):
             getattr(self, op)()
         elif op == "open":
             self.open(str(cmd.get("id") or "-"))

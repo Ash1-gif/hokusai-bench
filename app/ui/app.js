@@ -713,7 +713,8 @@ $("#hf-results").addEventListener("click", async e => {
 });
 
 /** Same choice as `bench models pull` without --file: Q4_K_M if it fits, else the largest that fits. */
-function recommended(models) {
+function recommended(all) {
+  const models = all.filter(f => f.size * 20 >= Math.max(...all.map(m => m.size))); // tiny ones are helper files
   const q4 = models.find(f => (f.quant || "").toUpperCase() === "Q4_K_M" && f.fit.level === "ok");
   if (q4) return q4;
   const sensible = models.filter(f => !["F32", "F16", "BF16"].includes((f.quant || "").toUpperCase()));
@@ -1262,6 +1263,8 @@ invoke("app_info").then(i => {
     el.replaceChildren();
     if (model) el.append(Object.assign(document.createElement("b"), { textContent: model }));
     el.append(model && free ? `${(free / 1024).toFixed(1)} GB free` : `Version ${i.version}`);
+    if (model) el.append(Object.assign(document.createElement("button"), { type: "button", className: "link small unload", textContent: "Unload",
+      title: "Take the model out of the memory. The next order loads it again.", onclick: () => window.euler.unload() }));
   };
   window.showStat(null);
   el.title = `Core: ${i.bench}\nWorking folder: ${i.workdir}`;

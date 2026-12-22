@@ -40,6 +40,14 @@ def test_pick_file_prefers_q4_k_m_and_matches_quant():
         hub.pick_file(info, "Q8_0")
 
 
+def test_helper_files_are_never_recommended():
+    info = hub.RepoInfo("o/r", "0" * 40, files=hub.group_files(tree(
+        ("dflash-M-Q4_K_M.gguf", 2, ""), ("newhelper-M-Q4_K_M.gguf", 3, ""), ("M-UD-IQ2_S.gguf", 238, ""), ("M-UD-Q3_K_M.gguf", 300, ""))))
+    assert [f.kind for f in info.files].count("aux") == 1
+    assert hub.pick_file(info, None).name == "M-UD-Q3_K_M.gguf"
+    assert hub.pick_file(info, None, lambda size: size < 250).name == "M-UD-IQ2_S.gguf"
+
+
 def test_repo_name_is_checked():
     for bad in ("../etc", "nur-name", "a/../b"):
         with pytest.raises(hub.HubError):

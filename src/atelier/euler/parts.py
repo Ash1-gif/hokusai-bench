@@ -153,6 +153,80 @@ bpy.context.view_layer.update()
 """
 
 
+# Which parts hang in the air? Measured on the finished meshes: whatever has no contact, directly or through others, to a
+# part that stands on the ground. Such a group moves until it touches: towards the part it belongs to if that is
+# about as near, otherwise the shortest way. Rings around something stay.
+TOUCH = """
+import json
+from mathutils.bvhtree import BVHTree
+base, free, on = set({base!r}), set({free!r}), {on!r}
+objs = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.data.polygons]
+label = lambda o: o.get('part') or o.name
+def scan(o):
+    vs = [o.matrix_world @ v.co for v in o.data.vertices]
+    lo, hi = [min(v[i] for v in vs) for i in range(3)], [max(v[i] for v in vs) for i in range(3)]
+    return [vs, BVHTree.FromPolygons(vs, [p.vertices[:] for p in o.data.polygons]), lo, hi]
+S = [scan(o) for o in objs]
+size = math.dist([min(s[2][i] for s in S) for i in range(3)], [max(s[3][i] for s in S) for i in range(3)]) if S else 1
+tol = 0.006 * size
+def gap(a, b, limit):
+    # shortest way from a to b as (length, vector), None if longer than limit; 0 when they cross or one is inside the other
+    if any(a[2][i] - b[3][i] > limit or b[2][i] - a[3][i] > limit for i in range(3)): return None
+    if a[1].overlap(b[1]): return 0.0, Vector()
+    best = None
+    for vs, tree, sign in ((a[0], b[1], 1), (b[0], a[1], -1)):
+        for v in vs:
+            at, n, _, d = tree.find_nearest(v, limit if best is None else best[0])
+            if at is None: continue
+            if (v - at).dot(n) < 0: return 0.0, Vector()
+            if best is None or d < best[0]: best = d, (at - v) * sign
+            if d == 0: return best
+    return best
+n = len(objs)
+near = [[] for _ in objs]
+for i in range(n):
+    for j in range(i):
+        if gap(S[i], S[j], tol): near[i].append(j); near[j].append(i)
+def group(i):
+    out, todo = {{i}}, [i]
+    while todo:
+        for k in near[todo.pop()]:
+            if k not in out: out.add(k); todo.append(k)
+    return out
+held = set()
+for i in range(n):
+    if label(objs[i]) in base and i not in held: held |= group(i)
+loose, seen = [], set(held)
+for i in range(n):
+    if i not in seen:
+        g = group(i); seen |= g; loose.append(g)
+moved, left = [], []
+while loose and held:
+    ways = []
+    for g in loose:
+        inside, best = {{label(objs[i]) for i in g}}, None
+        for i in g:
+            for j in held:
+                r = gap(S[i], S[j], best[0] if best else 1e9)
+                if r and (best is None or r[0] < best[0]): best = r
+        mine = [r for i in g for j in held if on.get(label(objs[i])) not in inside and on.get(label(objs[i])) == label(objs[j])
+                and (r := gap(S[i], S[j], best[0] * 1.5))] if best else []
+        best = min(mine, key=lambda r: r[0], default=best)
+        ways.append(best)
+    k = min(range(len(loose)), key=lambda q: ways[q][0] if ways[q] else 1e9)
+    g, way = loose.pop(k), ways[k]
+    names = sorted({{label(objs[i]) for i in g}})
+    if way and not all(x in free for x in names):
+        step = way[1] + (way[1].normalized() * 0.5 * tol if way[0] > 0 else Vector())
+        for i in g: objs[i].matrix_world.translation += step
+        bpy.context.view_layer.update()
+        for i in g: S[i] = scan(objs[i])
+        moved.append([names, round(way[0] / size, 3)])
+    held |= g
+print(json.dumps({{"moved": moved}}))
+"""
+
+
 def check(parts: list[dict]) -> tuple[list[dict], list[str]]:
     """Order the parts so that every target exists first. Returns (buildable parts, problems)."""
     problems, names = [], [p["name"] for p in parts]
@@ -214,8 +288,9 @@ def resized(p: dict, f: tuple[float, float, float] | list[float]) -> dict:
     return {**q, "end_thickness": r3(p["end_thickness"] * thick)} if p.get("end_thickness") else q
 
 
-def build(b: Blender, parts: list[dict], level: int = 3) -> list[str]:
-    """Build the parts in a fresh scene. Returns what went wrong, in words the model can act on."""
+def build(b: Blender, parts: list[dict], level: int = 3, moved: list | None = None) -> list[str]:
+    """Build the parts in a fresh scene. Returns what went wrong, in words the model can act on.
+    moved collects the groups that hung in the air and were set in contact, with the gap as a share of the whole object."""
     b.call({"op": "reset"})
     order, problems = check([{**DEFAULTS, **p} for p in parts])
 
@@ -265,5 +340,11 @@ def build(b: Blender, parts: list[dict], level: int = 3) -> list[str]:
                 r = tool("copies", names=names, on=None if p["on"] == "ground" else p["on"], mirror=mirror, around=n)
                 groups[p["name"]] += r.get("names", [])
     if built:
+        around = {p["name"] for p, *_ in built if p["side"] == "middle"}
+        r = b.call({"op": "exec", "code": TOUCH.format(base=[p["name"] for p, *_ in built if p["on"] == "ground"], free=sorted(around), on={p["name"]: p["on"] for p, *_ in built})}, timeout=60)
+        if "error" in r:
+            problems.append(f"Kontakt nicht prüfbar: {r['error']}")
+        elif moved is not None:
+            moved += json.loads(r["stdout"].strip().splitlines()[-1])["moved"]
         b.call({"op": "exec", "code": GROUND})
     return problems

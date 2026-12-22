@@ -10,7 +10,7 @@ window.euler = (() => {
   const PHASE = { load: "Loading the model", think: "Planning the parts", build: "Putting it together", repair: "Fixing what did not fit" };
   const RIPPLE = `<span class="eu-ripple" aria-hidden="true"><svg viewBox="0 0 68 14"><path d="M-8.500 7c4.250 0 4.250-5 8.500-5s4.250 10 8.500 10S12.750 2 17 2s4.250 10 8.500 10S29.750 2 34 2s4.250 10 8.500 10S46.750 2 51 2s4.250 10 8.500 10S63.750 2 68 2"/></svg></span>`;
   const nice = name => { const n = name.replace(/_/g, " "); return n[0].toUpperCase() + n.slice(1); };
-  let running = false, working = false, info = null, object = null, names = [], view = null, gone = null, picked = null, waiting = false;
+  let running = false, working = false, info = null, object = null, names = [], view = null, gone = null, picked = null, waiting = false, restarted = false;
 
   const say = (text, cls = "") => { el("say").className = "eu-say " + cls; el("say").textContent = text; };
   const work = (phase, extra = "") => {
@@ -187,6 +187,7 @@ window.euler = (() => {
       }
     },
     status(e) { work(e.phase, e.phase === "load" ? e.model : ""); if (e.phase === "think") names = []; },
+    start() { if (working === "change") { restarted = true; names = []; } },
     part(e) { names.push(e.name); plan.add(e.name); work("think", nice(e.name)); if (!object) panel(); },
     object(e) {
       plan.stop();
@@ -203,7 +204,7 @@ window.euler = (() => {
       if (!same) el("shots").replaceChildren();
       while (el("shots").children.length >= Math.min(e.version, 7)) el("shots")[same && working !== "undo" && working !== "level" ? "firstChild" : "lastChild"].remove();
       el("shots").append(make("img", { src: view.shot(), alt: `Version ${e.version}` }));
-      say({ undo: "Back to the version before.", level: "Same object, new level of detail.", paint: "Painted.", detail: "More detail added. You can go deeper on the new parts too.", set: "Done. Move another slider, or say what to change.", change: "Changed. What next?", open: "Welcome back. What should be different?" }[working]
+      say({ undo: "Back to the version before.", level: "Same object, new level of detail.", paint: "Painted.", detail: "More detail added. You can go deeper on the new parts too.", set: "Done. Move another slider, or say what to change.", change: restarted ? "I built it again from the start. Undo brings the old one back." : "Changed. What next?", open: "Welcome back. What should be different?" }[working]
         ?? (e.start === "animal" ? "An animal, built from rules. Try Walk at the top, or the sliders on the right." : e.start ? `I started from a finished ${nice(e.start).toLowerCase()} and adapted it. Wrong idea? Choose “Invent from scratch” for a new object.` : "Drag to look around, or tell me what to change."));
     },
     saved(e) { say(`Saved as ${e.file} in ${e.folder}.`); },
@@ -211,7 +212,8 @@ window.euler = (() => {
     error(e) { say(e.message, "err"); },
     done(e) {
       if (e.op === "hello") return;
-      working = false;
+      if (e.op === "unload") say("Unloaded. The memory is free again.");
+      working = restarted = false;
       controls();
       panel();
       send({ op: "hello" }); // free memory and saved objects have changed
@@ -442,6 +444,11 @@ window.euler = (() => {
       if (!info) say("Looking for models …");
       if (!working) send({ op: "hello" });
       if (!object) el("text").focus();
+    },
+    /** The model leaves the memory, the object stays. */
+    unload() {
+      if (working) return say("Still building. Stop it first, then unload.", "err");
+      if (running) send({ op: "unload" });
     },
     /** Before a measurement: end Euler so that its model leaves the memory. False while it builds. */
     async release() {
