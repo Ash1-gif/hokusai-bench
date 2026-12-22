@@ -198,3 +198,14 @@ def test_unload_keeps_the_object(st):
     st.server = type("S", (), {"stop": lambda self: stopped.append(1)})()
     st.run({"op": "unload"})
     assert stopped == [1] and st.model is None and st.object
+
+
+def test_tide_tells_the_real_memory(monkeypatch, capsys):
+    from atelier.detect import system
+    free = iter([9000, 4000])
+    monkeypatch.setattr(system, "mem_available_mb", lambda: next(free))
+    monkeypatch.setattr(system, "mem_total_mb", lambda: 16000)
+    with studio.tide():
+        pass
+    events = [json.loads(x) for x in capsys.readouterr().out.splitlines()]
+    assert [(e["free_mb"], e["last"]) for e in events] == [(9000, False), (4000, True)] and events[0]["total_mb"] == 16000

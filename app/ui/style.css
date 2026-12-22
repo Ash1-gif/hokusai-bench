@@ -469,6 +469,8 @@ main:has(#page-euler.active) { padding: 0; overflow: hidden; }
 .eu-top .actions { margin-left: auto; flex-wrap: nowrap; }
 .eu-st { display: grid; grid-template-columns: minmax(0, 1fr) 264px; min-height: 0; }
 .eu-vp { position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 42%, #fbfcfd, #dfe4e8); }
+#eu-sea { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .9s; }
+#eu-sea.on { opacity: .55; }
 #eu-gl { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 #eu-gl:active { cursor: grabbing; }
 #eu-gl.busy { animation: breathe 1.8s ease-in-out infinite; }

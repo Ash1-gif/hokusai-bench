@@ -13,6 +13,18 @@ window.euler = (() => {
   let running = false, working = false, info = null, object = null, names = [], view = null, gone = null, picked = null, waiting = false, restarted = false;
 
   const say = (text, cls = "") => { el("say").className = "eu-say " + cls; el("say").textContent = text; };
+  // The sea stands for the memory of this PC: it rises while a model loads and falls when it leaves.
+  let water = null, dry = 0;
+  const tide = (free, total) => {
+    if (!free || !total) return;
+    clearTimeout(dry);
+    const used = 1 - free / total;
+    if (water) water.to(used); else { water = window.sea(el("sea"), used, true); el("sea").classList.add("on"); }
+  };
+  const ebb = (after = 0) => {
+    clearTimeout(dry);
+    if (water) dry = setTimeout(() => { el("sea").classList.remove("on"); const w = water; water = null; setTimeout(() => w.stop(), 1000); }, after);
+  };
   const work = (phase, extra = "") => {
     say("");
     el("say").innerHTML = RIPPLE;
@@ -186,7 +198,8 @@ window.euler = (() => {
         if (!e.blender) say("Euler builds with Blender, and Blender is not installed on this PC. It is free at blender.org.", "err");
       }
     },
-    status(e) { work(e.phase, e.phase === "load" ? e.model : ""); if (e.phase === "think") names = []; },
+    tide(e) { tide(e.free_mb, e.total_mb); if (e.last) ebb(2600); },
+    status(e) { work(e.phase, e.phase === "load" ? e.model : ""); if (e.phase !== "load") ebb(); if (e.phase === "think") names = []; },
     start() { if (working === "change") { restarted = true; names = []; } },
     part(e) { names.push(e.name); plan.add(e.name); work("think", nice(e.name)); if (!object) panel(); },
     object(e) {
@@ -208,8 +221,8 @@ window.euler = (() => {
         ?? (e.start === "animal" ? "An animal, built from rules. Try Walk at the top, or the sliders on the right." : e.start ? `I started from a finished ${nice(e.start).toLowerCase()} and adapted it. Wrong idea? Choose “Invent from scratch” for a new object.` : "Drag to look around, or tell me what to change."));
     },
     saved(e) { say(`Saved as ${e.file} in ${e.folder}.`); },
-    stopped() { say("Stopped."); },
-    error(e) { say(e.message, "err"); },
+    stopped() { ebb(); say("Stopped."); },
+    error(e) { ebb(); say(e.message, "err"); },
     done(e) {
       if (e.op === "hello") return;
       if (e.op === "unload") say("Unloaded. The memory is free again.");
@@ -223,6 +236,8 @@ window.euler = (() => {
   listen("bench://exit", ({ payload }) => {
     if (payload.job !== "euler") return;
     running = false;
+    ebb();
+    if (!info) { waiting = false; say("Euler could not start. Open this page again to retry.", "err"); }
     if (working) say("Euler stopped unexpectedly. Your saved objects are still there.", "err");
     working = false;
     controls();

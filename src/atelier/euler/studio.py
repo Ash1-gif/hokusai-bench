@@ -17,6 +17,7 @@ import shutil
 import sys
 import threading
 import time
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
@@ -78,9 +79,36 @@ class Refused(Exception):
     """Something the user can act on; the text goes to the chat."""
 
 
+TALK = threading.Lock()
+
+
 def emit(event: str, **data: Any) -> None:
-    sys.stdout.write(json.dumps({"event": event, **data}, ensure_ascii=False) + "\n")
-    sys.stdout.flush()
+    with TALK:  # the tide speaks from its own thread
+        sys.stdout.write(json.dumps({"event": event, **data}, ensure_ascii=False) + "\n")
+        sys.stdout.flush()
+
+
+@contextmanager
+def tide():
+    """Free memory twice a second while a model loads or leaves, and once more at the end."""
+    from atelier.detect import system
+    over, total = threading.Event(), system.mem_total_mb()
+
+    def tell(last: bool = False) -> None:
+        emit("tide", free_mb=system.mem_available_mb(), total_mb=total, last=last)
+
+    def watch() -> None:
+        while not over.wait(0.5):
+            tell()
+    tell()
+    t = threading.Thread(target=watch, daemon=True)
+    t.start()
+    try:
+        yield
+    finally:
+        over.set()
+        t.join()
+        tell(True)
 
 
 def slug(text: str) -> str:
@@ -181,7 +209,8 @@ class Studio:
             raise Refused(tr("llama.cpp fehlt: bench llama install", "The AI engine is not installed yet. Install it under My PC."))
         emit("status", phase="load", model=name)
         server = LlamaServer(binary, server_args(model, self.cfg, None, CTX, False), self.root / "server.log")
-        server.start()
+        with tide():
+            server.start()
         self.server, self.model = server, name
         memstore.record(model, CTX, server.memory_report())
         self.client = ChatClient(server.base_url, server.api_key, timeout_s=600)
@@ -480,8 +509,11 @@ class Studio:
             self.set_field(str(cmd.get("field")), cmd.get("value"))
         elif op == "level":
             self.set_level(self.level)
-        elif op in ("undo", "save", "unload"):
+        elif op in ("undo", "save"):
             getattr(self, op)()
+        elif op == "unload":
+            with tide():
+                self.unload()
         elif op == "open":
             self.open(str(cmd.get("id") or "-"))
 

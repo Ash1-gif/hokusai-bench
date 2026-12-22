@@ -1,4 +1,4 @@
-// Two drawings of the app: the sea on My PC (water level = memory in use) and the scaffold Euler shows while it plans.
+// Two drawings of the app: the sea (water level = memory in use, on My PC and while a model loads) and the scaffold Euler shows while it plans.
 "use strict";
 (() => {
   const TAU = Math.PI * 2, calm = matchMedia("(prefers-reduced-motion: reduce)"), night = matchMedia("(prefers-color-scheme: dark)");
@@ -10,16 +10,20 @@
     return [x, w, h];
   };
 
-  /** used: 0 to 1. The water moves for a few seconds, then it settles and drawing stops. */
-  window.sea = (cv, used) => {
-    const start = performance.now();
-    let clock = 2, last = start;
+  /** used: 0 to 1. The water moves for a few seconds, then it settles and drawing stops.
+   *  bare: only the water, no sky and no mountain, and it starts at its level instead of rising to it. */
+  window.sea = (cv, used, bare = false) => {
+    let start = performance.now(), clock = 2, last = start, shown = bare ? used : 0, on = true, frame = 0;
     const draw = now => {
-      if (!cv.isConnected) return;
+      frame = 0;
+      if (!cv.isConnected || !on) return;
       const [x, w, h] = fit(cv), d = night.matches, live = calm.matches ? 0 : Math.max(0, 1 - Math.max(0, now - start - 4500) / 1800);
-      clock += Math.min(.05, (now - last) / 1000) * live;
+      const dt = Math.min(.05, (now - last) / 1000);
+      clock += dt * live;
       last = now;
-      const rise = calm.matches ? 1 : 1 - (1 - Math.min(1, (now - start) / 1400)) ** 3, level = h * (1 - Math.min(.94, Math.max(.06, used)) * rise);
+      shown = calm.matches || Math.abs(used - shown) < .002 ? used : shown + (used - shown) * Math.min(1, dt * 3);
+      const level = h * (1 - Math.min(.94, Math.max(.06, shown)));
+      if (!bare) {
       const sky = x.createLinearGradient(0, 0, 0, h);
       sky.addColorStop(0, d ? "#10273a" : "#cfdde4"); sky.addColorStop(1, d ? "#1d3d52" : "#f1ede0");
       x.fillStyle = sky; x.fillRect(0, 0, w, h);
@@ -32,6 +36,7 @@
       x.save(); x.beginPath(); x.moveTo(0, 0); x.lineTo(w, 0); x.lineTo(w, my + h * .1);
       for (let i = 12; i >= 0; i--) x.lineTo(mx - mw * .5 + i / 12 * mw, my + h * (i % 2 ? .07 : .15));
       x.lineTo(0, my + h * .1); x.closePath(); x.clip(); mountain(d ? "#dbe8ee" : "#fbfaf4", h); x.restore();
+      }
       // sharp crests: points run in circles
       [["#8fb4c8", "#4b7f9d", 11, 118, .5, 9], ["#3f7ba1", "#2b678d", 15, 150, .8, 2], ["#24618c", "#1a527a", 14, 128, .95, -22], ["#174f7b", "#124468", 12, 168, .7, -50], ["#0f3f66", "#0c3454", 9, 210, .5, -84]].forEach(([light, dark, amp, len, speed, lift], k) => {
         const P = [], K = TAU / len;
@@ -49,11 +54,15 @@
         for (const o of [9, 17, 25]) { x.beginPath(); let on = false; for (const q of P) { if (q[2] > -.3) { on ? x.lineTo(q[0] - o * .4, q[1] + o) : x.moveTo(q[0] - o * .4, q[1] + o); on = true; } else on = false; } x.stroke(); }
         x.globalAlpha = 1;
       });
-      if (live > 0 || rise < 1) requestAnimationFrame(draw);
+      if (live > 0 || shown !== used) frame ||= requestAnimationFrame(draw);
     };
     draw(start);
     const again = new ResizeObserver(() => { if (!cv.isConnected) return again.disconnect(); draw(performance.now()); });
     again.observe(cv);
+    return {
+      to(v) { used = v; start = performance.now(); frame ||= requestAnimationFrame(draw); },
+      stop() { on = false; again.disconnect(); },
+    };
   };
 
   /** A scaffold that grows by one box per part the model names. It stands for "in the making", not for the object. */
