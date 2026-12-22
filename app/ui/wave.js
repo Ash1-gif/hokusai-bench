@@ -40,7 +40,7 @@ function wave(t,dt){const tr=$('track'),W=$('box').clientWidth,hT=tr.offsetHeigh
  if(!calm.matches&&level>1&&Math.random()<dt*live*(level*5+push*60)){const c=fr[1].filter(q=>q[2]>.93&&q[0]<X&&q[0]>x0+(X-x0)*.35),z=c[Math.random()*c.length|0];if(z)spray(z[0],z[1],1+level/2|0,55+level*22)}
  /* the claw: rises, leans over the thumb, crashes, again */
  if(claw>.02){const C=3.1,p=calm.matches?.5:step(dt/C,go),rise=p<.55?1-(1-p/.55)**3:p<.72?1:1-((p-.72)/.28)**2*.62,lean=p<.45?0:p<.75?((p-.45)/.3)**2:1-(p-.75)/.25,h=(hT*.92)*claw*(.38+.62*rise),g=h/112;if(p>.74&&!wave.hit){wave.hit=1;spray(X-6,m-20,34,210);if(!wave.shook){wave.shook=1;$('box').classList.add('hit')}}if(p<.5)wave.hit=0;
-  x.save();x.beginPath();x.rect(0,0,W,foot);x.clip();x.translate(X-46*g,foot);x.transform(1,0,-lean*.16,1,0,0);
+  x.save();x.beginPath();x.rect(0,0,W,foot);x.clip();x.translate(Math.min(X-46*g,W-122*g),foot);x.transform(1,0,-lean*.16,1,0,0);
   x.beginPath();x.moveTo(-150*g,8);x.bezierCurveTo(-92*g,-6*g,-66*g,-78*g,-14*g,-104*g);x.bezierCurveTo(18*g,-120*g,62*g,-108*g,70*g,(-70+lean*16)*g);x.bezierCurveTo(50*g,-88*g,14*g,-80*g,10*g,-48*g);x.bezierCurveTo(8*g,-24*g,26*g,-6*g,52*g,8);x.closePath();x.fillStyle=tone;x.fill();
   x.strokeStyle=blend(tone,'#ffffff',.55);x.lineWidth=2*Math.max(.6,g);for(let i=0;i<5;i++){x.beginPath();x.moveTo((-112+i*25)*g,4);x.bezierCurveTo((-66+i*17)*g,-14*g,(-50+i*11)*g,(-66+i*7)*g,(-12+i*4.5)*g,(-92+i*11)*g);x.stroke()}
   /* foam fingers along the lip */

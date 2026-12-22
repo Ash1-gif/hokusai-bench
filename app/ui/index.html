@@ -27,11 +27,12 @@
   <main>
     <!-- My PC -->
     <section id="page-pc" class="page active">
-      <div id="pc-hero"><h1>My PC</h1></div>
+      <div id="pc-hero"></div>
 
       <div class="part">
         <div class="part-head">
-          <h2>What fits</h2>
+          <h2>Your models</h2>
+          <button class="link small" data-goto="models" id="pc-all"></button>
         </div>
         <div id="pc-models"></div>
       </div>
@@ -60,7 +61,7 @@
       </header>
       <div class="eu-st">
         <div class="eu-vp">
-          <canvas id="eu-gl" aria-label="3D object, drag to rotate, scroll to zoom"></canvas>
+          <canvas id="eu-gl" aria-label="3D object, drag to rotate, scroll to zoom"></canvas><canvas id="eu-plan" aria-hidden="true" hidden></canvas>
           <div id="eu-shots" class="eu-shots"></div>
           <div id="eu-moves" class="seg eu-moves" hidden></div>
           <div id="eu-empty"></div>
@@ -70,10 +71,11 @@
               <div id="eu-pop" class="eu-pop" hidden><div><section><div class="eu-lv" aria-live="polite"><b id="eu-name"></b><span id="eu-sub"></span></div>
                 <div id="eu-track"><input id="eu-level" type="range" min="1" max="4" step="0.01" value="2" aria-label="Level of detail"></div></section></div></div>
               <textarea id="eu-text" rows="1" maxlength="500" aria-label="Describe an object or a change"></textarea>
+              <div id="eu-menu" hidden></div>
               <div class="eu-row">
                 <button id="eu-chip" type="button" aria-expanded="false" aria-controls="eu-pop" title="Level of detail"><svg viewBox="0 0 26 16" aria-hidden="true"><path id="eu-ic"/></svg><span id="eu-cn"></span></button>
-                <select id="eu-start" aria-label="Starting point" title="Starting point"></select>
-                <select id="eu-model" aria-label="Model" title="Model"></select>
+                <button id="eu-start-b" class="eu-pickb" type="button" aria-expanded="false" aria-controls="eu-menu" title="Starting point">Euler finds a start</button><select id="eu-start" hidden></select>
+                <button id="eu-model-b" class="eu-pickb" type="button" aria-expanded="false" aria-controls="eu-menu" title="Model"><i class="sk"></i></button><select id="eu-model" hidden></select>
                 <button id="eu-send" class="primary" type="submit">Build</button>
               </div>
             </form>
@@ -254,7 +256,6 @@
       <header class="head">
         <div>
           <h1>Leaderboard</h1>
-          <p class="lead">Your models ranked, from every session on this PC.</p>
         </div>
         <div class="tabs" id="board-tabs">
           <button class="tab active" data-board="local">This PC</button>
@@ -279,9 +280,6 @@
           </div>
         </div>
         <div id="board-table"></div>
-        <p class="desc">Newest session per model and thinking mode. Quick uses fewer tasks than Standard and Full,
-          so the two are ranked apart. Models that were not tested in every area are marked
-          <span class="badge tight">partial</span>; in the overall ranking, models tested in more areas come first.</p>
       </div>
 
       <div id="board-live" hidden>
@@ -357,7 +355,8 @@
 
   <div id="toast" class="toast" hidden></div>
   <dialog id="why" class="why"></dialog>
-  <script src="wave.js"></script>
+  <script src="scene.js"></script>
+<script src="wave.js"></script>
   <script src="euler.js"></script>
   <script src="app.js"></script>
 </body>

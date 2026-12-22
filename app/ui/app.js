@@ -115,9 +115,32 @@ function waitHTML(title, pct, detail, extra = "") {
 }
 const fmtTime = s => s < 60 ? `${Math.max(1, Math.round(s))} s` : `${Math.round(s / 60)} min`;
 
+/** Loading looks like what is coming. */
+const skeleton = n => `<div class="cards">${`<div class="mcard"><i class="sk mtile"></i><div><i class="sk w80"></i><i class="sk w40"></i></div></div>`.repeat(n)}</div>`;
+
+// Every model family keeps its colour, taken from woodblock pigments. The tile says how large the model is.
+const FAMILY = [[/qwen/i, "#1f5f8b"], [/gemma/i, "#b8452f"], [/gpt/i, "#3d6b4f"], [/lfm/i, "#8a5a1c"], [/nemotron/i, "#567a1f"], [/glm/i, "#5a5f8f"], [/phi/i, "#95405f"], [/granite/i, "#4e6470"], [/llama/i, "#7a5138"], [/mistral|ministral/i, "#a8621a"]];
+const EYE = `<svg class="eye" viewBox="0 0 24 24" role="img" aria-label="Sees images"><title>Sees images</title><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>`;
+const familyColor = id => FAMILY.find(f => f[0].test(id))?.[1] || "#66707a";
+function modelTile(m) {
+  const b = +(m.id.match(/(\d+(?:\.\d+)?)b(?![a-z])/i)?.[1] || (m.params || 0) / 1e9);
+  return `<span class="mtile" style="--c:${familyColor(m.id)}">${b ? `${b >= 10 ? Math.round(b) : +b.toFixed(1)}<small>B</small>` : "?"}</span>`;
+}
+/** m: {id, size, params, quant, sees, tps}. foot: buttons or progress. */
+function modelCard(m, { foot = "", dim = false, title = "" } = {}) {
+  const name = m.id.replace(/^jury-/, "").replace(/[-_](it|ud|instruct)(?=[-_]|$)/gi, "").replace(/[-_](i?q\d\w*|\d+gb)$/i, "");
+  const quant = m.quant || (m.id.match(/i?q\d\w*$/i)?.[0] || "").toUpperCase();
+  return `<div class="mcard${dim ? " dim" : ""}" title="${esc(title || m.id)}">${modelTile(m)}
+    <div><b>${esc(name)}${m.sees ? EYE : ""}</b><span>${gb(m.size)}${quant ? " · " + esc(quant) : ""}${m.tps ? ` · <em>${Math.round(m.tps)} tok/s</em>` : ""}</span></div>
+    ${foot ? `<div class="foot">${foot}</div>` : ""}</div>`;
+}
+const localCard = m => ({ id: m.name, size: m.file_size, params: m.params, quant: m.quant, sees: !!m.mmproj, tps: state.score?.models?.[m.name]?.answer_tps });
+
 // -- My PC ---------------------------------------------------------------------------------
 async function loadProfile() {
-  $("#pc-hero").innerHTML = `<h1>My PC</h1><p class="muted">Scanning …</p>`;
+  $("#pc-hero").innerHTML = `<div class="hero-pc"><div><i class="sk w60 tall"></i><i class="sk w80"></i><i class="sk w40 huge"></i></div><div class="sea sk"></div></div>`;
+  $("#pc-models").innerHTML = skeleton(6);
+  $("#score-body").innerHTML = `<i class="sk w40 huge"></i>`;
   try {
     const [res] = await bench(["detect", "--json", "-"]);
     state.profile = res.profile;
@@ -141,9 +164,12 @@ function renderProfile() {
   const todo = [];
   if (!ll || state.jobs.llama) todo.push(`<div class="todo"><b>${ll ? "AI engine" : "AI engine missing"}</b>${llamaAction(ll)}</div>`);
   if (pw.on_ac_power === false) todo.push(`<div class="todo"><b>On battery</b><span>Plug in before you measure.</span></div>`);
-  $("#pc-hero").innerHTML = `<header class="head"><div><h1>${esc(hw.device_model || plain(hw.cpu) || "My PC")}</h1>
-      <p class="lead" title="${esc(ll ? `llama.cpp ${ll.version || ""} · ${ll.backend}${ll.managed ? "" : " · your own build"}` : "")}">${line.map(esc).join(" · ")}</p></div>
-    <button id="pc-refresh" class="ghost small">Scan again</button></header>${todo.join("")}`;
+  $("#pc-hero").innerHTML = `<div class="hero-pc"><div><h1>${esc(hw.device_model || plain(hw.cpu) || "My PC")}</h1>
+      <p class="lead" title="${esc(ll ? `llama.cpp ${ll.version || ""} · ${ll.backend}${ll.managed ? "" : " · your own build"}` : "")}">${line.map(esc).join("<br>")}</p>
+      ${mem.free ? `<div class="free"><b>${(mem.free / 1024).toFixed(0)}<small>GB</small></b><span>free for models</span></div>` : ""}
+      <button id="pc-refresh" class="link small">Scan again</button></div>
+    <canvas class="sea" role="img" aria-label="${mem.free ? Math.round(100 - 100 * mem.free / mem.total) + " percent of the memory is in use" : "Sea"}" title="The water shows how much memory is in use"></canvas></div>${todo.join("")}`;
+  window.sea($("#pc-hero canvas"), mem.free ? 1 - mem.free / mem.total : .3);
   renderFits();
 }
 
@@ -153,20 +179,15 @@ function memoryOf(p) {
   return { own, ram: m.ram_total_mb, total: own ? g.vram_total_mb : m.ram_total_mb, free: own ? g.vram_free_mb : m.ram_available_mb };
 }
 
-/** One picture: every model as a bar on the scale of this PC's memory, a line where the free memory ends. */
+/** The six largest models that run right now, then those that need more free memory. */
 function renderFits() {
   const p = state.profile, box = $("#pc-models");
   if (!p) return;
-  const mem = memoryOf(p), models = [...(p.models || [])].sort((a, b) => a.file_size - b.file_size);
-  const top = Math.max(mem.total || 1, ...models.map(m => m.file_size / 2 ** 20)), pct = mb => Math.min(100, 100 * mb / top);
-  if (!models.length) { box.innerHTML = `<div class="empty"><b>No models yet</b><button class="primary" data-goto="models">Get models</button></div>`; return; }
-  box.innerHTML = `<div class="fits" style="--free:${pct(mem.free || 0)}%">
-    ${mem.free ? `<div class="fit scale"><span></span><span class="track"><em>${gbm(mem.free)} free now</em></span></div>` : ""}${models.map(m => {
-    const mb = m.file_size / 2 ** 20, tps = state.score?.models?.[m.name]?.answer_tps;
-    const more = [m.params && (m.params / 1e9).toFixed(1) + " B parameters", m.quant, m.mmproj && "sees images"].filter(Boolean).join(" · ");
-    return `<div class="fit${mem.free && mb > mem.free ? " over" : ""}" title="${esc(more)}"><span class="n">${esc(m.name)}</span>
-      <span class="track"><i style="width:${pct(mb)}%"></i></span><span class="s">${gbm(mb)}</span><span class="t">${tps ? Math.round(tps) + " tok/s" : ""}</span></div>`;
-  }).join("")}</div>`;
+  const mem = memoryOf(p), all = p.models || [], fits = m => !mem.free || m.file_size / 2 ** 20 < mem.free;
+  $("#pc-all").textContent = all.length > 6 ? `All ${all.length}` : "";
+  if (!all.length) { box.innerHTML = `<div class="empty"><b>No models yet</b><button class="primary" data-goto="models">Get models</button></div>`; return; }
+  const list = [...all].sort((a, b) => fits(b) - fits(a) || b.file_size - a.file_size).slice(0, 6);
+  box.innerHTML = `<div class="cards">${list.map(m => modelCard(localCard(m), { dim: !fits(m), title: fits(m) ? m.name : `${m.name}: close other apps first` })).join("")}</div>`;
 }
 
 function osGpu(hw) {
@@ -445,6 +466,7 @@ const cancelBtn = job => `<button class="small" data-cancel="${esc(job)}" title=
 
 // -- Models: benchmark models --------------------------------------------------------------
 async function loadReference(verify = false) {
+  if (!state.reference) $("#ref-table").innerHTML = skeleton(9);
   $("#ref-note").textContent = verify ? "Checking files, this can take a minute for large models …" : "";
   try {
     const lines = await bench(["models", "--json", verify ? "verify" : "list"]);
@@ -474,25 +496,24 @@ function renderReference() {
 
   const known = new Set(ref.models.flatMap(m => m.status === "ok" ? [m.id, m.size] : [m.id])); // the same file under another name is one model
   const own = (state.profile?.models || []).filter(m => !known.has(m.name) && !known.has(m.file_size)).map(m => ({ id: m.name, size: m.file_size, own: true }));
-  const row = m => {
-    const rj = m.own ? null : refJob(m.id);
-    let act = "";
-    if (rj) act = progressCell(rj.job) + cancelBtn(rj.key);
-    else if (m.own || m.status === "ok") act = "";
-    else if (m.status === "unverified") act = `<button class="small" data-verify title="Already on your PC. Check it once so it counts toward the PC score.">Check</button>`;
-    else act = `<button class="small" data-pull="${esc(m.id)}"${m.status === "different" ? ` title="Another version of this file is on your PC."` : ""}>Download</button>`;
-    const note = m.tier === "jury" ? "rates pictures" : m.fit?.level === "tight" ? "tight" : "";
-    return `<div class="mrow" title="${esc(m.own ? "Your own model" : `${TIERS[m.tier] || ""} · ${m.license} license`)}"><span class="mname">${esc(m.id)}</span>
-      <span class="muted small">${note}</span><span class="num">${gb(m.size)}</span><span class="row-act">${act}</span></div>`;
+  const card = m => {
+    const rj = m.own ? null : refJob(m.id), local = (state.profile?.models || []).find(x => x.name === m.id || x.file_size === m.size);
+    let foot = "";
+    if (rj) foot = progressCell(rj.job) + cancelBtn(rj.key);
+    else if (!m.own && m.status === "unverified") foot = `<button class="small" data-verify title="Already on your PC. Check it once so it counts toward the PC score.">Check</button>`;
+    else if (!m.own && m.status !== "ok") foot = `<button class="small" data-pull="${esc(m.id)}"${m.status === "different" ? ` title="Another version of this file is on your PC."` : ""}>Download</button>`;
+    return modelCard(local ? { ...localCard(local), id: m.id } : { id: m.id, size: m.size, sees: !!m.mmproj }, { foot,
+      title: m.own ? "Your own model" : `${m.tier === "jury" ? "Rates the pictures" : TIERS[m.tier] || ""} · ${m.license} license` });
   };
   const here = m => m.status === "ok" || m.status === "unverified";
   const bySize = (a, b) => a.size - b.size;
   const ready = [...ref.models.filter(here), ...own].sort(bySize), rest = ref.models.filter(m => !here(m)).sort(bySize);
   const big = rest.filter(m => m.fit.level === "too_big" && !refJob(m.id)), get = rest.filter(m => !big.includes(m));
-  const group = (title, list) => list.length ? `<div class="part"><h2>${title}</h2>${list.map(row).join("")}</div>` : "";
+  const cards = list => `<div class="cards">${list.map(card).join("")}</div>`;
+  const group = (title, list) => list.length ? `<div class="part"><div class="part-head"><h2>${title}</h2><span class="muted small">${list.length}</span></div>${cards(list)}</div>` : "";
   const open = $("#ref-table details")?.open ? " open" : "";
   $("#ref-table").innerHTML = group("Get more", get) + group("On this PC", ready)
-    + (big.length ? `<details class="part"${open}><summary>${big.length} too big for this PC</summary>${big.map(row).join("")}</details>` : "");
+    + (big.length ? `<details class="part"${open}><summary>${big.length} too big for this PC</summary>${cards(big)}</details>` : "");
 }
 
 $("#ref-table").addEventListener("click", e => {
@@ -960,7 +981,7 @@ for (const [id, key] of [["#board-depth", "depth"], ["#board-area", "area"]]) {
 
 function renderBoard() {
   const box = $("#board-table");
-  if (!state.runs) { box.innerHTML = `<div class="panel muted">Loading …</div>`; return; }
+  if (!state.runs) { box.innerHTML = skeleton(6); return; }
   // newest session per (device, model, thinking mode); runs come newest first
   const seen = new Map();
   for (const r of state.runs) {
@@ -981,22 +1002,21 @@ function renderBoard() {
       Run a benchmark with this depth under <a href="#" data-goto="run">Benchmark</a>.</div>`;
     return;
   }
-  const devices = new Set(rows.map(e => e.run.device));
-  box.innerHTML = `<div class="board"><table><thead><tr><th class="rank">#</th><th>Model</th><th>${board.area === "all" ? "Score" : esc(AREA_NAMES[board.area])}</th>
-    <th title="Speed · Quality · Tool use · Pixel art · 3D scenes · Vector design">Areas</th><th>Answers</th><th>Tasks</th><th>Session</th></tr></thead><tbody>
-    ${rows.map((e, i) => {
-      const v = val(e), partial = board.area === "all" && !full(e);
-      return `<tr class="${i < 3 ? "top" + (i + 1) : ""}${partial ? " partial" : ""}">
-        <td class="rank">${i + 1}</td>
-        <td><div class="mname">${esc(e.model)}</div><div class="msub">${esc(MODE_EN[e.mode])}${e.quant ? " · " + esc(e.quant) : ""}${devices.size > 1 ? " · " + esc(e.run.device) : ""}</div></td>
-        <td><div class="scorecell"><b>${Math.round(v)}</b><div class="bar"><i style="width:${Math.min(100, v)}%"></i></div>
-          ${partial ? badge("tight", "partial", "Not tested in: " + Object.keys(AREA_NAMES).filter(a => e.areas?.[a] == null).map(a => AREA_NAMES[a]).join(", "))
-            : board.area === "all" && e.tier ? badge("plain", TIER_EN[e.tier] || e.tier) : ""}</div></td>
-        <td>${areaBars(e)}</td>
-        <td class="num">${e.decode_tps ? Math.round(e.decode_tps) + " tok/s" : "–"}</td>
-        <td class="num">${e.tasks_passed ?? 0}/${e.tasks_total ?? 0}</td>
-        <td class="num">${e.run.report ? `<button class="link small" data-open="${esc(e.run.report)}">${esc(whenText(e.run))}</button>` : esc(whenText(e.run))}</td></tr>`;
-    }).join("")}</tbody></table></div>`;
+  const missing = e => "Not tested in: " + Object.keys(AREA_NAMES).filter(a => e.areas?.[a] == null).map(a => AREA_NAMES[a]).join(", ");
+  const about = e => [MODE_EN[e.mode], e.quant, e.decode_tps && Math.round(e.decode_tps) + " tok/s"].filter(Boolean).map(esc).join(" · ");
+  const partial = e => board.area === "all" && !full(e) ? badge("tight", "partial", missing(e)) : "";
+  const color = e => familyColor(e.model);
+  const open = e => e.run.report ? ` data-open="${esc(e.run.report)}" title="Open the session of ${esc(whenText(e.run))}, ${esc(e.run.device)}"` : ` disabled title="${esc(whenText(e.run))}, ${esc(e.run.device)}"`;
+  const cut = e => board.area === "all" && !full(e), others = rows.slice(3);
+  const ranks = list => list.length ? `<ol class="ranks">${list.map(e => { const v = val(e);
+    return `<li><button${open(e)}><em>${rows.indexOf(e) + 1}</em><span class="who"><b>${esc(e.model)}</b><span>${about(e)}</span></span>
+      <span class="bar"><i style="width:${Math.min(100, v)}%;background:${color(e)}"></i></span><strong>${Math.round(v)}</strong>${areaBars(e)}</button></li>`; }).join("")}</ol>` : "";
+  // The winner stands in the middle. The height of a step is the score.
+  const top = rows.slice(0, 3), order = [1, 0, 2].filter(i => top[i]);
+  box.innerHTML = `<div class="podium">${order.map(i => { const e = top[i], v = val(e);
+      return `<button class="step p${i + 1}" style="--c:${color(e)};--v:${Math.min(100, v)}"${open(e)}><span class="who"><b>${esc(e.model)}</b><span>${about(e)}</span>${partial(e)}</span>
+        <span class="block"><strong>${Math.round(v)}</strong><em>${i + 1}</em></span></button>`; }).join("")}</div>
+    ${ranks(others.filter(e => !cut(e)))}${others.some(cut) ? `<h2 class="cut">Tested in part</h2>${ranks(others.filter(cut))}` : ""}`;
 }
 $("#board-table").addEventListener("click", e => {
   const b = e.target.closest("[data-open]");

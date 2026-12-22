@@ -10,7 +10,7 @@ window.euler = (() => {
   const PHASE = { load: "Loading the model", think: "Planning the parts", build: "Putting it together", repair: "Fixing what did not fit" };
   const RIPPLE = `<span class="eu-ripple" aria-hidden="true"><svg viewBox="0 0 68 14"><path d="M-8.500 7c4.250 0 4.250-5 8.500-5s4.250 10 8.500 10S12.750 2 17 2s4.250 10 8.500 10S29.750 2 34 2s4.250 10 8.500 10S46.750 2 51 2s4.250 10 8.500 10S63.750 2 68 2"/></svg></span>`;
   const nice = name => { const n = name.replace(/_/g, " "); return n[0].toUpperCase() + n.slice(1); };
-  let running = false, working = false, info = null, object = null, names = [], view = null, gone = null, picked = null;
+  let running = false, working = false, info = null, object = null, names = [], view = null, gone = null, picked = null, waiting = false;
 
   const say = (text, cls = "") => { el("say").className = "eu-say " + cls; el("say").textContent = text; };
   const work = (phase, extra = "") => {
@@ -27,14 +27,66 @@ window.euler = (() => {
       chips(info.objects.slice(0, 8).map(o => [o.title, () => send({ op: "open", id: o.id })])));
   }
 
+  // -- Pickers: the select keeps the value, this menu is what people see -----------------------
+  let open = null;
+  const choose = (id, value) => { el(id).value = value; menu(null); picks(); el("text").focus(); };
+  const option = (id, value, inner, cls = "") => {
+    const b = make("button", { type: "button", className: "eu-opt " + cls + (el(id).value === value ? " on" : ""), innerHTML: inner, onclick: () => choose(id, value) });
+    b.setAttribute("aria-pressed", el(id).value === value);
+    return b;
+  };
+  const short = name => name.replace(/[-_](it|ud)(?=[-_]|$)/gi, "").replace(/[-_]i?q\d\w*$/i, "");
+  const line = (title, sub) => `<span><b>${esc(title)}</b><small>${esc(sub)}</small></span>`;
+  function modelMenu() {
+    const local = m => state.profile?.models?.find(x => x.name === m.name), tile = m => modelTile({ id: m.name, params: local(m)?.params });
+    const sub = m => !m.fits ? `Needs ${Math.ceil(m.need_mb / 1024)} GB free` : m.tight ? "Tight, close other apps" : `Uses ${Math.ceil(m.need_mb / 1024)} GB`;
+    const best = info.models.find(m => m.name === info.best), rest = info.models.filter(m => m !== best);
+    const row = m => option("model", m.name, tile(m) + line(short(m.name), [sub(m), local(m)?.quant].filter(Boolean).join(" · ")), m.fits ? "" : "dim");
+    const group = (title, list) => list.length ? [make("h3", { textContent: title }), make("div", { className: "eu-grid" }, ...list.map(row))] : [];
+    return [...(best ? [make("h3", { textContent: "Our pick" }), option("model", best.name, tile(best) + line(short(best.name), "The best tested model that fits right now"), "big")] : []),
+      ...group("Also good", rest.filter(m => m.tested && m.fits)), ...group("Not tested with Euler", rest.filter(m => !m.tested && m.fits)), ...group("Needs more free memory", rest.filter(m => !m.fits))];
+  }
+  function startMenu() {
+    const small = (info.models.find(m => m.name === el("model").value)?.rank ?? 9) > 2;
+    const find = make("input", { type: "search", placeholder: `Search ${info.starts.length} starting points` }), list = make("div", { className: "eu-names" });
+    const fill = () => list.replaceChildren(...info.starts.filter(n => nice(n).toLowerCase().includes(find.value.trim().toLowerCase())).map(n => option("start", n, esc(nice(n)), "name")));
+    find.setAttribute("aria-label", "Search starting points");
+    find.oninput = fill;
+    find.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); list.firstChild?.click(); } };
+    fill();
+    return [make("h3", { textContent: "Our pick" }), option("start", "auto", line(START.auto, "It looks for the closest start to your sentence"), "big"),
+      option("start", "free", line(START.free, small ? "Often rough with a small model" : "Every part is new"), "big"), make("h3", { textContent: "Start from" }), find, list];
+  }
+  function menu(id) {
+    open = id;
+    el("menu").hidden = !id;
+    for (const k of ["model", "start"]) el(k + "-b").setAttribute("aria-expanded", k === id);
+    if (id) { el("menu").replaceChildren(...(id === "model" ? modelMenu() : startMenu())); el("menu").scrollTop = 0; }
+  }
+  function picks() {
+    if (!info) return;
+    const start = el("start").value, model = el("model").value;
+    el("start-b").textContent = START[start] ?? nice(start);
+    el("model-b").textContent = model ? short(model) : "No model";
+    el("model-b").disabled = !model;
+    if (open) menu(open);
+  }
+  for (const id of ["model", "start"]) el(id + "-b").addEventListener("click", () => { if (info) menu(open === id ? null : id); else open = id; /* opens when the list is here */ });
+  document.addEventListener("pointerdown", e => { if (open && !el("box").contains(e.target)) menu(null); });
+  document.addEventListener("keydown", e => { if (open && e.key === "Escape") { const b = el(open + "-b"); menu(null); b.focus(); } });
+
+  const plan = window.scaffold(el("plan"));
   function controls() {
     el("send").textContent = working ? "Stop" : object ? "Change" : "Build";
     el("send").className = working ? "danger" : "primary";
     el("text").placeholder = !object ? "Build a …" : picked ? `What should be different about: ${nice(picked)}?` : "What should be different? For example: make the roof blue";
-    el("start").hidden = !!object;
+    el("start-b").hidden = !!object;
+    if (working) menu(null);
     for (const id of ["new", "undo", "save"]) { el(id).hidden = !object; el(id).disabled = !!working; }
     el("undo").disabled = !!working || !object || object.version < 2;
     el("empty").hidden = !!object || !!working;
+    if (working === "make") plan.start(); else plan.stop();
+    el("gl").classList.toggle("busy", !!object && ["change", "detail"].includes(working));
     el("level").disabled = !!working;
     if (!object) { el("title").textContent = "Euler"; el("facts").textContent = "Create 3D game assets"; }
     wave.busy(!!working);
@@ -70,7 +122,7 @@ window.euler = (() => {
   function panel() {
     const seen = new Set(), parts = object?.controls ? [] : (object?.parts ?? []).filter(p => !seen.has(p.name) && seen.add(p.name)); // a pair is one part
     el("parts-title").hidden = !!object?.controls;
-    el("parts").replaceChildren(...(working && !object ? names.map(n => make("div", { className: "eu-part" }, make("span", { textContent: nice(n) }))) : parts.map(p => {
+    el("parts").replaceChildren(...(working && !object ? [...names.map((n, i) => make("div", { className: "eu-part" + (i === names.length - 1 ? " new" : "") }, make("span", { textContent: nice(n) }))), ...[70, 52, 62].map(w => { const s = make("i", { className: "sk" }); s.style.width = w + "%"; return make("div", { className: "eu-part" }, s); })] : parts.map(p => {
       const color = make("input", { type: "color", value: p.color, title: "Change the color", disabled: !!working });
       color.setAttribute("aria-label", `Color of ${nice(p.name)}`);
       color.onchange = () => send({ op: "paint", part: p.name, color: color.value.toLowerCase() });
@@ -124,17 +176,20 @@ window.euler = (() => {
         make("optgroup", { label: "Start from" }, ...e.starts.map(n => new Option(nice(n), n))));
       el("start").value = was;
       window.showStat?.(e.loaded, e.free_mb);
+      picks();
       empty();
       if (first) {
         say("");
+        if (waiting) { waiting = false; setTimeout(() => el("box").requestSubmit()); }
         if (!e.models.length) say("There is no model on this PC yet. Get one on the Models page.", "err");
         if (!e.engine) say("The AI engine is missing. Install it on the My PC page.", "err");
         if (!e.blender) say("Euler builds with Blender, and Blender is not installed on this PC. It is free at blender.org.", "err");
       }
     },
     status(e) { work(e.phase, e.phase === "load" ? e.model : ""); if (e.phase === "think") names = []; },
-    part(e) { names.push(e.name); work("think", nice(e.name)); if (!object) panel(); },
+    part(e) { names.push(e.name); plan.add(e.name); work("think", nice(e.name)); if (!object) panel(); },
     object(e) {
+      plan.stop();
       const same = object?.id === e.id;
       object = e;
       if (!e.parts.some(p => p.name === picked)) picked = null;
@@ -149,7 +204,7 @@ window.euler = (() => {
       while (el("shots").children.length >= Math.min(e.version, 7)) el("shots")[same && working !== "undo" && working !== "level" ? "firstChild" : "lastChild"].remove();
       el("shots").append(make("img", { src: view.shot(), alt: `Version ${e.version}` }));
       say({ undo: "Back to the version before.", level: "Same object, new level of detail.", paint: "Painted.", detail: "More detail added. You can go deeper on the new parts too.", set: "Done. Move another slider, or say what to change.", change: "Changed. What next?", open: "Welcome back. What should be different?" }[working]
-        ?? (e.start === "animal" ? "An animal, built from rules. Try Walk at the top, or the sliders on the right." : e.start ? `I started from a finished ${e.start} and adapted it. Wrong idea? Choose “Invent from scratch” for a new object.` : "Drag to look around, or tell me what to change."));
+        ?? (e.start === "animal" ? "An animal, built from rules. Try Walk at the top, or the sliders on the right." : e.start ? `I started from a finished ${nice(e.start).toLowerCase()} and adapted it. Wrong idea? Choose “Invent from scratch” for a new object.` : "Drag to look around, or tell me what to change."));
     },
     saved(e) { say(`Saved as ${e.file} in ${e.folder}.`); },
     stopped() { say("Stopped."); },
@@ -185,6 +240,7 @@ window.euler = (() => {
     if (working) return invoke("bench_send", { job: "euler", message: { op: "stop" } }).catch(() => {});
     const text = el("text").value.trim(), model = el("model").value;
     if (!text) return el("text").focus();
+    if (!info) { waiting = true; return say("One moment, I am looking for your models. Then I start.", ""); }
     if (!model) return say(info ? "There is no model on this PC yet. Get one under Models." : "One moment, I am still looking for your models.", "err");
     const other = Object.values(window.eulerBlockers?.() ?? {})[0];
     if (other) return say(`Wait until this is done: ${other}. Only one model runs at a time.`, "err");
@@ -242,7 +298,7 @@ window.euler = (() => {
       g.bufferData(g.ELEMENT_ARRAY_BUFFER, new Uint16Array(tri), g.STATIC_DRAW);
       return { v, t, n: tri.length };
     };
-    let floor = null, parts = [], mid = [0, 0, 0], size = 1, yaw = .7, pitch = .38, zoom = 1, since = 0, drag = null, frame = 0, picked = null, rig = null, motion = "still", began = 0;
+    let floor = null, parts = [], mid = [0, 0, 0], size = 1, yaw = .7, pitch = .38, zoom = 1, since = 0, drag = null, frame = 0, picked = null, rig = null, motion = "still", began = 0, flat = false;
     const ONE = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
     const times = (a, b) => ONE.map((_, i) => { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + i % 4] * b[(i >> 2) * 4 + k]; return s; });
     /** Where every joint stands at this moment: turned around its own point, then moved along with its parent. */
@@ -271,7 +327,7 @@ window.euler = (() => {
       g.clearColor(0, 0, 0, 0);
       g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
       if (!parts.length) return;
-      const asp = w / h, f = 2.6, low = Math.min(.6, el("box").offsetHeight / canvas.clientHeight + .08), D = size * 2.9 / (1 - low) / Math.min(asp, 1) / zoom, cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const asp = w / h, f = 2.6, low = flat ? 0 : Math.min(.6, el("box").offsetHeight / canvas.clientHeight + .08), D = size * 2.9 / (1 - low) / Math.min(asp, 1) / zoom, cp = Math.cos(pitch), sp = Math.sin(pitch);
       const F = [cp * Math.sin(yaw), -cp * Math.cos(yaw), sp], R = [Math.cos(yaw), Math.sin(yaw), 0]; // F points to the eye
       const Up = [F[1] * R[2] - F[2] * R[1], F[2] * R[0] - F[0] * R[2], F[0] * R[1] - F[1] * R[0]];
       const E = F.map((v, i) => v * D + mid[i] - Up[i] * low * D / f), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -366,10 +422,12 @@ window.euler = (() => {
         const was = [yaw, pitch, zoom, picked, motion];
         [yaw, pitch, zoom, picked, motion] = [.7, .38, 1, null, "still"];
         cancelAnimationFrame(frame);
+        flat = true;
         draw(1e12);
+        flat = false;
         const c = document.createElement("canvas"), n = Math.min(canvas.width, canvas.height);
         c.width = c.height = 136;
-        c.getContext("2d").drawImage(canvas, (canvas.width - n) / 2, (canvas.height - n) / 2 - n * .1, n, n, 0, 0, 136, 136);
+        c.getContext("2d").drawImage(canvas, (canvas.width - n) / 2, (canvas.height - n) / 2, n, n, 0, 0, 136, 136);
         [yaw, pitch, zoom, picked, motion] = was;
         ask();
         return c.toDataURL("image/webp", .9);
