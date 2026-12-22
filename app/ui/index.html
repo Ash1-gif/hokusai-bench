@@ -27,42 +27,29 @@
   <main>
     <!-- My PC -->
     <section id="page-pc" class="page active">
-      <header class="head">
-        <div>
-          <h1>My PC</h1>
-          <p class="lead">What this computer can do with local AI.</p>
-        </div>
-        <button id="pc-refresh" class="ghost">Scan again</button>
-      </header>
-      <div id="pc-hero" class="hero-card"><div class="muted">Scanning hardware …</div></div>
+      <div id="pc-hero"><h1>My PC</h1></div>
 
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>PC score</h2>
-            <p class="desc">How fast this PC runs local AI. Every PC measures the same model files, so points compare across PCs.</p>
-          </div>
+      <div class="part">
+        <div class="part-head">
+          <h2>What fits</h2>
+        </div>
+        <div id="pc-models"></div>
+      </div>
+
+      <div class="part">
+        <div class="part-head">
+          <h2>PC score</h2>
           <div class="actions">
-            <select id="score-scope" title="Which benchmark models to measure">
+            <select id="score-scope" title="Which models to measure" aria-label="Which models to measure">
               <option value="quick">Quick set</option>
               <option value="all">All benchmark models</option>
-              <option value="own">Benchmark + my own models</option>
+              <option value="own">Also my own models</option>
             </select>
             <button id="score-start" class="primary">Measure</button>
             <button id="score-stop" class="danger" hidden>Stop</button>
           </div>
         </div>
         <div id="score-body"></div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>Models on this PC</h2>
-            <p class="desc">Found in your models folder. Get more under <a href="#" data-goto="models">Models</a>.</p>
-          </div>
-        </div>
-        <div id="pc-models"></div>
       </div>
     </section>
 
@@ -103,58 +90,43 @@
     <!-- Models -->
     <section id="page-models" class="page">
       <header class="head">
-        <div>
-          <h1>Models</h1>
-          <p class="lead">Benchmark models for a fair PC score, or any GGUF model from Hugging Face.</p>
-        </div>
-        <div class="tabs">
-          <button class="tab active" data-tab="ref">Benchmark models</button>
-          <button class="tab" data-tab="hf">Browse Hugging Face</button>
+        <h1>Models</h1>
+        <div class="actions">
+          <div class="tabs">
+            <button class="tab active" data-tab="ref">For this PC</button>
+            <button class="tab" data-tab="hf">Hugging Face</button>
+          </div>
+          <details class="more">
+            <summary aria-label="More">⋯</summary>
+            <div class="more-pop">
+              <button id="ref-check" type="button" title="Recompute the checksum of every benchmark model file. Finds damaged or changed files.">Check all files</button>
+              <div id="token">
+                <span id="token-text" class="muted small"></span>
+                <button id="token-edit" type="button"></button>
+                <form id="token-form" class="token-form" hidden>
+                  <input id="token-input" type="password" placeholder="hf_…" title="Create one at huggingface.co/settings/tokens, read access is enough" autocomplete="off" spellcheck="false">
+                  <button class="primary small" type="submit">Save</button>
+                  <button id="token-cancel" class="small" type="button">Cancel</button>
+                </form>
+              </div>
+            </div>
+          </details>
         </div>
       </header>
 
-      <div id="mem" class="mem"></div>
-
       <div id="tab-ref" class="tabpage active">
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h2>Same files on every PC</h2>
-              <p class="desc">Download the ones that fit. The <strong>quick set</strong> (one model per class) is enough to start.</p>
-            </div>
-            <div class="actions">
-              <button id="ref-check" class="ghost" title="Recompute the SHA-256 checksum of every benchmark model file on this PC. Finds damaged or changed files.">Check all files</button>
-              <button id="ref-quick" class="primary">Download quick set</button>
-            </div>
-          </div>
-          <div class="toolbar">
-            <span id="ref-note" class="muted small"></span>
-            <div id="token" class="token-row">
-              <span id="token-text" class="muted small"></span>
-              <button id="token-edit" class="link small" type="button"></button>
-              <form id="token-form" class="token-form" hidden>
-                <input id="token-input" type="password" placeholder="hf_… (read access is enough)"
-                       title="Create one at huggingface.co/settings/tokens" autocomplete="off" spellcheck="false">
-                <button class="primary small" type="submit">Save</button>
-                <button id="token-cancel" class="small" type="button">Cancel</button>
-              </form>
-            </div>
-          </div>
-          <div id="ref-wait" class="wait-panel" hidden></div>
-          <div id="ref-table"></div>
-        </div>
+        <div id="ref-note" class="muted small"></div>
+        <div id="ref-wait" class="wait-panel" hidden></div>
+        <button id="ref-quick" class="primary" title="One small model per size class. Enough for a first PC score."></button>
+        <div id="ref-table"></div>
       </div>
 
       <div id="tab-hf" class="tabpage">
-        <div class="panel">
-          <form id="hf-form" class="searchbar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-            <input id="hf-query" type="search" placeholder="Search models, e.g. qwen3 8b, gemma, mistral …" autocomplete="off">
-            <button class="primary" type="submit">Search</button>
-          </form>
-          <p class="desc">Every model you download can be benchmarked and gets its own speed points. Only benchmark
-            models count toward the overall PC score, because every PC has exactly the same files.</p>
-        </div>
+        <form id="hf-form" class="searchbar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="hf-query" type="search" placeholder="Search any GGUF model" autocomplete="off">
+          <button class="primary" type="submit">Search</button>
+        </form>
         <div class="split">
           <div id="hf-results" class="list"></div>
           <div id="hf-files" class="list"></div>

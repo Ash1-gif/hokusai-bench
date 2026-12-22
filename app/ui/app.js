@@ -72,20 +72,6 @@ $$("#page-models .tab").forEach(b => b.addEventListener("click", () => {
 // -- Memory (RAM / VRAM) -------------------------------------------------------------------
 const gbm = mb => (mb == null ? "?" : (mb / 1024).toFixed(1) + " GB");
 
-function memoryChips(mem) {
-  if (!mem) return "";
-  const ram = `<span class="memchip"><b>RAM</b> ${gbm(mem.ram_total_mb)}<span class="muted"> · ${gbm(mem.ram_available_mb)} free</span></span>`;
-  const vram = mem.unified
-    ? `<span class="memchip" title="This PC has no separate graphics memory. The GPU uses system RAM, so RAM is what limits model size."><b>VRAM</b> <span class="muted">none · graphics shares RAM</span></span>`
-    : mem.gpus.map(g => `<span class="memchip"><b>VRAM</b> ${gbm(g.vram_total_mb)}${g.vram_free_mb != null ? `<span class="muted"> · ${gbm(g.vram_free_mb)} free</span>` : ""}<span class="muted"> · ${esc(g.name)}</span></span>`).join("");
-  return ram + vram;
-}
-
-function renderMemory() {
-  const mem = state.reference?.memory || state.profile?.memory;
-  $("#mem").innerHTML = mem ? `<span class="muted small">Your PC</span>${memoryChips(mem)}` : "";
-}
-
 // -- Waiting: progress bar with quotes ----------------------------------------------------------
 // Only quotes with a known source (book, essay, letter, show). Translations from German/Japanese.
 const QUOTES = [
@@ -131,59 +117,57 @@ const fmtTime = s => s < 60 ? `${Math.max(1, Math.round(s))} s` : `${Math.round(
 
 // -- My PC ---------------------------------------------------------------------------------
 async function loadProfile() {
-  $("#pc-hero").innerHTML = `<div class="muted">Scanning hardware …</div>`;
+  $("#pc-hero").innerHTML = `<h1>My PC</h1><p class="muted">Scanning …</p>`;
   try {
     const [res] = await bench(["detect", "--json", "-"]);
     state.profile = res.profile;
     renderProfile();
     renderRunModels();
-    renderMemory();
     if (state.score === undefined) loadScore();
   } catch (e) {
     $("#pc-hero").innerHTML = `<div class="muted">${esc(e)}</div>`;
   }
 }
 
-function renderProfile() {
-  const p = state.profile, hw = p.hardware, pw = p.power, ll = p.llama_cpp;
-  const mem = p.memory || { gpus: [], unified: true };
-  const dev = ll?.devices?.[0];
-  const gpuName = dev ? dev.name : (mem.gpus[0]?.name || osGpu(hw) || "Unknown until the AI engine is installed");
-  const vram = mem.unified ? "No own VRAM, shares system RAM"
-    : mem.gpus.map(g => `${gbm(g.vram_total_mb)} VRAM` + (g.vram_free_mb != null ? `, ${gbm(g.vram_free_mb)} free` : "")).join(" · ");
-  const power = pw.on_ac_power === true ? ["good", "Plugged in"] : pw.on_ac_power === false ? ["warn", "On battery"] : ["", "Power unknown"];
-  const engine = ll ? ["good", `${ll.backend === "CPU" ? "CPU only" : ll.backend} engine ready`] : ["warn", "AI engine missing"];
-  const profileOk = !pw.power_profile || /perform/i.test(pw.power_profile);
-  const pill = ([cls, text]) => `<span class="pill ${cls}"><span class="dot"></span>${esc(text)}</span>`;
-  const spec = (label, value, sub, extra = "") =>
-    `<div class="spec"><dt>${esc(label)}</dt><dd>${esc(value)}${sub ? `<small>${esc(sub)}</small>` : ""}${extra}</dd></div>`;
-  const models = p.models || [];
-  $("#pc-hero").innerHTML = `
-    <div class="device">
-      <div class="kicker">This PC</div>
-      <div class="name">${esc(hw.device_model || hw.cpu || "Your PC")}</div>
-      <div class="chips">${pill(power)}${pill(engine)}${pw.power_profile ? pill([profileOk ? "good" : "warn", `Profile: ${pw.power_profile}`]) : ""}</div>
-      <div id="hero-score" class="hero-score">${heroScore()}</div>
-      <div class="foot muted small">${models.length} model${models.length === 1 ? "" : "s"} on disk ·
-        ${mem.unified ? "graphics share the system RAM, so RAM limits model size" : "models load into graphics memory"}</div>
-    </div>
-    <dl class="specs">
-      ${spec("Processor", hw.cpu || "–", hw.cpu_threads ? `${hw.cpu_threads} threads` : "")}
-      ${spec("Memory", mem.ram_total_mb ? gbm(mem.ram_total_mb) + " RAM" : "–", mem.ram_available_mb ? `${gbm(mem.ram_available_mb)} free right now` : "")}
-      ${spec("Graphics", gpuName, vram)}
-      ${spec("AI engine", ll ? `llama.cpp · ${ll.backend === "CPU" ? "CPU only" : ll.backend}` : "Not installed",
-        ll ? (ll.managed ? "Installed by Hokusai Bench" : "Your own build") + ` · ${ll.version || "?"}` : "", llamaAction(ll))}
-      ${spec("Maker", hw.vendor || "–", "")}
-    </dl>`;
+/** "Intel(R) Core(TM) Ultra 7 255U" → "Core Ultra 7 255U": the brand marks say nothing. */
+const plain = s => String(s || "").replace(/\((R|TM|C)\)/gi, "").replace(/^(Intel|AMD|NVIDIA)\s+(?=\S+\s)/i, "").replace(/\s*\([A-Z]{2,5}\)$/, "")
+  .replace(/\s+(CPU )?@.*$|\s+with .*Graphics$/i, "").replace(/\s+/g, " ").trim();
 
-  $("#pc-models").innerHTML = models.length ? `<div class="tablewrap"><table>
-    <thead><tr><th>Name</th><th>Architecture</th><th>Parameters</th><th>Quantization</th><th>File size</th><th>Images</th></tr></thead>
-    <tbody>${models.map(m => `<tr><td class="mname">${esc(m.name)}</td><td>${esc(m.architecture || "–")}</td>
-      <td class="num">${m.params ? (m.params / 1e9).toFixed(1) + " B" : "–"}${m.active_params ? ` <span class="muted">(${(m.active_params / 1e9).toFixed(1)} active)</span>` : ""}</td>
-      <td>${esc(m.quant || "–")}</td><td class="num">${gb(m.file_size)}</td><td>${m.mmproj ? badge("ok", "yes") : `<span class="muted">–</span>`}</td></tr>`).join("")}
-    </tbody></table></div>` : `<div class="empty"><b>No models yet</b>Get some under <a href="#" data-goto="models">Models</a>.</div>`;
+function renderProfile() {
+  const p = state.profile, hw = p.hardware, pw = p.power, ll = p.llama_cpp, mem = memoryOf(p);
+  const gpu = ll?.devices?.[0]?.name || p.memory?.gpus?.[0]?.name || osGpu(hw);
+  const line = [plain(hw.cpu), plain(gpu), mem.own ? `${gbm(mem.ram)} RAM, ${gbm(mem.total)} VRAM` : `${gbm(mem.ram)} RAM`].filter(Boolean);
+  // Only what needs a hand is shown. Everything fine: no pills, no text.
+  const todo = [];
+  if (!ll || state.jobs.llama) todo.push(`<div class="todo"><b>${ll ? "AI engine" : "AI engine missing"}</b>${llamaAction(ll)}</div>`);
+  if (pw.on_ac_power === false) todo.push(`<div class="todo"><b>On battery</b><span>Plug in before you measure.</span></div>`);
+  $("#pc-hero").innerHTML = `<header class="head"><div><h1>${esc(hw.device_model || plain(hw.cpu) || "My PC")}</h1>
+      <p class="lead" title="${esc(ll ? `llama.cpp ${ll.version || ""} · ${ll.backend}${ll.managed ? "" : " · your own build"}` : "")}">${line.map(esc).join(" · ")}</p></div>
+    <button id="pc-refresh" class="ghost small">Scan again</button></header>${todo.join("")}`;
+  renderFits();
 }
-$("#pc-refresh").addEventListener("click", loadProfile);
+
+/** The memory that decides which model fits: graphics memory if the card has its own, else RAM. */
+function memoryOf(p) {
+  const m = p.memory || {}, g = m.gpus?.[0], own = !m.unified && g?.vram_total_mb;
+  return { own, ram: m.ram_total_mb, total: own ? g.vram_total_mb : m.ram_total_mb, free: own ? g.vram_free_mb : m.ram_available_mb };
+}
+
+/** One picture: every model as a bar on the scale of this PC's memory, a line where the free memory ends. */
+function renderFits() {
+  const p = state.profile, box = $("#pc-models");
+  if (!p) return;
+  const mem = memoryOf(p), models = [...(p.models || [])].sort((a, b) => a.file_size - b.file_size);
+  const top = Math.max(mem.total || 1, ...models.map(m => m.file_size / 2 ** 20)), pct = mb => Math.min(100, 100 * mb / top);
+  if (!models.length) { box.innerHTML = `<div class="empty"><b>No models yet</b><button class="primary" data-goto="models">Get models</button></div>`; return; }
+  box.innerHTML = `<div class="fits" style="--free:${pct(mem.free || 0)}%">
+    ${mem.free ? `<div class="fit scale"><span></span><span class="track"><em>${gbm(mem.free)} free now</em></span></div>` : ""}${models.map(m => {
+    const mb = m.file_size / 2 ** 20, tps = state.score?.models?.[m.name]?.answer_tps;
+    const more = [m.params && (m.params / 1e9).toFixed(1) + " B parameters", m.quant, m.mmproj && "sees images"].filter(Boolean).join(" · ");
+    return `<div class="fit${mem.free && mb > mem.free ? " over" : ""}" title="${esc(more)}"><span class="n">${esc(m.name)}</span>
+      <span class="track"><i style="width:${pct(mb)}%"></i></span><span class="s">${gbm(mb)}</span><span class="t">${tps ? Math.round(tps) + " tok/s" : ""}</span></div>`;
+  }).join("")}</div>`;
+}
 
 function osGpu(hw) {
   const g = (hw.gpus_sysfs || []).find(x => x.name || x.vendor);
@@ -193,8 +177,7 @@ function osGpu(hw) {
 function llamaAction(ll) {
   const job = state.jobs["llama"];
   if (job) return progressCell(job);
-  if (ll?.managed) return "";
-  return `<div style="margin-top:8px">${llamaButton(ll)}</div>`;
+  return ll ? "" : llamaButton(ll);
 }
 function llamaButton(ll) {
   const why = ll ? "Same engine as every other PC, so results compare fairly."
@@ -202,6 +185,7 @@ function llamaButton(ll) {
   return `<button id="llama-install" class="small ${ll ? "" : "primary"}" title="${esc(why)}">${ll ? "Use standard engine" : "Install engine"}</button>`;
 }
 $("#pc-hero").addEventListener("click", e => {
+  if (e.target.closest("#pc-refresh")) return loadProfile();
   if (!e.target.closest("#llama-install")) return;
   if (busy("run") || busy("score")) return toast("Wait until the measurement is done.", true);
   startJob("llama", "AI engine", ["llama", "--json", "install"], ({ json }) => {
@@ -242,40 +226,15 @@ async function loadScore() {
   renderScore();
 }
 
-function heroScore() {
-  const s = state.score;
-  if (!s?.overall) return `<span>No PC score yet · measure it below</span>`;
-  return `<b>${Math.round(s.overall)}</b><span>PC score${s.complete ? "" : " · partial"}</span>`;
-}
-
 function renderScore(progress, pct = null) {
-  if ($("#hero-score")) $("#hero-score").innerHTML = heroScore();
   const box = $("#score-body"), s = state.score;
   if (progress) { box.innerHTML = waitHTML("Measuring this PC", pct, progress); return; }
-  if (!s) {
-    box.innerHTML = `<div class="empty"><b>No score yet</b>Download the quick set under
-      <a href="#" data-goto="models">Models</a>, then press <strong>Measure</strong>. Takes a few minutes; plug in your charger.</div>`;
-    return;
-  }
-  const answer = t => {
-    const v = Object.values(s.models).filter(m => m.tier === t && m.answer_tps).map(m => m.answer_tps);
-    return v.length ? `answers ~${Math.round(v.reduce((a, b) => a + b) / v.length)} tokens/s` : "";
-  };
-  const tiers = Object.entries(s.tiers).map(([t, v]) => v.score
-    ? `<div class="tiercard" title="${esc(TIERS[t])}"><div class="t">${t}</div><div class="v">${Math.round(v.score)}</div><div class="s">${answer(t)}</div></div>`
-    : `<div class="tiercard off"><div class="t">${t}</div><div class="v">${TIER_OFF[v.status] || "–"}</div><div class="s">${esc(TIERS[t])}</div></div>`).join("");
-  const total = s.overall
-    ? `<div class="score-total"><small>Overall</small><div class="big">${Math.round(s.overall)}</div><small>${s.complete ? "all classes" : "partial: " + s.missing_tiers.join(", ") + " missing"}</small></div>`
-    : `<div class="score-total"><small>Overall</small><div class="big">–</div><small>nothing measured</small></div>`;
-  const own = Object.entries(s.models || {}).filter(([, m]) => m.tier === "own");
-  const ownHTML = own.length ? `<div class="own-scores"><h3>Your own models</h3>
-    <p class="muted small">Same formula, shown apart: other PCs have different files, so these don't count toward the overall score.</p>
-    <div class="score-row">${own.map(([id, m]) => `<div class="tiercard own" title="${esc(id)}"><div class="t">${esc(id)}</div>
-      <div class="v">${m.score ? Math.round(m.score) : "–"}</div><div class="s">${m.answer_tps ? `answers ~${Math.round(m.answer_tps)} tokens/s` : "incomplete"}</div></div>`).join("")}</div></div>` : "";
-  const warn = s.comparable === false ? `<div class="score-note warn">Not comparable: ${esc((s.warnings || []).map(warningEn).join("; "))}</div>` : "";
-  box.innerHTML = `<div class="score-row">${total}${tiers}</div>${ownHTML}${warn}
-    <div class="score-note muted small">Measured ${esc((s.created || "").replace("T", " "))}. 100 points ≈ an answer speed of 10 tokens/s.
-      XS–XL are model size classes, from small models to very large ones.</div>`;
+  renderFits();
+  if (!s) { box.innerHTML = `<div class="empty"><b>Not measured yet</b>Takes a few minutes.</div>`; return; }
+  const tiers = Object.entries(s.tiers).map(([t, v]) => `<li class="${v.score ? "" : "off"}" title="${esc(TIERS[t])}${v.score ? "" : ": " + (TIER_OFF[v.status] || "")}"><b>${v.score ? Math.round(v.score) : "–"}</b>${t}</li>`).join("");
+  const why = s.comparable === false ? `<span class="hint-warn" tabindex="0" title="${esc((s.warnings || []).map(warningEn).join("\n"))}">Not comparable</span>` : "";
+  box.innerHTML = `<div class="score-line" title="100 points are about 10 tokens per second"><div class="total">${s.overall ? Math.round(s.overall) : "–"}</div><ul>${tiers}</ul></div>
+    <p class="muted small">${s.complete ? "" : "Partial. "}Measured ${esc((s.created || "").slice(0, 10))}. ${why}</p>`;
 }
 
 $("#score-start").addEventListener("click", () => {
@@ -494,7 +453,6 @@ async function loadReference(verify = false) {
     state.token = ref.token;
     renderReference();
     renderToken();
-    renderMemory();
   } catch (e) {
     toast(String(e), true);
   }
@@ -510,38 +468,31 @@ function renderReference() {
   if (!ref) return;
   const todo = quickTodo();
   const qb = $("#ref-quick");
-  qb.disabled = !todo.length;
-  qb.textContent = todo.length
-    ? `Download quick set (${todo.length} ${todo.length === 1 ? "model" : "models"} · ${gb(todo.reduce((s, m) => s + m.size, 0))})`
-    : "Quick set ready ✓";
+  qb.hidden = !todo.length;
+  qb.disabled = !!state.jobs[pullJob(QUICK)];
+  qb.textContent = `Get the starter set · ${gb(todo.reduce((s, m) => s + m.size, 0))}`;
 
-  let html = `<div class="tablewrap"><table class="ref"><thead><tr><th>Model</th><th>Download</th><th>Fits your PC?</th><th></th></tr></thead><tbody>`;
-  for (const tier of Object.keys(TIERS)) {
-    const rows = ref.models.filter(m => m.tier === tier);
-    if (!rows.length) continue;
-    html += `<tr class="group"><td colspan="4"><span class="tier">${tier}</span><span class="muted">${esc(TIERS[tier])}</span></td></tr>`;
-    for (const m of rows) {
-      const rj = refJob(m.id);
-      let act;
-      if (rj) act = `<div class="row-act">${progressCell(rj.job)}${cancelBtn(rj.key)}</div>`;
-      else if (m.status === "ok") act = badge("ok", "Ready ✓", m.tier === "jury"
-        ? "Downloaded and verified. Rates pictures after each benchmark." : "Downloaded and verified. Counts toward the PC score.");
-      else if (m.status === "unverified")
-        act = `<button class="small" data-verify title="This file is already on your PC. Check it once so it counts toward the PC score.">Found · check it</button>`;
-      else {
-        const other = m.status === "different"
-          ? `<span class="muted small" title="A file with this name is on your PC, but it's a different version. You can still benchmark it as your own model; it just doesn't count toward the overall PC score.">other version found</span>` : "";
-        act = `<div class="row-act">${other}<button class="small ${m.fit.level === "too_big" ? "" : "primary"}" data-pull="${esc(m.id)}">Download</button></div>`;
-      }
-      const kindText = { moe: "Mixture of experts", vision: "Vision model + image encoder" }[m.kind] || "Dense";
-      html += `<tr><td><span class="mname">${esc(m.id)}</span>${m.quick ? " " + badge("ref", "Quick set", "One model per class plus the jury. Enough for a first PC score.") : ""}
-          <div class="msub">${kindText} · ${esc(m.license)} license</div></td>
-        <td class="num">${gb(m.size)}</td>
-        <td>${fitBadge(m.fit)}</td>
-        <td class="act">${act}</td></tr>`;
-    }
-  }
-  $("#ref-table").innerHTML = html + "</tbody></table></div>";
+  const known = new Set(ref.models.flatMap(m => m.status === "ok" ? [m.id, m.size] : [m.id])); // the same file under another name is one model
+  const own = (state.profile?.models || []).filter(m => !known.has(m.name) && !known.has(m.file_size)).map(m => ({ id: m.name, size: m.file_size, own: true }));
+  const row = m => {
+    const rj = m.own ? null : refJob(m.id);
+    let act = "";
+    if (rj) act = progressCell(rj.job) + cancelBtn(rj.key);
+    else if (m.own || m.status === "ok") act = "";
+    else if (m.status === "unverified") act = `<button class="small" data-verify title="Already on your PC. Check it once so it counts toward the PC score.">Check</button>`;
+    else act = `<button class="small" data-pull="${esc(m.id)}"${m.status === "different" ? ` title="Another version of this file is on your PC."` : ""}>Download</button>`;
+    const note = m.tier === "jury" ? "rates pictures" : m.fit?.level === "tight" ? "tight" : "";
+    return `<div class="mrow" title="${esc(m.own ? "Your own model" : `${TIERS[m.tier] || ""} · ${m.license} license`)}"><span class="mname">${esc(m.id)}</span>
+      <span class="muted small">${note}</span><span class="num">${gb(m.size)}</span><span class="row-act">${act}</span></div>`;
+  };
+  const here = m => m.status === "ok" || m.status === "unverified";
+  const bySize = (a, b) => a.size - b.size;
+  const ready = [...ref.models.filter(here), ...own].sort(bySize), rest = ref.models.filter(m => !here(m)).sort(bySize);
+  const big = rest.filter(m => m.fit.level === "too_big" && !refJob(m.id)), get = rest.filter(m => !big.includes(m));
+  const group = (title, list) => list.length ? `<div class="part"><h2>${title}</h2>${list.map(row).join("")}</div>` : "";
+  const open = $("#ref-table details")?.open ? " open" : "";
+  $("#ref-table").innerHTML = group("Get more", get) + group("On this PC", ready)
+    + (big.length ? `<details class="part"${open}><summary>${big.length} too big for this PC</summary>${big.map(row).join("")}</details>` : "");
 }
 
 $("#ref-table").addEventListener("click", e => {
@@ -604,10 +555,10 @@ function renderToken() {
   const st = state.token;
   const fromEnv = st?.source === "env";
   $("#token-text").hidden = false;
-  $("#token-text").textContent = !st?.set ? "" : fromEnv ? "Hugging Face token active (HF_TOKEN)" : "Hugging Face token active ✓";
+  $("#token-text").textContent = !st?.set ? "" : fromEnv ? "Hugging Face token active (HF_TOKEN)" : "Hugging Face token active";
   const edit = $("#token-edit");
   edit.hidden = fromEnv;
-  edit.textContent = st?.set ? "Remove" : "Add Hugging Face token for faster downloads";
+  edit.textContent = st?.set ? "Remove token" : "Add Hugging Face token";
   edit.dataset.mode = st?.set ? "remove" : "add";
   $("#token-form").hidden = true;
 }
@@ -685,13 +636,12 @@ function renderHFResults() {
     const sel = state.hfRepo?.repo === r.repo ? " sel" : "";
     const act = job ? `${progressCell(job)}${cancelBtn(pullJob(r.repo))}`
       : `<button class="small ghost" data-versions="${esc(r.repo)}" title="Pick a specific version (quantization)">Versions</button>
-      <button class="small primary" data-get="${esc(r.repo)}" ${locked ? "disabled" : ""}
+      <button class="small" data-get="${esc(r.repo)}" ${locked ? "disabled" : ""}
         title="${locked ? "Needs a Hugging Face token and an accepted license" : "Picks the best version that fits your PC"}">Download</button>`;
     const [owner, name] = r.repo.split("/");
     return `<div class="item${sel}">
       <div><div class="name">${esc(name.replace(/[-_.]?gguf$/i, ""))} <span class="owner">by ${esc(owner)}</span></div>
-      <div class="meta">${r.downloads.toLocaleString("en-US")} downloads · ${esc(r.license || "license unknown")}
-        ${r.pipeline === "image-text-to-text" ? " · understands images" : ""}${r.gated ? " · " + badge("different", "login needed") : ""}</div></div>
+      <div class="meta" title="${esc(r.license || "license unknown")}">${new Intl.NumberFormat("en", { notation: "compact" }).format(r.downloads)} downloads${r.pipeline === "image-text-to-text" ? " · sees images" : ""}${r.gated ? " · login needed" : ""}</div></div>
       <div class="row-act">${act}</div></div>`;
   }).join("");
 }
@@ -731,8 +681,7 @@ function renderFiles() {
   const box = $("#hf-files");
   const info = state.hfRepo;
   if (!info) {
-    box.innerHTML = `<div class="hint muted small">Click <strong>Download</strong> to get the best version for your PC,
-      or <strong>Versions</strong> to pick one yourself. Smaller versions are faster, larger ones are more accurate.</div>`;
+    box.innerHTML = "";
     return;
   }
   if (info.loading) { box.innerHTML = `<div class="muted">Loading versions of ${esc(info.repo)} …</div>`; return; }
