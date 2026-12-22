@@ -48,7 +48,7 @@ def make(wanted: str) -> None:
         real, seed = s.ask, 0
         s.ask = lambda msgs, schema, temperature, _: real(msgs, schema, temperature, seed)
         try:
-            for name in world.THINGS:
+            for name in sorted(world.THINGS, key=lambda n: n.split()[1]):  # every object once before any twice
                 if (model, name) in done:
                     continue
                 task, kind = name.split()

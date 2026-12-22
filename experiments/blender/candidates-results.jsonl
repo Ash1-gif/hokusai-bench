@@ -130,3 +130,19 @@
 {"kind": "judge", "arm": "candidate", "name": "game_controller", "rank": 1, "choice": "game_controller", "seen": "Two views of a dark blue, low-poly 3D object with two curved handles and several colored buttons on top.", "guesses": ["game controller", "joystick", "remote control"]}
 {"kind": "judge", "arm": "candidate", "name": "turtle", "rank": 1, "choice": "turtle", "seen": "Two views of a green, low-poly 3D model with a rounded dome, a small protrusion on top, and four limbs.", "guesses": ["turtle", "snail", "beetle"]}
 {"kind": "judge", "arm": "candidate", "name": "wooden_signpost", "rank": 1, "choice": "wooden_signpost", "seen": "Two views of a 3D model consisting of a vertical wooden post with a pointed top, a horizontal wooden arrow-shaped sign attached to the middle, and a circular base.", "guesses": ["signpost", "directional sign", "marker"]}
+{"kind": "build", "arm": "candidate", "name": "racing_car", "seconds": 0, "problems": []}
+{"kind": "build", "arm": "candidate", "name": "car", "seconds": 0, "problems": []}
+{"kind": "build", "arm": "candidate", "name": "pickup_truck", "seconds": 0, "problems": []}
+{"kind": "build", "arm": "candidate", "name": "robot", "seconds": 0, "problems": []}
+{"kind": "build", "arm": "candidate", "name": "wizard_hat", "seconds": 0, "problems": []}
+{"kind": "build", "arm": "candidate", "name": "police_car", "seconds": 0, "problems": []}
+{"kind": "build", "arm": "candidate", "name": "fire_engine", "seconds": 0, "problems": []}
+{"kind": "build", "arm": "candidate", "name": "monster_truck", "seconds": 0, "problems": []}
+{"kind": "judge", "arm": "candidate", "name": "fire_engine", "rank": null, "choice": "fire_engine", "seen": "Two low-poly, red 3D models of a vehicle with a ladder on top, shown from an isometric perspective and a front view.", "guesses": ["fire truck", "emergency vehicle", "firetruck"]}
+{"kind": "judge", "arm": "candidate", "name": "monster_truck", "rank": 1, "choice": "monster_truck", "seen": "Two views of a blue, blocky vehicle with large black wheels and a roll bar.", "guesses": ["Monster truck", "Jeep", "Off-road vehicle"]}
+{"kind": "judge", "arm": "candidate", "name": "pickup_truck", "rank": 1, "choice": "pickup_truck", "seen": "Two low-poly, dark green 3D models of a vehicle shown from a perspective view and a front view.", "guesses": ["Pickup truck", "Jeep", "Off-road vehicle"]}
+{"kind": "judge", "arm": "candidate", "name": "wizard_hat", "rank": 1, "choice": "wizard_hat", "seen": "Two views of a purple, conical hat with a curved tip, decorated with yellow stars and a brim.", "guesses": ["wizard hat", "witch hat", "magic hat"]}
+{"kind": "judge", "arm": "candidate", "name": "racing_car", "rank": null, "choice": "racing_car", "seen": "Two views of a red, blocky 3D model with black wheels and a grey stripe, resembling a vehicle.", "guesses": ["Race car", "Toy car", "Formula car"]}
+{"kind": "judge", "arm": "candidate", "name": "robot", "rank": null, "choice": "robot", "seen": "Two views of a simple, blocky 3D character made of cubes and cylinders with a single eye and antenna.", "guesses": ["Robot", "Toy", "Android"]}
+{"kind": "judge", "arm": "candidate", "name": "car", "rank": null, "choice": "car", "seen": "Two low-poly, blue 3D models of a vehicle from different angles.", "guesses": ["Car", "Taxi", "Truck"]}
+{"kind": "judge", "arm": "candidate", "name": "police_car", "rank": 1, "choice": "police_car", "seen": "Two views of a low-poly, blocky vehicle with a light bar on top.", "guesses": ["Police car", "Patrol car", "Emergency vehicle"]}
