@@ -27,6 +27,19 @@ def _entry(m: dict[str, Any]) -> dict[str, Any]:
             "not_comparable": bool(m.get("not_comparable"))}
 
 
+def _points(rows: list[dict[str, Any]], model: str, reasoning: str | None) -> dict[str, dict[str, Any]]:
+    """Mean points per task beyond the basics. The key holds the task's hash, so only identical tasks are ever compared."""
+    points: dict[str, list[float]] = {}
+    suites: dict[str, str] = {}
+    for r in rows:
+        if (r["model"] == model and (r.get("reasoning") or "-") == (reasoning or "-") and r["suite"] != "A"
+                and r["status"] in summary.GRADED and r.get("score") is not None and summary.level(r) != "easy"):
+            key = f"{r['task_id']}@{r.get('task_hash')}"
+            points.setdefault(key, []).append(r["score"])
+            suites[key] = r["suite"]
+    return {k: {"suite": suites[k], "points": round(sum(v) / len(v), 1)} for k, v in points.items()}
+
+
 def _title(task_id: str, german: str | None) -> str:
     """English title for the app where one exists, else the German short title."""
     from atelier.report.i18n import TASK_TITLES_EN
@@ -69,7 +82,7 @@ def run_info(run_dir: Path, cfg: dict[str, Any], thumbs: int = 4) -> dict[str, A
         "reasoning": plan.get("reasoning"), "planned_models": plan.get("models") or [],
         "attempts": len(run["rows"]), "device": run["label"],
         "report": str(report.resolve()) if report.exists() else None,
-        "entries": [_entry(m) for m in models],
+        "entries": [{**_entry(m), "points": _points(run["rows"], m["model"], m.get("reasoning"))} for m in models],
         "works": [] if is_score else _works(run, thumbs),
         "dir": str(run_dir.resolve()),
         "duels": [{"task": t, "title": _title(t, cs[0]["row"].get("task_title")),

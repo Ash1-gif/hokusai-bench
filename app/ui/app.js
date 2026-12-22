@@ -802,6 +802,13 @@ const FLAGS = {
   cut_off: (who, n) => `${who} hit the length limit in ${n} task${n === 1 ? "" : "s"}. ${n === 1 ? "The answer broke off unfinished, so it" : "The answers broke off unfinished, so they"} may not be wrong.`,
   timeout: (who, n) => `${who} ran out of time in ${n} task${n === 1 ? "" : "s"}.`,
 };
+/** Is a lead larger than what the tasks scatter by themselves? diffs: points of one model minus the other's, task by task. Few tasks need a larger lead (t distribution, 95 %). */
+function clearLead(diffs) {
+  const n = diffs.length;
+  if (n < 3) return false;
+  const d = diffs.reduce((a, b) => a + b, 0) / n, error = Math.sqrt(diffs.reduce((a, v) => a + (v - d) ** 2, 0) / (n - 1) / n);
+  return d > ([, , 4.30, 3.18, 2.78, 2.57, 2.45, 2.36, 2.31, 2.26][n - 1] ?? (n < 20 ? 2.23 : 2.09)) * error;
+}
 /** ran: {model: {task: {suite, points, why, flag, level, passed}}}, points null = skipped because the model lacks something. One sentence that never hides skipped tasks,
  *  models are compared on the tasks all of them did, and one wins only when its lead is larger than what the tasks scatter by themselves. */
 function verdict(ran) {
@@ -827,9 +834,9 @@ function verdict(ran) {
   for (const r of rows) if (r.easy.length) flags.push({ key: "basics", text: `${rows.length > 1 ? r.model + ": b" : "B"}asics, ${r.easy.filter(x => x.passed).length} of ${r.easy.length} passed. ${r.easy.length < r.did ? "They do not count towards the points" : "Nothing harder was tested, so the points say little"}.` });
   if (!b) return { rows, flags, title: a.skipped ? `${a.model} did ${a.did} of ${a.of} tasks, with ${Math.round(a.own)} points on average` : `${a.model} reached ${Math.round(a.own)} of 100 points`, why: join(skips, "Test a second model to compare.") };
   if (!shared.length) return { rows, flags, title: "These models cannot be compared", why: join("They have no finished task in common.", skips) };
-  const diff = shared.map(k => a.t[k].points - b.t[k].points), d = mean(diff), error = diff.length > 1 ? Math.sqrt(mean(diff.map(v => (v - d) ** 2)) / (diff.length - 1)) : Infinity;
+  const diff = shared.map(k => a.t[k].points - b.t[k].points);
   const basis = `Compared on the ${tasks(shared.length)}${harder.length && harder.length < common.length ? " beyond the basics" : ""} ${rows.length > 2 ? "all of them" : "both"} did.`;
-  if (diff.length >= 5 && d > 2 * error) return { rows, flags, title: `${a.model} did best${a.skipped > b.skipped ? `, but skipped ${tasks(a.skipped)}` : ""}`, why: join(basis, `Its lead over ${b.model} is clear.`, skips) };
+  if (clearLead(diff)) return { rows, flags, title: `${a.model} did best${a.skipped > b.skipped ? `, but skipped ${tasks(a.skipped)}` : ""}`, why: join(basis, `Its lead over ${b.model} is clear.`, skips) };
   return { rows, flags, title: `${a.model} and ${b.model} are level`, why: join(basis, `The gap is too small to call a winner${diff.length < 12 ? ", a more thorough run may tell them apart" : ""}.`, skips) };
 }
 function verdictHTML(v, note) {
@@ -1056,42 +1063,53 @@ for (const [id, key] of [["#board-depth", "depth"], ["#board-area", "area"]]) {
 function renderBoard() {
   const box = $("#board-table");
   if (!state.runs) { box.innerHTML = skeleton(6); return; }
-  // newest session per (device, model, thinking mode); runs come newest first
+  // One session per (device, model, thinking mode): the one that tested most areas, the newest of those. Runs come newest first.
+  const tested = e => Object.keys(AREA_NAMES).filter(a => e.areas?.[a] != null).length;
   const seen = new Map();
   for (const r of state.runs) {
     if (r.kind !== "run" || (board.depth === "quick") !== (r.mode === "quick")) continue;
     for (const e of r.entries) {
       const key = `${r.device}|${e.model}|${e.mode}`;
-      if (!seen.has(key)) seen.set(key, { ...e, run: r });
+      if (!seen.has(key) || tested(e) > tested(seen.get(key))) seen.set(key, { ...e, run: r });
     }
   }
   const val = e => board.area === "all" ? e.score : e.areas?.[board.area];
   const full = e => Object.keys(AREA_NAMES).every(a => e.areas?.[a] != null);
   let rows = [...seen.values()].filter(e => val(e) != null);
   // Overall: more areas tested ranks first, so one lucky task cannot top the board.
-  const tested = e => Object.keys(AREA_NAMES).filter(a => e.areas?.[a] != null).length;
   rows.sort((x, y) => (board.area === "all" ? tested(y) - tested(x) : 0) || val(y) - val(x));
   if (!rows.length) {
     box.innerHTML = `<div class="panel empty"><b>Nothing to rank yet</b>${board.area === "all" ? "" : AREA_NAMES[board.area] + " was not tested in these sessions. "}
       Run a benchmark with this depth under <a href="#" data-goto="run">Benchmark</a>.</div>`;
     return;
   }
+  // Two models share a rank when the tasks both did cannot tell them apart. Speed is measured, there every gap counts.
+  const cut = e => board.area === "all" && !full(e);
+  const level = (x, y) => {
+    if (board.area === "A" || cut(x) || cut(y)) return false;
+    const keys = Object.keys(x.points || {}).filter(k => y.points?.[k] && (board.area === "all" || x.points[k].suite === board.area));
+    return keys.length > 0 && !clearLead(keys.map(k => x.points[k].points - y.points[k].points));
+  };
+  let lead = 0;
+  const rank = new Map(rows.map((e, i) => { if (i && !level(rows[lead], e)) lead = i; return [e, lead + 1]; }));
+  const tied = e => rows.some(x => x !== e && rank.get(x) === rank.get(e));
   const missing = e => "Not tested in: " + Object.keys(AREA_NAMES).filter(a => e.areas?.[a] == null).map(a => AREA_NAMES[a]).join(", ");
-  const about = e => [MODE_EN[e.mode], e.quant, e.decode_tps && Math.round(e.decode_tps) + " tok/s"].filter(Boolean).map(esc).join(" · ");
+  const about = e => [MODE_EN[e.mode], e.quant, e.decode_tps && Math.round(e.decode_tps) + " tok/s", e.skipped && e.skipped + " skipped", tied(e) && "level"].filter(Boolean).map(esc).join(" · ");
   const partial = e => board.area === "all" && !full(e) ? badge("tight", "partial", missing(e)) : "";
   const color = e => familyColor(e.model);
   const mark = e => logoOf(e.model).replace("<img", `<img class="mark"`);
   const open = e => e.run.report ? ` data-open="${esc(e.run.report)}" title="Open the session of ${esc(whenText(e.run))}, ${esc(e.run.device)}"` : ` disabled title="${esc(whenText(e.run))}, ${esc(e.run.device)}"`;
-  const cut = e => board.area === "all" && !full(e), others = rows.slice(3);
+  const others = rows.slice(3);
   const ranks = list => list.length ? `<ol class="ranks">${list.map(e => { const v = val(e);
-    return `<li><button${open(e)}><em>${rows.indexOf(e) + 1}</em><span class="who"><b>${mark(e)}${esc(e.model)}</b><span>${about(e)}</span></span>
+    return `<li><button${open(e)}><em>${cut(e) ? "–" : rank.get(e)}</em><span class="who"><b>${mark(e)}${esc(e.model)}</b><span>${about(e)}</span></span>
       <span class="bar"><i style="width:${Math.min(100, v)}%;background:${color(e)}"></i></span><strong>${Math.round(v)}</strong>${areaBars(e)}</button></li>`; }).join("")}</ol>` : "";
   // The winner stands in the middle. The height of a step is the score.
   const top = rows.slice(0, 3), order = [1, 0, 2].filter(i => top[i]);
   box.innerHTML = `<div class="podium">${order.map(i => { const e = top[i], v = val(e);
       return `<button class="step p${i + 1}" style="--c:${color(e)};--v:${Math.min(100, v)}"${open(e)}><span class="who">${mark(e)}<b>${esc(e.model)}</b><span>${about(e)}</span>${partial(e)}</span>
-        <span class="block"><strong>${Math.round(v)}</strong><em>${i + 1}</em></span></button>`; }).join("")}</div>
-    ${ranks(others.filter(e => !cut(e)))}${others.some(cut) ? `<h2 class="cut">Tested in part</h2>${ranks(others.filter(cut))}` : ""}`;
+        <span class="block"><strong>${Math.round(v)}</strong><em>${cut(e) ? "" : rank.get(e)}</em></span></button>`; }).join("")}</div>
+    ${rows.some(tied) ? `<p class="muted small">Models with the same rank are level: on the tasks both did, the gap is too small to call a winner.</p>` : ""}
+    ${ranks(others.filter(e => !cut(e)))}${others.some(cut) ? `<h2 class="cut">Tested in part, not ranked</h2>${ranks(others.filter(cut))}` : ""}`;
 }
 $("#board-table").addEventListener("click", e => {
   const b = e.target.closest("[data-open]");
