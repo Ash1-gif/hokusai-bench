@@ -62,7 +62,10 @@ def numbers(task, outcome: Outcome) -> Grade:
     text = strip_thinking(outcome.content)
     idx = text.upper().rfind(marker.upper())
     if idx >= 0:
-        found = [_num(n) for n in NUM_RE.findall(text[idx + len(marker):])][: len(expected)]
+        tail = text[idx + len(marker):]
+        found = [_num(n) for n in NUM_RE.findall(tail)][: len(expected)]
+        if len(found) < len(expected):  # "15,66" are two answers here, not a decimal
+            found = [_num(n) for n in NUM_RE.findall(tail.replace(",", " "))][: len(expected)]
         where = "nach Marker"
     else:
         found = [_num(n) for n in NUM_RE.findall(text)][-len(expected):]
@@ -75,6 +78,12 @@ def numbers(task, outcome: Outcome) -> Grade:
                  f"{hits}/{len(expected)} richtig ({where}); gefunden {found}, erwartet {expected}")
 
 
+def mentions(text: str, term: str) -> bool:
+    """Case-insensitive search. A term that starts or ends with a digit must not be part of a longer number: 14 is not in 141."""
+    before, after = r"(?<!\d)0?" if term[:1].isdigit() else "", r"(?!\d)" if term[-1:].isdigit() else ""
+    return re.search(before + re.escape(term) + after, text, re.I) is not None
+
+
 def extract_json(text: str) -> Any:
     text = strip_thinking(text)
     blocks = re.findall(r"```(?:json)?\s*\n(.*?)```", text, re.S)
@@ -84,7 +93,8 @@ def extract_json(text: str) -> Any:
             return json.loads(cand)
         except json.JSONDecodeError:
             pass
-        for opener, closer in (("[", "]"), ("{", "}")):
+        # The outermost bracket comes first: after a sentence, an object with a list inside is an object, not the list.
+        for opener, closer in sorted((("[", "]"), ("{", "}")), key=lambda q: cand.find(q[0]) % (len(cand) + 1)):
             a, b = cand.find(opener), cand.rfind(closer)
             if 0 <= a < b:
                 try:
@@ -113,9 +123,9 @@ def json_schema(task, outcome: Outcome) -> Grade:
 @grader("keywords")
 def keywords(task, outcome: Outcome) -> Grade:
     """Every group needs at least one hit (case-insensitive)."""
-    text = strip_thinking(outcome.content).lower()
+    text = strip_thinking(outcome.content)
     groups = task.grader_args["groups"]
-    hits = [any(k.lower() in text for k in group) for group in groups]
+    hits = [any(mentions(text, k) for k in group) for group in groups]
     score = 100.0 * sum(hits) / len(groups)
     missing = [group[0] for group, ok in zip(groups, hits) if not ok]
     return Grade(round(score, 1), all(hits),
@@ -148,7 +158,8 @@ def _check_rule(rule: dict[str, Any], text: str) -> tuple[bool, str]:
         return rule.get("min", 0) <= n <= rule.get("max", 10**9), \
             f"{rule.get('min', 0)}–{rule.get('max', '∞')} Wörter ({n})"
     if kind == "forbidden":
-        hit = [w for w in rule["words"] if re.search(rf"\b{re.escape(w.lower())}", lower)]
+        start = "" if rule.get("inside") else r"\b"  # inside: also forbidden within longer words
+        hit = [w for w in rule["words"] if re.search(start + re.escape(w.lower()), lower)]
         return not hit, "verboten: " + ", ".join(rule["words"]) + (f" (gefunden: {', '.join(hit)})" if hit else "")
     if kind == "required":
         miss = [w for w in rule["words"] if w.lower() not in lower]
@@ -176,6 +187,8 @@ def instructions(task, outcome: Outcome) -> Grade:
     text = strip_thinking(outcome.content)
     text = re.sub(r"^```\w*\n|\n```$", "", text.strip())  # a code fence around the whole answer is tolerated
     rules = task.grader_args["rules"]
+    if not text.strip():  # nothing written keeps every "must not contain" rule, but it is no answer
+        return Grade(0, False, "leere Antwort", extra={"rules_kept": 0, "rules_total": len(rules)})
     results = [_check_rule(r, text) for r in rules]
     kept = sum(ok for ok, _ in results)
     broken = [label for ok, label in results if not ok]
@@ -368,9 +381,9 @@ def python_tests(task, outcome: Outcome) -> Grade:
 
 @grader("contains")
 def contains(task, outcome: Outcome) -> Grade:
-    text = strip_thinking(outcome.content).lower()
-    needed = task.grader_args["all"]
-    hits = [n for n in needed if n.lower() in text]
+    text = strip_thinking(outcome.content)
+    needed = task.grader_args["all"]  # each entry is a term, or a list of ways to write it
+    hits = [n for n in needed if any(mentions(text, k) for k in (n if isinstance(n, list) else [n]))]
     ok = len(hits) == len(needed)
     return Grade(100.0 if ok else 0.0, ok,
                  "Fakt richtig wiedergegeben" if ok else f"gefunden {hits} von {needed}")

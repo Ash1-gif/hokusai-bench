@@ -1,5 +1,5 @@
 id = "vision.sprite_error"
-version = 1
+version = 2
 suite = "B"
 title = "Vision: Fehler im Sprite finden"
 quick = true
@@ -7,7 +7,7 @@ needs = ["vision"]
 max_tokens = 1024
 builder = "vision_sprite"
 grader = "keywords"
-grader_args = { groups = [["auge", "eye"], ["fehlt", "nur ein", "nur einem", "nur eines", "einäugig", "missing", "only one", "asymmetr", "zweites", "rechte", "linke"]] }
+grader_args = { groups = [["auge", "eye"], ["fehlt", "nur ein", "nur einem", "nur eines", "einäugig", "missing", "only one", "asymmetr", "zweites auge", "nur links", "nur rechts", "nur auf", "nur das", "einzelnes auge", "auf beiden seiten"]] }
 prompt = """
 Das Bild zeigt ein 16×16-Pixel-Sprite eines Schleim-Monsters, das symmetrisch sein sollte.
 Im Sprite ist ein Fehler eingebaut. Was genau ist falsch? Antworte in ein bis zwei Sätzen.

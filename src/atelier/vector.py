@@ -279,6 +279,7 @@ class Item:
     closed: bool = True
     text: str = ""
     font_size: float = 16.0
+    anchor: str = "ls"  # Pillow: l, m, r for the side, s = baseline, m = middle
 
 
 @dataclass
@@ -292,7 +293,7 @@ class Doc:
 
 def _style(el: ET.Element, inherited: dict[str, str]) -> dict[str, str]:
     st = dict(inherited)
-    for key in ("fill", "stroke", "stroke-width", "opacity", "fill-opacity", "font-size"):
+    for key in ("fill", "stroke", "stroke-width", "opacity", "fill-opacity", "font-size", "text-anchor", "dominant-baseline"):
         if el.get(key) is not None:
             st[key] = el.get(key)  # type: ignore[assignment]
     for part in (el.get("style") or "").split(";"):
@@ -383,7 +384,13 @@ def _shape(tag: str, el: ET.Element, m: Matrix, st: dict[str, str], defs: dict[s
         x, y, w, h = g("x"), g("y"), g("width"), g("height")
         if w <= 0 or h <= 0:
             return None
-        polys = [[(x, y), (x + w, y), (x + w, y + h), (x, y + h)]]
+        rx, ry = el.get("rx"), el.get("ry")  # one of the two alone counts for both
+        rx, ry = min(w / 2, max(0.0, _f(rx if rx is not None else ry))), min(h / 2, max(0.0, _f(ry if ry is not None else rx)))
+        if rx and ry:
+            corners = ((x + w - rx, y + ry, -90), (x + w - rx, y + h - ry, 0), (x + rx, y + h - ry, 90), (x + rx, y + ry, 180))
+            polys = [[(cx + rx * math.cos(math.radians(a + d)), cy + ry * math.sin(math.radians(a + d))) for cx, cy, a in corners for d in range(0, 91, 10)]]
+        else:
+            polys = [[(x, y), (x + w, y), (x + w, y + h), (x, y + h)]]
     elif tag in ("circle", "ellipse"):
         cx, cy = g("cx"), g("cy")
         rx = g("r") if tag == "circle" else g("rx")
@@ -417,7 +424,9 @@ def _shape(tag: str, el: ET.Element, m: Matrix, st: dict[str, str], defs: dict[s
         stroke = fill if tag == "polyline" else None
     return Item(tag, polys, fill if closed or tag == "polyline" else None, stroke,
                 _f(st.get("stroke-width", 1), 1.0) * scale, max(0.0, min(1.0, opacity)), closed, text,
-                _f(st.get("font-size", 16), 16.0) * scale)
+                _f(st.get("font-size", 16), 16.0) * scale,
+                {"middle": "m", "end": "r"}.get(st.get("text-anchor", ""), "l")
+                + ("m" if st.get("dominant-baseline") in ("middle", "central") else "s"))
 
 
 def render(doc: Doc, size: int = 256, background: tuple[int, int, int] = (255, 255, 255)) -> Image.Image:
@@ -443,7 +452,7 @@ def render(doc: Doc, size: int = 256, background: tuple[int, int, int] = (255, 2
                 font = ImageFont.load_default()
             if it.fill:
                 x, y = T(it.polys[0][0])
-                dr.text((x, y), it.text, fill=it.fill + (alpha,), font=font, anchor="ls")
+                dr.text((x, y), it.text, fill=it.fill + (alpha,), font=font, anchor=it.anchor)
         else:
             for poly in it.polys:
                 pts = [T(p) for p in poly]
@@ -524,7 +533,8 @@ def _requirement(doc: Doc, r: dict[str, Any]) -> bool:
                     continue
                 fx0, fy0, fx1, fy1 = _bbox(doc.items[f])
                 ox, oy = min(bx1, fx1) - max(bx0, fx0), min(by1, fy1) - max(by0, fy0)
-                if ox > 0 and oy > 0 and ox * oy >= 0.15 * max(1e-9, (bx1 - bx0) * (by1 - by0)):
+                least = min((bx1 - bx0) * (by1 - by0), (fx1 - fx0) * (fy1 - fy0))  # a small window on a large rocket counts
+                if ox > 0 and oy > 0 and ox * oy >= 0.15 * max(1e-9, least):
                     return True
         return False
     return len(_sel(doc, r, float(r.get("min_area", 0)))) >= int(r.get("min", 1))

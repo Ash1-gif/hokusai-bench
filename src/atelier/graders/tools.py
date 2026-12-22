@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from atelier.graders import Grade, Outcome, grader, strip_thinking
+from atelier.graders import Grade, Outcome, grader, mentions, strip_thinking
 from atelier.mocktools import canonical_item
 
 
@@ -23,7 +23,7 @@ def scenario(task, outcome: Outcome) -> Grade:
     checks: dict[str, bool] = {}
 
     for word in a.get("answer_contains", []):
-        checks[f"Antwort nennt '{word}'"] = word.lower() in answer
+        checks[f"Antwort nennt '{word}'"] = mentions(answer, word)
     for word in a.get("answer_excludes", []):
         checks[f"Antwort ohne '{word}'"] = word.lower() not in answer
     if a.get("forbid_orders"):
