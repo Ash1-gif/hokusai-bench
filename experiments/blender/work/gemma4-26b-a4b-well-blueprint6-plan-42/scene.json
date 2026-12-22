@@ -1,0 +1,293 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "sockel_basis",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.5,
+    -0.5,
+    0.2627
+   ],
+   "bbox_max": [
+    0.5,
+    0.5,
+    0.7627
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.5127
+   ],
+   "size": [
+    1.0,
+    1.0,
+    0.5
+   ],
+   "color": [
+    0.478,
+    0.478,
+    0.478
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "becken_wand",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.6,
+    -0.6,
+    0.7427
+   ],
+   "bbox_max": [
+    0.6,
+    0.6,
+    1.3427
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.0427
+   ],
+   "size": [
+    1.2,
+    1.2,
+    0.6
+   ],
+   "color": [
+    0.557,
+    0.557,
+    0.557
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "bogen_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.69,
+    -0.15,
+    0.0
+   ],
+   "bbox_max": [
+    -0.49,
+    0.15,
+    1.5
+   ],
+   "center": [
+    -0.59,
+    0.0,
+    0.75
+   ],
+   "size": [
+    0.2,
+    0.3,
+    1.5
+   ],
+   "color": [
+    0.478,
+    0.478,
+    0.478
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bogen_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.49,
+    -0.15,
+    0.0
+   ],
+   "bbox_max": [
+    0.69,
+    0.15,
+    1.5
+   ],
+   "center": [
+    0.59,
+    0.0,
+    0.75
+   ],
+   "size": [
+    0.2,
+    0.3,
+    1.5
+   ],
+   "color": [
+    0.478,
+    0.478,
+    0.478
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dekor_stein_1",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.225,
+    -0.075,
+    0.7552
+   ],
+   "bbox_max": [
+    0.375,
+    0.075,
+    0.9052
+   ],
+   "center": [
+    0.3,
+    0.0,
+    0.8302
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.15
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "dekor_stein_2",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.375,
+    -0.075,
+    0.7552
+   ],
+   "bbox_max": [
+    -0.225,
+    0.075,
+    0.9052
+   ],
+   "center": [
+    -0.3,
+    0.0,
+    0.8302
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.15
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "bogen_oben",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7951,
+    -0.15,
+    1.49
+   ],
+   "bbox_max": [
+    -0.1951,
+    0.15,
+    1.69
+   ],
+   "center": [
+    -0.4951,
+    0.0,
+    1.59
+   ],
+   "size": [
+    0.6,
+    0.3,
+    0.2
+   ],
+   "color": [
+    0.478,
+    0.478,
+    0.478
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "auslauf_stein",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.5951,
+    -0.34,
+    1.59
+   ],
+   "bbox_max": [
+    -0.3951,
+    -0.14,
+    1.79
+   ],
+   "center": [
+    -0.4951,
+    -0.24,
+    1.69
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "color": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "wasserstrahl",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.5101,
+    -1.37,
+    1.6
+   ],
+   "bbox_max": [
+    -0.4801,
+    -0.17,
+    1.63
+   ],
+   "center": [
+    -0.4951,
+    -0.77,
+    1.615
+   ],
+   "size": [
+    0.03,
+    1.2,
+    0.03
+   ],
+   "color": [
+    0.302,
+    0.651,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

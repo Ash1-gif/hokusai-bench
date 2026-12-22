@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"eimer\", \"shape\": \"cylinder\", \"diameter\": 0.3, \"length\": 0.35, \"color\": \"#4a6e8c\", \"on\": \"ground\", \"side\": \"top\", \"open_top\": true}, {\"name\": \"henkel_links\", \"shape\": \"box\", \"width\": 0.03, \"depth\": 0.03, \"height\": 0.2, \"color\": \"#2c3e50\", \"on\": \"eimer\", \"side\": \"left\", \"shift\": [0, 0, 0.175]}, {\"name\": \"henkel_rechts\", \"shape\": \"box\", \"width\": 0.03, \"depth\": 0.03, \"height\": 0.2, \"color\": \"#2c3e50\", \"on\": \"eimer\", \"side\": \"right\", \"shift\": [0, 0, 0.175]}, {\"name\": \"henkel_querstange\", \"shape\": \"box\", \"width\": 0.36, \"depth\": 0.03, \"height\": 0.03, \"color\": \"#2c3e50\", \"on\": \"henkel_links\", \"side\": \"top\"}, {\"name\": \"rand\", \"shape\": \"torus\", \"diameter\": 0.3, \"thickness\": 0.02, \"color\": \"#3b5a72\", \"on\": \"eimer\", \"side\": \"top\"}]}",
+  "problems": []
+ }
+]

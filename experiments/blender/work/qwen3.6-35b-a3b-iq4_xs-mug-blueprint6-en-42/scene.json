@@ -1,0 +1,133 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "tasse_koerper",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.0
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    0.12
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.06
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.12
+   ],
+   "color": [
+    0.961,
+    0.961,
+    0.961
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "teller",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.09,
+    -0.09,
+    0.0
+   ],
+   "bbox_max": [
+    0.09,
+    0.09,
+    0.015
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.0075
+   ],
+   "size": [
+    0.18,
+    0.18,
+    0.015
+   ],
+   "color": [
+    0.961,
+    0.961,
+    0.961
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "griff",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.0643,
+    -0.03,
+    0.05
+   ],
+   "bbox_max": [
+    -0.0493,
+    0.03,
+    0.11
+   ],
+   "center": [
+    -0.0568,
+    0.0,
+    0.08
+   ],
+   "size": [
+    0.015,
+    0.06,
+    0.06
+   ],
+   "color": [
+    0.961,
+    0.961,
+    0.961
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "kaffee",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.04,
+    -0.04,
+    0.119
+   ],
+   "bbox_max": [
+    0.04,
+    0.04,
+    0.139
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.129
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.02
+   ],
+   "color": [
+    0.294,
+    0.212,
+    0.129
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

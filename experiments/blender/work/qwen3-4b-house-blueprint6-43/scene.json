@@ -1,0 +1,645 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "haus",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.0,
+    -2.0,
+    0.0
+   ],
+   "bbox_max": [
+    3.0,
+    2.0,
+    3.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.5
+   ],
+   "size": [
+    6.0,
+    4.0,
+    3.0
+   ],
+   "color": [
+    0.659,
+    0.624,
+    0.588
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dach",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.0,
+    -2.0,
+    2.98
+   ],
+   "bbox_max": [
+    3.0,
+    2.0,
+    3.98
+   ],
+   "center": [
+    0.0,
+    0.0,
+    3.48
+   ],
+   "size": [
+    6.0,
+    4.0,
+    1.0
+   ],
+   "color": [
+    0.839,
+    0.78,
+    0.722
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_1",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.0,
+    -2.48,
+    2.0
+   ],
+   "bbox_max": [
+    2.0,
+    -1.98,
+    3.0
+   ],
+   "center": [
+    1.5,
+    -2.23,
+    2.5
+   ],
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    2.125,
+    -2.48,
+    1.75
+   ],
+   "bbox_max": [
+    3.125,
+    -1.98,
+    2.75
+   ],
+   "center": [
+    2.625,
+    -2.23,
+    2.25
+   ],
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_3",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.0,
+    1.98,
+    2.0
+   ],
+   "bbox_max": [
+    2.0,
+    2.48,
+    3.0
+   ],
+   "center": [
+    1.5,
+    2.23,
+    2.5
+   ],
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_4",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    2.125,
+    1.98,
+    1.75
+   ],
+   "bbox_max": [
+    3.125,
+    2.48,
+    2.75
+   ],
+   "center": [
+    2.625,
+    2.23,
+    2.25
+   ],
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "durchgang",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.5,
+    -2.48,
+    2.0
+   ],
+   "bbox_max": [
+    3.5,
+    -1.98,
+    3.0
+   ],
+   "center": [
+    2.5,
+    -2.23,
+    2.5
+   ],
+   "size": [
+    2.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "durchgang_2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.5,
+    1.98,
+    2.0
+   ],
+   "bbox_max": [
+    3.5,
+    2.48,
+    3.0
+   ],
+   "center": [
+    2.5,
+    2.23,
+    2.5
+   ],
+   "size": [
+    2.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "tür",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.5,
+    -2.48,
+    2.0
+   ],
+   "bbox_max": [
+    2.5,
+    -1.98,
+    3.0
+   ],
+   "center": [
+    1.5,
+    -2.23,
+    2.5
+   ],
+   "size": [
+    2.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "tür_2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.625,
+    1.98,
+    1.75
+   ],
+   "bbox_max": [
+    3.625,
+    2.48,
+    2.75
+   ],
+   "center": [
+    2.625,
+    2.23,
+    2.25
+   ],
+   "size": [
+    2.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_5",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.0,
+    -2.48,
+    2.0
+   ],
+   "bbox_max": [
+    2.0,
+    -1.98,
+    3.0
+   ],
+   "center": [
+    1.5,
+    -2.23,
+    2.5
+   ],
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_6",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    2.125,
+    -2.48,
+    1.75
+   ],
+   "bbox_max": [
+    3.125,
+    -1.98,
+    2.75
+   ],
+   "center": [
+    2.625,
+    -2.23,
+    2.25
+   ],
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_7",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.0,
+    1.98,
+    2.0
+   ],
+   "bbox_max": [
+    2.0,
+    2.48,
+    3.0
+   ],
+   "center": [
+    1.5,
+    2.23,
+    2.5
+   ],
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_8",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    2.125,
+    1.98,
+    1.75
+   ],
+   "bbox_max": [
+    3.125,
+    2.48,
+    2.75
+   ],
+   "center": [
+    2.625,
+    2.23,
+    2.25
+   ],
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_9",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.0,
+    -2.48,
+    2.0
+   ],
+   "bbox_max": [
+    2.0,
+    -1.98,
+    3.0
+   ],
+   "center": [
+    1.5,
+    -2.23,
+    2.5
+   ],
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_10",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    2.125,
+    -2.48,
+    1.75
+   ],
+   "bbox_max": [
+    3.125,
+    -1.98,
+    2.75
+   ],
+   "center": [
+    2.625,
+    -2.23,
+    2.25
+   ],
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_11",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.0,
+    1.98,
+    2.0
+   ],
+   "bbox_max": [
+    2.0,
+    2.48,
+    3.0
+   ],
+   "center": [
+    1.5,
+    2.23,
+    2.5
+   ],
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_12",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    2.125,
+    1.98,
+    1.75
+   ],
+   "bbox_max": [
+    3.125,
+    2.48,
+    2.75
+   ],
+   "center": [
+    2.625,
+    2.23,
+    2.25
+   ],
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_13",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.0,
+    -2.48,
+    2.0
+   ],
+   "bbox_max": [
+    2.0,
+    -1.98,
+    3.0
+   ],
+   "center": [
+    1.5,
+    -2.23,
+    2.5
+   ],
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_14",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    2.125,
+    -2.48,
+    1.75
+   ],
+   "bbox_max": [
+    3.125,
+    -1.98,
+    2.75
+   ],
+   "center": [
+    2.625,
+    -2.23,
+    2.25
+   ],
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

@@ -1,0 +1,549 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "chassis",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.25,
+    -3.5,
+    0.4318
+   ],
+   "bbox_max": [
+    1.25,
+    3.5,
+    0.6818
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.5568
+   ],
+   "size": [
+    2.5,
+    7.0,
+    0.25
+   ],
+   "color": [
+    0.173,
+    0.173,
+    0.173
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kabine",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.2,
+    1.1,
+    0.6618
+   ],
+   "bbox_max": [
+    1.2,
+    3.3,
+    2.6618
+   ],
+   "center": [
+    0.0,
+    2.2,
+    1.6618
+   ],
+   "size": [
+    2.4,
+    2.2,
+    2.0
+   ],
+   "color": [
+    0.8,
+    0.133,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "stossstange",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.2,
+    -3.6425,
+    0.3318
+   ],
+   "bbox_max": [
+    1.2,
+    -3.4925,
+    0.6818
+   ],
+   "center": [
+    0.0,
+    -3.5675,
+    0.5068
+   ],
+   "size": [
+    2.4,
+    0.15,
+    0.35
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "ladeflaeche",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.2,
+    -3.3,
+    0.6743
+   ],
+   "bbox_max": [
+    1.2,
+    0.9,
+    0.8243
+   ],
+   "center": [
+    0.0,
+    -1.2,
+    0.7493
+   ],
+   "size": [
+    2.4,
+    4.2,
+    0.15
+   ],
+   "color": [
+    0.545,
+    0.451,
+    0.333
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rad_vl_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.5825,
+    0.0246,
+    -0.0
+   ],
+   "bbox_max": [
+    -1.2325,
+    0.9246,
+    0.9
+   ],
+   "center": [
+    -1.4075,
+    0.4746,
+    0.45
+   ],
+   "size": [
+    0.35,
+    0.9,
+    0.9
+   ],
+   "color": [
+    0.067,
+    0.067,
+    0.067
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_vr_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    1.2325,
+    0.0246,
+    -0.0
+   ],
+   "bbox_max": [
+    1.5825,
+    0.9246,
+    0.9
+   ],
+   "center": [
+    1.4075,
+    0.4746,
+    0.45
+   ],
+   "size": [
+    0.35,
+    0.9,
+    0.9
+   ],
+   "color": [
+    0.067,
+    0.067,
+    0.067
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_hl_links_aussen",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.5825,
+    -0.8771,
+    -0.0
+   ],
+   "bbox_max": [
+    -1.2325,
+    0.0229,
+    0.9
+   ],
+   "center": [
+    -1.4075,
+    -0.4271,
+    0.45
+   ],
+   "size": [
+    0.35,
+    0.9,
+    0.9
+   ],
+   "color": [
+    0.067,
+    0.067,
+    0.067
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_hr_rechts_aussen",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    1.2325,
+    -0.8771,
+    -0.0
+   ],
+   "bbox_max": [
+    1.5825,
+    0.0229,
+    0.9
+   ],
+   "center": [
+    1.4075,
+    -0.4271,
+    0.45
+   ],
+   "size": [
+    0.35,
+    0.9,
+    0.9
+   ],
+   "color": [
+    0.067,
+    0.067,
+    0.067
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_hl_links_innen",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.5825,
+    -0.8771,
+    -0.0
+   ],
+   "bbox_max": [
+    -1.2325,
+    0.0229,
+    0.9
+   ],
+   "center": [
+    -1.4075,
+    -0.4271,
+    0.45
+   ],
+   "size": [
+    0.35,
+    0.9,
+    0.9
+   ],
+   "color": [
+    0.067,
+    0.067,
+    0.067
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_hr_rechts_innen",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    1.2325,
+    -0.8771,
+    -0.0
+   ],
+   "bbox_max": [
+    1.5825,
+    0.0229,
+    0.9
+   ],
+   "center": [
+    1.4075,
+    -0.4271,
+    0.45
+   ],
+   "size": [
+    0.35,
+    0.9,
+    0.9
+   ],
+   "color": [
+    0.067,
+    0.067,
+    0.067
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "auspuff",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    1.245,
+    -0.75,
+    0.4568
+   ],
+   "bbox_max": [
+    1.345,
+    1.75,
+    0.5568
+   ],
+   "center": [
+    1.295,
+    0.5,
+    0.5068
+   ],
+   "size": [
+    0.1,
+    2.5,
+    0.1
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "ladewand_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.276,
+    -3.3,
+    0.1493
+   ],
+   "bbox_max": [
+    -1.196,
+    0.9,
+    1.3493
+   ],
+   "center": [
+    -1.236,
+    -1.2,
+    0.7493
+   ],
+   "size": [
+    0.08,
+    4.2,
+    1.2
+   ],
+   "color": [
+    0.8,
+    0.133,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "ladewand_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.196,
+    -3.3,
+    0.1493
+   ],
+   "bbox_max": [
+    1.276,
+    0.9,
+    1.3493
+   ],
+   "center": [
+    1.236,
+    -1.2,
+    0.7493
+   ],
+   "size": [
+    0.08,
+    4.2,
+    1.2
+   ],
+   "color": [
+    0.8,
+    0.133,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "ladewand_heck",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.12,
+    0.896,
+    0.1493
+   ],
+   "bbox_max": [
+    1.12,
+    0.976,
+    1.3493
+   ],
+   "center": [
+    0.0,
+    0.936,
+    0.7493
+   ],
+   "size": [
+    2.24,
+    0.08,
+    1.2
+   ],
+   "color": [
+    0.8,
+    0.133,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "spiegel_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.295,
+    1.325,
+    1.8118
+   ],
+   "bbox_max": [
+    -1.195,
+    1.475,
+    2.1118
+   ],
+   "center": [
+    -1.245,
+    1.4,
+    1.9618
+   ],
+   "size": [
+    0.1,
+    0.15,
+    0.3
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "spiegel_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.195,
+    1.325,
+    1.8118
+   ],
+   "bbox_max": [
+    1.295,
+    1.475,
+    2.1118
+   ],
+   "center": [
+    1.245,
+    1.4,
+    1.9618
+   ],
+   "size": [
+    0.1,
+    0.15,
+    0.3
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dachregal",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.9,
+    1.4,
+    2.6578
+   ],
+   "bbox_max": [
+    0.9,
+    3.0,
+    2.7378
+   ],
+   "center": [
+    0.0,
+    2.2,
+    2.6978
+   ],
+   "size": [
+    1.8,
+    1.6,
+    0.08
+   ],
+   "color": [
+    0.267,
+    0.267,
+    0.267
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

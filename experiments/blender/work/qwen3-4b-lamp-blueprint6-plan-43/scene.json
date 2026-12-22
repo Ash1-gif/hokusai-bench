@@ -1,0 +1,165 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "stahlstiel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    0.0
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.5
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "leuchte",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.005,
+    -0.1,
+    0.3375
+   ],
+   "bbox_max": [
+    0.105,
+    0.1,
+    0.5375
+   ],
+   "center": [
+    0.055,
+    0.0,
+    0.4375
+   ],
+   "size": [
+    0.1,
+    0.2,
+    0.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kondensator",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.005,
+    -0.025,
+    0.4125
+   ],
+   "bbox_max": [
+    0.105,
+    0.025,
+    0.4625
+   ],
+   "center": [
+    0.055,
+    0.0,
+    0.4375
+   ],
+   "size": [
+    0.1,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schalter",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.0575,
+    -0.025,
+    0.4125
+   ],
+   "bbox_max": [
+    -0.0075,
+    0.025,
+    0.4625
+   ],
+   "center": [
+    -0.0325,
+    0.0,
+    0.4375
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "leuchtenkondensator",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.1025,
+    -0.025,
+    0.4336
+   ],
+   "bbox_max": [
+    0.1525,
+    0.025,
+    0.4836
+   ],
+   "center": [
+    0.1275,
+    0.0,
+    0.4586
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

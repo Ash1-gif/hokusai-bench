@@ -1,0 +1,677 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "auto",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.0,
+    -0.75,
+    0.38
+   ],
+   "bbox_max": [
+    2.0,
+    0.75,
+    1.58
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.98
+   ],
+   "size": [
+    4.0,
+    1.5,
+    1.2
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kraftstofftank",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.25,
+    -0.5,
+    1.56
+   ],
+   "bbox_max": [
+    1.25,
+    0.5,
+    2.36
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.96
+   ],
+   "size": [
+    2.5,
+    1.0,
+    0.8
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kühler",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.0,
+    -0.25,
+    1.56
+   ],
+   "bbox_max": [
+    1.5,
+    0.25,
+    2.56
+   ],
+   "center": [
+    1.25,
+    0.0,
+    2.06
+   ],
+   "size": [
+    0.5,
+    0.5,
+    1.0
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "motorenboden",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.5,
+    -0.4,
+    -0.0
+   ],
+   "bbox_max": [
+    1.5,
+    0.4,
+    0.4
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.2
+   ],
+   "size": [
+    3.0,
+    0.8,
+    0.4
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrer",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.075,
+    -0.94,
+    1.03
+   ],
+   "bbox_max": [
+    0.225,
+    -0.74,
+    1.83
+   ],
+   "center": [
+    0.075,
+    -0.84,
+    1.43
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.8
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "motor",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.0,
+    -0.3,
+    0.38
+   ],
+   "bbox_max": [
+    1.0,
+    0.3,
+    1.18
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.78
+   ],
+   "size": [
+    2.0,
+    0.6,
+    0.8
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kraftstoffleitung",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    1.24,
+    -0.025,
+    2.335
+   ],
+   "bbox_max": [
+    1.44,
+    0.025,
+    2.385
+   ],
+   "center": [
+    1.34,
+    0.0,
+    2.36
+   ],
+   "size": [
+    0.2,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kraftstoffleitung2",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.44,
+    -0.025,
+    2.335
+   ],
+   "bbox_max": [
+    -1.24,
+    0.025,
+    2.385
+   ],
+   "center": [
+    -1.34,
+    0.0,
+    2.36
+   ],
+   "size": [
+    0.2,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kühlerleitung",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    1.225,
+    -0.1,
+    2.5575
+   ],
+   "bbox_max": [
+    1.275,
+    0.1,
+    2.6075
+   ],
+   "center": [
+    1.25,
+    0.0,
+    2.5825
+   ],
+   "size": [
+    0.05,
+    0.2,
+    0.05
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kühlerleitung2",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    1.225,
+    -0.1,
+    1.5125
+   ],
+   "bbox_max": [
+    1.275,
+    0.1,
+    1.5625
+   ],
+   "center": [
+    1.25,
+    0.0,
+    1.5375
+   ],
+   "size": [
+    0.05,
+    0.2,
+    0.05
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "fahrerdeckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.075,
+    -0.94,
+    1.82
+   ],
+   "bbox_max": [
+    0.225,
+    -0.74,
+    2.02
+   ],
+   "center": [
+    0.075,
+    -0.84,
+    1.92
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.2
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrerfenster",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.915,
+    1.825
+   ],
+   "bbox_max": [
+    0.2,
+    -0.765,
+    1.925
+   ],
+   "center": [
+    0.075,
+    -0.84,
+    1.875
+   ],
+   "size": [
+    0.25,
+    0.15,
+    0.1
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrerfenster2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.915,
+    1.825
+   ],
+   "bbox_max": [
+    0.2,
+    -0.765,
+    1.925
+   ],
+   "center": [
+    0.075,
+    -0.84,
+    1.875
+   ],
+   "size": [
+    0.25,
+    0.15,
+    0.1
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrerfenster3",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.915,
+    1.825
+   ],
+   "bbox_max": [
+    0.2,
+    -0.765,
+    1.925
+   ],
+   "center": [
+    0.075,
+    -0.84,
+    1.875
+   ],
+   "size": [
+    0.25,
+    0.15,
+    0.1
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrerfenster4",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.915,
+    1.825
+   ],
+   "bbox_max": [
+    0.2,
+    -0.765,
+    1.925
+   ],
+   "center": [
+    0.075,
+    -0.84,
+    1.875
+   ],
+   "size": [
+    0.25,
+    0.15,
+    0.1
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrerfenster5",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.915,
+    1.825
+   ],
+   "bbox_max": [
+    0.2,
+    -0.765,
+    1.925
+   ],
+   "center": [
+    0.075,
+    -0.84,
+    1.875
+   ],
+   "size": [
+    0.25,
+    0.15,
+    0.1
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrerfenster6",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.915,
+    1.825
+   ],
+   "bbox_max": [
+    0.2,
+    -0.765,
+    1.925
+   ],
+   "center": [
+    0.075,
+    -0.84,
+    1.875
+   ],
+   "size": [
+    0.25,
+    0.15,
+    0.1
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrerfenster7",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.915,
+    1.825
+   ],
+   "bbox_max": [
+    0.2,
+    -0.765,
+    1.925
+   ],
+   "center": [
+    0.075,
+    -0.84,
+    1.875
+   ],
+   "size": [
+    0.25,
+    0.15,
+    0.1
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrerfenster8",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.915,
+    1.825
+   ],
+   "bbox_max": [
+    0.2,
+    -0.765,
+    1.925
+   ],
+   "center": [
+    0.075,
+    -0.84,
+    1.875
+   ],
+   "size": [
+    0.25,
+    0.15,
+    0.1
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrerfenster9",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.915,
+    1.825
+   ],
+   "bbox_max": [
+    0.2,
+    -0.765,
+    1.925
+   ],
+   "center": [
+    0.075,
+    -0.84,
+    1.875
+   ],
+   "size": [
+    0.25,
+    0.15,
+    0.1
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrerfenster10",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.915,
+    1.825
+   ],
+   "bbox_max": [
+    0.2,
+    -0.765,
+    1.925
+   ],
+   "center": [
+    0.075,
+    -0.84,
+    1.875
+   ],
+   "size": [
+    0.25,
+    0.15,
+    0.1
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

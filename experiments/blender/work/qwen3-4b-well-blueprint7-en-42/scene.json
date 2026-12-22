@@ -1,0 +1,165 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "steinbrunnen_schafler",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    1.2
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6
+   ],
+   "size": [
+    0.4,
+    0.4,
+    1.2
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "steinbrunnen_schafler_kopf",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.075,
+    -0.075,
+    1.1925
+   ],
+   "bbox_max": [
+    0.075,
+    0.075,
+    1.3425
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.2675
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.15
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "steinbrunnen_schafler_knopf",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.04,
+    -0.075,
+    1.196
+   ],
+   "bbox_max": [
+    0.04,
+    0.075,
+    1.276
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.236
+   ],
+   "size": [
+    0.08,
+    0.15,
+    0.08
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "steinbrunnen_schafler_schraube",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.025,
+    -0.05,
+    1.1975
+   ],
+   "bbox_max": [
+    0.025,
+    0.05,
+    1.2475
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.2225
+   ],
+   "size": [
+    0.05,
+    0.1,
+    0.05
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "steinbrunnen_schafler_knopf_sz",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.02,
+    -0.02,
+    1.254
+   ],
+   "bbox_max": [
+    0.02,
+    0.02,
+    1.294
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.274
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.04
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

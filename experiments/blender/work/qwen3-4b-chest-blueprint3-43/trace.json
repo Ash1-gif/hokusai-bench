@@ -1,0 +1,14 @@
+[
+ {
+  "answer": "{\n  \"parts\": [\n    {\n      \"name\": \"truetonne\",\n      \"shape\": \"box\",\n      \"width\": 0.6,\n      \"depth\": 0.3,\n      \"height\": 1.2,\n      \"color\": \"#8b4513\",\n      \"on\": \"ground\",\n      \"side\": \"top\"\n    },\n    {\n      \"name\": \"deckel\",\n      \"shape\": \"box\",\n      \"width\": 0.6,\n      \"depth\": 0.3,\n      \"height\": 0.3,\n      \"color\": \"#8b4513\",\n      \"on\": \"truetonne\",\n      \"side\": \"top\",\n      \"tilt\": 70\n    },\n    {\n      \"name\": \"schloss\",\n      \"shape\": \"cylinder\",\n      \"width\": 0.05,\n      \"depth\": 0.05,\n      \"height\": 0.15,\n      \"color\": \"#ffd700\",\n      \"on\": \"truetonne\",\n      \"side\": \"front\",\n      \"shift\": [0, -0.15, 0.075]\n    },\n    {\n      \"name\": \"hohlraum\",\n      \"shape\": \"box\",\n      \"width\": 0.6,\n      \"depth\": 0.3,\n      \"height\": 1.2,\n      \"color\": \"#ffffff\",\n      \"on\": \"truetonne\",\n      \"side\": \"top\",\n      \"hollow\": true\n    },\n    {\n      \"name\": \"deckelkante\",\n      \"shape\": \"box\",\n      \"width\": 0.6,\n      \"depth\": 0.3,\n      \"height\": 0.02,\n      \"color\": \"#8b4513\",\n      \"on\": \"deckel\",\n      \"side\": \"top\",\n      \"shift\": [0, 0, 0.015]\n    }\n  ]\n}",
+  "problems": [
+   "deckel, hohlraum sitzen an genau derselben Stelle. Gib ihnen verschiedene shift-Werte oder lass doppelte Teile weg."
+  ]
+ },
+ {
+  "answer": "{\n  \"parts\": [\n    {\n      \"name\": \"truetonne\",\n      \"shape\": \"box\",\n      \"width\": 0.6,\n      \"depth\": 0.3,\n      \"height\": 1.2,\n      \"color\": \"#8b4513\",\n      \"on\": \"ground\",\n      \"side\": \"top\"\n    },\n    {\n      \"name\": \"deckel\",\n      \"shape\": \"box\",\n      \"width\": 0.6,\n      \"depth\": 0.3,\n      \"height\": 0.3,\n      \"color\": \"#8b4513\",\n      \"on\": \"truetonne\",\n      \"side\": \"top\",\n      \"tilt\": 70\n    },\n    {\n      \"name\": \"schloss\",\n      \"shape\": \"cylinder\",\n      \"width\": 0.05,\n      \"depth\": 0.05,\n      \"height\": 0.15,\n      \"color\": \"#ffd700\",\n      \"on\": \"truetonne\",\n      \"side\": \"front\",\n      \"shift\": [0, -0.15, 0.075]\n    },\n    {\n      \"name\": \"hohlraum\",\n      \"shape\": \"box\",\n      \"width\": 0.6,\n      \"depth\": 0.3,\n      \"height\": 1.2,\n      \"color\": \"#ffffff\",\n      \"on\": \"truetonne\",\n      \"side\": \"top\",\n      \"hollow\": true\n    },\n    {\n      \"name\": \"deckelkante\",\n      \"shape\": \"box\",\n      \"width\": 0.6,\n      \"depth\": 0.3,\n      \"height\": 0.02,\n      \"color\": \"#8b4513\",\n      \"on\": \"deckel\",\n      \"side\": \"top\",\n      \"shift\": [0, 0, 0.015]\n    }\n  ]\n}",
+  "problems": [
+   "deckel, hohlraum sitzen an genau derselben Stelle. Gib ihnen verschiedene shift-Werte oder lass doppelte Teile weg."
+  ]
+ }
+]

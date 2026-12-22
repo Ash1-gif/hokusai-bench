@@ -1,0 +1,421 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "boden",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.7,
+    0.35
+   ],
+   "bbox_max": [
+    0.7,
+    0.7,
+    0.45
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    1.4,
+    1.4,
+    0.1
+   ],
+   "color": [
+    0.29,
+    0.29,
+    0.29
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wand_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    0.685,
+    0.0
+   ],
+   "bbox_max": [
+    0.7,
+    0.985,
+    0.8
+   ],
+   "center": [
+    0.0,
+    0.835,
+    0.4
+   ],
+   "size": [
+    1.4,
+    0.3,
+    0.8
+   ],
+   "color": [
+    0.549,
+    0.549,
+    0.549
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wand_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.685,
+    -0.4,
+    0.0
+   ],
+   "bbox_max": [
+    0.985,
+    0.4,
+    0.8
+   ],
+   "center": [
+    0.835,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.3,
+    0.8,
+    0.8
+   ],
+   "color": [
+    0.549,
+    0.549,
+    0.549
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wand_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.985,
+    -0.4,
+    0.0
+   ],
+   "bbox_max": [
+    -0.685,
+    0.4,
+    0.8
+   ],
+   "center": [
+    -0.835,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.3,
+    0.8,
+    0.8
+   ],
+   "color": [
+    0.549,
+    0.549,
+    0.549
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wand_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.985,
+    0.0
+   ],
+   "bbox_max": [
+    0.7,
+    -0.685,
+    0.8
+   ],
+   "center": [
+    0.0,
+    -0.835,
+    0.4
+   ],
+   "size": [
+    1.4,
+    0.3,
+    0.8
+   ],
+   "color": [
+    0.549,
+    0.549,
+    0.549
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "innerer_hohlraum",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.4,
+    0.43
+   ],
+   "bbox_max": [
+    0.4,
+    0.4,
+    1.13
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.78
+   ],
+   "size": [
+    0.8,
+    0.8,
+    0.7
+   ],
+   "color": [
+    0.173,
+    0.173,
+    0.173
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "rand_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.75,
+    0.76,
+    0.795
+   ],
+   "bbox_max": [
+    0.75,
+    0.91,
+    0.895
+   ],
+   "center": [
+    0.0,
+    0.835,
+    0.845
+   ],
+   "size": [
+    1.5,
+    0.15,
+    0.1
+   ],
+   "color": [
+    0.651,
+    0.651,
+    0.651
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rand_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.76,
+    -0.7,
+    0.795
+   ],
+   "bbox_max": [
+    0.91,
+    0.7,
+    0.895
+   ],
+   "center": [
+    0.835,
+    0.0,
+    0.845
+   ],
+   "size": [
+    0.15,
+    1.4,
+    0.1
+   ],
+   "color": [
+    0.651,
+    0.651,
+    0.651
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rand_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.91,
+    -0.7,
+    0.795
+   ],
+   "bbox_max": [
+    -0.76,
+    0.7,
+    0.895
+   ],
+   "center": [
+    -0.835,
+    0.0,
+    0.845
+   ],
+   "size": [
+    0.15,
+    1.4,
+    0.1
+   ],
+   "color": [
+    0.651,
+    0.651,
+    0.651
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rand_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.75,
+    -0.91,
+    0.795
+   ],
+   "bbox_max": [
+    0.75,
+    -0.76,
+    0.895
+   ],
+   "center": [
+    0.0,
+    -0.835,
+    0.845
+   ],
+   "size": [
+    1.5,
+    0.15,
+    0.1
+   ],
+   "color": [
+    0.651,
+    0.651,
+    0.651
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.45,
+    -0.45,
+    1.1275
+   ],
+   "bbox_max": [
+    0.45,
+    0.45,
+    1.1775
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.1525
+   ],
+   "size": [
+    0.9,
+    0.9,
+    0.05
+   ],
+   "color": [
+    0.353,
+    0.353,
+    0.353
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kette",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    1.1575
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    1.7575
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.4575
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.6
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "eimer",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.075,
+    -0.1349,
+    1.1575
+   ],
+   "bbox_max": [
+    0.075,
+    0.0618,
+    1.3895
+   ],
+   "center": [
+    0.0,
+    -0.0365,
+    1.2735
+   ],
+   "size": [
+    0.15,
+    0.1967,
+    0.232
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 128
+  }
+ ]
+}

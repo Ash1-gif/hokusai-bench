@@ -1,0 +1,581 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "plattform",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -7.0,
+    -6.0,
+    3.7
+   ],
+   "bbox_max": [
+    7.0,
+    6.0,
+    4.3
+   ],
+   "center": [
+    0.0,
+    0.0,
+    4.0
+   ],
+   "size": [
+    14.0,
+    12.0,
+    0.6
+   ],
+   "color": [
+    0.42,
+    0.486,
+    0.369
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hoftor",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.0,
+    -7.98,
+    1.5
+   ],
+   "bbox_max": [
+    3.0,
+    -5.98,
+    6.5
+   ],
+   "center": [
+    0.0,
+    -6.98,
+    4.0
+   ],
+   "size": [
+    6.0,
+    2.0,
+    5.0
+   ],
+   "color": [
+    0.549,
+    0.549,
+    0.549
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "mauer_rueck",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.0,
+    5.98,
+    1.0
+   ],
+   "bbox_max": [
+    3.0,
+    7.48,
+    7.0
+   ],
+   "center": [
+    0.0,
+    6.73,
+    4.0
+   ],
+   "size": [
+    6.0,
+    1.5,
+    6.0
+   ],
+   "color": [
+    0.549,
+    0.549,
+    0.549
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "mauer_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -8.48,
+    -3.5,
+    1.0
+   ],
+   "bbox_max": [
+    -6.98,
+    3.5,
+    7.0
+   ],
+   "center": [
+    -7.73,
+    0.0,
+    4.0
+   ],
+   "size": [
+    1.5,
+    7.0,
+    6.0
+   ],
+   "color": [
+    0.549,
+    0.549,
+    0.549
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "mauer_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    6.98,
+    -3.5,
+    1.0
+   ],
+   "bbox_max": [
+    8.48,
+    3.5,
+    7.0
+   ],
+   "center": [
+    7.73,
+    0.0,
+    4.0
+   ],
+   "size": [
+    1.5,
+    7.0,
+    6.0
+   ],
+   "color": [
+    0.549,
+    0.549,
+    0.549
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "donjon",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.5,
+    -1.0,
+    4.28
+   ],
+   "bbox_max": [
+    2.5,
+    4.0,
+    14.28
+   ],
+   "center": [
+    0.0,
+    1.5,
+    9.28
+   ],
+   "size": [
+    5.0,
+    5.0,
+    10.0
+   ],
+   "color": [
+    0.604,
+    0.604,
+    0.604
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "torbogen",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.25,
+    -10.16,
+    1.75
+   ],
+   "bbox_max": [
+    1.25,
+    -7.96,
+    4.25
+   ],
+   "center": [
+    0.0,
+    -9.06,
+    3.0
+   ],
+   "size": [
+    2.5,
+    2.2,
+    2.5
+   ],
+   "color": [
+    0.478,
+    0.478,
+    0.478
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "turm_vorne_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -5.98,
+    -8.48,
+    0.0
+   ],
+   "bbox_max": [
+    -2.98,
+    -5.48,
+    8.0
+   ],
+   "center": [
+    -4.48,
+    -6.98,
+    4.0
+   ],
+   "size": [
+    3.0,
+    3.0,
+    8.0
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "turm_vorne_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    2.98,
+    -8.48,
+    0.0
+   ],
+   "bbox_max": [
+    5.98,
+    -5.48,
+    8.0
+   ],
+   "center": [
+    4.48,
+    -6.98,
+    4.0
+   ],
+   "size": [
+    3.0,
+    3.0,
+    8.0
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "turm_hinten_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -5.98,
+    -7.6494,
+    0.0
+   ],
+   "bbox_max": [
+    -2.98,
+    -4.6494,
+    8.0
+   ],
+   "center": [
+    -4.48,
+    -6.1494,
+    4.0
+   ],
+   "size": [
+    3.0,
+    3.0,
+    8.0
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "turm_hinten_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    2.98,
+    -7.6494,
+    0.0
+   ],
+   "bbox_max": [
+    5.98,
+    -4.6494,
+    8.0
+   ],
+   "center": [
+    4.48,
+    -6.1494,
+    4.0
+   ],
+   "size": [
+    3.0,
+    3.0,
+    8.0
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "donjon_dach",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -3.0,
+    -1.5,
+    14.26
+   ],
+   "bbox_max": [
+    3.0,
+    4.5,
+    18.26
+   ],
+   "center": [
+    0.0,
+    1.5,
+    16.26
+   ],
+   "size": [
+    6.0,
+    6.0,
+    4.0
+   ],
+   "color": [
+    0.545,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "fahne_stange",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.075,
+    1.425,
+    18.24
+   ],
+   "bbox_max": [
+    0.075,
+    1.575,
+    20.74
+   ],
+   "center": [
+    0.0,
+    1.5,
+    19.49
+   ],
+   "size": [
+    0.15,
+    0.15,
+    2.5
+   ],
+   "color": [
+    0.361,
+    0.227,
+    0.118
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "zinnen_vorne_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -6.08,
+    -8.58,
+    7.98
+   ],
+   "bbox_max": [
+    -2.88,
+    -5.38,
+    8.78
+   ],
+   "center": [
+    -4.48,
+    -6.98,
+    8.38
+   ],
+   "size": [
+    3.2,
+    3.2,
+    0.8
+   ],
+   "color": [
+    0.478,
+    0.478,
+    0.478
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "zinnen_vorne_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    2.88,
+    -8.58,
+    7.98
+   ],
+   "bbox_max": [
+    6.08,
+    -5.38,
+    8.78
+   ],
+   "center": [
+    4.48,
+    -6.98,
+    8.38
+   ],
+   "size": [
+    3.2,
+    3.2,
+    0.8
+   ],
+   "color": [
+    0.478,
+    0.478,
+    0.478
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "zinnen_hinten_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -6.08,
+    -7.7494,
+    7.98
+   ],
+   "bbox_max": [
+    -2.88,
+    -4.5494,
+    8.78
+   ],
+   "center": [
+    -4.48,
+    -6.1494,
+    8.38
+   ],
+   "size": [
+    3.2,
+    3.2,
+    0.8
+   ],
+   "color": [
+    0.478,
+    0.478,
+    0.478
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "zinnen_hinten_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    2.88,
+    -7.7494,
+    7.98
+   ],
+   "bbox_max": [
+    6.08,
+    -4.5494,
+    8.78
+   ],
+   "center": [
+    4.48,
+    -6.1494,
+    8.38
+   ],
+   "size": [
+    3.2,
+    3.2,
+    0.8
+   ],
+   "color": [
+    0.478,
+    0.478,
+    0.478
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "fahne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.055,
+    1.475,
+    19.09
+   ],
+   "bbox_max": [
+    1.255,
+    1.525,
+    19.89
+   ],
+   "center": [
+    0.655,
+    1.5,
+    19.49
+   ],
+   "size": [
+    1.2,
+    0.05,
+    0.8
+   ],
+   "color": [
+    0.8,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

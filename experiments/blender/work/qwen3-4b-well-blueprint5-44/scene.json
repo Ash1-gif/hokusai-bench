@@ -1,0 +1,485 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "steinbrunnen_basis",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.6,
+    -0.3,
+    0.0
+   ],
+   "bbox_max": [
+    0.6,
+    0.3,
+    0.3
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.15
+   ],
+   "size": [
+    1.2,
+    0.6,
+    0.3
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "steinbrunnen_schaufel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.075,
+    -0.075,
+    0.28
+   ],
+   "bbox_max": [
+    0.075,
+    0.075,
+    0.68
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.48
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.4
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "steinbrunnen_schraube",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.675
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.775
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.725
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.1
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "steinbrunnen_knopf",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.77
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    0.87
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.82
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "steinbrunnen_knopf_2",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.58
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    0.68
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.63
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "steinbrunnen_knopf_3",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.12,
+    -0.05,
+    0.675
+   ],
+   "bbox_max": [
+    -0.02,
+    0.05,
+    0.775
+   ],
+   "center": [
+    -0.07,
+    0.0,
+    0.725
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "steinbrunnen_knopf_4",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.02,
+    -0.05,
+    0.675
+   ],
+   "bbox_max": [
+    0.12,
+    0.05,
+    0.775
+   ],
+   "center": [
+    0.07,
+    0.0,
+    0.725
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "steinbrunnen_knopf_5",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.12,
+    0.675
+   ],
+   "bbox_max": [
+    0.05,
+    -0.02,
+    0.775
+   ],
+   "center": [
+    0.0,
+    -0.07,
+    0.725
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "steinbrunnen_knopf_6",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    0.02,
+    0.675
+   ],
+   "bbox_max": [
+    0.05,
+    0.12,
+    0.775
+   ],
+   "center": [
+    0.0,
+    0.07,
+    0.725
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "steinbrunnen_knopf_7",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.77
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    0.87
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.82
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "steinbrunnen_knopf_8",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.58
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    0.68
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.63
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "steinbrunnen_knopf_9",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.12,
+    -0.05,
+    0.675
+   ],
+   "bbox_max": [
+    -0.02,
+    0.05,
+    0.775
+   ],
+   "center": [
+    -0.07,
+    0.0,
+    0.725
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "steinbrunnen_knopf_10",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.02,
+    -0.05,
+    0.675
+   ],
+   "bbox_max": [
+    0.12,
+    0.05,
+    0.775
+   ],
+   "center": [
+    0.07,
+    0.0,
+    0.725
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "steinbrunnen_knopf_11",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.12,
+    0.675
+   ],
+   "bbox_max": [
+    0.05,
+    -0.02,
+    0.775
+   ],
+   "center": [
+    0.0,
+    -0.07,
+    0.725
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "steinbrunnen_knopf_12",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    0.02,
+    0.675
+   ],
+   "bbox_max": [
+    0.05,
+    0.12,
+    0.775
+   ],
+   "center": [
+    0.0,
+    0.07,
+    0.725
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "unterteller",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.06,
+    -0.06,
+    0.0
+   ],
+   "bbox_max": [
+    0.06,
+    0.06,
+    0.01
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.005
+   ],
+   "size": [
+    0.12,
+    0.12,
+    0.01
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "becher",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.045,
+    -0.045,
+    0.005
+   ],
+   "bbox_max": [
+    0.045,
+    0.045,
+    0.105
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.055
+   ],
+   "size": [
+    0.09,
+    0.09,
+    0.1
+   ],
+   "color": [
+    0.902,
+    0.902,
+    0.902
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "henkel",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    0.043,
+    -0.02,
+    0.08
+   ],
+   "bbox_max": [
+    0.083,
+    0.02,
+    0.11
+   ],
+   "center": [
+    0.063,
+    0.0,
+    0.095
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.03
+   ],
+   "color": [
+    0.902,
+    0.902,
+    0.902
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "rand",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.046,
+    -0.046,
+    0.1045
+   ],
+   "bbox_max": [
+    0.046,
+    0.046,
+    0.1145
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1095
+   ],
+   "size": [
+    0.092,
+    0.092,
+    0.01
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

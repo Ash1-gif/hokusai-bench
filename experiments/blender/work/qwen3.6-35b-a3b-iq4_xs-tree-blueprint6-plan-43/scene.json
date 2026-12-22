@@ -1,0 +1,69 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "stamm",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    3.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.5
+   ],
+   "size": [
+    0.4,
+    0.4,
+    3.0
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "krone",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -1.25,
+    -1.25,
+    2.98
+   ],
+   "bbox_max": [
+    1.25,
+    1.25,
+    5.48
+   ],
+   "center": [
+    0.0,
+    0.0,
+    4.23
+   ],
+   "size": [
+    2.5,
+    2.5,
+    2.5
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"brunnen_kessel\", \"shape\": \"cylinder\", \"diameter\": 1.2, \"length\": 1.0, \"color\": \"#7a7a7a\", \"on\": \"ground\", \"side\": \"top\", \"open_top\": true}, {\"name\": \"rand_unten\", \"shape\": \"cylinder\", \"diameter\": 1.3, \"length\": 0.1, \"color\": \"#6b6b6b\", \"on\": \"brunnen_kessel\", \"side\": \"bottom\"}, {\"name\": \"rand_oben\", \"shape\": \"cylinder\", \"diameter\": 1.35, \"length\": 0.15, \"color\": \"#6b6b6b\", \"on\": \"brunnen_kessel\", \"side\": \"top\"}, {\"name\": \"dach_saeule_vorne\", \"shape\": \"cylinder\", \"diameter\": 0.12, \"length\": 1.8, \"color\": \"#5c5c5c\", \"on\": \"rand_oben\", \"side\": \"front\", \"shift\": [0.5, 0, 0]}, {\"name\": \"dach_saeule_hinten\", \"shape\": \"cylinder\", \"diameter\": 0.12, \"length\": 1.8, \"color\": \"#5c5c5c\", \"on\": \"rand_oben\", \"side\": \"back\", \"shift\": [-0.5, 0, 0]}, {\"name\": \"dach_balken\", \"shape\": \"box\", \"width\": 1.1, \"depth\": 0.1, \"height\": 0.12, \"color\": \"#4e4e4e\", \"on\": \"dach_saeule_vorne\", \"side\": \"top\", \"shift\": [0, 0, 0.8]}, {\"name\": \"dach_dach\", \"shape\": \"cone\", \"diameter\": 0.6, \"length\": 0.4, \"color\": \"#3a3a3a\", \"on\": \"dach_balken\", \"side\": \"top\", \"shift\": [0, 0, 0.8], \"points\": \"up\"}]}",
+  "problems": []
+ }
+]

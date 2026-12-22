@@ -1,0 +1,261 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "stehlampe",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    0.19
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    0.69
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.44
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.5
+   ],
+   "color": [
+    0.227,
+    0.49,
+    0.267
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "basis",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.125,
+    -0.125,
+    0.095
+   ],
+   "bbox_max": [
+    0.125,
+    0.125,
+    0.195
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.145
+   ],
+   "size": [
+    0.25,
+    0.25,
+    0.1
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kappe",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.6875
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.7314
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.7095
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.0439
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 770
+  },
+  {
+   "name": "schirm",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.125,
+    -0.075,
+    0.6775
+   ],
+   "bbox_max": [
+    0.125,
+    0.075,
+    0.9275
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.8025
+   ],
+   "size": [
+    0.25,
+    0.15,
+    0.25
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    0.095
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    0.195
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.145
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.1
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "deckschloss",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.6875
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.7375
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.7125
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kabel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.0075,
+    -0.0075,
+    -0.0
+   ],
+   "bbox_max": [
+    0.0075,
+    0.0075,
+    0.2
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1
+   ],
+   "size": [
+    0.015,
+    0.015,
+    0.2
+   ],
+   "color": [
+    0.227,
+    0.49,
+    0.267
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "luz",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.925
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.975
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.95
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

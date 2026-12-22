@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"plan\": \"Recognisable by: a coffee cup with a handle, a spout, and a lid. Size: the cup is 0.2 m wide and 0.2 m high, the handle is 0.05 m wide and 0.1 m long, the spout is 0.05 m in diameter and 0.1 m long, the lid is a circular disk that is 0.2 m in diameter and 0.02 m thick, and the lid is tilted back by 70 degrees.\", \"parts\": [{\"name\": \"tasse\", \"shape\": \"cylinder\", \"diameter\": 0.2, \"length\": 0.2, \"color\": \"#a86534\", \"on\": \"ground\", \"side\": \"top\", \"open_top\": true}, {\"name\": \"griff\", \"shape\": \"box\", \"width\": 0.05, \"depth\": 0.05, \"height\": 0.1, \"color\": \"#8b4513\", \"on\": \"tasse\", \"side\": \"left\", \"shift\": [-0.025, 0, 0.05]}, {\"name\": \"schale\", \"shape\": \"cylinder\", \"diameter\": 0.05, \"length\": 0.1, \"color\": \"#a86534\", \"on\": \"tasse\", \"side\": \"right\", \"shift\": [0.025, 0, 0.05], \"points\": \"right\"}, {\"name\": \"kalt\", \"shape\": \"cylinder\", \"diameter\": 0.05, \"length\": 0.1, \"color\": \"#a86534\", \"on\": \"tasse\", \"side\": \"top\", \"shift\": [0, 0, 0.05], \"points\": \"front\"}, {\"name\": \"deckel\", \"shape\": \"box\", \"width\": 0.2, \"depth\": 0.2, \"height\": 0.02, \"color\": \"#d2a679\", \"on\": \"tasse\", \"side\": \"top\", \"shift\": [0, 0, 0.05], \"tilt\": 70}]}",
+  "problems": []
+ }
+]

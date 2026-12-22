@@ -1,0 +1,389 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "fundament",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.0,
+    -3.0,
+    0.0
+   ],
+   "bbox_max": [
+    3.0,
+    3.0,
+    0.3
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.15
+   ],
+   "size": [
+    6.0,
+    6.0,
+    0.3
+   ],
+   "color": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wand_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.0,
+    -3.0,
+    0.28
+   ],
+   "bbox_max": [
+    3.0,
+    -2.7,
+    4.28
+   ],
+   "center": [
+    0.0,
+    -2.85,
+    2.28
+   ],
+   "size": [
+    6.0,
+    0.3,
+    4.0
+   ],
+   "color": [
+    0.878,
+    0.878,
+    0.878
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wand_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.0,
+    2.7,
+    0.28
+   ],
+   "bbox_max": [
+    3.0,
+    3.0,
+    4.28
+   ],
+   "center": [
+    0.0,
+    2.85,
+    2.28
+   ],
+   "size": [
+    6.0,
+    0.3,
+    4.0
+   ],
+   "color": [
+    0.878,
+    0.878,
+    0.878
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wand_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.0,
+    -3.0,
+    0.28
+   ],
+   "bbox_max": [
+    -2.7,
+    3.0,
+    4.28
+   ],
+   "center": [
+    -2.85,
+    0.0,
+    2.28
+   ],
+   "size": [
+    0.3,
+    6.0,
+    4.0
+   ],
+   "color": [
+    0.878,
+    0.878,
+    0.878
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wand_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    2.7,
+    -3.0,
+    0.28
+   ],
+   "bbox_max": [
+    3.0,
+    3.0,
+    4.28
+   ],
+   "center": [
+    2.85,
+    0.0,
+    2.28
+   ],
+   "size": [
+    0.3,
+    6.0,
+    4.0
+   ],
+   "color": [
+    0.878,
+    0.878,
+    0.878
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dach_schieb_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.52,
+    -7.2255,
+    4.27
+   ],
+   "bbox_max": [
+    0.72,
+    -2.5586,
+    8.9369
+   ],
+   "center": [
+    -1.4,
+    -4.8921,
+    6.6034
+   ],
+   "size": [
+    4.24,
+    4.6669,
+    4.6669
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dach_schieb_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.72,
+    -1.5255,
+    4.27
+   ],
+   "bbox_max": [
+    3.52,
+    3.1414,
+    8.9369
+   ],
+   "center": [
+    1.4,
+    0.8079,
+    6.6034
+   ],
+   "size": [
+    4.24,
+    4.6669,
+    4.6669
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "tuer",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.6,
+    2.9125,
+    4.26
+   ],
+   "bbox_max": [
+    0.6,
+    3.0125,
+    6.76
+   ],
+   "center": [
+    0.0,
+    2.9625,
+    5.51
+   ],
+   "size": [
+    1.2,
+    0.1,
+    2.5
+   ],
+   "color": [
+    0.361,
+    0.251,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.45,
+    -3.095,
+    1.53
+   ],
+   "bbox_max": [
+    -2.45,
+    -2.995,
+    3.03
+   ],
+   "center": [
+    -2.95,
+    -3.045,
+    2.28
+   ],
+   "size": [
+    1.0,
+    0.1,
+    1.5
+   ],
+   "color": [
+    0.529,
+    0.808,
+    0.922
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    2.45,
+    -3.095,
+    1.53
+   ],
+   "bbox_max": [
+    3.45,
+    -2.995,
+    3.03
+   ],
+   "center": [
+    2.95,
+    -3.045,
+    2.28
+   ],
+   "size": [
+    1.0,
+    0.1,
+    1.5
+   ],
+   "color": [
+    0.529,
+    0.808,
+    0.922
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "knauf",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.35,
+    2.8175,
+    5.46
+   ],
+   "bbox_max": [
+    0.45,
+    2.9175,
+    5.56
+   ],
+   "center": [
+    0.4,
+    2.8675,
+    5.51
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "schornstein",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.3,
+    0.7231,
+    6.5186
+   ],
+   "bbox_max": [
+    0.1,
+    2.0666,
+    7.8621
+   ],
+   "center": [
+    -0.1,
+    1.3949,
+    7.1904
+   ],
+   "size": [
+    0.4,
+    1.3435,
+    1.3435
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

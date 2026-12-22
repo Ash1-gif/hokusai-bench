@@ -1,0 +1,293 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "sockel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.6,
+    -0.6,
+    0.0
+   ],
+   "bbox_max": [
+    0.6,
+    0.6,
+    0.3
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.15
+   ],
+   "size": [
+    1.2,
+    1.2,
+    0.3
+   ],
+   "color": [
+    0.478,
+    0.478,
+    0.478
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "brunnenbecken",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.45,
+    -0.45,
+    0.28
+   ],
+   "bbox_max": [
+    0.45,
+    0.45,
+    0.88
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.58
+   ],
+   "size": [
+    0.9,
+    0.9,
+    0.6
+   ],
+   "color": [
+    0.557,
+    0.557,
+    0.557
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "pfeiler_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.375,
+    -0.075,
+    0.28
+   ],
+   "bbox_max": [
+    -0.225,
+    0.075,
+    1.78
+   ],
+   "center": [
+    -0.3,
+    0.0,
+    1.03
+   ],
+   "size": [
+    0.15,
+    0.15,
+    1.5
+   ],
+   "color": [
+    0.478,
+    0.478,
+    0.478
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "pfeiler_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.225,
+    -0.075,
+    0.28
+   ],
+   "bbox_max": [
+    0.375,
+    0.075,
+    1.78
+   ],
+   "center": [
+    0.3,
+    0.0,
+    1.03
+   ],
+   "size": [
+    0.15,
+    0.15,
+    1.5
+   ],
+   "color": [
+    0.478,
+    0.478,
+    0.478
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "querbalken",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.5,
+    1.77
+   ],
+   "bbox_max": [
+    -0.2,
+    0.5,
+    1.97
+   ],
+   "center": [
+    -0.3,
+    0.0,
+    1.87
+   ],
+   "size": [
+    0.2,
+    1.0,
+    0.2
+   ],
+   "color": [
+    0.361,
+    0.251,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wasser_oberflaeche",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.425,
+    -0.425,
+    0.8775
+   ],
+   "bbox_max": [
+    0.425,
+    0.425,
+    0.9275
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.9025
+   ],
+   "size": [
+    0.85,
+    0.85,
+    0.05
+   ],
+   "color": [
+    0.31,
+    0.643,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "eimer",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.45,
+    -0.15,
+    1.4375
+   ],
+   "bbox_max": [
+    -0.15,
+    0.15,
+    1.7875
+   ],
+   "center": [
+    -0.3,
+    0.0,
+    1.6125
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.35
+   ],
+   "color": [
+    0.29,
+    0.216,
+    0.157
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "kette",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.305,
+    -0.005,
+    1.29
+   ],
+   "bbox_max": [
+    -0.295,
+    0.005,
+    1.79
+   ],
+   "center": [
+    -0.3,
+    0.0,
+    1.54
+   ],
+   "size": [
+    0.01,
+    0.01,
+    0.5
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "eimer_griff",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.475,
+    -0.175,
+    1.7865
+   ],
+   "bbox_max": [
+    -0.125,
+    0.175,
+    1.8065
+   ],
+   "center": [
+    -0.3,
+    0.0,
+    1.7965
+   ],
+   "size": [
+    0.35,
+    0.35,
+    0.02
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 576
+  }
+ ]
+}

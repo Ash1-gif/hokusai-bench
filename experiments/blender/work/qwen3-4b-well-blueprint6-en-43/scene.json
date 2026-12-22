@@ -1,0 +1,357 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "steinbrunnen_kopf",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    0.48
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    0.8311
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6555
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.3511
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 770
+  },
+  {
+   "name": "steinbrunnen_kopf_hole",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.385
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    0.485
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.435
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.1
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "steinbrunnen_torus",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    0.8775
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    0.9275
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.9025
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.05
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "steinbrunnen_stiel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.075,
+    -0.075,
+    0.0
+   ],
+   "bbox_max": [
+    0.075,
+    0.075,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.5
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "steinbrunnen_schraube",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.495
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.595
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.545
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.1
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "steinbrunnen_schraube_knopf",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.5925
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.6425
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6175
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "steinbrunnen_schraube_knopf_s",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.5925
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.6425
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6175
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "steinbrunnen_schraube_knopf_s2",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.5925
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.6425
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6175
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "steinbrunnen_schraube_knopf_s3",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.5925
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.6425
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6175
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "steinbrunnen_schraube_knopf_s4",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.5925
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.6425
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6175
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "steinbrunnen_schraube_knopf_s5",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.5925
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.6425
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6175
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

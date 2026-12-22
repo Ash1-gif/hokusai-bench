@@ -1,0 +1,197 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "boden",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.6,
+    -0.4,
+    0.1538
+   ],
+   "bbox_max": [
+    0.6,
+    0.4,
+    0.3038
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.2288
+   ],
+   "size": [
+    1.2,
+    0.8,
+    0.15
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.137
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "wand_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.695,
+    -0.4,
+    0.0
+   ],
+   "bbox_max": [
+    -0.595,
+    0.4,
+    0.6
+   ],
+   "center": [
+    -0.645,
+    0.0,
+    0.3
+   ],
+   "size": [
+    0.1,
+    0.8,
+    0.6
+   ],
+   "color": [
+    0.306,
+    0.204,
+    0.18
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wand_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.595,
+    -0.4,
+    0.0
+   ],
+   "bbox_max": [
+    0.695,
+    0.4,
+    0.6
+   ],
+   "center": [
+    0.645,
+    0.0,
+    0.3
+   ],
+   "size": [
+    0.1,
+    0.8,
+    0.6
+   ],
+   "color": [
+    0.306,
+    0.204,
+    0.18
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wand_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.6,
+    0.395,
+    0.0
+   ],
+   "bbox_max": [
+    0.6,
+    0.495,
+    0.6
+   ],
+   "center": [
+    0.0,
+    0.445,
+    0.3
+   ],
+   "size": [
+    1.2,
+    0.1,
+    0.6
+   ],
+   "color": [
+    0.306,
+    0.204,
+    0.18
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schloss",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.075,
+    -0.495,
+    0.2421
+   ],
+   "bbox_max": [
+    0.075,
+    -0.395,
+    0.3421
+   ],
+   "center": [
+    0.0,
+    -0.445,
+    0.2921
+   ],
+   "size": [
+    0.15,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.6,
+    0.895,
+    0.5776
+   ],
+   "bbox_max": [
+    0.6,
+    1.1324,
+    1.3828
+   ],
+   "center": [
+    0.0,
+    1.0137,
+    0.9802
+   ],
+   "size": [
+    1.2,
+    0.2374,
+    0.8052
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

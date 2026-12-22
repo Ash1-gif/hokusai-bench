@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"becher\", \"shape\": \"cylinder\", \"diameter\": 0.1, \"length\": 0.1, \"color\": \"#ffffff\", \"on\": \"ground\", \"side\": \"top\", \"open_top\": true}, {\"name\": \"boden\", \"shape\": \"cylinder\", \"diameter\": 0.1, \"length\": 0.01, \"color\": \"#e0e0e0\", \"on\": \"ground\", \"side\": \"top\"}, {\"name\": \"henkel\", \"shape\": \"cylinder\", \"diameter\": 0.015, \"length\": 0.12, \"color\": \"#ffffff\", \"on\": \"becher\", \"side\": \"right\", \"shift\": [0.045, 0, 0], \"points\": \"right\", \"tilt\": 45}, {\"name\": \"untertasse\", \"shape\": \"cylinder\", \"diameter\": 0.16, \"length\": 0.015, \"color\": \"#f5f5f5\", \"on\": \"ground\", \"side\": \"top\"}, {\"name\": \"rand\", \"shape\": \"torus\", \"diameter\": 0.1, \"thickness\": 0.005, \"color\": \"#ffffff\", \"on\": \"becher\", \"side\": \"top\", \"shift\": [0, 0, 0.05]}]}",
+  "problems": []
+ }
+]

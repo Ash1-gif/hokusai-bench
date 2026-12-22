@@ -1,0 +1,261 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "basiskörper",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    0.0
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    0.4
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.2
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.4
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraubkappe",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    0.395
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    0.495
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.445
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.1
+   ],
+   "color": [
+    0.627,
+    0.322,
+    0.176
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "schraube_links",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.06,
+    -0.1051,
+    0.24
+   ],
+   "bbox_max": [
+    -0.04,
+    -0.0851,
+    0.26
+   ],
+   "center": [
+    -0.05,
+    -0.0951,
+    0.25
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "schraube_rechts",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.04,
+    -0.1051,
+    0.24
+   ],
+   "bbox_max": [
+    0.06,
+    -0.0851,
+    0.26
+   ],
+   "center": [
+    0.05,
+    -0.0951,
+    0.25
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "lampenständer",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.04,
+    -0.04,
+    0.48
+   ],
+   "bbox_max": [
+    0.04,
+    0.04,
+    0.78
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.63
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.3
+   ],
+   "color": [
+    0.824,
+    0.412,
+    0.118
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "lampenfassung",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.03,
+    -0.03,
+    0.776
+   ],
+   "bbox_max": [
+    0.03,
+    0.03,
+    0.856
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.816
+   ],
+   "size": [
+    0.06,
+    0.06,
+    0.08
+   ],
+   "color": [
+    0.824,
+    0.412,
+    0.118
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "glühbirne",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.0775,
+    0.811
+   ],
+   "bbox_max": [
+    0.025,
+    -0.0275,
+    0.861
+   ],
+   "center": [
+    0.0,
+    -0.0525,
+    0.836
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    1.0,
+    1.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "schattenwurf",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.0,
+    -0.0775,
+    0.821
+   ],
+   "bbox_max": [
+    0.03,
+    -0.0275,
+    0.851
+   ],
+   "center": [
+    0.015,
+    -0.0525,
+    0.836
+   ],
+   "size": [
+    0.03,
+    0.05,
+    0.03
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

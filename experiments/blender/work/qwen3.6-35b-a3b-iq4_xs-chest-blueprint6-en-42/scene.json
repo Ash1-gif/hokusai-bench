@@ -1,0 +1,325 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "boden",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.5,
+    -0.3,
+    0.2
+   ],
+   "bbox_max": [
+    0.5,
+    0.3,
+    0.3
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    1.0,
+    0.6,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.137
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "wand_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.5,
+    -0.395,
+    0.0445
+   ],
+   "bbox_max": [
+    0.5,
+    -0.295,
+    0.5445
+   ],
+   "center": [
+    0.0,
+    -0.345,
+    0.2945
+   ],
+   "size": [
+    1.0,
+    0.1,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wand_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.5,
+    0.295,
+    0.0445
+   ],
+   "bbox_max": [
+    0.5,
+    0.395,
+    0.5445
+   ],
+   "center": [
+    0.0,
+    0.345,
+    0.2945
+   ],
+   "size": [
+    1.0,
+    0.1,
+    0.5
+   ],
+   "color": [
+    0.631,
+    0.533,
+    0.498
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wand_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.595,
+    -0.3,
+    0.0
+   ],
+   "bbox_max": [
+    -0.495,
+    0.3,
+    0.5
+   ],
+   "center": [
+    -0.545,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.1,
+    0.6,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wand_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.495,
+    -0.3,
+    0.0
+   ],
+   "bbox_max": [
+    0.595,
+    0.3,
+    0.5
+   ],
+   "center": [
+    0.545,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.1,
+    0.6,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schiene_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.35,
+    0.295,
+    0.2375
+   ],
+   "bbox_max": [
+    -0.25,
+    0.395,
+    0.3375
+   ],
+   "center": [
+    -0.3,
+    0.345,
+    0.2875
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.69,
+    0.745,
+    0.773
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schiene_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.25,
+    0.295,
+    0.2375
+   ],
+   "bbox_max": [
+    0.35,
+    0.395,
+    0.3375
+   ],
+   "center": [
+    0.3,
+    0.345,
+    0.2875
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.69,
+    0.745,
+    0.773
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.5,
+    0.645,
+    0.5053
+   ],
+   "bbox_max": [
+    0.5,
+    0.9442,
+    1.1033
+   ],
+   "center": [
+    0.0,
+    0.7946,
+    0.8043
+   ],
+   "size": [
+    1.0,
+    0.2992,
+    0.598
+   ],
+   "color": [
+    0.427,
+    0.298,
+    0.255
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schloss_korper",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.075,
+    -0.49,
+    0.2945
+   ],
+   "bbox_max": [
+    0.075,
+    -0.39,
+    0.4945
+   ],
+   "center": [
+    0.0,
+    -0.44,
+    0.3945
+   ],
+   "size": [
+    0.15,
+    0.1,
+    0.2
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schloss_schluesselloch",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.015,
+    -0.5375,
+    0.3795
+   ],
+   "bbox_max": [
+    0.015,
+    -0.4875,
+    0.4095
+   ],
+   "center": [
+    0.0,
+    -0.5125,
+    0.3945
+   ],
+   "size": [
+    0.03,
+    0.05,
+    0.03
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

@@ -1,0 +1,325 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "tasse",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.075,
+    -0.075,
+    0.0
+   ],
+   "bbox_max": [
+    0.075,
+    0.075,
+    0.2
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.2
+   ],
+   "color": [
+    0.659,
+    0.624,
+    0.588
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "deckel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.075,
+    0.0237,
+    0.1975
+   ],
+   "bbox_max": [
+    0.075,
+    0.122,
+    0.3556
+   ],
+   "center": [
+    0.0,
+    0.0728,
+    0.2766
+   ],
+   "size": [
+    0.15,
+    0.0983,
+    0.1581
+   ],
+   "color": [
+    0.659,
+    0.624,
+    0.588
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "handgriff",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.02,
+    -0.113,
+    0.05
+   ],
+   "bbox_max": [
+    0.02,
+    -0.073,
+    0.25
+   ],
+   "center": [
+    0.0,
+    -0.093,
+    0.15
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.2
+   ],
+   "color": [
+    0.365,
+    0.353,
+    0.345
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kaffeepfanne",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.04,
+    -0.151,
+    0.11
+   ],
+   "bbox_max": [
+    0.04,
+    -0.071,
+    0.19
+   ],
+   "center": [
+    0.0,
+    -0.111,
+    0.15
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "kaffeepfanne_hole",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.04,
+    -0.04,
+    0.196
+   ],
+   "bbox_max": [
+    0.04,
+    0.04,
+    0.276
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.236
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "kaffeepfanne_inner",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.03,
+    -0.141,
+    0.187
+   ],
+   "bbox_max": [
+    0.03,
+    -0.081,
+    0.247
+   ],
+   "center": [
+    0.0,
+    -0.111,
+    0.217
+   ],
+   "size": [
+    0.06,
+    0.06,
+    0.06
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kaffeepfanne_inner2",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.025,
+    -0.136,
+    0.2445
+   ],
+   "bbox_max": [
+    0.025,
+    -0.086,
+    0.2945
+   ],
+   "center": [
+    0.0,
+    -0.111,
+    0.2695
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kaffeepfanne_inner3",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.02,
+    -0.131,
+    0.2925
+   ],
+   "bbox_max": [
+    0.02,
+    -0.091,
+    0.3325
+   ],
+   "center": [
+    0.0,
+    -0.111,
+    0.3125
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.04
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kaffeepfanne_inner4",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.015,
+    -0.126,
+    0.331
+   ],
+   "bbox_max": [
+    0.015,
+    -0.096,
+    0.361
+   ],
+   "center": [
+    0.0,
+    -0.111,
+    0.346
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kaffeepfanne_inner5",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.0125,
+    -0.1235,
+    0.3597
+   ],
+   "bbox_max": [
+    0.0125,
+    -0.0985,
+    0.3847
+   ],
+   "center": [
+    0.0,
+    -0.111,
+    0.3722
+   ],
+   "size": [
+    0.025,
+    0.025,
+    0.025
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

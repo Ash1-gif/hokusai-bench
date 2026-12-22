@@ -1,0 +1,261 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "truh_koerper",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.3,
+    0.2,
+    0.4
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.2
+   ],
+   "size": [
+    0.6,
+    0.4,
+    0.4
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "truh_koerper_hoehle",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.275,
+    -0.175,
+    0.3825
+   ],
+   "bbox_max": [
+    0.275,
+    0.175,
+    0.7325
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.5575
+   ],
+   "size": [
+    0.55,
+    0.35,
+    0.35
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "truh_deckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    0.0632,
+    0.3975
+   ],
+   "bbox_max": [
+    0.3,
+    0.247,
+    0.7905
+   ],
+   "center": [
+    0.0,
+    0.1551,
+    0.594
+   ],
+   "size": [
+    0.6,
+    0.1838,
+    0.393
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "truh_schloss",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.02,
+    -0.238,
+    0.31
+   ],
+   "bbox_max": [
+    0.02,
+    -0.198,
+    0.39
+   ],
+   "center": [
+    0.0,
+    -0.218,
+    0.35
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.08
+   ],
+   "color": [
+    0.831,
+    0.686,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "truh_kante",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.005,
+    -0.219,
+    0.215
+   ],
+   "bbox_max": [
+    0.005,
+    -0.199,
+    0.225
+   ],
+   "center": [
+    0.0,
+    -0.209,
+    0.22
+   ],
+   "size": [
+    0.01,
+    0.02,
+    0.01
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "truh_kante_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.2995,
+    -0.01,
+    0.215
+   ],
+   "bbox_max": [
+    0.3095,
+    0.01,
+    0.225
+   ],
+   "center": [
+    0.3045,
+    0.0,
+    0.22
+   ],
+   "size": [
+    0.01,
+    0.02,
+    0.01
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "truh_kante_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3095,
+    -0.01,
+    0.215
+   ],
+   "bbox_max": [
+    -0.2995,
+    0.01,
+    0.225
+   ],
+   "center": [
+    -0.3045,
+    0.0,
+    0.22
+   ],
+   "size": [
+    0.01,
+    0.02,
+    0.01
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "truh_knauf",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.015,
+    -0.233,
+    0.3885
+   ],
+   "bbox_max": [
+    0.015,
+    -0.203,
+    0.4185
+   ],
+   "center": [
+    0.0,
+    -0.218,
+    0.4035
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    0.831,
+    0.686,
+    0.216
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

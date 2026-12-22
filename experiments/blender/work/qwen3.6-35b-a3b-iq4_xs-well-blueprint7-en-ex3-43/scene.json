@@ -1,0 +1,229 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "brunnen_kessel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.6,
+    -0.6,
+    0.095
+   ],
+   "bbox_max": [
+    0.6,
+    0.6,
+    1.095
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.595
+   ],
+   "size": [
+    1.2,
+    1.2,
+    1.0
+   ],
+   "color": [
+    0.478,
+    0.478,
+    0.478
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "rand_unten",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.65,
+    -0.65,
+    -0.0
+   ],
+   "bbox_max": [
+    0.65,
+    0.65,
+    0.1
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.05
+   ],
+   "size": [
+    1.3,
+    1.3,
+    0.1
+   ],
+   "color": [
+    0.42,
+    0.42,
+    0.42
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rand_oben",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.675,
+    -0.675,
+    1.0875
+   ],
+   "bbox_max": [
+    0.675,
+    0.675,
+    1.2375
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.1625
+   ],
+   "size": [
+    1.35,
+    1.35,
+    0.15
+   ],
+   "color": [
+    0.42,
+    0.42,
+    0.42
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "dach_saeule_vorne",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.44,
+    -0.5636,
+    0.2625
+   ],
+   "bbox_max": [
+    0.56,
+    -0.4436,
+    2.0625
+   ],
+   "center": [
+    0.5,
+    -0.5036,
+    1.1625
+   ],
+   "size": [
+    0.12,
+    0.12,
+    1.8
+   ],
+   "color": [
+    0.361,
+    0.361,
+    0.361
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "dach_saeule_hinten",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.56,
+    0.4436,
+    0.2625
+   ],
+   "bbox_max": [
+    -0.44,
+    0.5636,
+    2.0625
+   ],
+   "center": [
+    -0.5,
+    0.5036,
+    1.1625
+   ],
+   "size": [
+    0.12,
+    0.12,
+    1.8
+   ],
+   "color": [
+    0.361,
+    0.361,
+    0.361
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "dach_balken",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.5536,
+    2.0565
+   ],
+   "bbox_max": [
+    1.05,
+    -0.4536,
+    2.1765
+   ],
+   "center": [
+    0.5,
+    -0.5036,
+    2.1165
+   ],
+   "size": [
+    1.1,
+    0.1,
+    0.12
+   ],
+   "color": [
+    0.306,
+    0.306,
+    0.306
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dach_dach",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    0.2,
+    -0.8036,
+    2.1565
+   ],
+   "bbox_max": [
+    0.8,
+    -0.2036,
+    2.5565
+   ],
+   "center": [
+    0.5,
+    -0.5036,
+    2.3565
+   ],
+   "size": [
+    0.6,
+    0.6,
+    0.4
+   ],
+   "color": [
+    0.227,
+    0.227,
+    0.227
+   ],
+   "parent": null,
+   "verts": 33
+  }
+ ]
+}

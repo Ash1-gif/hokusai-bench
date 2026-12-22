@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"tasse_koerper\", \"shape\": \"cylinder\", \"diameter\": 0.1, \"length\": 0.12, \"color\": \"#f5f5f5\", \"on\": \"ground\", \"side\": \"top\", \"open_top\": true}, {\"name\": \"griff\", \"shape\": \"torus\", \"diameter\": 0.06, \"thickness\": 0.015, \"color\": \"#f5f5f5\", \"on\": \"tasse_koerper\", \"side\": \"left\", \"shift\": [0, 0, 0.02], \"points\": \"left\"}, {\"name\": \"teller\", \"shape\": \"cylinder\", \"diameter\": 0.18, \"length\": 0.015, \"color\": \"#f5f5f5\", \"on\": \"ground\", \"side\": \"top\"}, {\"name\": \"kaffee\", \"shape\": \"cylinder\", \"diameter\": 0.08, \"length\": 0.02, \"color\": \"#4b3621\", \"on\": \"tasse_koerper\", \"side\": \"top\", \"shift\": [0, 0, 0.05]}]}",
+  "problems": []
+ }
+]

@@ -1,0 +1,165 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "ständer",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.0
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    1.2
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6
+   ],
+   "size": [
+    0.3,
+    0.3,
+    1.2
+   ],
+   "color": [
+    0.416,
+    0.416,
+    0.416
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "lampe",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.1,
+    -0.3,
+    1.19
+   ],
+   "bbox_max": [
+    0.1,
+    0.3,
+    1.39
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.29
+   ],
+   "size": [
+    0.2,
+    0.6,
+    0.2
+   ],
+   "color": [
+    0.902,
+    0.902,
+    0.902
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schalter",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.1975,
+    1.025
+   ],
+   "bbox_max": [
+    0.025,
+    -0.1475,
+    1.075
+   ],
+   "center": [
+    0.0,
+    -0.1725,
+    1.05
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "ständerkappe",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.1975,
+    1.025
+   ],
+   "bbox_max": [
+    0.025,
+    -0.1475,
+    1.075
+   ],
+   "center": [
+    0.0,
+    -0.1725,
+    1.05
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "lampenschirm",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.15,
+    -0.585,
+    1.19
+   ],
+   "bbox_max": [
+    0.15,
+    -0.285,
+    1.49
+   ],
+   "center": [
+    0.0,
+    -0.435,
+    1.34
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "color": [
+    0.973,
+    0.973,
+    0.973
+   ],
+   "parent": null,
+   "verts": 33
+  }
+ ]
+}

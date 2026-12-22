@@ -1,0 +1,389 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "stiel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.04,
+    -0.04,
+    0.0
+   ],
+   "bbox_max": [
+    0.04,
+    0.04,
+    0.3
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.15
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.3
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kabelluf",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.02,
+    -0.02,
+    0.2925
+   ],
+   "bbox_max": [
+    0.02,
+    0.02,
+    0.4425
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.3675
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.15
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schiene",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.015,
+    -0.015,
+    0.29
+   ],
+   "bbox_max": [
+    0.015,
+    0.015,
+    0.49
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.39
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.2
+   ],
+   "color": [
+    0.251,
+    0.251,
+    0.251
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "lampe",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    0.1025
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    0.278
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1903
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.1755
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 770
+  },
+  {
+   "name": "luz",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.4875
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.5375
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.5125
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "schirm",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.075,
+    -0.075,
+    0.2975
+   ],
+   "bbox_max": [
+    0.075,
+    0.075,
+    0.3975
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.3475
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.1
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "luzkante",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.005,
+    -0.005,
+    0.5365
+   ],
+   "bbox_max": [
+    0.005,
+    0.005,
+    0.5565
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.5465
+   ],
+   "size": [
+    0.01,
+    0.01,
+    0.02
+   ],
+   "color": [
+    0.251,
+    0.251,
+    0.251
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "luzkante_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.0224,
+    -0.005,
+    0.5125
+   ],
+   "bbox_max": [
+    0.0324,
+    0.005,
+    0.5325
+   ],
+   "center": [
+    0.0274,
+    0.0,
+    0.5225
+   ],
+   "size": [
+    0.01,
+    0.01,
+    0.02
+   ],
+   "color": [
+    0.251,
+    0.251,
+    0.251
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "luzkante_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.0324,
+    -0.005,
+    0.5125
+   ],
+   "bbox_max": [
+    -0.0224,
+    0.005,
+    0.5325
+   ],
+   "center": [
+    -0.0274,
+    0.0,
+    0.5225
+   ],
+   "size": [
+    0.01,
+    0.01,
+    0.02
+   ],
+   "color": [
+    0.251,
+    0.251,
+    0.251
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schirmkante",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    0.395
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    0.445
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.42
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.05
+   ],
+   "color": [
+    0.251,
+    0.251,
+    0.251
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schirmkante_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.074,
+    -0.01,
+    0.3475
+   ],
+   "bbox_max": [
+    0.094,
+    0.01,
+    0.3975
+   ],
+   "center": [
+    0.084,
+    0.0,
+    0.3725
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.05
+   ],
+   "color": [
+    0.251,
+    0.251,
+    0.251
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schirmkante_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.094,
+    -0.01,
+    0.3475
+   ],
+   "bbox_max": [
+    -0.074,
+    0.01,
+    0.3975
+   ],
+   "center": [
+    -0.084,
+    0.0,
+    0.3725
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.05
+   ],
+   "color": [
+    0.251,
+    0.251,
+    0.251
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

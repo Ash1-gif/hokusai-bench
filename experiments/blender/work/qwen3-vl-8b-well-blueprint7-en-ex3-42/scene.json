@@ -1,0 +1,357 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "Brunnenbasis",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.4,
+    0.0375
+   ],
+   "bbox_max": [
+    0.4,
+    0.4,
+    0.3375
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1875
+   ],
+   "size": [
+    0.8,
+    0.8,
+    0.3
+   ],
+   "color": [
+    0.545,
+    0.451,
+    0.333
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Steinwand_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.5425,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    -0.3925,
+    0.2,
+    0.6
+   ],
+   "center": [
+    -0.4675,
+    0.0,
+    0.3
+   ],
+   "size": [
+    0.15,
+    0.4,
+    0.6
+   ],
+   "color": [
+    0.627,
+    0.545,
+    0.424
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Steinwand_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.3925,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.5425,
+    0.2,
+    0.6
+   ],
+   "center": [
+    0.4675,
+    0.0,
+    0.3
+   ],
+   "size": [
+    0.15,
+    0.4,
+    0.6
+   ],
+   "color": [
+    0.627,
+    0.545,
+    0.424
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Steinwand_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -0.5425,
+    0.0
+   ],
+   "bbox_max": [
+    0.2,
+    -0.3925,
+    0.6
+   ],
+   "center": [
+    0.0,
+    -0.4675,
+    0.3
+   ],
+   "size": [
+    0.4,
+    0.15,
+    0.6
+   ],
+   "color": [
+    0.627,
+    0.545,
+    0.424
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Steinwand_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    0.3925,
+    0.0
+   ],
+   "bbox_max": [
+    0.2,
+    0.5425,
+    0.6
+   ],
+   "center": [
+    0.0,
+    0.4675,
+    0.3
+   ],
+   "size": [
+    0.4,
+    0.15,
+    0.6
+   ],
+   "color": [
+    0.627,
+    0.545,
+    0.424
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Brunnenkorb",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    0.3175
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    0.7175
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.5175
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "color": [
+    0.753,
+    0.627,
+    0.502
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "Steinplatten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.3325
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.4325
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.3825
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.1
+   ],
+   "color": [
+    0.545,
+    0.451,
+    0.333
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Brunnenrand",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2,
+    -0.01,
+    0.6975
+   ],
+   "bbox_max": [
+    0.2,
+    0.01,
+    1.0975
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.8975
+   ],
+   "size": [
+    0.4,
+    0.02,
+    0.4
+   ],
+   "color": [
+    0.545,
+    0.451,
+    0.333
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "Brunnenöffnung",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    0.715
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    0.765
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.74
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.05
+   ],
+   "color": [
+    0.627,
+    0.545,
+    0.424
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "Wasserschale",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.7025
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    1.0025
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.8525
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "color": [
+    0.753,
+    0.627,
+    0.502
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "Verwitterungseffekt",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.5325,
+    -0.2285,
+    0.435
+   ],
+   "bbox_max": [
+    -0.5025,
+    -0.1985,
+    0.4613
+   ],
+   "center": [
+    -0.5175,
+    -0.2135,
+    0.4481
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.0263
+   ],
+   "color": [
+    0.827,
+    0.827,
+    0.827
+   ],
+   "parent": null,
+   "verts": 770
+  }
+ ]
+}

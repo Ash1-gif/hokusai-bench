@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"tasse\", \"shape\": \"cylinder\", \"diameter\": 0.12, \"length\": 0.1, \"color\": \"#ffffff\", \"on\": \"ground\", \"side\": \"top\", \"open_top\": true}, {\"name\": \"henkel\", \"shape\": \"cylinder\", \"diameter\": 0.02, \"length\": 0.12, \"color\": \"#ffffff\", \"on\": \"tasse\", \"side\": \"right\", \"points\": \"right\", \"tilt\": 45}, {\"name\": \"boden\", \"shape\": \"cylinder\", \"diameter\": 0.08, \"length\": 0.02, \"color\": \"#e0e0e0\", \"on\": \"tasse\", \"side\": \"bottom\"}, {\"name\": \"rand\", \"shape\": \"torus\", \"diameter\": 0.12, \"thickness\": 0.01, \"color\": \"#f5f5f5\", \"on\": \"tasse\", \"side\": \"top\"}, {\"name\": \"saucer\", \"shape\": \"cylinder\", \"diameter\": 0.2, \"length\": 0.02, \"color\": \"#ffffff\", \"on\": \"ground\", \"side\": \"top\"}]}",
+  "problems": []
+ }
+]

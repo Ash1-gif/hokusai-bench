@@ -1,0 +1,325 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "stiel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.02,
+    -0.02,
+    0.0475
+   ],
+   "bbox_max": [
+    0.02,
+    0.02,
+    0.3475
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1975
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.3
+   ],
+   "color": [
+    0.353,
+    0.353,
+    0.353
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "lampe",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.03,
+    -0.1,
+    0.3445
+   ],
+   "bbox_max": [
+    0.03,
+    0.1,
+    0.4045
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.3745
+   ],
+   "size": [
+    0.06,
+    0.2,
+    0.06
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    -0.0
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    0.05
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.025
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.05
+   ],
+   "color": [
+    0.353,
+    0.353,
+    0.353
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kappe",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.02,
+    -0.025,
+    0.3455
+   ],
+   "bbox_max": [
+    0.02,
+    0.025,
+    0.3855
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.3655
+   ],
+   "size": [
+    0.04,
+    0.05,
+    0.04
+   ],
+   "color": [
+    0.353,
+    0.353,
+    0.353
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "schraube_5",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    -0.0
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    0.05
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.025
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.05
+   ],
+   "color": [
+    0.353,
+    0.353,
+    0.353
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "luz",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.04,
+    -0.04,
+    0.4005
+   ],
+   "bbox_max": [
+    0.04,
+    0.04,
+    0.4805
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4405
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "stift",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    0.3705
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    0.4705
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4205
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.1
+   ],
+   "color": [
+    0.353,
+    0.353,
+    0.353
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube_2",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    0.297
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    0.347
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.322
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.05
+   ],
+   "color": [
+    0.353,
+    0.353,
+    0.353
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube_3",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    0.468
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    0.518
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.493
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.05
+   ],
+   "color": [
+    0.353,
+    0.353,
+    0.353
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube_4",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    0.323
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    0.373
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.348
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.05
+   ],
+   "color": [
+    0.353,
+    0.353,
+    0.353
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

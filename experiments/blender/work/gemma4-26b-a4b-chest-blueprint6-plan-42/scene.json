@@ -1,0 +1,325 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "korpus",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.4,
+    0.25,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.8,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "deckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.425,
+    0.25,
+    0.4608
+   ],
+   "bbox_max": [
+    0.425,
+    0.515,
+    0.9648
+   ],
+   "center": [
+    0.0,
+    0.3825,
+    0.7128
+   ],
+   "size": [
+    0.85,
+    0.265,
+    0.504
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schloss_basis",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.2975,
+    0.25
+   ],
+   "bbox_max": [
+    0.05,
+    -0.2475,
+    0.4
+   ],
+   "center": [
+    0.0,
+    -0.2725,
+    0.325
+   ],
+   "size": [
+    0.1,
+    0.05,
+    0.15
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "beschlag_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.419,
+    -0.01,
+    0.25
+   ],
+   "bbox_max": [
+    -0.399,
+    0.01,
+    0.55
+   ],
+   "center": [
+    -0.409,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.3
+   ],
+   "color": [
+    0.722,
+    0.525,
+    0.043
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "beschlag_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.399,
+    -0.01,
+    0.25
+   ],
+   "bbox_max": [
+    0.419,
+    0.01,
+    0.55
+   ],
+   "center": [
+    0.409,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.3
+   ],
+   "color": [
+    0.722,
+    0.525,
+    0.043
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "niete_vorne_links",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.315,
+    -0.2785,
+    0.435
+   ],
+   "bbox_max": [
+    -0.285,
+    -0.2485,
+    0.465
+   ],
+   "center": [
+    -0.3,
+    -0.2635,
+    0.45
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "niete_vorne_rechts",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.285,
+    -0.2785,
+    0.435
+   ],
+   "bbox_max": [
+    0.315,
+    -0.2485,
+    0.465
+   ],
+   "center": [
+    0.3,
+    -0.2635,
+    0.45
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "niete_hinten_links",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.315,
+    0.2485,
+    0.435
+   ],
+   "bbox_max": [
+    -0.285,
+    0.2785,
+    0.465
+   ],
+   "center": [
+    -0.3,
+    0.2635,
+    0.45
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "niete_hinten_rechts",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.285,
+    0.2485,
+    0.435
+   ],
+   "bbox_max": [
+    0.315,
+    0.2785,
+    0.465
+   ],
+   "center": [
+    0.3,
+    0.2635,
+    0.45
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "schloss_ring",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.03,
+    -0.3545,
+    0.38
+   ],
+   "bbox_max": [
+    0.03,
+    -0.2945,
+    0.39
+   ],
+   "center": [
+    0.0,
+    -0.3245,
+    0.385
+   ],
+   "size": [
+    0.06,
+    0.06,
+    0.01
+   ],
+   "color": [
+    0.773,
+    0.627,
+    0.0
+   ],
+   "parent": null,
+   "verts": 576
+  }
+ ]
+}

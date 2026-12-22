@@ -1,0 +1,165 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "eimer",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.0
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    0.35
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.175
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.35
+   ],
+   "color": [
+    0.29,
+    0.431,
+    0.549
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "henkel_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1785,
+    -0.015,
+    0.25
+   ],
+   "bbox_max": [
+    -0.1485,
+    0.015,
+    0.45
+   ],
+   "center": [
+    -0.1635,
+    0.0,
+    0.35
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.2
+   ],
+   "color": [
+    0.173,
+    0.243,
+    0.314
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "henkel_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.1485,
+    -0.015,
+    0.25
+   ],
+   "bbox_max": [
+    0.1785,
+    0.015,
+    0.45
+   ],
+   "center": [
+    0.1635,
+    0.0,
+    0.35
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.2
+   ],
+   "color": [
+    0.173,
+    0.243,
+    0.314
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rand",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.349
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    0.369
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.359
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.02
+   ],
+   "color": [
+    0.231,
+    0.353,
+    0.447
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "henkel_querstange",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3435,
+    -0.015,
+    0.4485
+   ],
+   "bbox_max": [
+    0.0165,
+    0.015,
+    0.4785
+   ],
+   "center": [
+    -0.1635,
+    0.0,
+    0.4635
+   ],
+   "size": [
+    0.36,
+    0.03,
+    0.03
+   ],
+   "color": [
+    0.173,
+    0.243,
+    0.314
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

@@ -1,0 +1,421 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "sockel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.5,
+    -1.5,
+    0.0
+   ],
+   "bbox_max": [
+    1.5,
+    1.5,
+    0.3
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.15
+   ],
+   "size": [
+    3.0,
+    3.0,
+    0.3
+   ],
+   "color": [
+    0.42,
+    0.42,
+    0.42
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "turm",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -1.75,
+    -1.75,
+    0.28
+   ],
+   "bbox_max": [
+    1.75,
+    1.75,
+    8.28
+   ],
+   "center": [
+    0.0,
+    0.0,
+    4.28
+   ],
+   "size": [
+    3.5,
+    3.5,
+    8.0
+   ],
+   "color": [
+    0.545,
+    0.435,
+    0.278
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "galerie",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.4,
+    -1.4,
+    8.274
+   ],
+   "bbox_max": [
+    1.4,
+    1.4,
+    8.394
+   ],
+   "center": [
+    0.0,
+    0.0,
+    8.334
+   ],
+   "size": [
+    2.8,
+    2.8,
+    0.12
+   ],
+   "color": [
+    0.361,
+    0.239,
+    0.118
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "tuer",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.951,
+    3.48
+   ],
+   "bbox_max": [
+    0.4,
+    -0.871,
+    5.08
+   ],
+   "center": [
+    0.0,
+    -0.911,
+    4.28
+   ],
+   "size": [
+    0.8,
+    0.08,
+    1.6
+   ],
+   "color": [
+    0.361,
+    0.239,
+    0.118
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_oben",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -0.2948,
+    7.08
+   ],
+   "bbox_max": [
+    0.2,
+    -0.2148,
+    7.48
+   ],
+   "center": [
+    0.0,
+    -0.2548,
+    7.28
+   ],
+   "size": [
+    0.4,
+    0.08,
+    0.4
+   ],
+   "color": [
+    0.529,
+    0.808,
+    0.922
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_unten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -0.6229,
+    5.58
+   ],
+   "bbox_max": [
+    0.2,
+    -0.5429,
+    5.98
+   ],
+   "center": [
+    0.0,
+    -0.5829,
+    5.78
+   ],
+   "size": [
+    0.4,
+    0.08,
+    0.4
+   ],
+   "color": [
+    0.529,
+    0.808,
+    0.922
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kappe",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -1.1,
+    -1.1,
+    8.374
+   ],
+   "bbox_max": [
+    1.1,
+    1.1,
+    10.174
+   ],
+   "center": [
+    0.0,
+    0.0,
+    9.274
+   ],
+   "size": [
+    2.2,
+    2.2,
+    1.8
+   ],
+   "color": [
+    0.231,
+    0.184,
+    0.118
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "welle",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.075,
+    -1.73,
+    9.199
+   ],
+   "bbox_max": [
+    0.075,
+    -0.53,
+    9.349
+   ],
+   "center": [
+    0.0,
+    -1.13,
+    9.274
+   ],
+   "size": [
+    0.15,
+    1.2,
+    0.15
+   ],
+   "color": [
+    0.267,
+    0.267,
+    0.267
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "nabe",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2,
+    -2.11,
+    9.174
+   ],
+   "bbox_max": [
+    0.2,
+    -1.71,
+    9.374
+   ],
+   "center": [
+    0.0,
+    -1.91,
+    9.274
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.2
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "fluegel_oben",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -1.94,
+    9.354
+   ],
+   "bbox_max": [
+    0.15,
+    -1.88,
+    13.354
+   ],
+   "center": [
+    0.0,
+    -1.91,
+    11.354
+   ],
+   "size": [
+    0.3,
+    0.06,
+    4.0
+   ],
+   "color": [
+    0.831,
+    0.773,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fluegel_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.18,
+    -1.94,
+    9.124
+   ],
+   "bbox_max": [
+    4.18,
+    -1.88,
+    9.424
+   ],
+   "center": [
+    2.18,
+    -1.91,
+    9.274
+   ],
+   "size": [
+    4.0,
+    0.06,
+    0.3
+   ],
+   "color": [
+    0.831,
+    0.773,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fluegel_unten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -1.94,
+    5.194
+   ],
+   "bbox_max": [
+    0.15,
+    -1.88,
+    9.194
+   ],
+   "center": [
+    0.0,
+    -1.91,
+    7.194
+   ],
+   "size": [
+    0.3,
+    0.06,
+    4.0
+   ],
+   "color": [
+    0.831,
+    0.773,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fluegel_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -4.18,
+    -1.94,
+    9.124
+   ],
+   "bbox_max": [
+    -0.18,
+    -1.88,
+    9.424
+   ],
+   "center": [
+    -2.18,
+    -1.91,
+    9.274
+   ],
+   "size": [
+    4.0,
+    0.06,
+    0.3
+   ],
+   "color": [
+    0.831,
+    0.773,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

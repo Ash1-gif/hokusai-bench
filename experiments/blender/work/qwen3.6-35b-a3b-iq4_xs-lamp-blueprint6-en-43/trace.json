@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"fuß\", \"shape\": \"cylinder\", \"diameter\": 0.4, \"length\": 0.05, \"color\": \"#2c3e50\", \"on\": \"ground\", \"side\": \"top\"}, {\"name\": \"schaft\", \"shape\": \"cylinder\", \"diameter\": 0.04, \"length\": 1.4, \"color\": \"#34495e\", \"on\": \"fuß\", \"side\": \"top\", \"shift\": [0, 0, 0.025]}, {\"name\": \"schatten\", \"shape\": \"cone\", \"diameter\": 0.3, \"length\": 0.25, \"color\": \"#ecf0f1\", \"on\": \"schaft\", \"side\": \"top\", \"shift\": [0, 0, 0.7], \"open_top\": true}, {\"name\": \"schalter\", \"shape\": \"box\", \"width\": 0.02, \"depth\": 0.02, \"height\": 0.01, \"color\": \"#e74c3c\", \"on\": \"fuß\", \"side\": \"front\", \"shift\": [0.15, 0, 0.025]}, {\"name\": \"kabel\", \"shape\": \"cylinder\", \"diameter\": 0.01, \"length\": 1.5, \"color\": \"#2c3e50\", \"on\": \"fuß\", \"side\": \"back\", \"shift\": [0, -0.15, 0.025], \"points\": \"back\"}]}",
+  "problems": []
+ }
+]

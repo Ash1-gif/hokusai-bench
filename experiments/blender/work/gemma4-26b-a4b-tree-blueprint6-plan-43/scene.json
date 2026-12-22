@@ -1,0 +1,261 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "stamm_basis",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.25,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.25,
+    0.25,
+    2.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.5,
+    0.5,
+    2.0
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "stamm_mitte",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.175,
+    -0.175,
+    1.98
+   ],
+   "bbox_max": [
+    0.175,
+    0.175,
+    2.98
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.48
+   ],
+   "size": [
+    0.35,
+    0.35,
+    1.0
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "ast_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.73,
+    -0.05,
+    1.45
+   ],
+   "bbox_max": [
+    -0.23,
+    0.05,
+    1.55
+   ],
+   "center": [
+    -0.98,
+    0.0,
+    1.5
+   ],
+   "size": [
+    1.5,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "ast_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.23,
+    -0.05,
+    1.45
+   ],
+   "bbox_max": [
+    1.73,
+    0.05,
+    1.55
+   ],
+   "center": [
+    0.98,
+    0.0,
+    1.5
+   ],
+   "size": [
+    1.5,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "stamm_spitze",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    2.96
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    3.96
+   ],
+   "center": [
+    0.0,
+    0.0,
+    3.46
+   ],
+   "size": [
+    0.2,
+    0.2,
+    1.0
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "krone_unten",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -1.5,
+    -1.5,
+    2.96
+   ],
+   "bbox_max": [
+    1.5,
+    1.5,
+    5.96
+   ],
+   "center": [
+    0.0,
+    0.0,
+    4.46
+   ],
+   "size": [
+    3.0,
+    3.0,
+    3.0
+   ],
+   "color": [
+    0.18,
+    0.49,
+    0.196
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "krone_mitte",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -1.25,
+    -1.25,
+    5.94
+   ],
+   "bbox_max": [
+    1.25,
+    1.25,
+    8.44
+   ],
+   "center": [
+    0.0,
+    0.0,
+    7.19
+   ],
+   "size": [
+    2.5,
+    2.5,
+    2.5
+   ],
+   "color": [
+    0.22,
+    0.557,
+    0.235
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "krone_oben",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.9,
+    -0.9,
+    8.42
+   ],
+   "bbox_max": [
+    0.9,
+    0.9,
+    10.22
+   ],
+   "center": [
+    0.0,
+    0.0,
+    9.32
+   ],
+   "size": [
+    1.8,
+    1.8,
+    1.8
+   ],
+   "color": [
+    0.298,
+    0.686,
+    0.314
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

@@ -1,0 +1,325 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "bodenplatte",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.9,
+    -0.9,
+    0.6083
+   ],
+   "bbox_max": [
+    0.9,
+    0.9,
+    0.7583
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6833
+   ],
+   "size": [
+    1.8,
+    1.8,
+    0.15
+   ],
+   "color": [
+    0.549,
+    0.549,
+    0.549
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "brunnen_wand",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.8,
+    -0.8,
+    0.7383
+   ],
+   "bbox_max": [
+    0.8,
+    0.8,
+    1.7383
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.2383
+   ],
+   "size": [
+    1.6,
+    1.6,
+    1.0
+   ],
+   "color": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "saule",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -1.09,
+    0.0
+   ],
+   "bbox_max": [
+    0.1,
+    -0.89,
+    1.5
+   ],
+   "center": [
+    0.0,
+    -0.99,
+    0.75
+   ],
+   "size": [
+    0.2,
+    0.2,
+    1.5
+   ],
+   "color": [
+    0.439,
+    0.259,
+    0.078
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "brunnen_loch",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.4,
+    1.7183
+   ],
+   "bbox_max": [
+    0.4,
+    0.4,
+    2.7183
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.2183
+   ],
+   "size": [
+    0.8,
+    0.8,
+    1.0
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rand_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.8,
+    -1.085,
+    1.5133
+   ],
+   "bbox_max": [
+    0.8,
+    -0.785,
+    1.7133
+   ],
+   "center": [
+    0.0,
+    -0.935,
+    1.6133
+   ],
+   "size": [
+    1.6,
+    0.3,
+    0.2
+   ],
+   "color": [
+    0.651,
+    0.651,
+    0.651
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rand_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.8,
+    0.785,
+    1.5133
+   ],
+   "bbox_max": [
+    0.8,
+    1.085,
+    1.7133
+   ],
+   "center": [
+    0.0,
+    0.935,
+    1.6133
+   ],
+   "size": [
+    1.6,
+    0.3,
+    0.2
+   ],
+   "color": [
+    0.651,
+    0.651,
+    0.651
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rand_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.085,
+    -0.8,
+    1.5133
+   ],
+   "bbox_max": [
+    -0.785,
+    0.8,
+    1.7133
+   ],
+   "center": [
+    -0.935,
+    0.0,
+    1.6133
+   ],
+   "size": [
+    0.3,
+    1.6,
+    0.2
+   ],
+   "color": [
+    0.651,
+    0.651,
+    0.651
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rand_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.785,
+    -0.8,
+    1.5133
+   ],
+   "bbox_max": [
+    1.085,
+    0.8,
+    1.7133
+   ],
+   "center": [
+    0.935,
+    0.0,
+    1.6133
+   ],
+   "size": [
+    0.3,
+    1.6,
+    0.2
+   ],
+   "color": [
+    0.651,
+    0.651,
+    0.651
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dach",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.6,
+    -1.59,
+    1.495
+   ],
+   "bbox_max": [
+    0.6,
+    -0.39,
+    1.595
+   ],
+   "center": [
+    0.0,
+    -0.99,
+    1.545
+   ],
+   "size": [
+    1.2,
+    1.2,
+    0.1
+   ],
+   "color": [
+    0.361,
+    0.227,
+    0.129
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dachspitze",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.15,
+    -1.14,
+    1.575
+   ],
+   "bbox_max": [
+    0.15,
+    -0.84,
+    2.075
+   ],
+   "center": [
+    0.0,
+    -0.99,
+    1.825
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.5
+   ],
+   "color": [
+    0.361,
+    0.227,
+    0.129
+   ],
+   "parent": null,
+   "verts": 33
+  }
+ ]
+}

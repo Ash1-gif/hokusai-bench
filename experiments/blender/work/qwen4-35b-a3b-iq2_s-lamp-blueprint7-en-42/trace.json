@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"fuss\", \"shape\": \"cylinder\", \"diameter\": 0.35, \"length\": 0.03, \"color\": \"#2c2c2c\", \"on\": \"ground\", \"side\": \"top\"}, {\"name\": \"stange\", \"shape\": \"cylinder\", \"diameter\": 0.025, \"length\": 1.5, \"color\": \"#b8860b\", \"on\": \"fuss\", \"side\": \"top\"}, {\"name\": \"sockel\", \"shape\": \"cylinder\", \"diameter\": 0.08, \"length\": 0.04, \"color\": \"#d4a843\", \"on\": \"stange\", \"side\": \"top\"}, {\"name\": \"schirm\", \"shape\": \"cone\", \"diameter\": 0.35, \"length\": 0.22, \"color\": \"#f5e6c3\", \"on\": \"sockel\", \"side\": \"top\", \"open_top\": true}]}",
+  "problems": []
+ }
+]

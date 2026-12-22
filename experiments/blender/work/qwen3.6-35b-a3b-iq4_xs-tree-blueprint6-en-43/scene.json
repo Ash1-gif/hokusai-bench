@@ -1,0 +1,325 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "stamm",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    3.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.5
+   ],
+   "size": [
+    0.4,
+    0.4,
+    3.0
+   ],
+   "color": [
+    0.431,
+    0.294,
+    0.196
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "wurzel_boden",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.3,
+    -0.3,
+    0.0
+   ],
+   "bbox_max": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.15
+   ],
+   "size": [
+    0.6,
+    0.6,
+    0.3
+   ],
+   "color": [
+    0.29,
+    0.2,
+    0.133
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "ast_unten_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.3425,
+    0.0,
+    1.75
+   ],
+   "bbox_max": [
+    -0.1925,
+    1.374,
+    2.6299
+   ],
+   "center": [
+    -0.2675,
+    0.687,
+    2.19
+   ],
+   "size": [
+    0.15,
+    1.374,
+    0.8799
+   ],
+   "color": [
+    0.431,
+    0.294,
+    0.196
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "ast_unten_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.1925,
+    0.0,
+    1.75
+   ],
+   "bbox_max": [
+    0.3425,
+    1.374,
+    2.6299
+   ],
+   "center": [
+    0.2675,
+    0.687,
+    2.19
+   ],
+   "size": [
+    0.15,
+    1.374,
+    0.8799
+   ],
+   "color": [
+    0.431,
+    0.294,
+    0.196
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "ast_oben_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.295,
+    -0.0207,
+    2.3062
+   ],
+   "bbox_max": [
+    -0.195,
+    0.8985,
+    3.2255
+   ],
+   "center": [
+    -0.245,
+    0.4389,
+    2.7658
+   ],
+   "size": [
+    0.1,
+    0.9192,
+    0.9193
+   ],
+   "color": [
+    0.431,
+    0.294,
+    0.196
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "ast_oben_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.195,
+    -0.0207,
+    2.3062
+   ],
+   "bbox_max": [
+    0.295,
+    0.8985,
+    3.2255
+   ],
+   "center": [
+    0.245,
+    0.4389,
+    2.7658
+   ],
+   "size": [
+    0.1,
+    0.9192,
+    0.9193
+   ],
+   "color": [
+    0.431,
+    0.294,
+    0.196
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kronen_unten",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -1.5,
+    -1.5,
+    2.98
+   ],
+   "bbox_max": [
+    1.5,
+    1.5,
+    5.98
+   ],
+   "center": [
+    0.0,
+    0.0,
+    4.48
+   ],
+   "size": [
+    3.0,
+    3.0,
+    3.0
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "kronen_oben",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -1.0,
+    -1.0,
+    2.98
+   ],
+   "bbox_max": [
+    1.0,
+    1.0,
+    4.98
+   ],
+   "center": [
+    0.0,
+    0.0,
+    3.98
+   ],
+   "size": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "color": [
+    0.18,
+    0.639,
+    0.18
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "kronen_vorne",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -1.1,
+    -2.38,
+    1.525
+   ],
+   "bbox_max": [
+    1.1,
+    -0.18,
+    3.725
+   ],
+   "center": [
+    0.0,
+    -1.28,
+    2.625
+   ],
+   "size": [
+    2.2,
+    2.2,
+    2.2
+   ],
+   "color": [
+    0.118,
+    0.482,
+    0.118
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "kronen_hinten",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -1.1,
+    0.18,
+    1.525
+   ],
+   "bbox_max": [
+    1.1,
+    2.38,
+    3.725
+   ],
+   "center": [
+    0.0,
+    1.28,
+    2.625
+   ],
+   "size": [
+    2.2,
+    2.2,
+    2.2
+   ],
+   "color": [
+    0.118,
+    0.482,
+    0.118
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

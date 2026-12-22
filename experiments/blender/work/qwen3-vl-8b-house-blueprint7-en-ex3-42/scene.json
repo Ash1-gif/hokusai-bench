@@ -1,0 +1,357 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "grundplatte",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.5,
+    -1.5,
+    1.1625
+   ],
+   "bbox_max": [
+    1.5,
+    1.5,
+    1.2625
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.2125
+   ],
+   "size": [
+    3.0,
+    3.0,
+    0.1
+   ],
+   "color": [
+    0.545,
+    0.451,
+    0.333
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wand_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.495,
+    -1.5,
+    0.0
+   ],
+   "bbox_max": [
+    1.595,
+    1.5,
+    2.5
+   ],
+   "center": [
+    1.545,
+    0.0,
+    1.25
+   ],
+   "size": [
+    0.1,
+    3.0,
+    2.5
+   ],
+   "color": [
+    0.627,
+    0.545,
+    0.424
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wand_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.595,
+    -1.5,
+    0.0
+   ],
+   "bbox_max": [
+    -1.495,
+    1.5,
+    2.5
+   ],
+   "center": [
+    -1.545,
+    0.0,
+    1.25
+   ],
+   "size": [
+    0.1,
+    3.0,
+    2.5
+   ],
+   "color": [
+    0.627,
+    0.545,
+    0.424
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wand_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.5,
+    -1.595,
+    0.0
+   ],
+   "bbox_max": [
+    1.5,
+    -1.495,
+    2.5
+   ],
+   "center": [
+    0.0,
+    -1.545,
+    1.25
+   ],
+   "size": [
+    3.0,
+    0.1,
+    2.5
+   ],
+   "color": [
+    0.627,
+    0.545,
+    0.424
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dach",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.4,
+    -1.4,
+    1.2525
+   ],
+   "bbox_max": [
+    1.4,
+    1.4,
+    1.4525
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.3525
+   ],
+   "size": [
+    2.8,
+    2.8,
+    0.2
+   ],
+   "color": [
+    0.702,
+    0.651,
+    0.576
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "tür",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -2.375,
+    0.3
+   ],
+   "bbox_max": [
+    0.4,
+    -1.575,
+    2.3
+   ],
+   "center": [
+    0.0,
+    -1.975,
+    1.3
+   ],
+   "size": [
+    0.8,
+    0.8,
+    2.0
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "fenster_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.295,
+    -1.98,
+    0.7
+   ],
+   "bbox_max": [
+    1.795,
+    -1.48,
+    1.9
+   ],
+   "center": [
+    1.545,
+    -1.73,
+    1.3
+   ],
+   "size": [
+    0.5,
+    0.5,
+    1.2
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "fenster_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.795,
+    -1.98,
+    0.7
+   ],
+   "bbox_max": [
+    -1.295,
+    -1.48,
+    1.9
+   ],
+   "center": [
+    -1.545,
+    -1.73,
+    1.3
+   ],
+   "size": [
+    0.5,
+    0.5,
+    1.2
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "dachkante",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    1.45
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    1.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.475
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.451,
+    0.333
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dachkante_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.4475,
+    -0.025,
+    1.3775
+   ],
+   "bbox_max": [
+    -1.3975,
+    0.025,
+    1.4275
+   ],
+   "center": [
+    -1.4225,
+    0.0,
+    1.4025
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.451,
+    0.333
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dachkante_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.3975,
+    -0.025,
+    1.3775
+   ],
+   "bbox_max": [
+    1.4475,
+    0.025,
+    1.4275
+   ],
+   "center": [
+    1.4225,
+    0.0,
+    1.4025
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.451,
+    0.333
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

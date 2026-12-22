@@ -1,0 +1,197 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "sockel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.0
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    0.2
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.2
+   ],
+   "color": [
+    0.29,
+    0.29,
+    0.29
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "stange",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.18
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    1.38
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.78
+   ],
+   "size": [
+    0.05,
+    0.05,
+    1.2
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "lampenschirm",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    1.36
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    1.76
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.56
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.4
+   ],
+   "color": [
+    0.961,
+    0.651,
+    0.137
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "drehknopf",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.02,
+    -0.101,
+    1.21
+   ],
+   "bbox_max": [
+    0.02,
+    -0.021,
+    1.25
+   ],
+   "center": [
+    0.0,
+    -0.061,
+    1.23
+   ],
+   "size": [
+    0.04,
+    0.08,
+    0.04
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "lichtquelle",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.115,
+    1.555
+   ],
+   "bbox_max": [
+    0.025,
+    -0.065,
+    1.605
+   ],
+   "center": [
+    0.0,
+    -0.09,
+    1.58
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "kappe",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.02,
+    -0.081,
+    1.2475
+   ],
+   "bbox_max": [
+    0.02,
+    -0.041,
+    1.2975
+   ],
+   "center": [
+    0.0,
+    -0.061,
+    1.2725
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.05
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 33
+  }
+ ]
+}

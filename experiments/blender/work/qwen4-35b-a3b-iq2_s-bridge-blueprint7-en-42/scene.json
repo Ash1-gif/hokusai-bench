@@ -1,0 +1,293 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "pfeiler_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    0.025
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    0.425
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.225
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.4
+   ],
+   "color": [
+    0.478,
+    0.361,
+    0.227
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "pfeiler_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    0.025
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    0.425
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.225
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.4
+   ],
+   "color": [
+    0.478,
+    0.361,
+    0.227
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "decke",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.8,
+    -0.4,
+    0.421
+   ],
+   "bbox_max": [
+    0.8,
+    0.4,
+    0.501
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.461
+   ],
+   "size": [
+    1.6,
+    0.8,
+    0.08
+   ],
+   "color": [
+    0.627,
+    0.471,
+    0.314
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "gelander_links_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.73,
+    -0.457,
+    0.286
+   ],
+   "bbox_max": [
+    -0.67,
+    -0.397,
+    0.636
+   ],
+   "center": [
+    -0.7,
+    -0.427,
+    0.461
+   ],
+   "size": [
+    0.06,
+    0.06,
+    0.35
+   ],
+   "color": [
+    0.545,
+    0.435,
+    0.278
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "gelander_links_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.73,
+    -0.457,
+    0.286
+   ],
+   "bbox_max": [
+    -0.67,
+    -0.397,
+    0.636
+   ],
+   "center": [
+    -0.7,
+    -0.427,
+    0.461
+   ],
+   "size": [
+    0.06,
+    0.06,
+    0.35
+   ],
+   "color": [
+    0.545,
+    0.435,
+    0.278
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "gelander_rechts_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.67,
+    -0.457,
+    0.286
+   ],
+   "bbox_max": [
+    0.73,
+    -0.397,
+    0.636
+   ],
+   "center": [
+    0.7,
+    -0.427,
+    0.461
+   ],
+   "size": [
+    0.06,
+    0.06,
+    0.35
+   ],
+   "color": [
+    0.545,
+    0.435,
+    0.278
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "gelander_rechts_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.67,
+    -0.457,
+    0.286
+   ],
+   "bbox_max": [
+    0.73,
+    -0.397,
+    0.636
+   ],
+   "center": [
+    0.7,
+    -0.427,
+    0.461
+   ],
+   "size": [
+    0.06,
+    0.06,
+    0.35
+   ],
+   "color": [
+    0.545,
+    0.435,
+    0.278
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "handlauf_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.35,
+    0.0
+   ],
+   "bbox_max": [
+    0.025,
+    0.35,
+    0.05
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.025
+   ],
+   "size": [
+    0.05,
+    0.7,
+    0.05
+   ],
+   "color": [
+    0.42,
+    0.31,
+    0.188
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "handlauf_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.35,
+    0.0
+   ],
+   "bbox_max": [
+    0.025,
+    0.35,
+    0.05
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.025
+   ],
+   "size": [
+    0.05,
+    0.7,
+    0.05
+   ],
+   "color": [
+    0.42,
+    0.31,
+    0.188
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

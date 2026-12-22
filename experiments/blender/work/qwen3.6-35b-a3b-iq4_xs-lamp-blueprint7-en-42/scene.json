@@ -1,0 +1,165 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "sockel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.0
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    0.02
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.01
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.02
+   ],
+   "color": [
+    0.173,
+    0.173,
+    0.173
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "gestell",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    0.0
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    1.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.75
+   ],
+   "size": [
+    0.02,
+    0.02,
+    1.5
+   ],
+   "color": [
+    0.173,
+    0.173,
+    0.173
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schatten",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    1.4975
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    1.5475
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.5225
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.05
+   ],
+   "color": [
+    0.961,
+    0.961,
+    0.863
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schirm",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    1.535
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    1.633
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.584
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.098
+   ],
+   "color": [
+    0.961,
+    0.961,
+    0.863
+   ],
+   "parent": null,
+   "verts": 120
+  },
+  {
+   "name": "birne",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.04,
+    -0.04,
+    1.5435
+   ],
+   "bbox_max": [
+    0.04,
+    0.04,
+    1.6235
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.5835
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "color": [
+    1.0,
+    1.0,
+    0.878
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

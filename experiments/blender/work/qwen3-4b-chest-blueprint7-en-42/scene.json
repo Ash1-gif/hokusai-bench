@@ -1,0 +1,261 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "truet body",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -0.1,
+    0.0
+   ],
+   "bbox_max": [
+    0.2,
+    0.1,
+    0.3
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.15
+   ],
+   "size": [
+    0.4,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "truet lid",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    0.0316,
+    0.2925
+   ],
+   "bbox_max": [
+    0.2,
+    0.241,
+    0.5317
+   ],
+   "center": [
+    0.0,
+    0.1363,
+    0.4121
+   ],
+   "size": [
+    0.4,
+    0.2094,
+    0.2392
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "truet lock",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.015,
+    -0.1475,
+    0.185
+   ],
+   "bbox_max": [
+    0.015,
+    -0.0975,
+    0.215
+   ],
+   "center": [
+    0.0,
+    -0.1225,
+    0.2
+   ],
+   "size": [
+    0.03,
+    0.05,
+    0.03
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "truet back hinge",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    0.0975,
+    0.19
+   ],
+   "bbox_max": [
+    0.01,
+    0.1475,
+    0.21
+   ],
+   "center": [
+    0.0,
+    0.1225,
+    0.2
+   ],
+   "size": [
+    0.02,
+    0.05,
+    0.02
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "truet front hinge",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.1475,
+    0.19
+   ],
+   "bbox_max": [
+    0.01,
+    -0.0975,
+    0.21
+   ],
+   "center": [
+    0.0,
+    -0.1225,
+    0.2
+   ],
+   "size": [
+    0.02,
+    0.05,
+    0.02
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "truet back edge",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.01,
+    0.099,
+    0.0
+   ],
+   "bbox_max": [
+    0.01,
+    0.119,
+    0.3
+   ],
+   "center": [
+    0.0,
+    0.109,
+    0.15
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.3
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "truet top opening",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -0.1,
+    0.2975
+   ],
+   "bbox_max": [
+    0.2,
+    0.1,
+    0.3475
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.3225
+   ],
+   "size": [
+    0.4,
+    0.2,
+    0.05
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "truet inner wall",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.175,
+    -0.075,
+    0.2875
+   ],
+   "bbox_max": [
+    0.175,
+    0.075,
+    0.5375
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4125
+   ],
+   "size": [
+    0.35,
+    0.15,
+    0.25
+   ],
+   "color": [
+    0.824,
+    0.706,
+    0.549
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

@@ -1,0 +1,293 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "auto",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.25,
+    -0.9,
+    0.0
+   ],
+   "bbox_max": [
+    2.25,
+    0.9,
+    1.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.75
+   ],
+   "size": [
+    4.5,
+    1.8,
+    1.5
+   ],
+   "color": [
+    0.29,
+    0.29,
+    0.29
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "vorderachse",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.6,
+    -1.185,
+    0.75
+   ],
+   "bbox_max": [
+    0.6,
+    -0.885,
+    2.25
+   ],
+   "center": [
+    0.0,
+    -1.035,
+    1.5
+   ],
+   "size": [
+    1.2,
+    0.3,
+    1.5
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hinterräder",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.9,
+    0.885,
+    0.75
+   ],
+   "bbox_max": [
+    0.9,
+    1.185,
+    2.25
+   ],
+   "center": [
+    0.0,
+    1.035,
+    1.5
+   ],
+   "size": [
+    1.8,
+    0.3,
+    1.5
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "motor",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -1.185,
+    1.1375
+   ],
+   "bbox_max": [
+    0.3,
+    -0.885,
+    1.6375
+   ],
+   "center": [
+    0.0,
+    -1.035,
+    1.3875
+   ],
+   "size": [
+    0.6,
+    0.3,
+    0.5
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kühler",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -1.185,
+    1.15
+   ],
+   "bbox_max": [
+    0.2,
+    -0.885,
+    1.55
+   ],
+   "center": [
+    0.0,
+    -1.035,
+    1.35
+   ],
+   "size": [
+    0.4,
+    0.3,
+    0.4
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schraubendose",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    1.495
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    1.595
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.545
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.816,
+    0.816,
+    0.816
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kofferraum",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.6,
+    -0.5,
+    1.48
+   ],
+   "bbox_max": [
+    0.6,
+    0.5,
+    1.98
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.73
+   ],
+   "size": [
+    1.2,
+    1.0,
+    0.5
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "vorderreifen",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.585,
+    -1.185,
+    0.9
+   ],
+   "bbox_max": [
+    0.885,
+    -0.885,
+    2.1
+   ],
+   "center": [
+    0.735,
+    -1.035,
+    1.5
+   ],
+   "size": [
+    0.3,
+    0.3,
+    1.2
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "hinterrad",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.885,
+    0.885,
+    0.6
+   ],
+   "bbox_max": [
+    1.185,
+    1.185,
+    2.4
+   ],
+   "center": [
+    1.035,
+    1.035,
+    1.5
+   ],
+   "size": [
+    0.3,
+    0.3,
+    1.8
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

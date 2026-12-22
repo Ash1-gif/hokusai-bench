@@ -1,0 +1,197 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "base",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.0,
+    -0.5,
+    0.0
+   ],
+   "bbox_max": [
+    1.0,
+    0.5,
+    0.1
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.05
+   ],
+   "size": [
+    2.0,
+    1.0,
+    0.1
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "main",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.0,
+    -0.5,
+    0.08
+   ],
+   "bbox_max": [
+    1.0,
+    0.5,
+    2.08
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.08
+   ],
+   "size": [
+    2.0,
+    1.0,
+    2.0
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "roof",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.0,
+    -0.5,
+    2.065
+   ],
+   "bbox_max": [
+    1.0,
+    0.5,
+    2.365
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.215
+   ],
+   "size": [
+    2.0,
+    1.0,
+    0.3
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "door",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.25,
+    -0.98,
+    0.33
+   ],
+   "bbox_max": [
+    0.25,
+    -0.48,
+    1.83
+   ],
+   "center": [
+    0.0,
+    -0.73,
+    1.08
+   ],
+   "size": [
+    0.5,
+    0.5,
+    1.5
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "window",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.985,
+    -0.15,
+    0.83
+   ],
+   "bbox_max": [
+    1.285,
+    0.15,
+    1.33
+   ],
+   "center": [
+    1.135,
+    0.0,
+    1.08
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.5
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "chimney",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    2.345
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    2.845
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.595
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.5
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

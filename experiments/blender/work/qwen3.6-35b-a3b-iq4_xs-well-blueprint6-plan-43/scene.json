@@ -1,0 +1,229 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "boden",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.5,
+    -2.5,
+    0.3884
+   ],
+   "bbox_max": [
+    2.5,
+    2.5,
+    0.4884
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4384
+   ],
+   "size": [
+    5.0,
+    5.0,
+    0.1
+   ],
+   "color": [
+    0.231,
+    0.29,
+    0.231
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fundament",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.7,
+    -0.7,
+    0.4734
+   ],
+   "bbox_max": [
+    0.7,
+    0.7,
+    0.7734
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6234
+   ],
+   "size": [
+    1.4,
+    1.4,
+    0.3
+   ],
+   "color": [
+    0.478,
+    0.478,
+    0.478
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "brunnenrand",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.6,
+    -0.6,
+    0.7534
+   ],
+   "bbox_max": [
+    0.6,
+    0.6,
+    1.3534
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.0534
+   ],
+   "size": [
+    1.2,
+    1.2,
+    0.6
+   ],
+   "color": [
+    0.549,
+    0.549,
+    0.549
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "pfosten_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    0.695,
+    0.0
+   ],
+   "bbox_max": [
+    0.05,
+    0.795,
+    1.5
+   ],
+   "center": [
+    0.0,
+    0.745,
+    0.75
+   ],
+   "size": [
+    0.1,
+    0.1,
+    1.5
+   ],
+   "color": [
+    0.361,
+    0.251,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "pfosten_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.795,
+    0.0
+   ],
+   "bbox_max": [
+    0.05,
+    -0.695,
+    1.5
+   ],
+   "center": [
+    0.0,
+    -0.745,
+    0.75
+   ],
+   "size": [
+    0.1,
+    0.1,
+    1.5
+   ],
+   "color": [
+    0.361,
+    0.251,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "querbalken",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.845,
+    1.495
+   ],
+   "bbox_max": [
+    0.05,
+    -0.645,
+    1.595
+   ],
+   "center": [
+    0.0,
+    -0.745,
+    1.545
+   ],
+   "size": [
+    0.1,
+    0.2,
+    0.1
+   ],
+   "color": [
+    0.361,
+    0.251,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dach",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.7,
+    -1.445,
+    1.59
+   ],
+   "bbox_max": [
+    0.7,
+    -0.045,
+    1.69
+   ],
+   "center": [
+    0.0,
+    -0.745,
+    1.64
+   ],
+   "size": [
+    1.4,
+    1.4,
+    0.1
+   ],
+   "color": [
+    0.29,
+    0.235,
+    0.192
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

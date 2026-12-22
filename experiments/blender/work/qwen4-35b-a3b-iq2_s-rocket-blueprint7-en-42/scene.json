@@ -1,0 +1,485 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "startplattform",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.6,
+    -0.6,
+    0.0
+   ],
+   "bbox_max": [
+    0.6,
+    0.6,
+    0.15
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.075
+   ],
+   "size": [
+    1.2,
+    1.2,
+    0.15
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "booster_links",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.425,
+    -0.125,
+    0.13
+   ],
+   "bbox_max": [
+    -0.175,
+    0.125,
+    0.93
+   ],
+   "center": [
+    -0.3,
+    0.0,
+    0.53
+   ],
+   "size": [
+    0.25,
+    0.25,
+    0.8
+   ],
+   "color": [
+    0.8,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "booster_rechts",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    0.175,
+    -0.125,
+    0.13
+   ],
+   "bbox_max": [
+    0.425,
+    0.125,
+    0.93
+   ],
+   "center": [
+    0.3,
+    0.0,
+    0.53
+   ],
+   "size": [
+    0.25,
+    0.25,
+    0.8
+   ],
+   "color": [
+    0.8,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "booster_nase_links",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.425,
+    -0.125,
+    0.915
+   ],
+   "bbox_max": [
+    -0.175,
+    0.125,
+    1.215
+   ],
+   "center": [
+    -0.3,
+    0.0,
+    1.065
+   ],
+   "size": [
+    0.25,
+    0.25,
+    0.3
+   ],
+   "color": [
+    0.867,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "booster_nase_rechts",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    0.175,
+    -0.125,
+    0.915
+   ],
+   "bbox_max": [
+    0.425,
+    0.125,
+    1.215
+   ],
+   "center": [
+    0.3,
+    0.0,
+    1.065
+   ],
+   "size": [
+    0.25,
+    0.25,
+    0.3
+   ],
+   "color": [
+    0.867,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "stufen_zwei",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.3875,
+    -0.2,
+    0.19
+   ],
+   "bbox_max": [
+    0.0125,
+    0.2,
+    0.79
+   ],
+   "center": [
+    -0.1875,
+    0.0,
+    0.49
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.6
+   ],
+   "color": [
+    0.91,
+    0.91,
+    0.91
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "flossen_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4239,
+    -0.1,
+    0.23
+   ],
+   "bbox_max": [
+    -0.3839,
+    0.1,
+    0.53
+   ],
+   "center": [
+    -0.4039,
+    0.0,
+    0.38
+   ],
+   "size": [
+    0.04,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.8,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "flossen_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.3839,
+    -0.1,
+    0.23
+   ],
+   "bbox_max": [
+    0.4239,
+    0.1,
+    0.53
+   ],
+   "center": [
+    0.4039,
+    0.0,
+    0.38
+   ],
+   "size": [
+    0.04,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.8,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "stufen_eins",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.3875,
+    -0.2,
+    0.77
+   ],
+   "bbox_max": [
+    0.0125,
+    0.2,
+    1.57
+   ],
+   "center": [
+    -0.1875,
+    0.0,
+    1.17
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.8
+   ],
+   "color": [
+    0.91,
+    0.91,
+    0.91
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "flossen_oben_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4255,
+    -0.1,
+    0.895
+   ],
+   "bbox_max": [
+    -0.3855,
+    0.1,
+    1.145
+   ],
+   "center": [
+    -0.4055,
+    0.0,
+    1.02
+   ],
+   "size": [
+    0.04,
+    0.2,
+    0.25
+   ],
+   "color": [
+    0.8,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "flossen_oben_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.0105,
+    -0.1,
+    0.895
+   ],
+   "bbox_max": [
+    0.0505,
+    0.1,
+    1.145
+   ],
+   "center": [
+    0.0305,
+    0.0,
+    1.02
+   ],
+   "size": [
+    0.04,
+    0.2,
+    0.25
+   ],
+   "color": [
+    0.8,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kapsel_basis",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.3875,
+    -0.2,
+    1.56
+   ],
+   "bbox_max": [
+    0.0125,
+    0.2,
+    1.76
+   ],
+   "center": [
+    -0.1875,
+    0.0,
+    1.66
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.2
+   ],
+   "color": [
+    0.91,
+    0.91,
+    0.91
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "kapsel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.3375,
+    -0.15,
+    1.74
+   ],
+   "bbox_max": [
+    -0.0375,
+    0.15,
+    2.14
+   ],
+   "center": [
+    -0.1875,
+    0.0,
+    1.94
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.4
+   ],
+   "color": [
+    0.91,
+    0.91,
+    0.91
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "nase",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.3375,
+    -0.15,
+    2.12
+   ],
+   "bbox_max": [
+    -0.0375,
+    0.15,
+    2.62
+   ],
+   "center": [
+    -0.1875,
+    0.0,
+    2.37
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.5
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "antenne",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.2025,
+    -0.015,
+    2.6125
+   ],
+   "bbox_max": [
+    -0.1725,
+    0.015,
+    2.7625
+   ],
+   "center": [
+    -0.1875,
+    0.0,
+    2.6875
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.15
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 33
+  }
+ ]
+}
