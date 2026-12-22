@@ -16,7 +16,7 @@ header{display:flex;align-items:baseline;gap:10px;padding:14px 20px;border-botto
 #gl{display:block;width:100%;height:clamp(200px,38vh,380px);touch-action:pan-y;cursor:grab}#gl:active{cursor:grabbing}
 #facts{display:flex;flex-wrap:wrap;gap:2px 16px;padding:10px 16px 12px;font-size:14px;color:var(--mid);font-variant-numeric:tabular-nums}#facts b{color:var(--ink);font-weight:600}
 #base{display:flex;justify-content:space-between;gap:8px;padding:0 8px 6px;margin-top:-6px}#base button{height:44px;padding:0 8px;font-size:14px;color:var(--mid);border-radius:10px}#base b{color:var(--ink);font-weight:600}#pick{display:flex;align-items:center;gap:5px}#pick svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}#pick[aria-expanded=true] svg{transform:rotate(180deg)}#why{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
-#kinds{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}#kinds[hidden],#tip[hidden]{display:none}#kinds button{min-height:44px;padding:0 15px;border-radius:22px;background:var(--bg);border:1px solid var(--line);font-size:15px}#kinds button[aria-pressed=true]{border-color:var(--w);color:var(--w);font-weight:600}
+#kinds,#next{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}#kinds[hidden],#tip[hidden]{display:none}#kinds button,#next button{min-height:44px;padding:0 15px;border-radius:22px;background:var(--bg);border:1px solid var(--line);font-size:15px}#kinds button[aria-pressed=true],#next button[aria-pressed=true]{border-color:var(--w);color:var(--w);font-weight:600}
 #tip{background:var(--fill);border-radius:16px;padding:13px 16px 6px;font-size:15px;line-height:1.45;animation:tip .35s cubic-bezier(.2,.9,.3,1)}#tip div{display:flex;gap:4px;margin:2px 0 0 -10px}#tip button{height:44px;padding:0 10px;font-weight:600;color:var(--w);border-radius:10px}#tip #ok{color:var(--mid);font-weight:500}@keyframes tip{from{opacity:0;transform:translateY(8px)}}
 footer{padding:4px 12px max(12px,env(safe-area-inset-bottom))}
 #box{position:relative;max-width:704px;margin:auto;background:var(--raise);border:1px solid var(--line);border-radius:22px;padding:12px 12px 10px 16px;box-shadow:0 6px 24px -10px light-dark(#0f192338,#000)}
@@ -27,8 +27,8 @@ textarea{display:block;width:100%;height:26px;line-height:26px;resize:none;outli
 #chip.top span{background:var(--w);color:var(--on)}
 #chip svg{width:26px;height:16px}#chip path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #send{margin-left:auto;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}#send svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#pop{display:grid;grid-template-rows:1fr;transition:grid-template-rows .26s cubic-bezier(.3,.8,.3,1),opacity .2s;margin:0 4px 0 0}#pop[hidden]{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden}
-#pop>div{overflow:hidden;margin:0 -6px;padding:0 6px}#pop section{padding:2px 0 10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+#box .pop{display:grid;grid-template-rows:1fr;transition:grid-template-rows .26s cubic-bezier(.3,.8,.3,1),opacity .2s;margin:0 4px 0 0}#box .pop[hidden]{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden}
+#box .pop>div{overflow:hidden;margin:0 -6px;padding:0 6px}#box .pop section{padding:2px 0 10px;border-bottom:1px solid var(--line);margin-bottom:10px}
 .say{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}.say b{font-size:17px;font-weight:600}.say span{color:var(--mid);font-size:14px}
 #track{position:relative;height:var(--h,60px);transition:height .45s cubic-bezier(.2,1.3,.4,1)}#wave{position:absolute;left:0;width:100%;pointer-events:none;z-index:1}
 .say{position:relative;z-index:2}@keyframes hit{0%,100%{transform:none}20%{transform:translate(-3px,3px)}45%{transform:translate(3px,-2px)}70%{transform:translate(-1px,1px)}}#box.hit{animation:hit .34s}
@@ -39,6 +39,9 @@ input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff
 input::-webkit-slider-thumb{transition:transform .18s cubic-bezier(.2,1.8,.4,1)}input::-moz-range-thumb{transition:transform .18s}input:active::-webkit-slider-thumb{transform:scale(1.22)}input:active::-moz-range-thumb{transform:scale(1.22)}
 input:focus-visible{border-radius:10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:440px){#src svg{display:none}#src span{padding-left:13px}}
+#next{padding:10px 0 2px}#from[hidden] #next{visibility:hidden}
+#src{display:flex;align-items:center;height:44px;margin:-4px 0;font-size:15px;font-weight:500}#src span{display:flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 10px;border-radius:17px;border:1px solid var(--line);min-width:0}#src i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#src svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--w);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#chip{flex:none}#chip i{white-space:nowrap}#send{flex:none}
 </style></head><body>
 <header><h1>Euler</h1><em>Light</em><span>Design preview</span></header>
 <div id="chat">
@@ -50,10 +53,12 @@ input:focus-visible{border-radius:10px}
 <aside id="tip" hidden><p><b>The starting point matters most.</b> Light runs on a small model. It is good at adapting an object, less so at inventing one. If this isn’t close to what you had in mind, start from another.</p><div><button id="other" type="button">Choose another</button><button id="ok" type="button">Got it</button></div></aside>
 </div>
 <footer><form id="box"><canvas id="wave" aria-hidden="true"></canvas>
-<div id="pop"><div><section><div class="say" aria-live="polite"><b id="name"></b><span id="sub"></span></div>
+<div id="pop" class="pop"><div><section><div class="say" aria-live="polite"><b id="name"></b><span id="sub"></span></div>
 <div id="track"><input id="level" type="range" min="1" max="4" step="0.01" value="2" aria-label="Level of detail"></div></section></div></div>
-<textarea id="msg" rows="1" placeholder="Change something" aria-label="Message"></textarea>
+<div id="from" class="pop" hidden><div><section><div class="say"><b>Starting point</b><span id="how"></span></div><div id="next"></div></section></div></div>
+<textarea id="msg" rows="1" placeholder="Try: build a robot" aria-label="Message"></textarea>
 <div class="row"><button id="chip" type="button" aria-expanded="true" aria-controls="pop" aria-label="Level of detail"><span><svg viewBox="0 0 26 16"><path id="ic"/></svg><i id="cn" style="font-style:normal"></i></span></button>
+<button id="src" type="button" aria-expanded="false" aria-controls="from" aria-label="Starting point"><span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="12" r="1.800"/><circle cx="13" cy="12" r="1.800"/><circle cx="8" cy="3.500" r="1.800"/><path d="M7.100 5.100L3.900 10.400M8.900 5.100l3.200 5.300M4.800 12h6.400"/></svg><i id="sn"></i></span></button>
 <button id="send" aria-label="Send"><svg viewBox="0 0 18 18"><path d="M9 15V3M4 8l5-5 5 5"/></svg></button></div>
 </form></footer>
 <script>{
@@ -159,9 +164,23 @@ const lv=$('level');
 lv.oninput=()=>{held=true;cancelAnimationFrame(snap);aim=(lv.value-1)/3;const n=Math.round(lv.value);if(n!==level){set(n);try{navigator.vibrate?.(n===4?[12,30,26]:9)}catch{}}};
 lv.onchange=()=>{held=false;const a=+lv.value,b=level,t0=performance.now();if(calm.matches){lv.value=b;aim=(b-1)/3;return}(function go(){const k=Math.min(1,(performance.now()-t0)/420),e=1-Math.exp(-7*k)*Math.cos(9*k),v=k<1?a+(b-a)*e:b;lv.value=v;aim=(v-1)/3;if(k<1)snap=requestAnimationFrame(go)})()};
 lv.onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:1,PageDown:-1}[e.key],n=e.key==='Home'?1:e.key==='End'?4:d?Math.min(4,Math.max(1,level+d)):0;if(!n)return;e.preventDefault();held=false;if(n!==level)set(n)};
-$('chip').onclick=()=>{const p=$('pop');p.hidden=!p.hidden;wake();$('chip').setAttribute('aria-expanded',!p.hidden)};
-$('box').onsubmit=e=>{e.preventDefault();const v=$('msg').value.trim();if(!v)return;for(const[c,t]of[['me',v],['','This is a design preview: only the level of detail works here so far.']]){const p=document.createElement('p');p.className=c;p.textContent=t;$('chat').append(p)}$('msg').value='';$('chat').scrollTo({top:1e6,behavior:calm.matches?'auto':'smooth'})};
-$('msg').oninput=()=>{$('pop').hidden=true;$('chip').setAttribute('aria-expanded',false)};
+/* only one panel at a time */
+const panel=id=>{for(const[p,b]of[['pop','chip'],['from','src']]){const o=p===id&&$(p).hidden;$(p).hidden=!o;$(b).setAttribute('aria-expanded',o)}wake()};
+$('chip').onclick=()=>panel('pop');$('src').onclick=()=>panel('from');
+/* starting point of the next order: Euler finds it unless the user picks one */
+const AUTO='Let Euler find it';let next=AUTO;
+const FIND={'Fire engine':/fire ?(engine|truck)s?$/,Robot:/robots?$/,Mushroom:/(mushroom|toadstool)s?$/,Campfire:/(camp|bon)?fires?$/,Crystals:/(crystal|gem)s?$/,Barrel:/(barrel|cask|keg)s?$/,Pickaxe:/pick ?axes?$/};
+/* the ordered thing stands before "with", "on" and so on; its last word names the kind */
+const find=t=>{const head=t.toLowerCase().replace(/[.!?]+$/,'').split(/,|\b(?:with|on|in|for|next|under|from|near|and|that|made)\b/)[0].trim();return Object.keys(FIND).find(k=>FIND[k].test(head))};
+const choose=k=>{next=k;$('sn').textContent=k!==AUTO?k:innerWidth<440?'Auto':'Euler finds it';$('how').textContent=k===AUTO?'Picks the closest match for you':'Used for your next order';for(const b of $('next').children)b.setAttribute('aria-pressed',b.dataset.k===k)};
+const line=(c,t)=>{const p=document.createElement('p');p.className=c;p.textContent=t;$('chat').append(p)};
+const start=k=>{kind=k;yaw=.72;pitch=.42;spin=0;swap();set(level);mark()};
+$('box').onsubmit=e=>{e.preventDefault();const v=$('msg').value.trim();if(!v)return;line('me',v);$('msg').value='';
+ const k=next===AUTO?find(v):next;
+ if(k){const old=$('say').cloneNode(true);old.removeAttribute('id');$('say').replaceWith(old);const p=document.createElement('p');p.id='say';p.textContent=(next===AUTO?'Euler found a starting point: ':'Starting from your choice: ')+k+'. In the app, the model now adapts it to your order.';$('chat').append(p,$('stage'),$('tip'));openKinds(false);start(k);choose(AUTO)}
+ else line('','No match in this preview. It knows seven objects, for example a robot or a barrel. The app would now ask its small decision model.');
+ $('chat').scrollTo({top:1e6,behavior:calm.matches?'auto':'smooth'})};
+$('msg').oninput=()=>{if(!$('pop').hidden)panel('pop');if(!$('from').hidden)panel('from')};
 $('msg').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('box').requestSubmit()}};
 new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);
 /* which template: always visible, always changeable. The reason is told once, then only on request */
@@ -171,8 +190,8 @@ $('kinds').innerHTML=Object.keys(SETS).map((k,i)=>`<button type="button" id="k${
 const mark=()=>{$('kn').textContent=kind;gc.setAttribute('aria-label','3D '+kind.toLowerCase()+', drag to rotate');for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.k===kind)};
 const openKinds=o=>{$('kinds').hidden=!o;$('pick').setAttribute('aria-expanded',o);if(o)show($('kinds'))};
 $('pick').onclick=()=>openKinds($('kinds').hidden);$('why').onclick=()=>{$('tip').hidden=!$('tip').hidden;if(!$('tip').hidden)show($('tip'))};$('ok').onclick=done;$('other').onclick=()=>{done();openKinds(true)};
-$('kinds').onclick=e=>{const k=e.target.dataset.k;if(!k||k===kind)return;kind=k;yaw=.72;pitch=.42;spin=0;swap();set(level);mark();$('say').textContent='Now starting from: '+k+'. Drag it to look around, or tell me what to change.'};
-mark();if(!seen())setTimeout(()=>{$('tip').hidden=false;show($('tip'))},calm.matches?0:1600);
+$('kinds').onclick=e=>{const k=e.target.dataset.k;if(!k||k===kind)return;start(k);$('say').textContent='Now starting from: '+k+'. Drag it to look around, or tell me what to change.'};
+mark();$('next').innerHTML=[AUTO,...Object.keys(SETS)].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('');$('next').onclick=e=>{if(e.target.dataset.k)choose(e.target.dataset.k)};choose(AUTO);if(!seen())setTimeout(()=>{$('tip').hidden=false;show($('tip'))},calm.matches?0:1600);
 const h=+location.hash.slice(6);set(h>=1&&h<=4?h:2);
 let last=performance.now();(function loop(t){const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;draw3(t,dt);wave(t,dt);requestAnimationFrame(loop)})(last);
 }</script></body></html>
