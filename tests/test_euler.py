@@ -56,7 +56,7 @@ BOX = {"name": "body", "shape": "box", "width": 1, "depth": 1, "height": 1, "col
 
 
 def test_make_change_undo_save_open(st, monkeypatch, capsys):
-    answers = iter([{"parts": [BOX]}, {"change": [{"name": "body", "color": "#ff0000"}], "remove": [], "add": []}])
+    answers = iter([{"answer": "no"}, {"parts": [BOX]}, {"change": [{"name": "body", "color": "#ff0000"}], "remove": [], "add": []}])
     monkeypatch.setattr(st, "ask", lambda *a: (lambda j: {"json": j, "text": json.dumps(j)})(next(answers)))
     st.run({"op": "make", "text": "Build a gadget", "model": "m"})
     st.run({"op": "change", "text": "make it red", "model": "m"})
@@ -75,6 +75,19 @@ def test_make_change_undo_save_open(st, monkeypatch, capsys):
     events = [json.loads(x) for x in capsys.readouterr().out.splitlines()]
     assert [e["version"] for e in events if e["event"] == "object"] == [1, 2, 3, 3, 2, 1, 1]
     assert [e["file"] for e in events if e["event"] == "saved"] == ["gadget.glb", "gadget-2.glb"]
+
+
+def test_animal(st, monkeypatch, capsys):
+    from atelier.euler import figure, fourlegs
+    answers = iter([{"answer": "yes"}, {**fourlegs.KNOWN["cat"], "young": False, "cuteness": 1}, {"tail_length": 9, "color": "red"}])
+    monkeypatch.setattr(st, "ask", lambda *a: (lambda j: {"json": j, "text": ""})(next(answers)))
+    monkeypatch.setattr(st, "build", lambda f, glb: (glb.parent.mkdir(parents=True, exist_ok=True), figure.make(f), ([], [{"name": "body", "vert": [], "tri": []}]))[-1])
+    st.run({"op": "make", "text": "Build a cat", "model": "m"})
+    st.run({"op": "change", "text": "longer tail", "model": "m"})
+    assert st.object["versions"][-1]["fields"]["tail_length"] == 1.3 and st.object["versions"][-1]["fields"]["color"] == "#e8923a"
+    st.run({"op": "set", "field": "ear_shape", "value": "round"}), st.run({"op": "set", "field": "ear_shape", "value": "cube"})
+    st.run({"op": "paint", "part": "body", "color": "#000000"})
+    assert len(st.object["versions"]) == 3 and st.object["versions"][-1]["fields"]["ear_shape"] == "round"
 
 
 def test_refuses(st):

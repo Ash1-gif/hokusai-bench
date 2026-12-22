@@ -40,16 +40,45 @@ window.euler = (() => {
     wave.busy(!!working);
   }
 
+  /** Animals follow rules: every proportion is a slider, no model needed. */
+  function sliders() {
+    const send1 = (field, value) => send({ op: "set", field, value });
+    const row = c => {
+      if (c.type === "range") {
+        const value = make("span", { textContent: c.value }), input = make("input", { type: "range", min: c.min, max: c.max, step: c.step, value: c.value, disabled: !!working });
+        const fill = () => input.style.setProperty("--p", `${100 * (input.value - c.min) / (c.max - c.min)}%`);
+        input.oninput = () => { value.textContent = input.value; fill(); };
+        input.onchange = () => send1(c.name, +input.value);
+        fill();
+        return make("label", { className: "eu-range" }, nice(c.name), value, input);
+      }
+      const input = c.type === "choice" ? make("select", {}, ...c.options.map(o => new Option(nice(o), o))) : make("input", { type: c.type === "flag" ? "checkbox" : "color" });
+      if (c.type === "flag") input.checked = c.value; else input.value = c.value;
+      input.disabled = !!working;
+      input.onchange = () => send1(c.name, c.type === "flag" ? input.checked : input.value.toLowerCase());
+      return make("label", { className: c.type === "color" ? "eu-part" : "eu-pick" }, ...(c.type === "color" ? [input, nice(c.name)] : [nice(c.name), input]));
+    };
+    const of = (...types) => object.controls.filter(c => types.includes(c.type)).map(row);
+    return [make("h3", { textContent: "Colors" }), ...of("color"), make("h3", { textContent: "Kind" }), ...of("choice", "flag"), make("h3", { textContent: "Shape" }), ...of("range")];
+  }
+  function moves(on = null) {
+    const list = Object.keys(object?.rig?.motions ?? {});
+    el("moves").hidden = !list.length;
+    el("moves").replaceChildren(...["still", ...list].map(m => make("button", { type: "button", textContent: nice(m), className: (on ?? "still") === m ? "on" : "", onclick: () => { view.play(m); moves(m); } })));
+  }
+
   function panel() {
-    const parts = object?.parts ?? [];
+    const parts = object?.controls ? [] : object?.parts ?? [];
+    el("parts-title").hidden = !!object?.controls;
     el("parts").replaceChildren(...(working && !object ? names.map(n => make("div", { className: "eu-part" }, make("span", { textContent: nice(n) }))) : parts.map(p => {
-      const color = make("input", { type: "color", value: p.color, title: "Change the colour", disabled: !!working });
-      color.setAttribute("aria-label", `Colour of ${nice(p.name)}`);
+      const color = make("input", { type: "color", value: p.color, title: "Change the color", disabled: !!working });
+      color.setAttribute("aria-label", `Color of ${nice(p.name)}`);
       color.onchange = () => send({ op: "paint", part: p.name, color: color.value.toLowerCase() });
       const name = make("button", { type: "button", textContent: nice(p.name), title: "Point at this part", onclick: () => pick(picked === p.name ? null : p.name) });
       name.setAttribute("aria-pressed", picked === p.name);
       return make("div", { className: "eu-part" + (picked === p.name ? " on" : "") }, color, name);
     })));
+    if (object?.controls) el("parts").replaceChildren(...sliders());
     if (!el("parts").children.length) el("parts").append(make("p", { textContent: "They appear here while Euler plans." }));
     if (working && !object) el("parts").lastChild.scrollIntoView({ block: "nearest" });
     const check = (ok, text, note = "") => make("div", { className: "eu-check" + (ok ? "" : " no") }, text, make("span", { textContent: note }));
@@ -108,16 +137,17 @@ window.euler = (() => {
       object = e;
       if (!e.parts.some(p => p.name === picked)) picked = null;
       el("title").textContent = e.title;
-      el("facts").textContent = `${e.parts.length} parts, version ${e.version}`;
+      el("facts").textContent = e.controls ? `Built from rules, version ${e.version}` : `${e.parts.length} parts, version ${e.version}`;
       wave.set(e.level);
       view ??= viewer(el("gl"));
-      view.show(e.parts, same);
+      view.show(e.parts, same, e.rig);
+      moves(view.playing);
       view.pick(picked);
       if (!same) el("shots").replaceChildren();
       while (el("shots").children.length >= Math.min(e.version, 7)) el("shots")[same && working !== "undo" && working !== "level" ? "firstChild" : "lastChild"].remove();
       el("shots").append(make("img", { src: view.shot(), alt: `Version ${e.version}` }));
-      say({ undo: "Back to the version before.", level: "Same object, new level of detail.", paint: "Painted.", change: "Changed. What next?", open: "Welcome back. What should be different?" }[working]
-        ?? (e.start ? `I started from a finished ${e.start} and adapted it. Wrong idea? Choose “Invent from scratch” for a new object.` : "Drag to look around, or tell me what to change."));
+      say({ undo: "Back to the version before.", level: "Same object, new level of detail.", paint: "Painted.", set: "Done. Move another slider, or say what to change.", change: "Changed. What next?", open: "Welcome back. What should be different?" }[working]
+        ?? (e.start === "animal" ? "An animal, built from rules. Try Walk at the top, or the sliders on the right." : e.start ? `I started from a finished ${e.start} and adapted it. Wrong idea? Choose “Invent from scratch” for a new object.` : "Drag to look around, or tell me what to change."));
     },
     saved(e) { say(`Saved as ${e.file} in ${e.folder}.`); },
     stopped() { say("Stopped."); },
@@ -168,6 +198,7 @@ window.euler = (() => {
   el("new").addEventListener("click", () => {
     object = picked = null;
     view?.show([], false);
+    moves();
     el("shots").replaceChildren();
     say("");
     controls();
@@ -178,12 +209,12 @@ window.euler = (() => {
   // -- 3D view ------------------------------------------------------------------------------
   function viewer(canvas) {
     const g = canvas.getContext("webgl", { antialias: true, alpha: true });
-    if (!g) { say("This PC cannot show 3D in the app. Export GLB still works.", "err"); return { show() {}, pick() {}, shot: () => "" }; }
+    if (!g) { say("This PC cannot show 3D in the app. Export GLB still works.", "err"); return { show() {}, pick() {}, play() {}, shot: () => "" }; }
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     const shader = (type, src) => { const s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); return s; };
     const prog = g.createProgram();
-    g.attachShader(prog, shader(g.VERTEX_SHADER, `attribute vec3 p, n; uniform mat4 m; uniform vec3 c; uniform float k; varying vec3 N, W;
-      void main() { vec3 w = (p - c) * k + c; N = n; W = w; gl_Position = m * vec4(w, 1.); }`));
+    g.attachShader(prog, shader(g.VERTEX_SHADER, `attribute vec3 p, n; uniform mat4 m, j; uniform vec3 c; uniform float k; varying vec3 N, W;
+      void main() { vec3 w = (j * vec4((p - c) * k + c, 1.)).xyz; N = mat3(j) * n; W = w; gl_Position = m * vec4(w, 1.); }`));
     g.attachShader(prog, shader(g.FRAGMENT_SHADER, `precision highp float; varying vec3 N, W; uniform vec3 col, eye, foot; uniform float sh, dim;
       void main() {
         if (sh > 0.) { gl_FragColor = vec4(.03, .08, .15, smoothstep(1., .2, length((W.xy - foot.xy) / foot.z)) * sh); return; }
@@ -194,7 +225,7 @@ window.euler = (() => {
       }`));
     g.linkProgram(prog);
     g.useProgram(prog);
-    const U = Object.fromEntries(["m", "c", "k", "col", "eye", "foot", "sh", "dim"].map(u => [u, g.getUniformLocation(prog, u)]));
+    const U = Object.fromEntries(["m", "j", "c", "k", "col", "eye", "foot", "sh", "dim"].map(u => [u, g.getUniformLocation(prog, u)]));
     const ap = g.getAttribLocation(prog, "p"), an = g.getAttribLocation(prog, "n");
     g.enableVertexAttribArray(ap);
     g.enableVertexAttribArray(an);
@@ -208,7 +239,25 @@ window.euler = (() => {
       g.bufferData(g.ELEMENT_ARRAY_BUFFER, new Uint16Array(tri), g.STATIC_DRAW);
       return { v, t, n: tri.length };
     };
-    let floor = null, parts = [], mid = [0, 0, 0], size = 1, yaw = .7, pitch = .38, zoom = 1, since = 0, drag = null, frame = 0, picked = null;
+    let floor = null, parts = [], mid = [0, 0, 0], size = 1, yaw = .7, pitch = .38, zoom = 1, since = 0, drag = null, frame = 0, picked = null, rig = null, motion = "still", began = 0;
+    const ONE = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+    const times = (a, b) => ONE.map((_, i) => { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + i % 4] * b[(i >> 2) * 4 + k]; return s; });
+    /** Where every joint stands at this moment: turned around its own point, then moved along with its parent. */
+    const pose = now => {
+      const tracks = rig?.motions[motion], out = {};
+      if (!tracks) return out;
+      for (const [name, j] of Object.entries(rig.joints)) { // parents come first
+        const up = out[j.parent] ?? ONE, keys = tracks[name];
+        if (!keys) { out[name] = up; continue; }
+        const t = (now - began) / 1000 % keys.at(-1)[0], i = Math.max(1, keys.findIndex(k => k[0] >= t)), [t0, a] = keys[i - 1], [t1, b] = keys[i];
+        const [x, y, z] = a.map((v, k) => (v + (b[k] - v) * (t - t0) / (t1 - t0)) * Math.PI / 180);
+        const [cx, sx, cy, sy, cz, sz] = [x, y, z].flatMap(v => [Math.cos(v), Math.sin(v)]), p = j.at;
+        const r = [cz * cy, sz * cy, -sy, 0, cz * sy * sx - sz * cx, sz * sy * sx + cz * cx, cy * sx, 0, cz * sy * cx + sz * sx, sz * sy * cx - cz * sx, cy * cx, 0, 0, 0, 0, 1];
+        for (let k = 0; k < 3; k++) r[12 + k] = p[k] - r[k] * p[0] - r[4 + k] * p[1] - r[8 + k] * p[2];
+        out[name] = times(up, r);
+      }
+      return out;
+    };
 
     const draw = now => {
       frame = 0;
@@ -237,7 +286,8 @@ window.euler = (() => {
         g.uniform1f(U.k, k);
         g.drawElements(g.TRIANGLES, q.n, g.UNSIGNED_SHORT, 0);
       };
-      let more = false;
+      const joints = pose(now);
+      let more = !!rig?.motions[motion];
       g.uniform1f(U.sh, 0);
       for (const p of parts) {
         const t = calm.matches || p.delay == null ? 1 : Math.min(1, Math.max(0, (now - since - p.delay) / 420));
@@ -245,9 +295,11 @@ window.euler = (() => {
         if (t <= 0) continue;
         g.uniform3fv(U.col, p.col);
         g.uniform1f(U.dim, picked && picked !== p.name ? .72 : 0);
+        g.uniformMatrix4fv(U.j, false, joints[p.joint] ?? ONE);
         put(p.buf, p.mid, 1 - (1 - t) ** 3 + Math.sin(t * Math.PI) * .12);
       }
       g.uniform1f(U.dim, 0);
+      g.uniformMatrix4fv(U.j, false, ONE);
       g.enable(g.BLEND);
       g.depthMask(false);
       g.uniform1f(U.sh, .3);
@@ -274,7 +326,9 @@ window.euler = (() => {
 
     return {
       /** keep: the same object after a change, so the camera stays and only new or changed parts move in. */
-      show(list, keep) {
+      show(list, keep, bones = null) {
+        rig = bones;
+        if (!rig?.motions[motion]) motion = "still";
         const old = keep ? new Set(parts.map(p => p.key)) : new Set();
         for (const p of parts) { g.deleteBuffer(p.buf.v); g.deleteBuffer(p.buf.t); }
         const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
@@ -287,7 +341,7 @@ window.euler = (() => {
           }
           for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], a[k]); hi[k] = Math.max(hi[k], b[k]); }
           const key = p.color + p.vert.join();
-          return { key, name: p.name, buf: upload(p.vert, p.tri), mid: a.map((v, k) => (v + b[k]) / 2), delay: old.has(key) ? null : 90 * step++,
+          return { key, name: p.name, joint: p.joint, buf: upload(p.vert, p.tri), mid: a.map((v, k) => (v + b[k]) / 2), delay: old.has(key) ? null : 90 * step++,
             col: [1, 3, 5].map(i => parseInt(p.color.slice(i, i + 2), 16) / 255) };
         });
         if (list.length) {
@@ -302,16 +356,18 @@ window.euler = (() => {
         ask();
       },
       pick(name) { picked = name; ask(); },
+      play(name) { motion = name; began = performance.now(); ask(); },
+      get playing() { return motion; },
       /** Small picture of the object as it stands now, for the list of versions. */
       shot() {
-        const was = [yaw, pitch, zoom, picked];
-        [yaw, pitch, zoom, picked] = [.7, .38, 1, null];
+        const was = [yaw, pitch, zoom, picked, motion];
+        [yaw, pitch, zoom, picked, motion] = [.7, .38, 1, null, "still"];
         cancelAnimationFrame(frame);
         draw(1e12);
         const c = document.createElement("canvas"), n = Math.min(canvas.width, canvas.height);
         c.width = c.height = 136;
         c.getContext("2d").drawImage(canvas, (canvas.width - n) / 2, (canvas.height - n) / 2 - n * .1, n, n, 0, 0, 136, 136);
-        [yaw, pitch, zoom, picked] = was;
+        [yaw, pitch, zoom, picked, motion] = was;
         ask();
         return c.toDataURL("image/webp", .9);
       },

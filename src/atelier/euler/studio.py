@@ -1,7 +1,7 @@
 """Euler as a running process for the app: JSON commands on stdin, JSON events on stdout.
 
 Commands: hello · make {text, model, level, start: auto | free | <template>} · change {text, model, part} · paint {part, color}
-          level {level} · undo · save · open {id} · stop
+          set {field, value} · level {level} · undo · save · open {id} · stop
 Events:   hello · status · part · object · saved · stopped · error · done (ends every command)
 
 Every version is on disk before the app hears of it: <data_dir>/euler/<id>/object.json and v<n>.glb.
@@ -25,7 +25,7 @@ import platformdirs
 
 from atelier.client import ChatClient, ChatTimeout
 from atelier.config import data_dir
-from atelier.euler import edit, parts as P
+from atelier.euler import edit, figure, parts as P
 from atelier.euler.blender import Blender, BlenderError, find_blender
 from atelier.euler.start import find, templates
 from atelier.hub import tr
@@ -98,9 +98,10 @@ class Studio:
         self.root = data_dir() / "euler"
         self.stop = threading.Event()
         self.server = self.client = self.blender = self.model = None
-        self.object: dict | None = None  # {id, title, versions: [{wish, parts, level, start, model, at}]}
+        self.object: dict | None = None  # {id, title, versions: [{wish, parts or fields, level, start, model, at}]}
         self.level = 2
         self.problems: list[str] = []
+        self.rig: dict | None = None  # joints and motions of the object shown now
         self._models: list[dict] | None = None
 
     # -- what is there ----------------------------------------------------------------------
@@ -202,7 +203,8 @@ class Studio:
                                 response_format={"type": "json_schema", "json_schema": {"name": "parts", "strict": True, "schema": schema}})
         return {"json": json.loads(comp.content), "text": comp.content}
 
-    def build(self, parts: list[dict], glb: Path) -> tuple[list[str], list[dict]]:
+    def build(self, parts: list[dict] | dict, glb: Path) -> tuple[list[str], list[dict]]:
+        """parts: a parts list, or the fields of an animal."""
         if self.stop.is_set():
             raise Stopped
         if not (self.blender and self.blender.alive()):
@@ -211,17 +213,30 @@ class Studio:
                 raise Refused(tr("Blender fehlt. Kostenlos auf blender.org.", "Euler builds with Blender, and Blender is not installed. It is free at blender.org."))
             self.blender = Blender(binary).start()
         emit("status", phase="build")
-        self.problems = problems = P.build(self.blender, parts, self.level)
+        animal = isinstance(parts, dict)
+        self.problems = problems = [] if animal else P.build(self.blender, parts, self.level)
         glb.parent.mkdir(parents=True, exist_ok=True)
         # The sandbox home is where Blender may write; the file moves to its place only when it is complete.
         tmp, mesh = self.blender.tmp / "out.glb", self.blender.tmp / "mesh.json"
         tmp.unlink(missing_ok=True)
-        data = base64.b64encode(json.dumps({"order": [p["name"] for p in parts], "glb": str(tmp), "mesh": str(mesh), "level": self.level}).encode()).decode()
-        r = self.blender.call({"op": "exec", "code": FINISH.format(data=data)}, timeout=120)
+        data = {"glb": str(tmp), "mesh": str(mesh), "level": self.level}
+        self.rig = None
+        if animal:
+            self.blender.call({"op": "reset"})
+            thing = figure.make(parts)
+            self.rig = {"joints": thing.joints, "motions": thing.motions}
+            data |= {**self.rig, "parts": thing.parts}
+        else:
+            data["order"] = [p["name"] for p in parts]
+        coded = base64.b64encode(json.dumps(data).encode()).decode()
+        code = figure.CODE.replace("__DATA__", coded) if animal else FINISH.format(data=coded)
+        r = self.blender.call({"op": "exec", "code": code}, timeout=120)
         if "error" in r or not tmp.is_file():
             raise BlenderError(r.get("error") or "GLB")
-        colors = {p["name"]: p["color"] for p in parts}
-        meshes = [{**m, "color": colors[m["name"]]} for m in json.loads(mesh.read_text(encoding="utf-8"))]
+        meshes = json.loads(mesh.read_text(encoding="utf-8"))
+        if not animal:
+            colors = {p["name"]: p["color"] for p in parts}
+            meshes = [{**m, "color": colors[m["name"]]} for m in meshes]
         if not meshes:
             raise Refused(tr("Daraus wurde kein Objekt. Versuch es mit anderen Worten.", "That did not become an object. Try other words."))
         shutil.move(str(tmp), glb)
@@ -231,10 +246,18 @@ class Studio:
     def make(self, text: str, model: str, start: str = "auto") -> None:
         self.load(model)
         base = find(text) if start == "auto" else start if start in templates() else None
-        emit("start", template=base, chosen=start != "auto")
+        animal = start == "auto" and self.ask([{"role": "user", "content": figure.kind_prompt(text)}], figure.KIND, 0, 42)["json"]["answer"] == "yes"
+        base = None if animal else base
+        emit("start", template="animal rules" if animal else base, chosen=start != "auto")
         now = datetime.now()
         obj = {"id": f"{now:%Y%m%d-%H%M%S}-{slug(title_of(text))}", "title": title_of(text), "versions": []}
         glb = self.root / obj["id"] / "v1.glb"
+        if animal:
+            answer = self.ask([{"role": "user", "content": figure.make_prompt(text)}], figure.SCHEMA, 0.3, 42)
+            fields = figure.tidy(answer["json"])
+            _, meshes = self.build(fields, glb)
+            self.object = obj
+            return self.keep(text, fields, meshes, model, "animal")
         if base:
             template = templates()[base]["parts"]
             guide = P.GUIDE.rsplit("\n", 2)[0]
@@ -271,7 +294,13 @@ class Studio:
         if not self.object:
             raise Refused(tr("Noch kein Objekt da.", "There is no object to change yet."))
         self.load(model)
-        before = self.object["versions"][-1]["parts"]
+        before = self.content(self.object["versions"][-1])
+        if isinstance(before, dict):
+            answer = self.ask([{"role": "user", "content": figure.change_prompt(before, text)}], figure.CHANGE_SCHEMA, 0.2, 42)
+            after = {**before, **figure.tidy(answer["json"])}
+            if after == before:
+                raise Refused(tr("Das Modell hat nichts geändert. Sag es genauer.", "The model changed nothing. Try the sliders on the right, or other words."))
+            return self.next(text, after, model)
         prompt = f"{edit.CHANGE}\n{P.COMMON_EN}\n\nObject:\n{json.dumps({'parts': before}, ensure_ascii=False)}\n\nThe user says: {text}"
         if part in {p["name"] for p in before}:
             prompt += f"\nThe user points at the part {part}."
@@ -284,23 +313,35 @@ class Studio:
             raise Refused(tr("Das Modell hat nichts geändert. Sag es genauer.", "The model changed nothing. Try naming the part, for example “the roof”."))
         self.next(text, after, model)
 
-    def next(self, wish: str, parts: list[dict], model: str | None) -> None:
+    @staticmethod
+    def content(version: dict) -> list[dict] | dict:
+        return version.get("fields") or version["parts"]
+
+    def set_field(self, field: str, value: Any) -> None:
+        """One slider of an animal. No model needed."""
+        if not self.object or not isinstance(before := self.content(self.object["versions"][-1]), dict):
+            return
+        after = {**before, **figure.tidy({field: value})}
+        if after != before:
+            self.next(field.replace("_", " ").capitalize(), after, None)
+
+    def next(self, wish: str, parts: list[dict] | dict, model: str | None) -> None:
         _, meshes = self.build(parts, self.folder / f"v{len(self.object['versions']) + 1}.glb")
         self.keep(wish, parts, meshes, model, None)
 
     def paint(self, part: str, color: str) -> None:
         """A new colour without asking a model."""
-        if not self.object or not re.fullmatch(r"#[0-9a-f]{6}", color):
+        if not self.object or not re.fullmatch(r"#[0-9a-f]{6}", color) or "parts" not in self.object["versions"][-1]:
             return
         parts = [{**p, "color": color} if p["name"] == part else p for p in self.object["versions"][-1]["parts"]]
-        self.next(tr(f"Farbe von {part}", f"Colour of {part.replace('_', ' ')}"), parts, None)
+        self.next(tr(f"Farbe von {part}", f"Color of {part.replace('_', ' ')}"), parts, None)
 
     def set_level(self, level: int) -> None:
         """The same object, rounder or simpler: replaces the newest version, no model needed."""
         self.level = level
         if self.object:
             last = self.object["versions"][-1]
-            _, meshes = self.build(last["parts"], self.folder / f"v{len(self.object['versions'])}.glb")
+            _, meshes = self.build(self.content(last), self.folder / f"v{len(self.object['versions'])}.glb")
             last["level"] = level
             self.write()
             self.show(meshes)
@@ -309,8 +350,8 @@ class Studio:
     def folder(self) -> Path:
         return self.root / self.object["id"]
 
-    def keep(self, wish: str, parts: list[dict], meshes: list[dict], model: str | None, start: str | None) -> None:
-        self.object["versions"].append({"wish": wish, "parts": parts, "level": self.level, "start": start, "model": model, "at": datetime.now().isoformat(timespec="seconds")})
+    def keep(self, wish: str, parts: list[dict] | dict, meshes: list[dict], model: str | None, start: str | None) -> None:
+        self.object["versions"].append({"wish": wish, "fields" if isinstance(parts, dict) else "parts": parts, "level": self.level, "start": start, "model": model, "at": datetime.now().isoformat(timespec="seconds")})
         self.write()
         self.show(meshes)
 
@@ -322,14 +363,14 @@ class Studio:
     def show(self, meshes: list[dict]) -> None:
         last = self.object["versions"][-1]
         emit("object", id=self.object["id"], title=self.object["title"], version=len(self.object["versions"]), start=last["start"],
-             level=self.level, attached=not self.problems, closed=all(m.get("closed") for m in meshes), parts=meshes, triangles=sum(len(m["tri"]) // 3 for m in meshes), wishes=[v["wish"] for v in self.object["versions"]])
+             controls=figure.controls(last["fields"]) if "fields" in last else None, rig=self.rig, level=self.level, attached=not self.problems, closed=all(m.get("closed") for m in meshes), parts=meshes, triangles=sum(len(m["tri"]) // 3 for m in meshes), wishes=[v["wish"] for v in self.object["versions"]])
 
     def undo(self) -> None:
         if not self.object or len(self.object["versions"]) < 2:
             raise Refused(tr("Nichts zum Zurücknehmen.", "There is nothing to undo."))
         n = len(self.object["versions"]) - 1
         self.level = self.object["versions"][n - 1].get("level", self.level)
-        _, meshes = self.build(self.object["versions"][n - 1]["parts"], self.folder / f"v{n}.glb")
+        _, meshes = self.build(self.content(self.object["versions"][n - 1]), self.folder / f"v{n}.glb")
         self.object["versions"].pop()
         self.write()
         self.show(meshes)
@@ -340,7 +381,7 @@ class Studio:
             raise Refused(tr("Dieses Objekt gibt es nicht mehr.", "This object is no longer there."))
         obj = json.loads(file.read_text(encoding="utf-8"))
         self.level = obj["versions"][-1].get("level", self.level)
-        _, meshes = self.build(obj["versions"][-1]["parts"], file.parent / f"v{len(obj['versions'])}.glb")
+        _, meshes = self.build(self.content(obj["versions"][-1]), file.parent / f"v{len(obj['versions'])}.glb")
         self.object = obj
         self.show(meshes)
 
@@ -370,6 +411,8 @@ class Studio:
             self.change(text, str(cmd.get("model")), str(cmd.get("part") or ""))
         elif op == "paint":
             self.paint(str(cmd.get("part")), str(cmd.get("color")))
+        elif op == "set":
+            self.set_field(str(cmd.get("field")), cmd.get("value"))
         elif op == "level":
             self.set_level(self.level)
         elif op in ("undo", "save"):

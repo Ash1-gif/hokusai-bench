@@ -487,6 +487,17 @@ main:has(#page-euler.active) { padding: 0; overflow: hidden; }
 .eu-aside h2 { font-size: 12.5px; font-weight: 600; margin: 0 0 6px; }
 .eu-aside h2:not(:first-child) { margin-top: 24px; }
 .eu-aside p { margin: 0; color: var(--muted); font-size: 13px; }
+.eu-moves { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); }
+.eu-range { display: grid; grid-template-columns: 1fr auto; gap: 2px 0; padding: 5px 0; }
+.eu-range span { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.eu-range input { grid-column: 1 / -1; appearance: none; -webkit-appearance: none; width: 100%; height: 16px; margin: 0; background: none; cursor: pointer; }
+.eu-range input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(var(--accent), var(--accent)) 0 / var(--p) 100% no-repeat var(--sunken); }
+.eu-range input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .13), 0 1px 3px rgba(0, 0, 0, .27); }
+.eu-pick { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; }
+.eu-pick select { padding: 4px 24px 4px 8px; font-size: 13px; max-width: 130px; }
+.eu-pick input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+.eu-aside h3 { margin: 16px 0 4px; font-size: 12.5px; font-weight: 600; color: var(--ink); text-transform: none; letter-spacing: 0; }
+.eu-aside h3:first-child { margin-top: 0; }
 .eu-part { display: flex; align-items: center; gap: 10px; height: 30px; margin: 0 -8px; padding: 0 8px; border-radius: 6px; }
 .eu-part:hover, .eu-part.on { background: var(--sunken); }
 .eu-part button { all: unset; cursor: pointer; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
