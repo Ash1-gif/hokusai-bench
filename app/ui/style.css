@@ -287,7 +287,12 @@ tr.group .muted { font-weight: 400; }
 .startbar { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; gap: 14px; padding: 14px 0; background: var(--bg); box-shadow: 0 50px 0 var(--bg), 0 100px 0 var(--bg); }
 .startbar strong { flex: 1; font-weight: 500; font-variant-numeric: tabular-nums; }
 .run-now { display: flex; flex-wrap: wrap; gap: 28px; align-items: start; margin-bottom: 24px; }
-.run-now ol { flex: 1; min-width: 280px; }
+.run-side { flex: 1; min-width: 280px; }
+.call { margin-bottom: 18px; padding: 16px 18px; border-radius: 14px; background: var(--sunken); }
+.call p { display: flex; flex-direction: column; gap: 2px; margin: 0 0 12px; } .call p span { min-height: 1.4em; }
+.call div { display: flex; gap: 8px; margin-bottom: 8px; } .call small { display: block; min-height: 1.4em; }
+.call button { height: 36px; padding: 0 16px; border: 0; border-radius: 18px; background: var(--bg); color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; }
+.call button:hover:not(:disabled) { background: var(--accent-soft); } .call button.on { background: var(--accent); color: var(--accent-ink); } .call button:disabled:not(.on) { opacity: .5; cursor: default; }
 .run-now ol { list-style: none; margin: 0; padding: 0; }
 .run-now li { display: flex; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); animation: fadein .4s; }
 .run-now li span:first-child { flex: 1; min-width: 0; }

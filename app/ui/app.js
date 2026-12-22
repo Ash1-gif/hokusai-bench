@@ -756,7 +756,7 @@ $("#hf-files").addEventListener("click", e => {
 });
 
 // -- Benchmark -----------------------------------------------------------------------------
-const DEPTHS = [, { id: "quick", n: "Ripple", s: "Quick look, a few tasks", p: 1, min: 15 }, { id: "standard", n: "Wave", s: "Every task once", p: 2, min: 25 },
+const DEPTHS = [, { id: "quick", n: "Ripple", s: "Quick look, a few tasks", p: 1, min: 15 }, { id: "standard", n: "Wave", s: "Every task once", p: 2, min: 30 },
   { id: "full", n: "The Great Wave", s: "Every task three times, with and without thinking", p: 4, min: 240 }];
 const runSky = window.voyage($("#run-sky")), runWave = window.detailWave(() => {}, { id: "rd", levels: DEPTHS });
 $("#rd-level").addEventListener("input", () => runSummary());
@@ -848,6 +848,35 @@ function verdictHTML(v, note) {
   return `<h2>${esc(v.title)}</h2><p>${note}${esc(v.why)}</p>${v.flags.map(f => `<p class="flag ${f.key}">${esc(f.text)}</p>`).join("")}${body}<a href="#" data-goto="gallery">See every task in the gallery</a>`;
 }
 
+/** A guess per task while the models work: the wait gets a game, and the user learns what a model can do. Never part of the points. */
+const call = {
+  next: null, right: 0, made: 0, since: 0,
+  reset() { Object.assign(this, { next: null, right: 0, made: 0 }); $("#call").hidden = true; $("#call-line").textContent = ""; },
+  ask(model, task) {
+    this.next = { model, task, guess: null }; this.since = Date.now();
+    $("#call").hidden = false;
+    $("#call-task").textContent = `${model}: ${task}`;
+    $$("#call button").forEach(b => { b.disabled = false; b.classList.remove("on"); });
+  },
+  pick(b) {
+    if (!this.next || this.next.guess != null || Date.now() - this.since < 350) return;  // the click was meant for the task before
+    this.next.guess = b.dataset.call === "1";
+    b.classList.add("on");
+    $$("#call button").forEach(x => (x.disabled = true));
+  },
+  result(json) {
+    const n = this.next;
+    this.next = null;
+    $$("#call button").forEach(x => (x.disabled = true));
+    if (!n || n.guess == null || n.task !== json.task || n.model !== json.model || json.passed == null) return;
+    const right = n.guess === !!json.passed;
+    this.made++; this.right += right;
+    $("#call-line").textContent = `${right ? "Right" : "Wrong"}: ${json.task} ${json.passed ? "passed" : "failed"}. ${this.right} of ${this.made} calls right.`;
+  },
+  summary() { return this.made ? `You called ${this.right} of ${this.made} right. ` : ""; },
+};
+$("#call").addEventListener("click", e => { const b = e.target.closest("[data-call]"); if (b) call.pick(b); });
+
 $("#run-start").addEventListener("click", () => {
   if (busy("pull:")) return toast("Wait for downloads to finish first: they skew the results.", true);
   preflight("Benchmark", startRun);
@@ -871,6 +900,7 @@ function startRun() {
   $("#run-verdict").innerHTML = $("#run-recent").innerHTML = "";
   $("#run-summary").textContent = "Only one model is loaded at a time. Best leave the PC alone.";
   runTitle("Getting ready", "Checking models and memory");
+  call.reset();
   runSky.to(0);
   startJob("run", "Benchmark", args, ({ text, json }) => {
     const j = state.jobs.run;
@@ -879,12 +909,16 @@ function startRun() {
       const left = json.done && json.total > json.done ? `, about ${fmtTime((Date.now() - t0) / 1000 / json.done * (json.total - json.done))} left` : "";
       if (json.phase === "jury") {
         j.text = "second opinion";
+        $("#call").hidden = true;
         runTitle("Looking at the pictures", `Picture ${json.done + 1} of ${json.total}`);
       } else if (json.phase === "model") {
         j.text = json.model;
         runTitle(json.model, `Model ${json.index + 1} of ${json.count} is loading`);
         runSky.to(json.total ? json.done / json.total : 0);
+      } else if (json.phase === "task") {
+        call.ask(json.model, json.task);
       } else {
+        call.result(json);
         j.text = `${json.done}/${json.total} tasks`;
         done = json.done;
         runTitle(json.model, `${json.done} of ${json.total} tasks${left}`);
@@ -908,7 +942,7 @@ function startRun() {
     running(false);
     const v = verdict(ran), good = code === 0 && !cancelled;
     if (good) runSky.to(1);
-    if (v) $("#run-verdict").innerHTML = verdictHTML(v, good ? "" : "Stopped early, so this is only part of the picture. ");
+    if (v) $("#run-verdict").innerHTML = verdictHTML(v, (good ? "" : "Stopped early, so this is only part of the picture. ") + call.summary());
     $("#run-verdict").hidden = !v;
     runTitle(good ? "All done" : cancelled ? "Stopped" : "Something went wrong", good ? "The sun has set." : cancelled ? `${done} finished tasks are saved.` : `Exit code ${code}. The technical log below says more.`);
     if (!v) $("#run-verdict").innerHTML = " ";  // keeps the closing line above

@@ -30,6 +30,8 @@ Wärme- und NPU-Experimente ruhen. Blender läuft weiter und hat Vorrang: Es ist
 
 ## Warum Hokusai statt Ollama oder LM Studio
 
+Das große Ziel, ein ganzes Spiel aus einem Satz und alles lokal, steht in [vision.md](vision.md).
+
 Was beide nicht bieten und was wir schon zur Hälfte haben:
 
 1. **Gemessene statt geratene Einstellungen.** Bench misst auf genau diesem Laptop, welche Einstellung am schnellsten läuft (ngl, KV-Quantisierung, Threads, Kontext, mmap). Run startet jedes Modell mit diesem Profil. Ollama und LM Studio raten nach Faustregeln.

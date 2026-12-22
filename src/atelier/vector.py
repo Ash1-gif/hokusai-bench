@@ -574,12 +574,43 @@ def _ticks(doc: Doc, r: dict[str, Any]) -> bool:
         max(p[2] for p in marks) - min(p[2] for p in marks) <= 0.03
 
 
+def _text_box(it: Item) -> tuple[float, float, float, float]:
+    """Where the letters are. SVG gives only the start point, the font of the renderer gives the length."""
+    try:
+        box = ImageFont.load_default(100).getbbox(it.text, anchor=it.anchor)
+    except TypeError:  # very old Pillow
+        box = (0, -70, 55 * len(it.text), 0)
+    x, y = it.polys[0][0]
+    return tuple(o + v * it.font_size / 100 for o, v in zip((x, y, x, y), box))  # type: ignore[return-value]
+
+
+def _in_frame(doc: Doc, box: tuple[float, float, float, float]) -> bool:
+    vx, vy, vw, vh = doc.viewbox
+    slack = 0.01 * vw  # fonts differ a little in width
+    return box[0] >= vx - slack and box[1] >= vy - slack and box[2] <= vx + vw + slack and box[3] <= vy + vh + slack
+
+
+def _text(doc: Doc, r: dict[str, Any]) -> bool:
+    """The words are there and not cut off. Optional: in the middle, below another shape."""
+    vx, _, vw, _ = doc.viewbox
+    for it in doc.items:
+        if it.tag != "text" or r["text"].lower() not in it.text.lower():
+            continue
+        box = _text_box(it)
+        if not _in_frame(doc, box) or r.get("centered") and abs((box[0] + box[2]) / 2 - vx - vw / 2) > 0.08 * vw:
+            continue
+        if "below" in r and not any((box[1] + box[3]) / 2 > _bbox(doc.items[i])[3] for i in _sel(doc, r["below"])):
+            continue
+        return True
+    return False
+
+
 def _requirement(doc: Doc, r: dict[str, Any]) -> bool:
     for key, check in (("bars", _bars), ("tallest_of", _tallest), ("hand", _hand), ("ticks", _ticks)):
         if key in r:
             return check(doc, r)
     if "text" in r:
-        return any(r["text"].lower() in t.lower() for t in doc.texts)
+        return _text(doc, r)
     if "front" in r:  # "sun behind the cloud": back drawn first, boxes overlap noticeably
         for b in _sel(doc, r["back"]):
             bx0, by0, bx1, by1 = _bbox(doc.items[b])
@@ -597,7 +628,7 @@ def _requirement(doc: Doc, r: dict[str, Any]) -> bool:
 
 def grade(svg: str | None, args: dict[str, Any]) -> dict[str, Any]:
     """0–100: valid 10, clean 10, colours 5, brief 45, legible at 32 px 15, inside the frame 5,
-    balance (or symmetry, if asked) 10. A brief with something missing is capped at 60 (no pass)."""
+    balance (or symmetry, if asked) 10. A brief with something missing never passes: at most 60, the less of the brief is there the lower."""
     if not svg:
         return {"score": 0.0, "parts": {}, "notes": ["kein SVG in der Antwort"], "png": None}
     try:
@@ -682,7 +713,7 @@ def grade(svg: str | None, args: dict[str, Any]) -> dict[str, Any]:
             parts["Balance"] = 0.0
     score = round(sum(parts.values()), 1)
     if reqs and got < len(reqs):
-        score = min(score, 60.0)
+        score = min(score, round(25 + 40 * got / len(reqs), 1), 60.0)
     if unsafe:
         score = min(score, 30.0)
     return {"score": score, "parts": parts, "notes": notes, "png": png(doc)}

@@ -72,6 +72,13 @@ def filter_artists(artists: list[Artist], spec: str | None) -> list[Artist]:
     return picked
 
 
+def _shown_title(task_id: str | None, german: str | None) -> str:
+    """The app is in English, the command line in German."""
+    from atelier.gallery import _title
+    from atelier.hub import tr
+    return tr(german or task_id or "", _title(task_id or "", german))
+
+
 class RunLog:
     """runs.jsonl: one line per attempt, flushed and synced right away."""
 
@@ -193,7 +200,7 @@ class Session:
             text = {"model": f"loading {event.get('model')}", "jury": "picture jury"}.get(phase, what)
             if event.get("status") and event.get("status") != "ok":
                 text += f" ({event['status']})"
-            live.state("benchmark" if phase in ("run", "model") else phase, text, event.get("done"),
+            live.state("benchmark" if phase in ("run", "model", "task") else phase, text, event.get("done"),
                        event.get("total"), session=self.run_id)
 
     def emit(self, row: dict[str, Any]) -> None:
@@ -210,7 +217,7 @@ class Session:
             self._done_keys.add(key)
             total = max(self._total, len(self._done_keys))
             self.progress(done=len(self._done_keys), total=total, model=row.get("model"),
-                          task=row.get("task_title") or row.get("task_id"), status=row["status"],
+                          task=_shown_title(row.get("task_id"), row.get("task_title")), status=row["status"],
                           score=row.get("score"), passed=row.get("passed"), suite=row.get("suite"), level=row.get("level"),
                           reason=row.get("grader_details") if row["status"] == "unsupported" else None,
                           flag=row["status"] if row["status"] in ("timeout", "error") else next((k for k in ("made_up", "cut_off") if row.get(k)), None))
@@ -430,6 +437,8 @@ class Session:
                     if not ok and not self.s.force:
                         row.update(status="unsupported", score=None, passed=None, grader_details=why)
                     else:
+                        self.progress(phase="task", model=artist.name, task=_shown_title(task.id, task.title), suite=task.suite,
+                                      done=len(self._done_keys), total=max(self._total, len(self._done_keys)))
                         shown = variant(task, attempt)
                         if shown is not task:
                             row["variant"] = attempt

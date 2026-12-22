@@ -1,10 +1,10 @@
 id = "logic.smithy"
-version = 2
+version = 3
 suite = "B"
 title = "Logik: Schmiede-Zeitplan mit Ausschuss"
 quick = true
 level = "hard"
-max_tokens = 1536
+max_tokens = 4096
 max_tokens_reasoning = 8000
 grader = "numbers"
 grader_args = { expected = [15, 66], marker = "ANTWORT:" }

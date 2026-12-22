@@ -143,7 +143,12 @@
 
       <div id="run-now" class="run-now" hidden>
         <div class="live-easel"><canvas width="256" height="256" aria-label="Live canvas"></canvas><div class="live-cap muted small"></div></div>
-        <ol id="run-recent"></ol>
+        <div class="run-side">
+          <div id="call" class="call" hidden><p><b>Your call</b><span id="call-task"></span></p>
+            <div><button type="button" data-call="1">It will pass</button><button type="button" data-call="0">It will fail</button></div>
+            <small id="call-line" class="muted" role="status"></small></div>
+          <ol id="run-recent"></ol>
+        </div>
       </div>
       <div id="run-verdict" class="verdict" hidden></div>
 
