@@ -36,7 +36,7 @@ Haus und Rakete schaffte jedes Modell, in 3D entschied damit allein der Schneema
 
 ## Fehler in Prüfern (22. Dezember, beim Ansehen der Bilder gefunden)
 
-- `svg.logo_nova` gab 100 Punkte, obwohl keine Bohne zu erkennen war. Neu geprüft werden Rand, Mitte und Lage der Schrift, dazu eine braune Bohne mit Kerbe. Das abgeschnittene „N“ in zwei Bildern war dagegen unser Fehler: Der Zeichner las `x="50%"` als 50 Einheiten statt als halbe Breite. Behoben. Texte müssen jetzt in allen Vektor-Aufträgen im Bild liegen.
+- `svg.logo_nova` gab 100 Punkte, obwohl keine Bohne zu erkennen war. Neu geprüft werden Rand, Mitte und Lage der Schrift, dazu eine braune Bohne mit Kerbe. Das abgeschnittene „N“ in zwei Bildern war dagegen unser Fehler: Der Zeichner verstand `x="50%"` nicht und setzte still 0 ein, also den linken Rand statt der Mitte. Behoben. Texte müssen jetzt in allen Vektor-Aufträgen im Bild liegen.
 - Unvollständige Vektor-Bilder bekamen fast immer genau 60 Punkte. Jetzt gibt es je nach erfülltem Anteil 25 bis 60, bestanden ist es weiterhin nicht. Wegen dieser Änderungen haben alle Vektor-Aufträge eine neue Version.
 - `logic.smithy` brach bei sechs gespeicherten Versuchen am Längenlimit ab. Version 3 erlaubt 4096 statt 1536 Tokens.
 

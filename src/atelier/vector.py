@@ -320,7 +320,7 @@ def extract_svg(text: str) -> str | None:
 
 
 def _percent(el: ET.Element, w: float, h: float) -> None:
-    """x="50%" is half the picture, not 50 units."""
+    """x="50%" is half the picture. Without this it was not understood and silently became 0."""
     size = {**dict.fromkeys(("x", "cx", "x1", "x2", "width", "rx"), w), **dict.fromkeys(("y", "cy", "y1", "y2", "height", "ry"), h),
             "r": math.sqrt((w * w + h * h) / 2)}
     for key, whole in size.items():
