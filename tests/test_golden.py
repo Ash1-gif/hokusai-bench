@@ -123,7 +123,7 @@ ANSWERS = {
     "svg.clock": ([SVG.format(200, _clock(140, 240))], [SVG.format(200, _clock(120, 240)), SVG.format(200, _clock(240, 140)), SVG.format(200, _clock(140, 240, 10))]),
     "svg.bar_chart": ([SVG.format(200, _chart((14, 35, 21, 8, 28, 17)))], [SVG.format(200, _chart((14, 35, 21, 8, 17, 28))), SVG.format(200, _chart((20, 35, 25, 15, 30, 22))),
                                                                          SVG.format(200, _chart((14, 35, 21, 8, 28, 17), top=5))]),
-    "svg.logo_nova": ([SVG.format(200, LOGO.format("NOVA"))], [SVG.format(200, '<text x="100" y="172" font-size="36" fill="#6b4226">NOWA</text>'),
+    "svg.logo_nova": ([SVG.format(200, LOGO.format("NOVA")), SVG.format(200, LOGO.format("NOVA").replace('x="100" y="172"', 'x="50%" y="86%"'))], [SVG.format(200, '<text x="100" y="172" font-size="36" fill="#6b4226">NOWA</text>'),
                        SVG.format(200, LOGO.format("NOVA").replace('x="100" y="172"', 'x="20" y="172"')), SVG.format(200, LOGO.format("NOVA").replace('y="172"', 'y="30"'))]),
 }
 price, stock, order = (lambda i: call("get_price", item=i)), (lambda i: call("get_inventory", item=i)), (lambda i, n: call("place_order", item=i, quantity=n))

@@ -24,7 +24,9 @@ Stand: 22. Dezember 2026. Tests und Ergebnis-Seite geprüft, neue Werkzeug-Auftr
 - Ergebnis: Werkzeuge gehen, aber schlecht, 2 von 11 Aufträgen gelöst. Das Modell schreibt den Aufruf meist richtig als JSON, lässt aber die Markierung `<|tool_call|>` weg, dann ist es nur Text. Geprüft an den rohen Token, der Server verschluckt nichts.
 - Entschieden am 22. Dezember: Der Benchmark nimmt Aufrufe ohne Markierung nicht an, er misst das Modell ohne Hilfe. Volta soll sie später annehmen, für alle Modelle.
 
-## Schwere Aufträge für 3D und Vektor (22. Dezember, Modelle noch offen)
+## Schwere Aufträge für 3D und Vektor (22. Dezember)
+
+Erster Versuch mit gptoss: Burg 39, Tempel 45, Zug 19, Uhr 45, Balkendiagramm 94 (bestanden). Die Bilder passen zu den Urteilen, es fehlen wirklich Teile. Andere Modelle stehen aus.
 
 Haus und Rakete schaffte jedes Modell, in 3D entschied damit allein der Schneemann. Neu, Stufe „schwer“:
 
@@ -34,8 +36,8 @@ Haus und Rakete schaffte jedes Modell, in 3D entschied damit allein der Schneema
 
 ## Fehler in Prüfern (22. Dezember, beim Ansehen der Bilder gefunden)
 
-- `svg.logo_nova` gab 100 Punkte, obwohl das „N“ aus dem Bild ragte oder keine Bohne zu erkennen war. Version 3 prüft Rand, Mitte und Lage der Schrift und verlangt eine braune Bohne mit Kerbe. Texte müssen jetzt in allen Vektor-Aufträgen im Bild liegen.
-- Unvollständige Vektor-Bilder bekamen fast immer genau 60 Punkte. Jetzt gibt es je nach erfülltem Anteil 25 bis 60, bestanden ist es weiterhin nicht. Wetter-Icon und Rakete sind darum Version 4.
+- `svg.logo_nova` gab 100 Punkte, obwohl keine Bohne zu erkennen war. Neu geprüft werden Rand, Mitte und Lage der Schrift, dazu eine braune Bohne mit Kerbe. Das abgeschnittene „N“ in zwei Bildern war dagegen unser Fehler: Der Zeichner las `x="50%"` als 50 Einheiten statt als halbe Breite. Behoben. Texte müssen jetzt in allen Vektor-Aufträgen im Bild liegen.
+- Unvollständige Vektor-Bilder bekamen fast immer genau 60 Punkte. Jetzt gibt es je nach erfülltem Anteil 25 bis 60, bestanden ist es weiterhin nicht. Wegen dieser Änderungen haben alle Vektor-Aufträge eine neue Version.
 - `logic.smithy` brach bei sechs gespeicherten Versuchen am Längenlimit ab. Version 3 erlaubt 4096 statt 1536 Tokens.
 
 ## „Your call“

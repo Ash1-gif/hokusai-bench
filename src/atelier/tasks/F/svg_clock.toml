@@ -1,5 +1,5 @@
 id = "svg.clock"
-version = 1
+version = 2
 suite = "F"
 title = "Design-Auftrag: Uhr, die 4:40 zeigt (SVG)"
 kind = "chat"

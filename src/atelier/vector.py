@@ -319,6 +319,16 @@ def extract_svg(text: str) -> str | None:
     return m.group(0) if m else None
 
 
+def _percent(el: ET.Element, w: float, h: float) -> None:
+    """x="50%" is half the picture, not 50 units."""
+    size = {**dict.fromkeys(("x", "cx", "x1", "x2", "width", "rx"), w), **dict.fromkeys(("y", "cy", "y1", "y2", "height", "ry"), h),
+            "r": math.sqrt((w * w + h * h) / 2)}
+    for key, whole in size.items():
+        value = (el.get(key) or "").strip()
+        if value.endswith("%"):
+            el.set(key, str(_f(value[:-1]) / 100 * whole))
+
+
 def load(svg: str) -> Doc:
     raw = svg.encode()
     if len(raw) > MAX_BYTES:
@@ -363,6 +373,7 @@ def load(svg: str) -> Doc:
         m = mul(m, parse_transform(el.get("transform")))
         st = _style(el, st)
         if tag in SHAPES:
+            _percent(el, vb[2], vb[3])
             item = _shape(tag, el, m, st, defs)
             if item:
                 doc.items.append(item)

@@ -1,5 +1,5 @@
 id = "svg.bar_chart"
-version = 1
+version = 2
 suite = "F"
 title = "Design-Auftrag: Balkendiagramm aus Zahlen (SVG)"
 kind = "chat"
