@@ -22,7 +22,7 @@ Stand: 22. Dezember 2026. Tests und Ergebnis-Seite geprüft, neue Werkzeug-Auftr
 
 - Die Chat-Vorlage in der GGUF-Datei liest Werkzeuge nur aus der System-Nachricht, llama.cpp übergibt sie getrennt. Das Modell sah sie nie und galt als „ohne Werkzeuge“. `atelier/templates/phi-4-mini.jinja` ersetzt sie, erkannt an der Vorlage selbst. Von den Modellen auf diesem PC ist nur phi-4-mini betroffen.
 - Ergebnis: Werkzeuge gehen, aber schlecht, 2 von 11 Aufträgen gelöst. Das Modell schreibt den Aufruf meist richtig als JSON, lässt aber die Markierung `<|tool_call|>` weg, dann ist es nur Text. Geprüft an den rohen Token, der Server verschluckt nichts.
-- Offen: Soll das Werkzeug solche Aufrufe ohne Markierung annehmen? Das müsste für alle Modelle gelten.
+- Entschieden am 22. Dezember: Der Benchmark nimmt Aufrufe ohne Markierung nicht an, er misst das Modell ohne Hilfe. Volta soll sie später annehmen, für alle Modelle.
 
 ## Rangliste
 
