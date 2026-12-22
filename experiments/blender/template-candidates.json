@@ -6403,5 +6403,6736 @@
     "side": "top"
    }
   ]
+ },
+ "bicycle": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "bicycle",
+  "parts": [
+   {
+    "name": "rear_wheel",
+    "shape": "torus",
+    "diameter": 0.68,
+    "thickness": 0.05,
+    "points": "right",
+    "color": "#222222",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "rear_rim",
+    "shape": "torus",
+    "diameter": 0.6,
+    "thickness": 0.02,
+    "points": "right",
+    "color": "#bdc3c7",
+    "on": "rear_wheel",
+    "side": "middle"
+   },
+   {
+    "name": "rear_hub",
+    "shape": "cylinder",
+    "diameter": 0.06,
+    "length": 0.12,
+    "points": "right",
+    "color": "#bdc3c7",
+    "on": "rear_wheel",
+    "side": "middle"
+   },
+   {
+    "name": "chain_stay",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      -0.42,
+      -0.04
+     ]
+    ],
+    "thickness": 0.025,
+    "color": "#c0392b",
+    "on": "rear_hub",
+    "side": "front"
+   },
+   {
+    "name": "bottom_bracket",
+    "shape": "cylinder",
+    "diameter": 0.07,
+    "length": 0.12,
+    "points": "right",
+    "color": "#333333",
+    "on": "chain_stay",
+    "side": "end"
+   },
+   {
+    "name": "crank",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.05,
+      0,
+      0
+     ],
+     [
+      0.05,
+      -0.14,
+      -0.06
+     ]
+    ],
+    "thickness": 0.02,
+    "color": "#bdc3c7",
+    "on": "bottom_bracket",
+    "side": "right",
+    "mirror": true
+   },
+   {
+    "name": "pedal",
+    "shape": "box",
+    "width": 0.09,
+    "depth": 0.07,
+    "height": 0.025,
+    "color": "#222222",
+    "on": "crank",
+    "side": "end"
+   },
+   {
+    "name": "seat_tube",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0.14,
+      0.56
+     ]
+    ],
+    "thickness": 0.032,
+    "color": "#c0392b",
+    "on": "bottom_bracket",
+    "side": "top"
+   },
+   {
+    "name": "seat_stay",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0.28,
+      -0.52
+     ]
+    ],
+    "thickness": 0.02,
+    "color": "#c0392b",
+    "on": "seat_tube",
+    "side": "end"
+   },
+   {
+    "name": "saddle",
+    "shape": "box",
+    "width": 0.15,
+    "depth": 0.26,
+    "height": 0.05,
+    "color": "#3d2b1f",
+    "on": "seat_tube",
+    "side": "end"
+   },
+   {
+    "name": "down_tube",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      -0.56,
+      0.44
+     ]
+    ],
+    "thickness": 0.035,
+    "color": "#c0392b",
+    "on": "bottom_bracket",
+    "side": "front"
+   },
+   {
+    "name": "top_tube",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      -0.54,
+      -0.04
+     ]
+    ],
+    "thickness": 0.03,
+    "color": "#c0392b",
+    "on": "seat_tube",
+    "side": "end"
+   },
+   {
+    "name": "head_tube",
+    "shape": "cylinder",
+    "diameter": 0.045,
+    "length": 0.16,
+    "color": "#c0392b",
+    "on": "down_tube",
+    "side": "end"
+   },
+   {
+    "name": "front_fork",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      -0.14,
+      -0.36
+     ]
+    ],
+    "thickness": 0.032,
+    "color": "#c0392b",
+    "on": "head_tube",
+    "side": "bottom"
+   },
+   {
+    "name": "front_hub",
+    "shape": "cylinder",
+    "diameter": 0.06,
+    "length": 0.12,
+    "points": "right",
+    "color": "#bdc3c7",
+    "on": "front_fork",
+    "side": "end"
+   },
+   {
+    "name": "front_wheel",
+    "shape": "torus",
+    "diameter": 0.68,
+    "thickness": 0.05,
+    "points": "right",
+    "color": "#222222",
+    "on": "front_hub",
+    "side": "middle"
+   },
+   {
+    "name": "front_rim",
+    "shape": "torus",
+    "diameter": 0.6,
+    "thickness": 0.02,
+    "points": "right",
+    "color": "#bdc3c7",
+    "on": "front_hub",
+    "side": "middle"
+   },
+   {
+    "name": "stem",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      -0.04,
+      0.12
+     ]
+    ],
+    "thickness": 0.028,
+    "color": "#bdc3c7",
+    "on": "head_tube",
+    "side": "top"
+   },
+   {
+    "name": "handlebar",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.22,
+      0.04,
+      0.02
+     ],
+     [
+      0.3,
+      0.1,
+      0.02
+     ]
+    ],
+    "thickness": 0.026,
+    "color": "#333333",
+    "on": "stem",
+    "side": "end",
+    "mirror": true
+   }
+  ]
+ },
+ "wooden_hand_cart": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "wooden hand cart",
+  "parts": [
+   {
+    "name": "wheel_right",
+    "shape": "torus",
+    "diameter": 0.64,
+    "thickness": 0.06,
+    "points": "right",
+    "color": "#5c3a21",
+    "on": "ground",
+    "side": "top",
+    "shift": [
+     0.48,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "tire_right",
+    "shape": "torus",
+    "diameter": 0.67,
+    "thickness": 0.025,
+    "points": "right",
+    "color": "#3a3a3a",
+    "on": "wheel_right",
+    "side": "middle"
+   },
+   {
+    "name": "hub_right",
+    "shape": "cylinder",
+    "diameter": 0.12,
+    "length": 0.1,
+    "points": "right",
+    "color": "#4a3520",
+    "on": "wheel_right",
+    "side": "middle"
+   },
+   {
+    "name": "axle",
+    "shape": "cylinder",
+    "diameter": 0.06,
+    "length": 0.88,
+    "points": "right",
+    "color": "#4a3520",
+    "on": "hub_right",
+    "side": "left"
+   },
+   {
+    "name": "hub_left",
+    "shape": "cylinder",
+    "diameter": 0.12,
+    "length": 0.1,
+    "points": "right",
+    "color": "#4a3520",
+    "on": "axle",
+    "side": "left"
+   },
+   {
+    "name": "wheel_left",
+    "shape": "torus",
+    "diameter": 0.64,
+    "thickness": 0.06,
+    "points": "right",
+    "color": "#5c3a21",
+    "on": "hub_left",
+    "side": "middle"
+   },
+   {
+    "name": "tire_left",
+    "shape": "torus",
+    "diameter": 0.67,
+    "thickness": 0.025,
+    "points": "right",
+    "color": "#3a3a3a",
+    "on": "wheel_left",
+    "side": "middle"
+   },
+   {
+    "name": "bed",
+    "shape": "box",
+    "width": 0.82,
+    "depth": 1.24,
+    "height": 0.38,
+    "open_top": true,
+    "color": "#a06a38",
+    "on": "axle",
+    "side": "top"
+   },
+   {
+    "name": "side_rail",
+    "shape": "box",
+    "width": 0.05,
+    "depth": 1.28,
+    "height": 0.05,
+    "color": "#6e4422",
+    "on": "bed",
+    "side": "top",
+    "shift": [
+     0.41,
+     0,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "front_rail",
+    "shape": "box",
+    "width": 0.86,
+    "depth": 0.05,
+    "height": 0.05,
+    "color": "#6e4422",
+    "on": "bed",
+    "side": "top",
+    "shift": [
+     0,
+     -0.62,
+     0
+    ]
+   },
+   {
+    "name": "back_rail",
+    "shape": "box",
+    "width": 0.86,
+    "depth": 0.05,
+    "height": 0.05,
+    "color": "#6e4422",
+    "on": "bed",
+    "side": "top",
+    "shift": [
+     0,
+     0.62,
+     0
+    ]
+   },
+   {
+    "name": "corner_post",
+    "shape": "box",
+    "width": 0.05,
+    "depth": 0.05,
+    "height": 0.42,
+    "color": "#6e4422",
+    "on": "bed",
+    "side": "right",
+    "shift": [
+     0,
+     -0.58,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "rear_post",
+    "shape": "box",
+    "width": 0.05,
+    "depth": 0.05,
+    "height": 0.42,
+    "color": "#6e4422",
+    "on": "bed",
+    "side": "right",
+    "shift": [
+     0,
+     0.58,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "handle",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      -0.65,
+      0.08
+     ],
+     [
+      0,
+      -0.85,
+      0.14
+     ]
+    ],
+    "thickness": 0.05,
+    "color": "#6e4422",
+    "on": "bed",
+    "side": "front",
+    "shift": [
+     0.32,
+     0,
+     -0.14
+    ],
+    "mirror": true
+   },
+   {
+    "name": "support_leg",
+    "shape": "box",
+    "width": 0.05,
+    "depth": 0.05,
+    "height": 0.35,
+    "color": "#5c3a21",
+    "on": "bed",
+    "side": "bottom",
+    "shift": [
+     0.32,
+     -0.46,
+     0
+    ],
+    "mirror": true
+   }
+  ]
+ },
+ "bow_with_arrow": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "bow with arrow",
+  "parts": [
+   {
+    "name": "lower_limb",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      -0.14,
+      0.22
+     ],
+     [
+      0,
+      -0.22,
+      0.56
+     ]
+    ],
+    "thickness": 0.022,
+    "end_thickness": 0.036,
+    "color": "#8b5a2b",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "grip",
+    "shape": "cylinder",
+    "diameter": 0.045,
+    "length": 0.18,
+    "color": "#4a2e1b",
+    "on": "lower_limb",
+    "side": "end"
+   },
+   {
+    "name": "upper_limb",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0.08,
+      0.34
+     ],
+     [
+      0,
+      0.22,
+      0.56
+     ]
+    ],
+    "thickness": 0.036,
+    "end_thickness": 0.022,
+    "color": "#8b5a2b",
+    "on": "grip",
+    "side": "top"
+   },
+   {
+    "name": "lower_nock",
+    "shape": "sphere",
+    "diameter": 0.03,
+    "color": "#d4c4a8",
+    "on": "lower_limb",
+    "side": "bottom"
+   },
+   {
+    "name": "upper_nock",
+    "shape": "sphere",
+    "diameter": 0.03,
+    "color": "#d4c4a8",
+    "on": "upper_limb",
+    "side": "end"
+   },
+   {
+    "name": "string",
+    "shape": "cylinder",
+    "diameter": 0.008,
+    "length": 1.3,
+    "color": "#e8e2d5",
+    "on": "lower_nock",
+    "side": "top"
+   },
+   {
+    "name": "arrow_shaft",
+    "shape": "cylinder",
+    "diameter": 0.012,
+    "length": 0.85,
+    "points": "front",
+    "color": "#c89b6e",
+    "on": "string",
+    "side": "front"
+   },
+   {
+    "name": "arrow_nock",
+    "shape": "cylinder",
+    "diameter": 0.016,
+    "length": 0.03,
+    "points": "front",
+    "color": "#c0392b",
+    "on": "arrow_shaft",
+    "side": "back"
+   },
+   {
+    "name": "arrowhead",
+    "shape": "cone",
+    "diameter": 0.04,
+    "length": 0.09,
+    "points": "front",
+    "color": "#95a5a6",
+    "on": "arrow_shaft",
+    "side": "front"
+   },
+   {
+    "name": "fletching_side",
+    "shape": "plate",
+    "outline": [
+     [
+      0,
+      0
+     ],
+     [
+      0.04,
+      0.015
+     ],
+     [
+      0.04,
+      -0.015
+     ]
+    ],
+    "depth": 0.09,
+    "color": "#c0392b",
+    "on": "arrow_shaft",
+    "side": "right",
+    "shift": [
+     0,
+     0.34,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "fletching_top",
+    "shape": "box",
+    "width": 0.005,
+    "depth": 0.09,
+    "height": 0.035,
+    "color": "#f4f1e6",
+    "on": "arrow_shaft",
+    "side": "top",
+    "shift": [
+     0,
+     0.34,
+     0
+    ]
+   }
+  ]
+ },
+ "magic_wand": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "magic wand",
+  "parts": [
+   {
+    "name": "pommel",
+    "shape": "sphere",
+    "diameter": 0.036,
+    "color": "#d4af37",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "handle",
+    "shape": "turned",
+    "profile": [
+     [
+      0.015,
+      0
+     ],
+     [
+      0.018,
+      0.04
+     ],
+     [
+      0.016,
+      0.09
+     ],
+     [
+      0.02,
+      0.12
+     ]
+    ],
+    "round": true,
+    "color": "#4a2511",
+    "on": "pommel",
+    "side": "top"
+   },
+   {
+    "name": "grip_ring",
+    "shape": "torus",
+    "diameter": 0.042,
+    "thickness": 0.008,
+    "color": "#d4af37",
+    "on": "handle",
+    "side": "middle",
+    "shift": [
+     0,
+     0,
+     0.02
+    ]
+   },
+   {
+    "name": "collar",
+    "shape": "cylinder",
+    "diameter": 0.038,
+    "length": 0.018,
+    "color": "#d4af37",
+    "on": "handle",
+    "side": "top"
+   },
+   {
+    "name": "shaft",
+    "shape": "turned",
+    "profile": [
+     [
+      0.015,
+      0
+     ],
+     [
+      0.011,
+      0.15
+     ],
+     [
+      0.008,
+      0.28
+     ]
+    ],
+    "round": true,
+    "color": "#5c2e14",
+    "on": "collar",
+    "side": "top"
+   },
+   {
+    "name": "tip_mount",
+    "shape": "cylinder",
+    "diameter": 0.024,
+    "length": 0.02,
+    "color": "#d4af37",
+    "on": "shaft",
+    "side": "top"
+   },
+   {
+    "name": "star",
+    "shape": "plate",
+    "outline": [
+     [
+      0,
+      0.14
+     ],
+     [
+      0.016,
+      0.093
+     ],
+     [
+      0.067,
+      0.092
+     ],
+     [
+      0.027,
+      0.061
+     ],
+     [
+      0.041,
+      0.013
+     ],
+     [
+      0,
+      0.042
+     ],
+     [
+      -0.041,
+      0.013
+     ],
+     [
+      -0.027,
+      0.061
+     ],
+     [
+      -0.067,
+      0.092
+     ],
+     [
+      -0.016,
+      0.093
+     ]
+    ],
+    "depth": 0.018,
+    "color": "#ffd700",
+    "on": "tip_mount",
+    "side": "top"
+   },
+   {
+    "name": "gem_front",
+    "shape": "sphere",
+    "diameter": 0.028,
+    "color": "#38bdf8",
+    "on": "star",
+    "side": "front"
+   },
+   {
+    "name": "gem_back",
+    "shape": "sphere",
+    "diameter": 0.028,
+    "color": "#38bdf8",
+    "on": "star",
+    "side": "back"
+   }
+  ]
+ },
+ "round_bomb_with_fuse": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "round bomb with fuse",
+  "parts": [
+   {
+    "name": "body",
+    "shape": "sphere",
+    "diameter": 0.32,
+    "color": "#1f2428",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "rim_ring",
+    "shape": "torus",
+    "diameter": 0.12,
+    "thickness": 0.018,
+    "color": "#3b4248",
+    "on": "body",
+    "side": "top"
+   },
+   {
+    "name": "collar",
+    "shape": "cylinder",
+    "diameter": 0.1,
+    "length": 0.045,
+    "color": "#2c3238",
+    "on": "body",
+    "side": "top"
+   },
+   {
+    "name": "cap",
+    "shape": "cylinder",
+    "diameter": 0.115,
+    "length": 0.018,
+    "color": "#4a525a",
+    "on": "collar",
+    "side": "top"
+   },
+   {
+    "name": "fuse",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.02,
+      0,
+      0.06
+     ],
+     [
+      0.08,
+      0,
+      0.11
+     ],
+     [
+      0.14,
+      -0.02,
+      0.09
+     ]
+    ],
+    "thickness": 0.022,
+    "end_thickness": 0.018,
+    "color": "#c2a378",
+    "on": "cap",
+    "side": "top"
+   },
+   {
+    "name": "spark_core",
+    "shape": "sphere",
+    "diameter": 0.045,
+    "color": "#fff3b0",
+    "on": "fuse",
+    "side": "end"
+   },
+   {
+    "name": "spark_flame",
+    "shape": "cone",
+    "diameter": 0.024,
+    "length": 0.055,
+    "color": "#ff6b00",
+    "on": "spark_core",
+    "side": "right",
+    "around": 6
+   },
+   {
+    "name": "spark_top",
+    "shape": "cone",
+    "diameter": 0.022,
+    "length": 0.055,
+    "color": "#ff9e00",
+    "on": "spark_core",
+    "side": "top"
+   }
+  ]
+ },
+ "crystal_cluster": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "crystal cluster",
+  "parts": [
+   {
+    "name": "rock_base",
+    "shape": "turned",
+    "profile": [
+     [
+      0.22,
+      0
+     ],
+     [
+      0.25,
+      0.05
+     ],
+     [
+      0.2,
+      0.1
+     ],
+     [
+      0.12,
+      0.12
+     ],
+     [
+      0,
+      0.12
+     ]
+    ],
+    "color": "#4a4e57",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "main_crystal",
+    "shape": "cylinder",
+    "diameter": 0.11,
+    "length": 0.34,
+    "color": "#7c3aed",
+    "on": "rock_base",
+    "side": "top"
+   },
+   {
+    "name": "main_tip",
+    "shape": "cone",
+    "diameter": 0.11,
+    "length": 0.12,
+    "color": "#a78bfa",
+    "on": "main_crystal",
+    "side": "top"
+   },
+   {
+    "name": "mid_crystal_r",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.06,
+      -0.02,
+      0.22
+     ]
+    ],
+    "thickness": 0.085,
+    "end_thickness": 0.075,
+    "color": "#8b5cf6",
+    "on": "rock_base",
+    "side": "top",
+    "shift": [
+     0.06,
+     -0.02,
+     0
+    ]
+   },
+   {
+    "name": "mid_tip_r",
+    "shape": "cone",
+    "diameter": 0.075,
+    "length": 0.09,
+    "color": "#c4b5fd",
+    "on": "mid_crystal_r",
+    "side": "end"
+   },
+   {
+    "name": "mid_crystal_l",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      -0.07,
+      0.02,
+      0.19
+     ]
+    ],
+    "thickness": 0.08,
+    "end_thickness": 0.07,
+    "color": "#6d28d9",
+    "on": "rock_base",
+    "side": "top",
+    "shift": [
+     -0.06,
+     0.02,
+     0
+    ]
+   },
+   {
+    "name": "mid_tip_l",
+    "shape": "cone",
+    "diameter": 0.07,
+    "length": 0.085,
+    "color": "#a78bfa",
+    "on": "mid_crystal_l",
+    "side": "end"
+   },
+   {
+    "name": "front_crystal",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.01,
+      -0.06,
+      0.14
+     ]
+    ],
+    "thickness": 0.065,
+    "end_thickness": 0.055,
+    "color": "#9333ea",
+    "on": "rock_base",
+    "side": "top",
+    "shift": [
+     0.01,
+     -0.06,
+     0
+    ]
+   },
+   {
+    "name": "front_tip",
+    "shape": "cone",
+    "diameter": 0.055,
+    "length": 0.07,
+    "color": "#d8b4fe",
+    "on": "front_crystal",
+    "side": "end"
+   },
+   {
+    "name": "small_shard",
+    "shape": "cone",
+    "diameter": 0.05,
+    "length": 0.11,
+    "color": "#c084fc",
+    "on": "rock_base",
+    "side": "right",
+    "around": 5
+   }
+  ]
+ },
+ "wooden_crate": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "wooden crate",
+  "parts": [
+   {
+    "name": "core",
+    "shape": "box",
+    "width": 0.84,
+    "depth": 0.84,
+    "height": 0.84,
+    "color": "#b8844c",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "front_top_rail",
+    "shape": "box",
+    "width": 0.9,
+    "depth": 0.04,
+    "height": 0.09,
+    "color": "#8f5e32",
+    "on": "core",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     0.375
+    ]
+   },
+   {
+    "name": "front_bottom_rail",
+    "shape": "box",
+    "width": 0.9,
+    "depth": 0.04,
+    "height": 0.09,
+    "color": "#8f5e32",
+    "on": "core",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.375
+    ]
+   },
+   {
+    "name": "front_side_rail",
+    "shape": "box",
+    "width": 0.09,
+    "depth": 0.04,
+    "height": 0.72,
+    "color": "#8f5e32",
+    "on": "core",
+    "side": "front",
+    "shift": [
+     0.405,
+     0,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "front_brace",
+    "shape": "tube",
+    "path": [
+     [
+      -0.36,
+      0,
+      -0.33
+     ],
+     [
+      0.36,
+      0,
+      0.33
+     ]
+    ],
+    "thickness": 0.06,
+    "color": "#9c6a3b",
+    "on": "core",
+    "side": "front"
+   },
+   {
+    "name": "right_top_rail",
+    "shape": "box",
+    "width": 0.04,
+    "depth": 0.9,
+    "height": 0.09,
+    "color": "#8f5e32",
+    "on": "core",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     0.375
+    ],
+    "mirror": true
+   },
+   {
+    "name": "right_bottom_rail",
+    "shape": "box",
+    "width": 0.04,
+    "depth": 0.9,
+    "height": 0.09,
+    "color": "#8f5e32",
+    "on": "core",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     -0.375
+    ],
+    "mirror": true
+   },
+   {
+    "name": "right_front_post",
+    "shape": "box",
+    "width": 0.04,
+    "depth": 0.09,
+    "height": 0.72,
+    "color": "#8f5e32",
+    "on": "core",
+    "side": "right",
+    "shift": [
+     0,
+     -0.405,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "right_back_post",
+    "shape": "box",
+    "width": 0.04,
+    "depth": 0.09,
+    "height": 0.72,
+    "color": "#8f5e32",
+    "on": "core",
+    "side": "right",
+    "shift": [
+     0,
+     0.405,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "right_brace",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      -0.36,
+      -0.33
+     ],
+     [
+      0,
+      0.36,
+      0.33
+     ]
+    ],
+    "thickness": 0.06,
+    "color": "#9c6a3b",
+    "on": "core",
+    "side": "right",
+    "mirror": true
+   },
+   {
+    "name": "back_top_rail",
+    "shape": "box",
+    "width": 0.9,
+    "depth": 0.04,
+    "height": 0.09,
+    "color": "#8f5e32",
+    "on": "core",
+    "side": "back",
+    "shift": [
+     0,
+     0,
+     0.375
+    ]
+   },
+   {
+    "name": "back_bottom_rail",
+    "shape": "box",
+    "width": 0.9,
+    "depth": 0.04,
+    "height": 0.09,
+    "color": "#8f5e32",
+    "on": "core",
+    "side": "back",
+    "shift": [
+     0,
+     0,
+     -0.375
+    ]
+   },
+   {
+    "name": "top_plank_front",
+    "shape": "box",
+    "width": 0.9,
+    "depth": 0.14,
+    "height": 0.04,
+    "color": "#8f5e32",
+    "on": "core",
+    "side": "top",
+    "shift": [
+     0,
+     -0.35,
+     0
+    ]
+   },
+   {
+    "name": "top_plank_back",
+    "shape": "box",
+    "width": 0.9,
+    "depth": 0.14,
+    "height": 0.04,
+    "color": "#8f5e32",
+    "on": "core",
+    "side": "top",
+    "shift": [
+     0,
+     0.35,
+     0
+    ]
+   },
+   {
+    "name": "top_plank_mid",
+    "shape": "box",
+    "width": 0.9,
+    "depth": 0.14,
+    "height": 0.04,
+    "color": "#9c6a3b",
+    "on": "core",
+    "side": "top"
+   },
+   {
+    "name": "corner_nail",
+    "shape": "sphere",
+    "diameter": 0.025,
+    "color": "#3d3d3d",
+    "on": "front_top_rail",
+    "side": "front",
+    "shift": [
+     0.38,
+     0,
+     0
+    ],
+    "mirror": true
+   }
+  ]
+ },
+ "ladder": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "ladder",
+  "parts": [
+   {
+    "name": "right_rail",
+    "shape": "box",
+    "width": 0.05,
+    "depth": 0.09,
+    "height": 2.2,
+    "color": "#b87d44",
+    "on": "ground",
+    "side": "top",
+    "shift": [
+     0.22,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "left_rail",
+    "shape": "box",
+    "width": 0.05,
+    "depth": 0.09,
+    "height": 2.2,
+    "color": "#b87d44",
+    "on": "ground",
+    "side": "top",
+    "shift": [
+     -0.22,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "rung_1",
+    "shape": "cylinder",
+    "diameter": 0.035,
+    "length": 0.39,
+    "points": "left",
+    "color": "#d49b5a",
+    "on": "right_rail",
+    "side": "left",
+    "shift": [
+     0,
+     0,
+     -0.82
+    ]
+   },
+   {
+    "name": "rung_2",
+    "shape": "cylinder",
+    "diameter": 0.035,
+    "length": 0.39,
+    "points": "left",
+    "color": "#d49b5a",
+    "on": "right_rail",
+    "side": "left",
+    "shift": [
+     0,
+     0,
+     -0.49
+    ]
+   },
+   {
+    "name": "rung_3",
+    "shape": "cylinder",
+    "diameter": 0.035,
+    "length": 0.39,
+    "points": "left",
+    "color": "#d49b5a",
+    "on": "right_rail",
+    "side": "left",
+    "shift": [
+     0,
+     0,
+     -0.16
+    ]
+   },
+   {
+    "name": "rung_4",
+    "shape": "cylinder",
+    "diameter": 0.035,
+    "length": 0.39,
+    "points": "left",
+    "color": "#d49b5a",
+    "on": "right_rail",
+    "side": "left",
+    "shift": [
+     0,
+     0,
+     0.17
+    ]
+   },
+   {
+    "name": "rung_5",
+    "shape": "cylinder",
+    "diameter": 0.035,
+    "length": 0.39,
+    "points": "left",
+    "color": "#d49b5a",
+    "on": "right_rail",
+    "side": "left",
+    "shift": [
+     0,
+     0,
+     0.5
+    ]
+   },
+   {
+    "name": "rung_6",
+    "shape": "cylinder",
+    "diameter": 0.035,
+    "length": 0.39,
+    "points": "left",
+    "color": "#d49b5a",
+    "on": "right_rail",
+    "side": "left",
+    "shift": [
+     0,
+     0,
+     0.83
+    ]
+   },
+   {
+    "name": "right_cap",
+    "shape": "box",
+    "width": 0.056,
+    "depth": 0.096,
+    "height": 0.04,
+    "color": "#3b3b3b",
+    "on": "right_rail",
+    "side": "top"
+   },
+   {
+    "name": "left_cap",
+    "shape": "box",
+    "width": 0.056,
+    "depth": 0.096,
+    "height": 0.04,
+    "color": "#3b3b3b",
+    "on": "left_rail",
+    "side": "top"
+   }
+  ]
+ },
+ "wooden_signpost": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "wooden signpost",
+  "parts": [
+   {
+    "name": "base_stone",
+    "shape": "turned",
+    "profile": [
+     [
+      0.22,
+      0
+     ],
+     [
+      0.2,
+      0.1
+     ],
+     [
+      0.14,
+      0.14
+     ],
+     [
+      0,
+      0.14
+     ]
+    ],
+    "color": "#7f8c8d",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "post",
+    "shape": "box",
+    "width": 0.14,
+    "depth": 0.14,
+    "height": 2.0,
+    "color": "#7a5230",
+    "on": "base_stone",
+    "side": "top"
+   },
+   {
+    "name": "post_cap",
+    "shape": "cone",
+    "diameter": 0.22,
+    "length": 0.12,
+    "color": "#5c3b1e",
+    "on": "post",
+    "side": "top"
+   },
+   {
+    "name": "sign_right",
+    "shape": "plate",
+    "outline": [
+     [
+      -0.1,
+      -0.1
+     ],
+     [
+      0.55,
+      -0.1
+     ],
+     [
+      0.7,
+      0
+     ],
+     [
+      0.55,
+      0.1
+     ],
+     [
+      -0.1,
+      0.1
+     ]
+    ],
+    "depth": 0.035,
+    "color": "#c48f52",
+    "on": "post",
+    "side": "front",
+    "shift": [
+     0.25,
+     0,
+     0.62
+    ]
+   },
+   {
+    "name": "sign_left",
+    "shape": "plate",
+    "outline": [
+     [
+      0.1,
+      -0.09
+     ],
+     [
+      -0.5,
+      -0.09
+     ],
+     [
+      -0.65,
+      0
+     ],
+     [
+      -0.5,
+      0.09
+     ],
+     [
+      0.1,
+      0.09
+     ]
+    ],
+    "depth": 0.035,
+    "color": "#b37d42",
+    "on": "post",
+    "side": "front",
+    "shift": [
+     -0.22,
+     0,
+     0.32
+    ]
+   },
+   {
+    "name": "sign_right_nail",
+    "shape": "sphere",
+    "diameter": 0.025,
+    "color": "#333333",
+    "on": "sign_right",
+    "side": "front",
+    "shift": [
+     -0.25,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "sign_left_nail",
+    "shape": "sphere",
+    "diameter": 0.025,
+    "color": "#333333",
+    "on": "sign_left",
+    "side": "front",
+    "shift": [
+     0.22,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "iron_band",
+    "shape": "box",
+    "width": 0.16,
+    "depth": 0.16,
+    "height": 0.05,
+    "color": "#444444",
+    "on": "post",
+    "side": "middle",
+    "shift": [
+     0,
+     0,
+     -0.55
+    ]
+   },
+   {
+    "name": "base_brace",
+    "shape": "box",
+    "width": 0.04,
+    "depth": 0.04,
+    "height": 0.25,
+    "color": "#5c3b1e",
+    "on": "post",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     -0.82
+    ],
+    "mirror": true
+   }
+  ]
+ },
+ "gravestone": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "gravestone",
+  "parts": [
+   {
+    "name": "base_lower",
+    "shape": "box",
+    "width": 0.85,
+    "depth": 0.42,
+    "height": 0.12,
+    "color": "#6e7375",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "base_upper",
+    "shape": "box",
+    "width": 0.72,
+    "depth": 0.32,
+    "height": 0.1,
+    "color": "#7d8285",
+    "on": "base_lower",
+    "side": "top"
+   },
+   {
+    "name": "slab",
+    "shape": "plate",
+    "outline": [
+     [
+      -0.3,
+      0
+     ],
+     [
+      0.3,
+      0
+     ],
+     [
+      0.3,
+      0.65
+     ],
+     [
+      0.22,
+      0.85
+     ],
+     [
+      0.1,
+      0.94
+     ],
+     [
+      0,
+      0.97
+     ],
+     [
+      -0.1,
+      0.94
+     ],
+     [
+      -0.22,
+      0.85
+     ],
+     [
+      -0.3,
+      0.65
+     ]
+    ],
+    "depth": 0.14,
+    "round": true,
+    "color": "#93999c",
+    "on": "base_upper",
+    "side": "top"
+   },
+   {
+    "name": "cross_v",
+    "shape": "box",
+    "width": 0.05,
+    "depth": 0.025,
+    "height": 0.28,
+    "color": "#5c6163",
+    "on": "slab",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     0.18
+    ]
+   },
+   {
+    "name": "cross_h",
+    "shape": "box",
+    "width": 0.18,
+    "depth": 0.025,
+    "height": 0.05,
+    "color": "#5c6163",
+    "on": "slab",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     0.23
+    ]
+   },
+   {
+    "name": "epitaph_1",
+    "shape": "box",
+    "width": 0.34,
+    "depth": 0.015,
+    "height": 0.025,
+    "color": "#5c6163",
+    "on": "slab",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.04
+    ]
+   },
+   {
+    "name": "epitaph_2",
+    "shape": "box",
+    "width": 0.28,
+    "depth": 0.015,
+    "height": 0.025,
+    "color": "#5c6163",
+    "on": "slab",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.12
+    ]
+   },
+   {
+    "name": "epitaph_3",
+    "shape": "box",
+    "width": 0.22,
+    "depth": 0.015,
+    "height": 0.025,
+    "color": "#5c6163",
+    "on": "slab",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.2
+    ]
+   },
+   {
+    "name": "moss",
+    "shape": "sphere",
+    "diameter": 0.14,
+    "color": "#4c7a34",
+    "on": "base_upper",
+    "side": "top",
+    "shift": [
+     0.28,
+     -0.06,
+     0
+    ]
+   },
+   {
+    "name": "grass_tuft",
+    "shape": "cone",
+    "diameter": 0.05,
+    "length": 0.16,
+    "color": "#3f7a2c",
+    "on": "base_lower",
+    "side": "right",
+    "shift": [
+     0,
+     -0.12,
+     -0.04
+    ]
+   }
+  ]
+ },
+ "scarecrow": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "scarecrow",
+  "parts": [
+   {
+    "name": "post",
+    "shape": "cylinder",
+    "diameter": 0.08,
+    "length": 1.65,
+    "color": "#6e4b2a",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "crossbar",
+    "shape": "cylinder",
+    "diameter": 0.06,
+    "length": 1.4,
+    "color": "#6e4b2a",
+    "on": "post",
+    "side": "middle",
+    "shift": [
+     0,
+     0,
+     0.45
+    ],
+    "points": "right"
+   },
+   {
+    "name": "torso",
+    "shape": "turned",
+    "profile": [
+     [
+      0.22,
+      0
+     ],
+     [
+      0.24,
+      0.15
+     ],
+     [
+      0.2,
+      0.45
+     ],
+     [
+      0.18,
+      0.65
+     ],
+     [
+      0.12,
+      0.72
+     ]
+    ],
+    "round": true,
+    "color": "#8c3b2b",
+    "on": "post",
+    "side": "middle",
+    "shift": [
+     0,
+     0,
+     0.18
+    ]
+   },
+   {
+    "name": "belt",
+    "shape": "torus",
+    "diameter": 0.43,
+    "thickness": 0.035,
+    "color": "#d4b46a",
+    "on": "torso",
+    "side": "middle",
+    "shift": [
+     0,
+     0,
+     -0.1
+    ]
+   },
+   {
+    "name": "sleeve",
+    "shape": "cylinder",
+    "diameter": 0.15,
+    "length": 0.48,
+    "color": "#8c3b2b",
+    "on": "torso",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     0.18
+    ],
+    "points": "right",
+    "mirror": true
+   },
+   {
+    "name": "straw_hand",
+    "shape": "cone",
+    "diameter": 0.14,
+    "length": 0.22,
+    "color": "#e0c05c",
+    "on": "sleeve",
+    "side": "right",
+    "points": "right",
+    "mirror": true
+   },
+   {
+    "name": "collar_straw",
+    "shape": "torus",
+    "diameter": 0.22,
+    "thickness": 0.05,
+    "color": "#e0c05c",
+    "on": "torso",
+    "side": "top"
+   },
+   {
+    "name": "head",
+    "shape": "sphere",
+    "diameter": 0.34,
+    "color": "#c9a978",
+    "on": "collar_straw",
+    "side": "top"
+   },
+   {
+    "name": "eye",
+    "shape": "sphere",
+    "diameter": 0.045,
+    "color": "#222222",
+    "on": "head",
+    "side": "front",
+    "shift": [
+     0.07,
+     0,
+     0.03
+    ],
+    "mirror": true
+   },
+   {
+    "name": "nose",
+    "shape": "cone",
+    "diameter": 0.05,
+    "length": 0.1,
+    "color": "#d96b27",
+    "on": "head",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.02
+    ],
+    "points": "front"
+   },
+   {
+    "name": "hat_brim",
+    "shape": "turned",
+    "profile": [
+     [
+      0.16,
+      0
+     ],
+     [
+      0.38,
+      0.01
+     ],
+     [
+      0.38,
+      0.04
+     ],
+     [
+      0.16,
+      0.05
+     ]
+    ],
+    "round": true,
+    "color": "#59432b",
+    "on": "head",
+    "side": "top"
+   },
+   {
+    "name": "hat_crown",
+    "shape": "cone",
+    "diameter": 0.3,
+    "length": 0.38,
+    "color": "#59432b",
+    "on": "hat_brim",
+    "side": "top"
+   },
+   {
+    "name": "hat_band",
+    "shape": "torus",
+    "diameter": 0.3,
+    "thickness": 0.03,
+    "color": "#b83227",
+    "on": "hat_crown",
+    "side": "bottom"
+   },
+   {
+    "name": "patch",
+    "shape": "box",
+    "width": 0.12,
+    "depth": 0.02,
+    "height": 0.12,
+    "color": "#4a6b82",
+    "on": "torso",
+    "side": "front",
+    "shift": [
+     -0.08,
+     0,
+     -0.06
+    ]
+   }
+  ]
+ },
+ "beehive": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "beehive",
+  "parts": [
+   {
+    "name": "stand_base",
+    "shape": "cylinder",
+    "diameter": 0.44,
+    "length": 0.06,
+    "color": "#6e4a2b",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "stand_post",
+    "shape": "cylinder",
+    "diameter": 0.16,
+    "length": 0.32,
+    "color": "#7d5634",
+    "on": "stand_base",
+    "side": "top"
+   },
+   {
+    "name": "stand_table",
+    "shape": "cylinder",
+    "diameter": 0.64,
+    "length": 0.05,
+    "color": "#8f633c",
+    "on": "stand_post",
+    "side": "top"
+   },
+   {
+    "name": "skep_body",
+    "shape": "turned",
+    "profile": [
+     [
+      0.26,
+      0
+     ],
+     [
+      0.29,
+      0.05
+     ],
+     [
+      0.27,
+      0.1
+     ],
+     [
+      0.29,
+      0.15
+     ],
+     [
+      0.26,
+      0.2
+     ],
+     [
+      0.28,
+      0.25
+     ],
+     [
+      0.24,
+      0.3
+     ],
+     [
+      0.25,
+      0.35
+     ],
+     [
+      0.2,
+      0.4
+     ],
+     [
+      0.2,
+      0.45
+     ],
+     [
+      0.13,
+      0.5
+     ],
+     [
+      0.06,
+      0.54
+     ],
+     [
+      0,
+      0.56
+     ]
+    ],
+    "round": true,
+    "color": "#e0b84c",
+    "on": "stand_table",
+    "side": "top"
+   },
+   {
+    "name": "skep_cap",
+    "shape": "sphere",
+    "diameter": 0.1,
+    "color": "#c99e36",
+    "on": "skep_body",
+    "side": "top"
+   },
+   {
+    "name": "entrance",
+    "shape": "cylinder",
+    "diameter": 0.11,
+    "length": 0.04,
+    "color": "#2b1d12",
+    "on": "skep_body",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.17
+    ],
+    "points": "front"
+   },
+   {
+    "name": "landing_board",
+    "shape": "box",
+    "width": 0.18,
+    "depth": 0.1,
+    "height": 0.025,
+    "color": "#8f633c",
+    "on": "stand_table",
+    "side": "front"
+   },
+   {
+    "name": "honey_drip",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.01,
+      -0.02,
+      -0.05
+     ],
+     [
+      0,
+      -0.02,
+      -0.1
+     ]
+    ],
+    "thickness": 0.03,
+    "end_thickness": 0.015,
+    "color": "#f2a900",
+    "on": "entrance",
+    "side": "bottom",
+    "shift": [
+     0.03,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "bee_body",
+    "shape": "cylinder",
+    "diameter": 0.045,
+    "length": 0.08,
+    "color": "#f5c71a",
+    "on": "skep_body",
+    "side": "right",
+    "shift": [
+     0,
+     -0.1,
+     0.08
+    ],
+    "points": "front"
+   },
+   {
+    "name": "bee_stripe",
+    "shape": "torus",
+    "diameter": 0.046,
+    "thickness": 0.012,
+    "color": "#1f1f1f",
+    "on": "bee_body",
+    "side": "middle",
+    "points": "front"
+   },
+   {
+    "name": "bee_wing",
+    "shape": "plate",
+    "outline": [
+     [
+      0,
+      0
+     ],
+     [
+      0.05,
+      0.02
+     ],
+     [
+      0.06,
+      0.05
+     ],
+     [
+      0.02,
+      0.04
+     ]
+    ],
+    "depth": 0.005,
+    "round": true,
+    "color": "#e6f2ff",
+    "on": "bee_body",
+    "side": "top",
+    "shift": [
+     0.01,
+     0,
+     0
+    ],
+    "mirror": true
+   }
+  ]
+ },
+ "snowman": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "snowman",
+  "parts": [
+   {
+    "name": "bottom_ball",
+    "shape": "sphere",
+    "diameter": 0.7,
+    "color": "#f4f6f8",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "middle_ball",
+    "shape": "sphere",
+    "diameter": 0.52,
+    "color": "#f4f6f8",
+    "on": "bottom_ball",
+    "side": "top"
+   },
+   {
+    "name": "head",
+    "shape": "sphere",
+    "diameter": 0.36,
+    "color": "#f4f6f8",
+    "on": "middle_ball",
+    "side": "top"
+   },
+   {
+    "name": "scarf",
+    "shape": "torus",
+    "diameter": 0.34,
+    "thickness": 0.06,
+    "color": "#c0392b",
+    "on": "middle_ball",
+    "side": "top"
+   },
+   {
+    "name": "scarf_tail",
+    "shape": "plate",
+    "outline": [
+     [
+      0,
+      0
+     ],
+     [
+      0.08,
+      -0.02
+     ],
+     [
+      0.1,
+      -0.26
+     ],
+     [
+      0.02,
+      -0.26
+     ]
+    ],
+    "depth": 0.025,
+    "round": true,
+    "color": "#c0392b",
+    "on": "scarf",
+    "side": "front",
+    "shift": [
+     0.08,
+     0,
+     -0.02
+    ]
+   },
+   {
+    "name": "nose",
+    "shape": "cone",
+    "diameter": 0.055,
+    "length": 0.16,
+    "color": "#e67e22",
+    "on": "head",
+    "side": "front",
+    "points": "front"
+   },
+   {
+    "name": "eye",
+    "shape": "sphere",
+    "diameter": 0.04,
+    "color": "#222222",
+    "on": "head",
+    "side": "front",
+    "shift": [
+     0.07,
+     0,
+     0.05
+    ],
+    "mirror": true
+   },
+   {
+    "name": "button_top",
+    "shape": "sphere",
+    "diameter": 0.045,
+    "color": "#222222",
+    "on": "middle_ball",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     0.08
+    ]
+   },
+   {
+    "name": "button_mid",
+    "shape": "sphere",
+    "diameter": 0.045,
+    "color": "#222222",
+    "on": "middle_ball",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.02
+    ]
+   },
+   {
+    "name": "button_bot",
+    "shape": "sphere",
+    "diameter": 0.045,
+    "color": "#222222",
+    "on": "middle_ball",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.12
+    ]
+   },
+   {
+    "name": "arm",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.22,
+      -0.04,
+      0.08
+     ],
+     [
+      0.38,
+      -0.08,
+      0.18
+     ]
+    ],
+    "thickness": 0.03,
+    "end_thickness": 0.015,
+    "color": "#5d4037",
+    "on": "middle_ball",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     0.06
+    ],
+    "mirror": true
+   },
+   {
+    "name": "hat_brim",
+    "shape": "cylinder",
+    "diameter": 0.42,
+    "length": 0.03,
+    "color": "#222222",
+    "on": "head",
+    "side": "top"
+   },
+   {
+    "name": "hat_band",
+    "shape": "cylinder",
+    "diameter": 0.27,
+    "length": 0.05,
+    "color": "#c0392b",
+    "on": "hat_brim",
+    "side": "top"
+   },
+   {
+    "name": "hat_crown",
+    "shape": "cylinder",
+    "diameter": 0.26,
+    "length": 0.22,
+    "color": "#222222",
+    "on": "hat_band",
+    "side": "top"
+   }
+  ]
+ },
+ "gift_box": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "gift box",
+  "parts": [
+   {
+    "name": "box",
+    "shape": "box",
+    "width": 0.42,
+    "depth": 0.42,
+    "height": 0.36,
+    "color": "#c0392b",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "lid",
+    "shape": "box",
+    "width": 0.45,
+    "depth": 0.45,
+    "height": 0.08,
+    "color": "#d64541",
+    "on": "box",
+    "side": "top"
+   },
+   {
+    "name": "ribbon_x",
+    "shape": "box",
+    "width": 0.43,
+    "depth": 0.07,
+    "height": 0.36,
+    "color": "#f1c40f",
+    "on": "box",
+    "side": "middle"
+   },
+   {
+    "name": "ribbon_y",
+    "shape": "box",
+    "width": 0.07,
+    "depth": 0.43,
+    "height": 0.36,
+    "color": "#f1c40f",
+    "on": "box",
+    "side": "middle"
+   },
+   {
+    "name": "lid_ribbon_x",
+    "shape": "box",
+    "width": 0.46,
+    "depth": 0.07,
+    "height": 0.085,
+    "color": "#f1c40f",
+    "on": "lid",
+    "side": "middle"
+   },
+   {
+    "name": "lid_ribbon_y",
+    "shape": "box",
+    "width": 0.07,
+    "depth": 0.46,
+    "height": 0.085,
+    "color": "#f1c40f",
+    "on": "lid",
+    "side": "middle"
+   },
+   {
+    "name": "bow_knot",
+    "shape": "sphere",
+    "diameter": 0.07,
+    "color": "#f1c40f",
+    "on": "lid",
+    "side": "top"
+   },
+   {
+    "name": "bow_loop",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.1,
+      0,
+      0.08
+     ],
+     [
+      0.14,
+      0,
+      0.02
+     ],
+     [
+      0.08,
+      0,
+      -0.02
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "thickness": 0.03,
+    "color": "#f1c40f",
+    "on": "bow_knot",
+    "side": "right",
+    "mirror": true
+   },
+   {
+    "name": "bow_tail",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.06,
+      -0.08,
+      -0.01
+     ],
+     [
+      0.11,
+      -0.14,
+      -0.02
+     ]
+    ],
+    "thickness": 0.025,
+    "end_thickness": 0.02,
+    "color": "#f1c40f",
+    "on": "bow_knot",
+    "side": "front",
+    "shift": [
+     0.02,
+     0,
+     0
+    ],
+    "mirror": true
+   }
+  ]
+ },
+ "candle_in_a_holder": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "candle in a holder",
+  "parts": [
+   {
+    "name": "holder_dish",
+    "shape": "turned",
+    "profile": [
+     [
+      0.09,
+      0
+     ],
+     [
+      0.11,
+      0.02
+     ],
+     [
+      0.11,
+      0.045
+     ],
+     [
+      0.095,
+      0.045
+     ],
+     [
+      0.085,
+      0.015
+     ],
+     [
+      0,
+      0.015
+     ]
+    ],
+    "round": true,
+    "color": "#d4af37",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "holder_cup",
+    "shape": "turned",
+    "profile": [
+     [
+      0.04,
+      0
+     ],
+     [
+      0.045,
+      0.06
+     ],
+     [
+      0.038,
+      0.06
+     ],
+     [
+      0.035,
+      0.01
+     ],
+     [
+      0,
+      0.01
+     ]
+    ],
+    "round": true,
+    "color": "#d4af37",
+    "on": "holder_dish",
+    "side": "top"
+   },
+   {
+    "name": "holder_handle",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.06,
+      0,
+      0.02
+     ],
+     [
+      0.075,
+      0,
+      0.065
+     ],
+     [
+      0.04,
+      0,
+      0.09
+     ],
+     [
+      0,
+      0,
+      0.055
+     ]
+    ],
+    "thickness": 0.014,
+    "color": "#d4af37",
+    "on": "holder_dish",
+    "side": "right"
+   },
+   {
+    "name": "candle",
+    "shape": "cylinder",
+    "diameter": 0.06,
+    "length": 0.22,
+    "color": "#f7f3e8",
+    "on": "holder_cup",
+    "side": "top"
+   },
+   {
+    "name": "wax_drip",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.008,
+      0,
+      -0.04
+     ],
+     [
+      0.004,
+      0,
+      -0.09
+     ]
+    ],
+    "thickness": 0.014,
+    "end_thickness": 0.01,
+    "color": "#f7f3e8",
+    "on": "candle",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     0.09
+    ]
+   },
+   {
+    "name": "wax_drip_front",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      -0.008,
+      -0.03
+     ],
+     [
+      0,
+      -0.004,
+      -0.06
+     ]
+    ],
+    "thickness": 0.012,
+    "end_thickness": 0.009,
+    "color": "#f7f3e8",
+    "on": "candle",
+    "side": "front",
+    "shift": [
+     0.01,
+     0,
+     0.09
+    ]
+   },
+   {
+    "name": "wick",
+    "shape": "cylinder",
+    "diameter": 0.005,
+    "length": 0.02,
+    "color": "#222222",
+    "on": "candle",
+    "side": "top"
+   },
+   {
+    "name": "flame",
+    "shape": "turned",
+    "profile": [
+     [
+      0.002,
+      0
+     ],
+     [
+      0.016,
+      0.018
+     ],
+     [
+      0.014,
+      0.04
+     ],
+     [
+      0.005,
+      0.065
+     ],
+     [
+      0,
+      0.08
+     ]
+    ],
+    "round": true,
+    "color": "#ff9f1a",
+    "on": "wick",
+    "side": "top"
+   }
+  ]
+ },
+ "basketball_hoop": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "basketball hoop",
+  "parts": [
+   {
+    "name": "base",
+    "shape": "box",
+    "width": 0.8,
+    "depth": 1.1,
+    "height": 0.18,
+    "color": "#2c3e50",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "pole",
+    "shape": "cylinder",
+    "diameter": 0.1,
+    "length": 2.8,
+    "color": "#34495e",
+    "on": "base",
+    "side": "top",
+    "shift": [
+     0,
+     0.3,
+     0
+    ]
+   },
+   {
+    "name": "arm",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      -0.35,
+      0.25
+     ],
+     [
+      0,
+      -0.65,
+      0.25
+     ]
+    ],
+    "thickness": 0.08,
+    "color": "#34495e",
+    "on": "pole",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     1.1
+    ]
+   },
+   {
+    "name": "backboard",
+    "shape": "box",
+    "width": 1.2,
+    "depth": 0.05,
+    "height": 0.85,
+    "color": "#ecf0f1",
+    "on": "arm",
+    "side": "end"
+   },
+   {
+    "name": "inner_square",
+    "shape": "box",
+    "width": 0.48,
+    "depth": 0.01,
+    "height": 0.36,
+    "color": "#e74c3c",
+    "on": "backboard",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.1
+    ]
+   },
+   {
+    "name": "rim_bracket",
+    "shape": "box",
+    "width": 0.14,
+    "depth": 0.1,
+    "height": 0.1,
+    "color": "#d35400",
+    "on": "backboard",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.25
+    ]
+   },
+   {
+    "name": "rim",
+    "shape": "torus",
+    "diameter": 0.45,
+    "thickness": 0.025,
+    "color": "#e67e22",
+    "on": "rim_bracket",
+    "side": "front"
+   },
+   {
+    "name": "net",
+    "shape": "turned",
+    "profile": [
+     [
+      0.14,
+      0
+     ],
+     [
+      0.16,
+      0.15
+     ],
+     [
+      0.22,
+      0.4
+     ],
+     [
+      0.2,
+      0.4
+     ],
+     [
+      0.14,
+      0.15
+     ],
+     [
+      0.12,
+      0
+     ]
+    ],
+    "round": true,
+    "color": "#f5f6fa",
+    "on": "rim",
+    "side": "bottom"
+   }
+  ]
+ },
+ "bowling_pin": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "bowling pin",
+  "parts": [
+   {
+    "name": "body",
+    "shape": "turned",
+    "profile": [
+     [
+      0.028,
+      0
+     ],
+     [
+      0.052,
+      0.07
+     ],
+     [
+      0.06,
+      0.12
+     ],
+     [
+      0.055,
+      0.17
+     ],
+     [
+      0.035,
+      0.23
+     ],
+     [
+      0.022,
+      0.27
+     ],
+     [
+      0.026,
+      0.31
+     ],
+     [
+      0.032,
+      0.345
+     ],
+     [
+      0.024,
+      0.372
+     ],
+     [
+      0,
+      0.38
+     ]
+    ],
+    "round": true,
+    "color": "#f7f5eb",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "base_ring",
+    "shape": "torus",
+    "diameter": 0.056,
+    "thickness": 0.008,
+    "color": "#2c3e50",
+    "on": "body",
+    "side": "bottom"
+   },
+   {
+    "name": "neck_stripe_low",
+    "shape": "torus",
+    "diameter": 0.054,
+    "thickness": 0.012,
+    "color": "#c0392b",
+    "on": "body",
+    "side": "middle",
+    "shift": [
+     0,
+     0,
+     0.06
+    ]
+   },
+   {
+    "name": "neck_stripe_high",
+    "shape": "torus",
+    "diameter": 0.048,
+    "thickness": 0.012,
+    "color": "#c0392b",
+    "on": "body",
+    "side": "middle",
+    "shift": [
+     0,
+     0,
+     0.09
+    ]
+   },
+   {
+    "name": "belly_badge",
+    "shape": "cylinder",
+    "diameter": 0.035,
+    "length": 0.004,
+    "points": "front",
+    "color": "#c0392b",
+    "on": "body",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.05
+    ]
+   },
+   {
+    "name": "emblem_dot",
+    "shape": "cylinder",
+    "diameter": 0.018,
+    "length": 0.004,
+    "points": "front",
+    "color": "#f1c40f",
+    "on": "belly_badge",
+    "side": "front"
+   }
+  ]
+ },
+ "game_controller": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "game controller",
+  "parts": [
+   {
+    "name": "center_body",
+    "shape": "box",
+    "width": 0.09,
+    "depth": 0.075,
+    "height": 0.032,
+    "color": "#2c3e50",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "grip",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.025,
+      -0.02,
+      -0.005
+     ],
+     [
+      0.035,
+      -0.055,
+      -0.012
+     ]
+    ],
+    "thickness": 0.034,
+    "end_thickness": 0.026,
+    "color": "#2c3e50",
+    "on": "center_body",
+    "side": "right",
+    "shift": [
+     0,
+     -0.01,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "bumper",
+    "shape": "box",
+    "width": 0.035,
+    "depth": 0.014,
+    "height": 0.012,
+    "color": "#1a252f",
+    "on": "center_body",
+    "side": "back",
+    "shift": [
+     0.035,
+     0,
+     0.006
+    ],
+    "mirror": true
+   },
+   {
+    "name": "trigger",
+    "shape": "box",
+    "width": 0.028,
+    "depth": 0.018,
+    "height": 0.016,
+    "color": "#34495e",
+    "on": "center_body",
+    "side": "back",
+    "shift": [
+     0.035,
+     0,
+     -0.008
+    ],
+    "mirror": true
+   },
+   {
+    "name": "dpad_h",
+    "shape": "box",
+    "width": 0.024,
+    "depth": 0.008,
+    "height": 0.005,
+    "color": "#1a252f",
+    "on": "center_body",
+    "side": "top",
+    "shift": [
+     -0.03,
+     0.005,
+     0
+    ]
+   },
+   {
+    "name": "dpad_v",
+    "shape": "box",
+    "width": 0.008,
+    "depth": 0.024,
+    "height": 0.005,
+    "color": "#1a252f",
+    "on": "center_body",
+    "side": "top",
+    "shift": [
+     -0.03,
+     0.005,
+     0
+    ]
+   },
+   {
+    "name": "stick_stem",
+    "shape": "cylinder",
+    "diameter": 0.008,
+    "length": 0.012,
+    "color": "#1a252f",
+    "on": "center_body",
+    "side": "top",
+    "shift": [
+     0.016,
+     -0.014,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "stick_cap",
+    "shape": "cylinder",
+    "diameter": 0.018,
+    "length": 0.004,
+    "color": "#34495e",
+    "on": "stick_stem",
+    "side": "top"
+   },
+   {
+    "name": "btn_a",
+    "shape": "cylinder",
+    "diameter": 0.009,
+    "length": 0.005,
+    "color": "#2ecc71",
+    "on": "center_body",
+    "side": "top",
+    "shift": [
+     0.03,
+     -0.004,
+     0
+    ]
+   },
+   {
+    "name": "btn_b",
+    "shape": "cylinder",
+    "diameter": 0.009,
+    "length": 0.005,
+    "color": "#e74c3c",
+    "on": "center_body",
+    "side": "top",
+    "shift": [
+     0.04,
+     0.006,
+     0
+    ]
+   },
+   {
+    "name": "btn_x",
+    "shape": "cylinder",
+    "diameter": 0.009,
+    "length": 0.005,
+    "color": "#3498db",
+    "on": "center_body",
+    "side": "top",
+    "shift": [
+     0.02,
+     0.006,
+     0
+    ]
+   },
+   {
+    "name": "btn_y",
+    "shape": "cylinder",
+    "diameter": 0.009,
+    "length": 0.005,
+    "color": "#f1c40f",
+    "on": "center_body",
+    "side": "top",
+    "shift": [
+     0.03,
+     0.016,
+     0
+    ]
+   },
+   {
+    "name": "home_btn",
+    "shape": "cylinder",
+    "diameter": 0.011,
+    "length": 0.003,
+    "color": "#ecf0f1",
+    "on": "center_body",
+    "side": "top",
+    "shift": [
+     0,
+     0.015,
+     0
+    ]
+   }
+  ]
+ },
+ "photo_camera": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "photo camera",
+  "parts": [
+   {
+    "name": "body",
+    "shape": "box",
+    "width": 0.15,
+    "depth": 0.06,
+    "height": 0.095,
+    "color": "#2b2d30",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "grip",
+    "shape": "box",
+    "width": 0.035,
+    "depth": 0.028,
+    "height": 0.09,
+    "color": "#1c1e20",
+    "on": "body",
+    "side": "front",
+    "shift": [
+     -0.055,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "viewfinder_housing",
+    "shape": "box",
+    "width": 0.056,
+    "depth": 0.054,
+    "height": 0.034,
+    "color": "#2b2d30",
+    "on": "body",
+    "side": "top"
+   },
+   {
+    "name": "hot_shoe",
+    "shape": "box",
+    "width": 0.024,
+    "depth": 0.024,
+    "height": 0.006,
+    "color": "#b0b5ba",
+    "on": "viewfinder_housing",
+    "side": "top"
+   },
+   {
+    "name": "flash_bulb",
+    "shape": "box",
+    "width": 0.026,
+    "depth": 0.008,
+    "height": 0.014,
+    "color": "#e8eef2",
+    "on": "viewfinder_housing",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     0.004
+    ]
+   },
+   {
+    "name": "lens_barrel",
+    "shape": "cylinder",
+    "diameter": 0.072,
+    "length": 0.065,
+    "points": "front",
+    "color": "#1c1e20",
+    "on": "body",
+    "side": "front",
+    "shift": [
+     0.01,
+     0,
+     -0.005
+    ]
+   },
+   {
+    "name": "focus_ring",
+    "shape": "torus",
+    "diameter": 0.074,
+    "thickness": 0.008,
+    "points": "front",
+    "color": "#44484d",
+    "on": "lens_barrel",
+    "side": "middle"
+   },
+   {
+    "name": "lens_glass",
+    "shape": "cylinder",
+    "diameter": 0.058,
+    "length": 0.008,
+    "points": "front",
+    "color": "#29628a",
+    "on": "lens_barrel",
+    "side": "front"
+   },
+   {
+    "name": "shutter_button",
+    "shape": "cylinder",
+    "diameter": 0.014,
+    "length": 0.008,
+    "color": "#d0d5da",
+    "on": "body",
+    "side": "top",
+    "shift": [
+     -0.052,
+     -0.01,
+     0
+    ]
+   },
+   {
+    "name": "mode_dial",
+    "shape": "cylinder",
+    "diameter": 0.022,
+    "length": 0.012,
+    "color": "#3a3d42",
+    "on": "body",
+    "side": "top",
+    "shift": [
+     0.048,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "screen",
+    "shape": "box",
+    "width": 0.075,
+    "depth": 0.005,
+    "height": 0.055,
+    "color": "#14181c",
+    "on": "body",
+    "side": "back",
+    "shift": [
+     0.01,
+     0,
+     -0.005
+    ]
+   }
+  ]
+ },
+ "headphones": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "headphones",
+  "parts": [
+   {
+    "name": "earcup_right",
+    "shape": "cylinder",
+    "diameter": 0.095,
+    "length": 0.032,
+    "points": "right",
+    "color": "#2c3038",
+    "on": "ground",
+    "side": "top",
+    "shift": [
+     0.068,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "earpad_right",
+    "shape": "torus",
+    "diameter": 0.078,
+    "thickness": 0.022,
+    "points": "left",
+    "color": "#181a1e",
+    "on": "earcup_right",
+    "side": "left"
+   },
+   {
+    "name": "cap_right",
+    "shape": "cylinder",
+    "diameter": 0.068,
+    "length": 0.008,
+    "points": "right",
+    "color": "#c0392b",
+    "on": "earcup_right",
+    "side": "right"
+   },
+   {
+    "name": "yoke_right",
+    "shape": "box",
+    "width": 0.014,
+    "depth": 0.022,
+    "height": 0.035,
+    "color": "#7f8c8d",
+    "on": "earcup_right",
+    "side": "top"
+   },
+   {
+    "name": "headband",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.006,
+      0,
+      0.045
+     ],
+     [
+      -0.022,
+      0,
+      0.088
+     ],
+     [
+      -0.068,
+      0,
+      0.102
+     ],
+     [
+      -0.114,
+      0,
+      0.088
+     ],
+     [
+      -0.142,
+      0,
+      0.045
+     ],
+     [
+      -0.136,
+      0,
+      0
+     ]
+    ],
+    "thickness": 0.024,
+    "color": "#2c3038",
+    "on": "yoke_right",
+    "side": "top"
+   },
+   {
+    "name": "earcup_left",
+    "shape": "cylinder",
+    "diameter": 0.095,
+    "length": 0.032,
+    "points": "left",
+    "color": "#2c3038",
+    "on": "ground",
+    "side": "top",
+    "shift": [
+     -0.068,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "earpad_left",
+    "shape": "torus",
+    "diameter": 0.078,
+    "thickness": 0.022,
+    "points": "right",
+    "color": "#181a1e",
+    "on": "earcup_left",
+    "side": "right"
+   },
+   {
+    "name": "cap_left",
+    "shape": "cylinder",
+    "diameter": 0.068,
+    "length": 0.008,
+    "points": "left",
+    "color": "#c0392b",
+    "on": "earcup_left",
+    "side": "left"
+   },
+   {
+    "name": "yoke_left",
+    "shape": "box",
+    "width": 0.014,
+    "depth": 0.022,
+    "height": 0.035,
+    "color": "#7f8c8d",
+    "on": "earcup_left",
+    "side": "top"
+   }
+  ]
+ },
+ "microphone_on_a_stand": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "microphone on a stand",
+  "parts": [
+   {
+    "name": "base",
+    "shape": "turned",
+    "profile": [
+     [
+      0.14,
+      0
+     ],
+     [
+      0.14,
+      0.015
+     ],
+     [
+      0.11,
+      0.035
+     ],
+     [
+      0.03,
+      0.045
+     ],
+     [
+      0,
+      0.045
+     ]
+    ],
+    "round": true,
+    "color": "#222428",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "lower_pole",
+    "shape": "cylinder",
+    "diameter": 0.024,
+    "length": 0.72,
+    "color": "#2c2f33",
+    "on": "base",
+    "side": "top"
+   },
+   {
+    "name": "clutch",
+    "shape": "cylinder",
+    "diameter": 0.038,
+    "length": 0.065,
+    "color": "#1a1c1e",
+    "on": "lower_pole",
+    "side": "top"
+   },
+   {
+    "name": "upper_pole",
+    "shape": "cylinder",
+    "diameter": 0.016,
+    "length": 0.52,
+    "color": "#c8cfd6",
+    "on": "clutch",
+    "side": "top"
+   },
+   {
+    "name": "clip_base",
+    "shape": "cylinder",
+    "diameter": 0.026,
+    "length": 0.03,
+    "color": "#1a1c1e",
+    "on": "upper_pole",
+    "side": "top"
+   },
+   {
+    "name": "mic_clip",
+    "shape": "torus",
+    "diameter": 0.036,
+    "thickness": 0.01,
+    "points": "front",
+    "color": "#1a1c1e",
+    "on": "clip_base",
+    "side": "top"
+   },
+   {
+    "name": "mic_body",
+    "shape": "cylinder",
+    "diameter": 0.03,
+    "length": 0.14,
+    "points": "front",
+    "color": "#2c3038",
+    "on": "mic_clip",
+    "side": "middle"
+   },
+   {
+    "name": "mic_ring",
+    "shape": "torus",
+    "diameter": 0.036,
+    "thickness": 0.006,
+    "points": "front",
+    "color": "#b0b8c0",
+    "on": "mic_body",
+    "side": "front"
+   },
+   {
+    "name": "mic_grille",
+    "shape": "sphere",
+    "diameter": 0.056,
+    "color": "#8e97a0",
+    "on": "mic_ring",
+    "side": "front"
+   },
+   {
+    "name": "mic_switch",
+    "shape": "box",
+    "width": 0.008,
+    "depth": 0.022,
+    "height": 0.006,
+    "color": "#c0392b",
+    "on": "mic_body",
+    "side": "top"
+   }
+  ]
+ },
+ "old_radio": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "old radio",
+  "parts": [
+   {
+    "name": "cabinet",
+    "shape": "box",
+    "width": 0.42,
+    "depth": 0.22,
+    "height": 0.26,
+    "color": "#7a4424",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "front_foot",
+    "shape": "cylinder",
+    "diameter": 0.04,
+    "length": 0.02,
+    "color": "#2b1d14",
+    "on": "cabinet",
+    "side": "bottom",
+    "shift": [
+     0.16,
+     -0.07,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "back_foot",
+    "shape": "cylinder",
+    "diameter": 0.04,
+    "length": 0.02,
+    "color": "#2b1d14",
+    "on": "cabinet",
+    "side": "bottom",
+    "shift": [
+     0.16,
+     0.07,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "top_arch",
+    "shape": "box",
+    "width": 0.36,
+    "depth": 0.2,
+    "height": 0.03,
+    "color": "#63351a",
+    "on": "cabinet",
+    "side": "top"
+   },
+   {
+    "name": "speaker_grille",
+    "shape": "box",
+    "width": 0.2,
+    "depth": 0.015,
+    "height": 0.16,
+    "color": "#d6c4a0",
+    "on": "cabinet",
+    "side": "front",
+    "shift": [
+     -0.08,
+     0,
+     0.01
+    ]
+   },
+   {
+    "name": "grille_bar_top",
+    "shape": "box",
+    "width": 0.2,
+    "depth": 0.02,
+    "height": 0.012,
+    "color": "#7a4424",
+    "on": "speaker_grille",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     0.04
+    ]
+   },
+   {
+    "name": "grille_bar_mid",
+    "shape": "box",
+    "width": 0.2,
+    "depth": 0.02,
+    "height": 0.012,
+    "color": "#7a4424",
+    "on": "speaker_grille",
+    "side": "front"
+   },
+   {
+    "name": "grille_bar_bot",
+    "shape": "box",
+    "width": 0.2,
+    "depth": 0.02,
+    "height": 0.012,
+    "color": "#7a4424",
+    "on": "speaker_grille",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.04
+    ]
+   },
+   {
+    "name": "dial_window",
+    "shape": "box",
+    "width": 0.13,
+    "depth": 0.015,
+    "height": 0.08,
+    "color": "#f2e5b8",
+    "on": "cabinet",
+    "side": "front",
+    "shift": [
+     0.11,
+     0,
+     0.04
+    ]
+   },
+   {
+    "name": "dial_needle",
+    "shape": "box",
+    "width": 0.008,
+    "depth": 0.008,
+    "height": 0.065,
+    "color": "#c0392b",
+    "on": "dial_window",
+    "side": "front",
+    "shift": [
+     0.02,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "knob_left",
+    "shape": "cylinder",
+    "diameter": 0.045,
+    "length": 0.025,
+    "points": "front",
+    "color": "#2c2420",
+    "on": "cabinet",
+    "side": "front",
+    "shift": [
+     0.07,
+     0,
+     -0.06
+    ]
+   },
+   {
+    "name": "knob_right",
+    "shape": "cylinder",
+    "diameter": 0.045,
+    "length": 0.025,
+    "points": "front",
+    "color": "#2c2420",
+    "on": "cabinet",
+    "side": "front",
+    "shift": [
+     0.15,
+     0,
+     -0.06
+    ]
+   },
+   {
+    "name": "handle",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0.05
+     ],
+     [
+      -0.18,
+      0,
+      0.05
+     ],
+     [
+      -0.18,
+      0,
+      0
+     ]
+    ],
+    "thickness": 0.018,
+    "color": "#3a2618",
+    "on": "top_arch",
+    "side": "top",
+    "shift": [
+     0.09,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "antenna",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.04,
+      0.02,
+      0.32
+     ]
+    ],
+    "thickness": 0.012,
+    "end_thickness": 0.005,
+    "color": "#bfc9ca",
+    "on": "cabinet",
+    "side": "top",
+    "shift": [
+     0.16,
+     0.06,
+     0
+    ]
+   },
+   {
+    "name": "antenna_tip",
+    "shape": "sphere",
+    "diameter": 0.018,
+    "color": "#bfc9ca",
+    "on": "antenna",
+    "side": "end"
+   }
+  ]
+ },
+ "flying_saucer": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "flying saucer",
+  "parts": [
+   {
+    "name": "hull",
+    "shape": "turned",
+    "profile": [
+     [
+      0.4,
+      0
+     ],
+     [
+      0.95,
+      0.12
+     ],
+     [
+      1.2,
+      0.25
+     ],
+     [
+      1.2,
+      0.3
+     ],
+     [
+      0.85,
+      0.48
+     ],
+     [
+      0.55,
+      0.52
+     ]
+    ],
+    "round": true,
+    "color": "#95a5a6",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "rim_ring",
+    "shape": "torus",
+    "diameter": 2.42,
+    "thickness": 0.06,
+    "color": "#5d6d7e",
+    "on": "hull",
+    "side": "middle"
+   },
+   {
+    "name": "dome",
+    "shape": "turned",
+    "profile": [
+     [
+      0.55,
+      0
+     ],
+     [
+      0.52,
+      0.16
+     ],
+     [
+      0.4,
+      0.3
+     ],
+     [
+      0.2,
+      0.39
+     ],
+     [
+      0,
+      0.42
+     ]
+    ],
+    "round": true,
+    "color": "#76d7c4",
+    "on": "hull",
+    "side": "top"
+   },
+   {
+    "name": "antenna",
+    "shape": "cone",
+    "diameter": 0.05,
+    "length": 0.28,
+    "color": "#d5dbdb",
+    "on": "dome",
+    "side": "top"
+   },
+   {
+    "name": "antenna_orb",
+    "shape": "sphere",
+    "diameter": 0.09,
+    "color": "#e74c3c",
+    "on": "antenna",
+    "side": "top"
+   },
+   {
+    "name": "rim_light",
+    "shape": "sphere",
+    "diameter": 0.12,
+    "color": "#f4d03f",
+    "on": "hull",
+    "side": "right",
+    "around": 8
+   },
+   {
+    "name": "under_core",
+    "shape": "cylinder",
+    "diameter": 0.7,
+    "length": 0.08,
+    "color": "#2ecc71",
+    "on": "hull",
+    "side": "bottom"
+   },
+   {
+    "name": "landing_leg",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.18,
+      0,
+      -0.25
+     ],
+     [
+      0.22,
+      0,
+      -0.45
+     ]
+    ],
+    "thickness": 0.07,
+    "end_thickness": 0.05,
+    "color": "#5d6d7e",
+    "on": "hull",
+    "side": "bottom",
+    "shift": [
+     0.55,
+     0,
+     0
+    ],
+    "around": 3
+   },
+   {
+    "name": "landing_pad",
+    "shape": "cylinder",
+    "diameter": 0.22,
+    "length": 0.05,
+    "color": "#34495e",
+    "on": "landing_leg",
+    "side": "end"
+   }
+  ]
+ },
+ "satellite": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "satellite",
+  "parts": [
+   {
+    "name": "bus",
+    "shape": "cylinder",
+    "diameter": 0.7,
+    "length": 0.9,
+    "color": "#d4ac0d",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "top_cap",
+    "shape": "cylinder",
+    "diameter": 0.66,
+    "length": 0.08,
+    "color": "#7f8c8d",
+    "on": "bus",
+    "side": "top"
+   },
+   {
+    "name": "thruster",
+    "shape": "cone",
+    "diameter": 0.32,
+    "length": 0.24,
+    "points": "down",
+    "color": "#34495e",
+    "on": "bus",
+    "side": "bottom"
+   },
+   {
+    "name": "strut",
+    "shape": "cylinder",
+    "diameter": 0.06,
+    "length": 0.35,
+    "points": "right",
+    "color": "#bdc3c7",
+    "on": "bus",
+    "side": "right",
+    "mirror": true
+   },
+   {
+    "name": "solar_panel_inner",
+    "shape": "box",
+    "width": 0.85,
+    "depth": 0.03,
+    "height": 0.55,
+    "color": "#1f4e78",
+    "on": "strut",
+    "side": "right"
+   },
+   {
+    "name": "panel_hinge",
+    "shape": "cylinder",
+    "diameter": 0.05,
+    "length": 0.55,
+    "color": "#95a5a6",
+    "on": "solar_panel_inner",
+    "side": "right"
+   },
+   {
+    "name": "solar_panel_outer",
+    "shape": "box",
+    "width": 0.85,
+    "depth": 0.03,
+    "height": 0.55,
+    "color": "#1f4e78",
+    "on": "panel_hinge",
+    "side": "right"
+   },
+   {
+    "name": "dish_mount",
+    "shape": "cylinder",
+    "diameter": 0.14,
+    "length": 0.18,
+    "color": "#95a5a6",
+    "on": "top_cap",
+    "side": "top"
+   },
+   {
+    "name": "dish",
+    "shape": "turned",
+    "profile": [
+     [
+      0.08,
+      0
+     ],
+     [
+      0.3,
+      0.06
+     ],
+     [
+      0.48,
+      0.18
+     ],
+     [
+      0.46,
+      0.2
+     ],
+     [
+      0.28,
+      0.09
+     ],
+     [
+      0,
+      0.03
+     ]
+    ],
+    "round": true,
+    "color": "#ecf0f1",
+    "on": "dish_mount",
+    "side": "top"
+   },
+   {
+    "name": "feed_rod",
+    "shape": "cylinder",
+    "diameter": 0.03,
+    "length": 0.28,
+    "color": "#7f8c8d",
+    "on": "dish",
+    "side": "top"
+   },
+   {
+    "name": "feed_horn",
+    "shape": "sphere",
+    "diameter": 0.09,
+    "color": "#e74c3c",
+    "on": "feed_rod",
+    "side": "top"
+   },
+   {
+    "name": "sensor_box",
+    "shape": "box",
+    "width": 0.24,
+    "depth": 0.12,
+    "height": 0.22,
+    "color": "#566573",
+    "on": "bus",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     0.08
+    ]
+   },
+   {
+    "name": "sensor_lens",
+    "shape": "cylinder",
+    "diameter": 0.11,
+    "length": 0.06,
+    "points": "front",
+    "color": "#3498db",
+    "on": "sensor_box",
+    "side": "front"
+   },
+   {
+    "name": "comm_antenna",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.12,
+      -0.1,
+      0.28
+     ]
+    ],
+    "thickness": 0.02,
+    "end_thickness": 0.01,
+    "color": "#bdc3c7",
+    "on": "top_cap",
+    "side": "top",
+    "shift": [
+     0.2,
+     -0.15,
+     0
+    ]
+   }
+  ]
+ },
+ "ghost": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "ghost",
+  "parts": [
+   {
+    "name": "body",
+    "shape": "turned",
+    "profile": [
+     [
+      0.42,
+      0
+     ],
+     [
+      0.38,
+      0.35
+     ],
+     [
+      0.34,
+      0.75
+     ],
+     [
+      0.32,
+      1.05
+     ],
+     [
+      0.25,
+      1.25
+     ],
+     [
+      0.12,
+      1.35
+     ],
+     [
+      0,
+      1.38
+     ]
+    ],
+    "round": true,
+    "color": "#f0f4f8",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "hem_ruffle",
+    "shape": "sphere",
+    "diameter": 0.24,
+    "color": "#f0f4f8",
+    "on": "body",
+    "side": "right",
+    "shift": [
+     -0.08,
+     0,
+     -0.57
+    ],
+    "around": 8
+   },
+   {
+    "name": "arm",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.18,
+      -0.1,
+      0.08
+     ],
+     [
+      0.26,
+      -0.22,
+      0.16
+     ]
+    ],
+    "thickness": 0.14,
+    "end_thickness": 0.09,
+    "color": "#f0f4f8",
+    "on": "body",
+    "side": "right",
+    "shift": [
+     -0.06,
+     -0.05,
+     0.12
+    ],
+    "mirror": true
+   },
+   {
+    "name": "eye",
+    "shape": "sphere",
+    "diameter": 0.11,
+    "color": "#1a1a2e",
+    "on": "body",
+    "side": "front",
+    "shift": [
+     0.1,
+     0.09,
+     0.3
+    ],
+    "mirror": true
+   },
+   {
+    "name": "mouth",
+    "shape": "sphere",
+    "diameter": 0.14,
+    "color": "#1a1a2e",
+    "on": "body",
+    "side": "front",
+    "shift": [
+     0,
+     0.08,
+     0.14
+    ]
+   },
+   {
+    "name": "cheek",
+    "shape": "sphere",
+    "diameter": 0.07,
+    "color": "#ffb3c1",
+    "on": "body",
+    "side": "front",
+    "shift": [
+     0.18,
+     0.12,
+     0.22
+    ],
+    "mirror": true
+   },
+   {
+    "name": "wisp",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.02,
+      0.04,
+      0.12
+     ],
+     [
+      -0.04,
+      0.1,
+      0.2
+     ]
+    ],
+    "thickness": 0.08,
+    "end_thickness": 0.02,
+    "color": "#e2ecf5",
+    "on": "body",
+    "side": "top"
+   }
+  ],
+  "hold": "unclear arms and balls"
+ },
+ "tyrannosaurus": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "tyrannosaurus",
+  "parts": [
+   {
+    "name": "torso",
+    "shape": "cylinder",
+    "diameter": 1.1,
+    "length": 1.8,
+    "points": "front",
+    "color": "#4a7c38",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "thigh",
+    "shape": "box",
+    "width": 0.42,
+    "depth": 0.7,
+    "height": 0.9,
+    "color": "#3d6b2e",
+    "on": "torso",
+    "side": "right",
+    "shift": [
+     -0.08,
+     0.15,
+     -0.35
+    ],
+    "mirror": true
+   },
+   {
+    "name": "shin",
+    "shape": "box",
+    "width": 0.28,
+    "depth": 0.34,
+    "height": 0.85,
+    "color": "#4a7c38",
+    "on": "thigh",
+    "side": "bottom",
+    "shift": [
+     0,
+     0.12,
+     0
+    ]
+   },
+   {
+    "name": "foot",
+    "shape": "box",
+    "width": 0.38,
+    "depth": 0.65,
+    "height": 0.18,
+    "color": "#3d6b2e",
+    "on": "shin",
+    "side": "bottom",
+    "shift": [
+     0,
+     -0.18,
+     0
+    ]
+   },
+   {
+    "name": "claw",
+    "shape": "cone",
+    "diameter": 0.08,
+    "length": 0.18,
+    "points": "front",
+    "color": "#e8e4d5",
+    "on": "foot",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.02
+    ]
+   },
+   {
+    "name": "tail",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0.9,
+      0.1
+     ],
+     [
+      0,
+      2.0,
+      0.05
+     ],
+     [
+      0,
+      3.0,
+      0.15
+     ]
+    ],
+    "thickness": 0.75,
+    "end_thickness": 0.12,
+    "color": "#4a7c38",
+    "on": "torso",
+    "side": "back",
+    "shift": [
+     0,
+     -0.1,
+     0.1
+    ]
+   },
+   {
+    "name": "neck",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      -0.4,
+      0.35
+     ],
+     [
+      0,
+      -0.75,
+      0.65
+     ]
+    ],
+    "thickness": 0.68,
+    "end_thickness": 0.56,
+    "color": "#4a7c38",
+    "on": "torso",
+    "side": "front",
+    "shift": [
+     0,
+     0.1,
+     0.15
+    ]
+   },
+   {
+    "name": "head",
+    "shape": "box",
+    "width": 0.62,
+    "depth": 1.15,
+    "height": 0.52,
+    "color": "#4a7c38",
+    "on": "neck",
+    "side": "end",
+    "shift": [
+     0,
+     -0.3,
+     0.05
+    ]
+   },
+   {
+    "name": "jaw",
+    "shape": "box",
+    "width": 0.52,
+    "depth": 0.95,
+    "height": 0.22,
+    "color": "#6c9a4b",
+    "on": "head",
+    "side": "bottom",
+    "shift": [
+     0,
+     0.05,
+     0
+    ]
+   },
+   {
+    "name": "teeth",
+    "shape": "cone",
+    "diameter": 0.07,
+    "length": 0.12,
+    "points": "bottom",
+    "color": "#f5f5f0",
+    "on": "head",
+    "side": "bottom",
+    "shift": [
+     0.22,
+     -0.35,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "eye",
+    "shape": "sphere",
+    "diameter": 0.12,
+    "color": "#f1c40f",
+    "on": "head",
+    "side": "right",
+    "shift": [
+     0,
+     0.15,
+     0.12
+    ],
+    "mirror": true
+   },
+   {
+    "name": "arm",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.06,
+      -0.25,
+      -0.15
+     ],
+     [
+      0.04,
+      -0.45,
+      -0.18
+     ]
+    ],
+    "thickness": 0.14,
+    "end_thickness": 0.09,
+    "color": "#3d6b2e",
+    "on": "torso",
+    "side": "right",
+    "shift": [
+     -0.08,
+     -0.65,
+     -0.15
+    ],
+    "mirror": true
+   },
+   {
+    "name": "ridge",
+    "shape": "cone",
+    "diameter": 0.18,
+    "length": 0.22,
+    "color": "#2e5222",
+    "on": "torso",
+    "side": "top"
+   }
+  ]
+ },
+ "whale": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "whale",
+  "parts": [
+   {
+    "name": "head",
+    "shape": "sphere",
+    "diameter": 1.6,
+    "color": "#2c5d8a",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "snout",
+    "shape": "box",
+    "width": 1.35,
+    "depth": 1.1,
+    "height": 1.05,
+    "color": "#2c5d8a",
+    "on": "head",
+    "side": "front",
+    "shift": [
+     0,
+     0.45,
+     -0.05
+    ]
+   },
+   {
+    "name": "jaw",
+    "shape": "box",
+    "width": 1.25,
+    "depth": 1.15,
+    "height": 0.42,
+    "color": "#d8e6f2",
+    "on": "snout",
+    "side": "bottom",
+    "shift": [
+     0,
+     0.05,
+     0
+    ]
+   },
+   {
+    "name": "torso",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      1.4,
+      -0.05
+     ],
+     [
+      0,
+      2.8,
+      -0.1
+     ],
+     [
+      0,
+      4.0,
+      0.05
+     ]
+    ],
+    "thickness": 1.45,
+    "end_thickness": 0.35,
+    "color": "#2c5d8a",
+    "on": "head",
+    "side": "back",
+    "shift": [
+     0,
+     -0.35,
+     0
+    ]
+   },
+   {
+    "name": "fluke",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.55,
+      0.25,
+      0.02
+     ],
+     [
+      1.15,
+      0.55,
+      0.04
+     ]
+    ],
+    "thickness": 0.36,
+    "end_thickness": 0.1,
+    "color": "#1f4568",
+    "on": "torso",
+    "side": "end",
+    "mirror": true
+   },
+   {
+    "name": "flipper",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.55,
+      0.15,
+      -0.18
+     ],
+     [
+      1.15,
+      0.4,
+      -0.3
+     ]
+    ],
+    "thickness": 0.38,
+    "end_thickness": 0.12,
+    "color": "#1f4568",
+    "on": "head",
+    "side": "right",
+    "shift": [
+     -0.15,
+     0.2,
+     -0.35
+    ],
+    "mirror": true
+   },
+   {
+    "name": "dorsal_fin",
+    "shape": "cone",
+    "diameter": 0.35,
+    "length": 0.45,
+    "color": "#1f4568",
+    "on": "torso",
+    "side": "top",
+    "shift": [
+     0,
+     0.3,
+     0
+    ]
+   },
+   {
+    "name": "eye",
+    "shape": "sphere",
+    "diameter": 0.14,
+    "color": "#111827",
+    "on": "snout",
+    "side": "right",
+    "shift": [
+     0,
+     0.25,
+     -0.15
+    ],
+    "mirror": true
+   },
+   {
+    "name": "spout",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0.6
+     ],
+     [
+      0.3,
+      0,
+      0.95
+     ]
+    ],
+    "thickness": 0.1,
+    "end_thickness": 0.18,
+    "color": "#a8d8f0",
+    "on": "head",
+    "side": "top",
+    "shift": [
+     0,
+     -0.1,
+     0
+    ],
+    "mirror": true
+   }
+  ],
+  "hold": "box as head"
+ },
+ "frog": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "frog",
+  "parts": [
+   {
+    "name": "body",
+    "shape": "turned",
+    "profile": [
+     [
+      0.06,
+      0
+     ],
+     [
+      0.11,
+      0.04
+     ],
+     [
+      0.12,
+      0.09
+     ],
+     [
+      0.09,
+      0.14
+     ],
+     [
+      0.04,
+      0.16
+     ]
+    ],
+    "round": true,
+    "color": "#4caf50",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "belly",
+    "shape": "sphere",
+    "diameter": 0.15,
+    "color": "#dcedc8",
+    "on": "body",
+    "side": "front",
+    "shift": [
+     0,
+     0.04,
+     -0.02
+    ]
+   },
+   {
+    "name": "head",
+    "shape": "sphere",
+    "diameter": 0.16,
+    "color": "#4caf50",
+    "on": "body",
+    "side": "front",
+    "shift": [
+     0,
+     0.04,
+     0.04
+    ]
+   },
+   {
+    "name": "eye_bump",
+    "shape": "sphere",
+    "diameter": 0.065,
+    "color": "#4caf50",
+    "on": "head",
+    "side": "top",
+    "shift": [
+     0.045,
+     -0.02,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "eye",
+    "shape": "sphere",
+    "diameter": 0.048,
+    "color": "#f5f5dc",
+    "on": "eye_bump",
+    "side": "front",
+    "shift": [
+     0,
+     0.015,
+     0.005
+    ]
+   },
+   {
+    "name": "pupil",
+    "shape": "sphere",
+    "diameter": 0.024,
+    "color": "#1a1a1a",
+    "on": "eye",
+    "side": "front",
+    "shift": [
+     0,
+     0.008,
+     0
+    ]
+   },
+   {
+    "name": "mouth",
+    "shape": "tube",
+    "path": [
+     [
+      -0.05,
+      0,
+      0.01
+     ],
+     [
+      0,
+      -0.01,
+      -0.005
+     ],
+     [
+      0.05,
+      0,
+      0.01
+     ]
+    ],
+    "thickness": 0.008,
+    "color": "#1b5e20",
+    "on": "head",
+    "side": "front",
+    "shift": [
+     0,
+     0.005,
+     -0.02
+    ]
+   },
+   {
+    "name": "hind_leg",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.06,
+      0.03,
+      0.05
+     ],
+     [
+      0.07,
+      -0.04,
+      -0.02
+     ],
+     [
+      0.08,
+      -0.02,
+      -0.06
+     ]
+    ],
+    "thickness": 0.055,
+    "end_thickness": 0.035,
+    "color": "#388e3c",
+    "on": "body",
+    "side": "right",
+    "shift": [
+     -0.02,
+     0.04,
+     -0.02
+    ],
+    "mirror": true
+   },
+   {
+    "name": "hind_foot",
+    "shape": "box",
+    "width": 0.06,
+    "depth": 0.08,
+    "height": 0.015,
+    "color": "#388e3c",
+    "on": "hind_leg",
+    "side": "end"
+   },
+   {
+    "name": "front_leg",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.03,
+      -0.02,
+      -0.04
+     ],
+     [
+      0.02,
+      -0.04,
+      -0.08
+     ]
+    ],
+    "thickness": 0.032,
+    "end_thickness": 0.022,
+    "color": "#4caf50",
+    "on": "body",
+    "side": "right",
+    "shift": [
+     -0.02,
+     -0.05,
+     -0.01
+    ],
+    "mirror": true
+   },
+   {
+    "name": "front_foot",
+    "shape": "box",
+    "width": 0.04,
+    "depth": 0.05,
+    "height": 0.012,
+    "color": "#4caf50",
+    "on": "front_leg",
+    "side": "end"
+   }
+  ]
+ },
+ "ladybug": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "ladybug",
+  "parts": [
+   {
+    "name": "underbody",
+    "shape": "cylinder",
+    "diameter": 0.18,
+    "length": 0.02,
+    "color": "#1e1e1e",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "shell",
+    "shape": "turned",
+    "profile": [
+     [
+      0.095,
+      0
+     ],
+     [
+      0.1,
+      0.025
+     ],
+     [
+      0.09,
+      0.06
+     ],
+     [
+      0.06,
+      0.085
+     ],
+     [
+      0.0,
+      0.095
+     ]
+    ],
+    "round": true,
+    "color": "#d32f2f",
+    "on": "underbody",
+    "side": "top"
+   },
+   {
+    "name": "wing_seam",
+    "shape": "box",
+    "width": 0.008,
+    "depth": 0.17,
+    "height": 0.015,
+    "color": "#1a1a1a",
+    "on": "shell",
+    "side": "top",
+    "shift": [
+     0,
+     0.01,
+     0
+    ]
+   },
+   {
+    "name": "head",
+    "shape": "sphere",
+    "diameter": 0.085,
+    "color": "#1e1e1e",
+    "on": "shell",
+    "side": "front",
+    "shift": [
+     0,
+     0.02,
+     -0.015
+    ]
+   },
+   {
+    "name": "eye",
+    "shape": "sphere",
+    "diameter": 0.022,
+    "color": "#ffffff",
+    "on": "head",
+    "side": "front",
+    "shift": [
+     0.022,
+     0.005,
+     0.01
+    ],
+    "mirror": true
+   },
+   {
+    "name": "antenna",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.02,
+      -0.03,
+      0.025
+     ],
+     [
+      0.035,
+      -0.045,
+      0.02
+     ]
+    ],
+    "thickness": 0.007,
+    "end_thickness": 0.009,
+    "color": "#1e1e1e",
+    "on": "head",
+    "side": "front",
+    "shift": [
+     0.015,
+     0.005,
+     0.025
+    ],
+    "mirror": true
+   },
+   {
+    "name": "spot_front",
+    "shape": "sphere",
+    "diameter": 0.034,
+    "color": "#1a1a1a",
+    "on": "shell",
+    "side": "top",
+    "shift": [
+     0.042,
+     -0.03,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "spot_mid",
+    "shape": "sphere",
+    "diameter": 0.038,
+    "color": "#1a1a1a",
+    "on": "shell",
+    "side": "top",
+    "shift": [
+     0.055,
+     0.02,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "spot_back",
+    "shape": "sphere",
+    "diameter": 0.03,
+    "color": "#1a1a1a",
+    "on": "shell",
+    "side": "top",
+    "shift": [
+     0.032,
+     0.06,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "leg_front",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.03,
+      -0.02,
+      0.005
+     ],
+     [
+      0.045,
+      -0.035,
+      -0.01
+     ]
+    ],
+    "thickness": 0.01,
+    "end_thickness": 0.007,
+    "color": "#1e1e1e",
+    "on": "underbody",
+    "side": "right",
+    "shift": [
+     0,
+     -0.04,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "leg_mid",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.035,
+      0,
+      0.005
+     ],
+     [
+      0.05,
+      0,
+      -0.01
+     ]
+    ],
+    "thickness": 0.01,
+    "end_thickness": 0.007,
+    "color": "#1e1e1e",
+    "on": "underbody",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "leg_back",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.03,
+      0.02,
+      0.005
+     ],
+     [
+      0.045,
+      0.035,
+      -0.01
+     ]
+    ],
+    "thickness": 0.01,
+    "end_thickness": 0.007,
+    "color": "#1e1e1e",
+    "on": "underbody",
+    "side": "right",
+    "shift": [
+     0,
+     0.04,
+     0
+    ],
+    "mirror": true
+   }
+  ]
+ },
+ "caterpillar": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "caterpillar",
+  "parts": [
+   {
+    "name": "seg1",
+    "shape": "sphere",
+    "diameter": 0.11,
+    "color": "#66bb6a",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "head",
+    "shape": "sphere",
+    "diameter": 0.125,
+    "color": "#43a047",
+    "on": "seg1",
+    "side": "front",
+    "shift": [
+     0,
+     0.025,
+     0.03
+    ]
+   },
+   {
+    "name": "eye",
+    "shape": "sphere",
+    "diameter": 0.032,
+    "color": "#ffffff",
+    "on": "head",
+    "side": "front",
+    "shift": [
+     0.03,
+     0.005,
+     0.015
+    ],
+    "mirror": true
+   },
+   {
+    "name": "pupil",
+    "shape": "sphere",
+    "diameter": 0.016,
+    "color": "#1a1a1a",
+    "on": "eye",
+    "side": "front",
+    "shift": [
+     0,
+     0.005,
+     0
+    ]
+   },
+   {
+    "name": "antenna",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.02,
+      -0.015,
+      0.045
+     ],
+     [
+      0.035,
+      -0.025,
+      0.065
+     ]
+    ],
+    "thickness": 0.01,
+    "end_thickness": 0.014,
+    "color": "#fbc02d",
+    "on": "head",
+    "side": "top",
+    "shift": [
+     0.025,
+     -0.01,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "seg2",
+    "shape": "sphere",
+    "diameter": 0.115,
+    "color": "#8bc34a",
+    "on": "seg1",
+    "side": "back",
+    "shift": [
+     0,
+     -0.025,
+     0.02
+    ]
+   },
+   {
+    "name": "seg3",
+    "shape": "sphere",
+    "diameter": 0.12,
+    "color": "#66bb6a",
+    "on": "seg2",
+    "side": "back",
+    "shift": [
+     0,
+     -0.025,
+     0.01
+    ]
+   },
+   {
+    "name": "seg4",
+    "shape": "sphere",
+    "diameter": 0.115,
+    "color": "#8bc34a",
+    "on": "seg3",
+    "side": "back",
+    "shift": [
+     0,
+     -0.025,
+     -0.015
+    ]
+   },
+   {
+    "name": "seg5",
+    "shape": "sphere",
+    "diameter": 0.105,
+    "color": "#66bb6a",
+    "on": "seg4",
+    "side": "back",
+    "shift": [
+     0,
+     -0.025,
+     -0.015
+    ]
+   },
+   {
+    "name": "tail",
+    "shape": "sphere",
+    "diameter": 0.085,
+    "color": "#8bc34a",
+    "on": "seg5",
+    "side": "back",
+    "shift": [
+     0,
+     -0.02,
+     -0.005
+    ]
+   },
+   {
+    "name": "foot1",
+    "shape": "sphere",
+    "diameter": 0.03,
+    "color": "#33691e",
+    "on": "seg1",
+    "side": "bottom",
+    "shift": [
+     0.035,
+     0,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "foot2",
+    "shape": "sphere",
+    "diameter": 0.03,
+    "color": "#33691e",
+    "on": "seg2",
+    "side": "bottom",
+    "shift": [
+     0.035,
+     0,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "foot3",
+    "shape": "sphere",
+    "diameter": 0.03,
+    "color": "#33691e",
+    "on": "seg4",
+    "side": "bottom",
+    "shift": [
+     0.035,
+     0,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "foot4",
+    "shape": "sphere",
+    "diameter": 0.03,
+    "color": "#33691e",
+    "on": "seg5",
+    "side": "bottom",
+    "shift": [
+     0.032,
+     0,
+     0
+    ],
+    "mirror": true
+   }
+  ]
+ },
+ "scorpion": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "scorpion",
+  "parts": [
+   {
+    "name": "body",
+    "shape": "box",
+    "width": 0.16,
+    "depth": 0.28,
+    "height": 0.08,
+    "color": "#3b2314",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "head",
+    "shape": "box",
+    "width": 0.13,
+    "depth": 0.1,
+    "height": 0.06,
+    "color": "#4a2c18",
+    "on": "body",
+    "side": "front"
+   },
+   {
+    "name": "eye",
+    "shape": "sphere",
+    "diameter": 0.02,
+    "color": "#111111",
+    "on": "head",
+    "side": "top",
+    "shift": [
+     0.03,
+     -0.02,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "pincer_arm",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.1,
+      -0.06,
+      0.02
+     ],
+     [
+      0.14,
+      -0.18,
+      0.04
+     ]
+    ],
+    "thickness": 0.035,
+    "end_thickness": 0.045,
+    "color": "#5c361e",
+    "on": "head",
+    "side": "right",
+    "mirror": true
+   },
+   {
+    "name": "claw_outer",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.04,
+      -0.06,
+      0.01
+     ],
+     [
+      0.0,
+      -0.13,
+      0.01
+     ]
+    ],
+    "thickness": 0.035,
+    "end_thickness": 0.01,
+    "color": "#7a4424",
+    "on": "pincer_arm",
+    "side": "end"
+   },
+   {
+    "name": "claw_inner",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      -0.03,
+      -0.05,
+      0.01
+     ],
+     [
+      -0.01,
+      -0.11,
+      0.01
+     ]
+    ],
+    "thickness": 0.028,
+    "end_thickness": 0.01,
+    "color": "#7a4424",
+    "on": "pincer_arm",
+    "side": "end"
+   },
+   {
+    "name": "leg1",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.09,
+      -0.04,
+      0.03
+     ],
+     [
+      0.15,
+      -0.06,
+      -0.04
+     ]
+    ],
+    "thickness": 0.022,
+    "end_thickness": 0.01,
+    "color": "#4a2c18",
+    "on": "body",
+    "side": "right",
+    "shift": [
+     0,
+     -0.09,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "leg2",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.1,
+      -0.01,
+      0.03
+     ],
+     [
+      0.17,
+      -0.01,
+      -0.04
+     ]
+    ],
+    "thickness": 0.022,
+    "end_thickness": 0.01,
+    "color": "#4a2c18",
+    "on": "body",
+    "side": "right",
+    "shift": [
+     0,
+     -0.03,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "leg3",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.1,
+      0.02,
+      0.03
+     ],
+     [
+      0.17,
+      0.03,
+      -0.04
+     ]
+    ],
+    "thickness": 0.022,
+    "end_thickness": 0.01,
+    "color": "#4a2c18",
+    "on": "body",
+    "side": "right",
+    "shift": [
+     0,
+     0.03,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "leg4",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.09,
+      0.05,
+      0.03
+     ],
+     [
+      0.15,
+      0.08,
+      -0.04
+     ]
+    ],
+    "thickness": 0.022,
+    "end_thickness": 0.01,
+    "color": "#4a2c18",
+    "on": "body",
+    "side": "right",
+    "shift": [
+     0,
+     0.09,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "tail",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0.12,
+      0.05
+     ],
+     [
+      0,
+      0.18,
+      0.18
+     ],
+     [
+      0,
+      0.1,
+      0.3
+     ],
+     [
+      0,
+      -0.04,
+      0.32
+     ]
+    ],
+    "thickness": 0.055,
+    "end_thickness": 0.025,
+    "color": "#5c361e",
+    "on": "body",
+    "side": "back"
+   },
+   {
+    "name": "stinger_bulb",
+    "shape": "sphere",
+    "diameter": 0.045,
+    "color": "#8c3b1e",
+    "on": "tail",
+    "side": "end"
+   },
+   {
+    "name": "stinger",
+    "shape": "cone",
+    "diameter": 0.022,
+    "length": 0.07,
+    "points": "front",
+    "color": "#1a1a1a",
+    "on": "stinger_bulb",
+    "side": "front"
+   }
+  ]
+ },
+ "apple": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "apple",
+  "parts": [
+   {
+    "name": "fruit",
+    "shape": "turned",
+    "profile": [
+     [
+      0.03,
+      0.0
+     ],
+     [
+      0.08,
+      0.01
+     ],
+     [
+      0.12,
+      0.05
+     ],
+     [
+      0.13,
+      0.12
+     ],
+     [
+      0.11,
+      0.19
+     ],
+     [
+      0.06,
+      0.22
+     ],
+     [
+      0.02,
+      0.2
+     ]
+    ],
+    "round": true,
+    "color": "#c8232c",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "stem",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.005,
+      0,
+      0.03
+     ],
+     [
+      0.02,
+      -0.005,
+      0.065
+     ]
+    ],
+    "thickness": 0.012,
+    "end_thickness": 0.016,
+    "color": "#5c3a21",
+    "on": "fruit",
+    "side": "top"
+   },
+   {
+    "name": "leaf_big",
+    "shape": "plate",
+    "outline": [
+     [
+      0,
+      0
+     ],
+     [
+      0.04,
+      0.035
+     ],
+     [
+      0.095,
+      0.03
+     ],
+     [
+      0.055,
+      -0.01
+     ]
+    ],
+    "depth": 0.006,
+    "round": true,
+    "color": "#3e8e41",
+    "on": "stem",
+    "side": "right"
+   },
+   {
+    "name": "leaf_small",
+    "shape": "plate",
+    "outline": [
+     [
+      0,
+      0
+     ],
+     [
+      -0.03,
+      0.025
+     ],
+     [
+      -0.065,
+      0.02
+     ],
+     [
+      -0.035,
+      -0.008
+     ]
+    ],
+    "depth": 0.005,
+    "round": true,
+    "color": "#4da64f",
+    "on": "stem",
+    "side": "left"
+   },
+   {
+    "name": "calyx_base",
+    "shape": "cylinder",
+    "diameter": 0.025,
+    "length": 0.008,
+    "color": "#4a3219",
+    "on": "fruit",
+    "side": "bottom"
+   },
+   {
+    "name": "calyx_sepal",
+    "shape": "cone",
+    "diameter": 0.008,
+    "length": 0.015,
+    "color": "#4a3219",
+    "on": "calyx_base",
+    "side": "right",
+    "around": 5
+   }
+  ]
+ },
+ "strawberry": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "strawberry",
+  "parts": [
+   {
+    "name": "berry",
+    "shape": "turned",
+    "profile": [
+     [
+      0.015,
+      0.0
+     ],
+     [
+      0.05,
+      0.02
+     ],
+     [
+      0.09,
+      0.07
+     ],
+     [
+      0.11,
+      0.14
+     ],
+     [
+      0.095,
+      0.19
+     ],
+     [
+      0.05,
+      0.21
+     ],
+     [
+      0.0,
+      0.21
+     ]
+    ],
+    "round": true,
+    "color": "#d92332",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "cap",
+    "shape": "turned",
+    "profile": [
+     [
+      0.06,
+      0.0
+     ],
+     [
+      0.04,
+      0.015
+     ],
+     [
+      0.015,
+      0.02
+     ]
+    ],
+    "round": true,
+    "color": "#3b8c3b",
+    "on": "berry",
+    "side": "top"
+   },
+   {
+    "name": "sepal",
+    "shape": "plate",
+    "outline": [
+     [
+      0,
+      0.01
+     ],
+     [
+      0.04,
+      0.015
+     ],
+     [
+      0.075,
+      -0.01
+     ],
+     [
+      0.035,
+      -0.015
+     ]
+    ],
+    "depth": 0.006,
+    "round": true,
+    "color": "#45a049",
+    "on": "cap",
+    "side": "right",
+    "around": 6
+   },
+   {
+    "name": "stem",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.005,
+      0,
+      0.03
+     ],
+     [
+      0.02,
+      -0.01,
+      0.055
+     ]
+    ],
+    "thickness": 0.012,
+    "end_thickness": 0.008,
+    "color": "#2e6f2e",
+    "on": "cap",
+    "side": "top"
+   },
+   {
+    "name": "seed_upper",
+    "shape": "sphere",
+    "diameter": 0.012,
+    "color": "#f2d06b",
+    "on": "berry",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     0.04
+    ],
+    "around": 8
+   },
+   {
+    "name": "seed_mid",
+    "shape": "sphere",
+    "diameter": 0.012,
+    "color": "#f2d06b",
+    "on": "berry",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     -0.01
+    ],
+    "around": 8
+   },
+   {
+    "name": "seed_lower",
+    "shape": "sphere",
+    "diameter": 0.01,
+    "color": "#f2d06b",
+    "on": "berry",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     -0.055
+    ],
+    "around": 6
+   }
+  ]
+ },
+ "pineapple": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "pineapple",
+  "parts": [
+   {
+    "name": "body",
+    "shape": "turned",
+    "profile": [
+     [
+      0.045,
+      0
+     ],
+     [
+      0.075,
+      0.03
+     ],
+     [
+      0.085,
+      0.1
+     ],
+     [
+      0.075,
+      0.17
+     ],
+     [
+      0.045,
+      0.2
+     ]
+    ],
+    "round": true,
+    "color": "#d49a2a",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "scale_low",
+    "shape": "sphere",
+    "diameter": 0.032,
+    "color": "#b8761c",
+    "on": "body",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     -0.045
+    ],
+    "around": 8
+   },
+   {
+    "name": "scale_mid",
+    "shape": "sphere",
+    "diameter": 0.036,
+    "color": "#c48420",
+    "on": "body",
+    "side": "right",
+    "around": 8
+   },
+   {
+    "name": "scale_high",
+    "shape": "sphere",
+    "diameter": 0.032,
+    "color": "#b8761c",
+    "on": "body",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     0.045
+    ],
+    "around": 8
+   },
+   {
+    "name": "crown_base",
+    "shape": "cylinder",
+    "diameter": 0.055,
+    "length": 0.02,
+    "color": "#2d6a32",
+    "on": "body",
+    "side": "top"
+   },
+   {
+    "name": "leaf_outer",
+    "shape": "plate",
+    "outline": [
+     [
+      0,
+      0
+     ],
+     [
+      0.04,
+      0.015
+     ],
+     [
+      0.09,
+      0.05
+     ],
+     [
+      0.11,
+      0.03
+     ],
+     [
+      0.05,
+      -0.01
+     ],
+     [
+      0,
+      -0.01
+     ]
+    ],
+    "depth": 0.006,
+    "color": "#2e7d32",
+    "on": "crown_base",
+    "side": "right",
+    "around": 8
+   },
+   {
+    "name": "leaf_mid",
+    "shape": "plate",
+    "outline": [
+     [
+      0,
+      0
+     ],
+     [
+      0.025,
+      0.04
+     ],
+     [
+      0.06,
+      0.11
+     ],
+     [
+      0.075,
+      0.09
+     ],
+     [
+      0.035,
+      0.02
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "depth": 0.006,
+    "color": "#388e3c",
+    "on": "crown_base",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     0.01
+    ],
+    "around": 6
+   },
+   {
+    "name": "leaf_inner",
+    "shape": "cone",
+    "diameter": 0.03,
+    "length": 0.11,
+    "color": "#4caf50",
+    "on": "crown_base",
+    "side": "top"
+   }
+  ],
+  "hold": "balls stand off"
+ },
+ "donut": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "donut",
+  "parts": [
+   {
+    "name": "dough",
+    "shape": "torus",
+    "diameter": 0.11,
+    "thickness": 0.042,
+    "color": "#d99b52",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "icing",
+    "shape": "torus",
+    "diameter": 0.11,
+    "thickness": 0.032,
+    "color": "#f06292",
+    "on": "dough",
+    "side": "middle",
+    "shift": [
+     0,
+     0,
+     0.012
+    ]
+   },
+   {
+    "name": "drip",
+    "shape": "sphere",
+    "diameter": 0.016,
+    "color": "#f06292",
+    "on": "icing",
+    "side": "right",
+    "shift": [
+     -0.003,
+     0,
+     -0.008
+    ],
+    "around": 10
+   },
+   {
+    "name": "sprinkle_yellow",
+    "shape": "cylinder",
+    "diameter": 0.005,
+    "length": 0.014,
+    "points": "front",
+    "color": "#fdd835",
+    "on": "icing",
+    "side": "top",
+    "shift": [
+     0.042,
+     0.01,
+     0
+    ],
+    "around": 6
+   },
+   {
+    "name": "sprinkle_blue",
+    "shape": "cylinder",
+    "diameter": 0.005,
+    "length": 0.014,
+    "points": "right",
+    "color": "#29b6f6",
+    "on": "icing",
+    "side": "top",
+    "shift": [
+     0.032,
+     -0.025,
+     0
+    ],
+    "around": 6
+   },
+   {
+    "name": "sprinkle_white",
+    "shape": "cylinder",
+    "diameter": 0.005,
+    "length": 0.014,
+    "points": "front",
+    "color": "#ffffff",
+    "on": "icing",
+    "side": "top",
+    "shift": [
+     0.048,
+     -0.015,
+     0
+    ],
+    "around": 6
+   },
+   {
+    "name": "sprinkle_green",
+    "shape": "cylinder",
+    "diameter": 0.005,
+    "length": 0.014,
+    "points": "right",
+    "color": "#66bb6a",
+    "on": "icing",
+    "side": "top",
+    "shift": [
+     0.025,
+     0.035,
+     0
+    ],
+    "around": 5
+   }
+  ]
+ },
+ "sunflower": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "sunflower",
+  "parts": [
+   {
+    "name": "soil",
+    "shape": "turned",
+    "profile": [
+     [
+      0.09,
+      0
+     ],
+     [
+      0.08,
+      0.025
+     ],
+     [
+      0.04,
+      0.04
+     ],
+     [
+      0,
+      0.045
+     ]
+    ],
+    "round": true,
+    "color": "#5d4037",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "stem",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.015,
+      0.01,
+      0.22
+     ],
+     [
+      0,
+      -0.02,
+      0.48
+     ],
+     [
+      0,
+      -0.05,
+      0.56
+     ]
+    ],
+    "thickness": 0.026,
+    "end_thickness": 0.02,
+    "color": "#3b7a3b",
+    "on": "soil",
+    "side": "top"
+   },
+   {
+    "name": "leaf_low",
+    "shape": "plate",
+    "outline": [
+     [
+      0,
+      0
+     ],
+     [
+      0.05,
+      0.04
+     ],
+     [
+      0.13,
+      0.03
+     ],
+     [
+      0.16,
+      -0.02
+     ],
+     [
+      0.08,
+      -0.05
+     ],
+     [
+      0,
+      -0.01
+     ]
+    ],
+    "depth": 0.008,
+    "round": true,
+    "color": "#4caf50",
+    "on": "stem",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     -0.1
+    ],
+    "mirror": true
+   },
+   {
+    "name": "leaf_high",
+    "shape": "plate",
+    "outline": [
+     [
+      0,
+      0
+     ],
+     [
+      0.04,
+      0.035
+     ],
+     [
+      0.11,
+      0.025
+     ],
+     [
+      0.13,
+      -0.015
+     ],
+     [
+      0.06,
+      -0.04
+     ],
+     [
+      0,
+      -0.01
+     ]
+    ],
+    "depth": 0.008,
+    "round": true,
+    "color": "#43a047",
+    "on": "stem",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     0.06
+    ],
+    "mirror": true
+   },
+   {
+    "name": "calyx",
+    "shape": "cone",
+    "diameter": 0.1,
+    "length": 0.045,
+    "points": "back",
+    "color": "#2e7d32",
+    "on": "stem",
+    "side": "end"
+   },
+   {
+    "name": "center_disc",
+    "shape": "cylinder",
+    "diameter": 0.13,
+    "length": 0.035,
+    "points": "front",
+    "color": "#4e342e",
+    "on": "calyx",
+    "side": "front"
+   },
+   {
+    "name": "seed_ring",
+    "shape": "torus",
+    "diameter": 0.085,
+    "thickness": 0.018,
+    "points": "front",
+    "color": "#3e2723",
+    "on": "center_disc",
+    "side": "front"
+   },
+   {
+    "name": "petal_outer",
+    "shape": "plate",
+    "outline": [
+     [
+      0,
+      0.015
+     ],
+     [
+      0.045,
+      0.024
+     ],
+     [
+      0.095,
+      0
+     ],
+     [
+      0.045,
+      -0.024
+     ],
+     [
+      0,
+      -0.015
+     ]
+    ],
+    "depth": 0.007,
+    "round": true,
+    "color": "#fbc02d",
+    "on": "center_disc",
+    "side": "right",
+    "around": 14
+   },
+   {
+    "name": "petal_inner",
+    "shape": "plate",
+    "outline": [
+     [
+      0,
+      0.012
+     ],
+     [
+      0.035,
+      0.018
+     ],
+     [
+      0.075,
+      0
+     ],
+     [
+      0.035,
+      -0.018
+     ],
+     [
+      0,
+      -0.012
+     ]
+    ],
+    "depth": 0.006,
+    "round": true,
+    "color": "#fdd835",
+    "on": "center_disc",
+    "side": "right",
+    "shift": [
+     0,
+     -0.008,
+     0
+    ],
+    "around": 14
+   }
+  ]
  }
 }
