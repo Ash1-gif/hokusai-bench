@@ -182,7 +182,10 @@ def family(name: str, parts: list[dict]) -> list[str]:
     return names
 
 
-def build(b: Blender, parts: list[dict]) -> list[str]:
+SEGMENTS = {1: 8, 2: 20, 3: 32, 4: 48}  # Ripple, Wave, Surge, The Great Wave: how round the shapes are
+
+
+def build(b: Blender, parts: list[dict], level: int = 3) -> list[str]:
     """Build the parts in a fresh scene. Returns what went wrong, in words the model can act on."""
     b.call({"op": "reset"})
     order, problems = check([{**DEFAULTS, **p} for p in parts])
@@ -195,6 +198,7 @@ def build(b: Blender, parts: list[dict]) -> list[str]:
         w, d, h = extents(p)
         rot = {"front": [90, 0, 0], "back": [-90, 0, 0], "left": [0, -90, 0], "right": [0, 90, 0]}.get(p["points"], [0, 0, 0])
         r = tool("add_shape", kind=SHAPES[p["shape"]], name=p["name"], size=[w, d, 2 * h if p["shape"] == "dome" else h], rotation=rot,
+                 segments=SEGMENTS[level],
                  color=p["color"])
         if "error" in r:
             problems.append(f"'{p['name']}': {r['error']}")
@@ -214,7 +218,7 @@ def build(b: Blender, parts: list[dict]) -> list[str]:
         if p["open_top"] and p["points"] == "up":
             c = next(o for o in b.call({"op": "scene"})["objects"] if o["name"] == p["name"])["center"]
             wall = 0.12 * min(w, d)
-            tool("add_shape", kind=SHAPES[p["shape"]], name="__cut", size=[w - 2 * wall, d - 2 * wall, h],
+            tool("add_shape", kind=SHAPES[p["shape"]], name="__cut", size=[w - 2 * wall, d - 2 * wall, h], segments=SEGMENTS[level],
                  location=[c[0], c[1], c[2] + wall])
             tool("boolean", target=p["name"], cutter="__cut")
     for p, *_ in built:

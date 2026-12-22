@@ -1,6 +1,7 @@
 """Euler as a running process for the app: JSON commands on stdin, JSON events on stdout.
 
-Commands: hello · make {text, model, start: auto | free | <template>} · change {text, model} · undo · save · open {id} · stop
+Commands: hello · make {text, model, level, start: auto | free | <template>} · change {text, model, part} · paint {part, color}
+          level {level} · undo · save · open {id} · stop
 Events:   hello · status · part · object · saved · stopped · error · done (ends every command)
 
 Every version is on disk before the app hears of it: <data_dir>/euler/<id>/object.json and v<n>.glb.
@@ -43,7 +44,11 @@ for name in D["order"]:
     bpy.ops.object.select_all(action="DESELECT")
     o.select_set(True); bpy.context.view_layer.objects.active = o
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
-    if o.get("atelier_kind") != "cube": bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
+    if o.get("atelier_kind") == "cube" and D["level"] > 2:  # soft edges catch the light
+        b = o.modifiers.new("edge", "BEVEL")
+        b.width, b.segments, b.limit_method = min(0.05, 0.12 * min(o.dimensions)), 1 if D["level"] == 3 else 3, "ANGLE"
+        bpy.ops.object.modifier_apply(modifier=b.name)
+    if o.get("atelier_kind") != "cube" or D["level"] > 3: bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
     m = o.data; m.calc_loop_triangles()
     seen, vert, tri = {{}}, [], []
     for t in m.loop_triangles:
@@ -53,7 +58,10 @@ for name in D["order"]:
                 seen[v, n] = len(seen)
                 vert += [round(x, 4) for x in o.matrix_world @ m.vertices[v].co] + list(n)
             tri.append(seen[v, n])
-    out.append({{"name": name, "vert": vert, "tri": tri}})
+    edges = {{}}
+    for f in m.polygons:
+        for e in f.edge_keys: edges[e] = edges.get(e, 0) + 1
+    out.append({{"name": name, "vert": vert, "tri": tri, "closed": all(n == 2 for n in edges.values())}})
 bpy.ops.object.select_all(action="DESELECT")
 bpy.ops.export_scene.gltf(filepath=D["glb"], export_format="GLB", export_yup=True)
 open(D["mesh"], "w", encoding="utf-8").write(json.dumps(out))
@@ -90,7 +98,9 @@ class Studio:
         self.root = data_dir() / "euler"
         self.stop = threading.Event()
         self.server = self.client = self.blender = self.model = None
-        self.object: dict | None = None  # {id, title, versions: [{wish, parts, start, model, at}]}
+        self.object: dict | None = None  # {id, title, versions: [{wish, parts, level, start, model, at}]}
+        self.level = 2
+        self.problems: list[str] = []
         self._models: list[dict] | None = None
 
     # -- what is there ----------------------------------------------------------------------
@@ -120,7 +130,8 @@ class Studio:
     def hello(self) -> None:
         from atelier.detect import llama_cpp
         models = self.usable()
-        emit("hello", blender=bool(find_blender(self.cfg)), engine=bool((llama_cpp(self.cfg) or {}).get("server")), models=models,
+        from atelier.detect import system
+        emit("hello", loaded=self.model, free_mb=system.mem_available_mb(), blender=bool(find_blender(self.cfg)), engine=bool((llama_cpp(self.cfg) or {}).get("server")), models=models,
              best=next((m["name"] for m in models if m["fits"] and m["tested"]), None), starts=sorted(templates()), objects=self.saved())
 
     def saved(self) -> list[dict]:
@@ -200,12 +211,12 @@ class Studio:
                 raise Refused(tr("Blender fehlt. Kostenlos auf blender.org.", "Euler builds with Blender, and Blender is not installed. It is free at blender.org."))
             self.blender = Blender(binary).start()
         emit("status", phase="build")
-        problems = P.build(self.blender, parts)
+        self.problems = problems = P.build(self.blender, parts, self.level)
         glb.parent.mkdir(parents=True, exist_ok=True)
         # The sandbox home is where Blender may write; the file moves to its place only when it is complete.
         tmp, mesh = self.blender.tmp / "out.glb", self.blender.tmp / "mesh.json"
         tmp.unlink(missing_ok=True)
-        data = base64.b64encode(json.dumps({"order": [p["name"] for p in parts], "glb": str(tmp), "mesh": str(mesh)}).encode()).decode()
+        data = base64.b64encode(json.dumps({"order": [p["name"] for p in parts], "glb": str(tmp), "mesh": str(mesh), "level": self.level}).encode()).decode()
         r = self.blender.call({"op": "exec", "code": FINISH.format(data=data)}, timeout=120)
         if "error" in r or not tmp.is_file():
             raise BlenderError(r.get("error") or "GLB")
@@ -256,12 +267,14 @@ class Studio:
         self.object = obj
         self.keep(text, parts, meshes, model, base)
 
-    def change(self, text: str, model: str) -> None:
+    def change(self, text: str, model: str, part: str = "") -> None:
         if not self.object:
             raise Refused(tr("Noch kein Objekt da.", "There is no object to change yet."))
         self.load(model)
         before = self.object["versions"][-1]["parts"]
         prompt = f"{edit.CHANGE}\n{P.COMMON_EN}\n\nObject:\n{json.dumps({'parts': before}, ensure_ascii=False)}\n\nThe user says: {text}"
+        if part in {p["name"] for p in before}:
+            prompt += f"\nThe user points at the part {part}."
         try:
             answer = self.ask([{"role": "user", "content": prompt}], edit.change_schema(before), 0.3, 42 + len(self.object["versions"]))
         except json.JSONDecodeError:
@@ -269,15 +282,35 @@ class Studio:
         after = edit.revise(before, answer["json"])
         if after == before:
             raise Refused(tr("Das Modell hat nichts geändert. Sag es genauer.", "The model changed nothing. Try naming the part, for example “the roof”."))
-        _, meshes = self.build(after, self.folder / f"v{len(self.object['versions']) + 1}.glb")
-        self.keep(text, after, meshes, model, None)
+        self.next(text, after, model)
+
+    def next(self, wish: str, parts: list[dict], model: str | None) -> None:
+        _, meshes = self.build(parts, self.folder / f"v{len(self.object['versions']) + 1}.glb")
+        self.keep(wish, parts, meshes, model, None)
+
+    def paint(self, part: str, color: str) -> None:
+        """A new colour without asking a model."""
+        if not self.object or not re.fullmatch(r"#[0-9a-f]{6}", color):
+            return
+        parts = [{**p, "color": color} if p["name"] == part else p for p in self.object["versions"][-1]["parts"]]
+        self.next(tr(f"Farbe von {part}", f"Colour of {part.replace('_', ' ')}"), parts, None)
+
+    def set_level(self, level: int) -> None:
+        """The same object, rounder or simpler: replaces the newest version, no model needed."""
+        self.level = level
+        if self.object:
+            last = self.object["versions"][-1]
+            _, meshes = self.build(last["parts"], self.folder / f"v{len(self.object['versions'])}.glb")
+            last["level"] = level
+            self.write()
+            self.show(meshes)
 
     @property
     def folder(self) -> Path:
         return self.root / self.object["id"]
 
-    def keep(self, wish: str, parts: list[dict], meshes: list[dict], model: str, start: str | None) -> None:
-        self.object["versions"].append({"wish": wish, "parts": parts, "start": start, "model": model, "at": datetime.now().isoformat(timespec="seconds")})
+    def keep(self, wish: str, parts: list[dict], meshes: list[dict], model: str | None, start: str | None) -> None:
+        self.object["versions"].append({"wish": wish, "parts": parts, "level": self.level, "start": start, "model": model, "at": datetime.now().isoformat(timespec="seconds")})
         self.write()
         self.show(meshes)
 
@@ -289,12 +322,13 @@ class Studio:
     def show(self, meshes: list[dict]) -> None:
         last = self.object["versions"][-1]
         emit("object", id=self.object["id"], title=self.object["title"], version=len(self.object["versions"]), start=last["start"],
-             parts=meshes, triangles=sum(len(m["tri"]) // 3 for m in meshes), wishes=[v["wish"] for v in self.object["versions"]])
+             level=self.level, attached=not self.problems, closed=all(m.get("closed") for m in meshes), parts=meshes, triangles=sum(len(m["tri"]) // 3 for m in meshes), wishes=[v["wish"] for v in self.object["versions"]])
 
     def undo(self) -> None:
         if not self.object or len(self.object["versions"]) < 2:
             raise Refused(tr("Nichts zum Zurücknehmen.", "There is nothing to undo."))
         n = len(self.object["versions"]) - 1
+        self.level = self.object["versions"][n - 1].get("level", self.level)
         _, meshes = self.build(self.object["versions"][n - 1]["parts"], self.folder / f"v{n}.glb")
         self.object["versions"].pop()
         self.write()
@@ -305,6 +339,7 @@ class Studio:
         if file.resolve().parent.parent != self.root.resolve() or not file.is_file():
             raise Refused(tr("Dieses Objekt gibt es nicht mehr.", "This object is no longer there."))
         obj = json.loads(file.read_text(encoding="utf-8"))
+        self.level = obj["versions"][-1].get("level", self.level)
         _, meshes = self.build(obj["versions"][-1]["parts"], file.parent / f"v{len(obj['versions'])}.glb")
         self.object = obj
         self.show(meshes)
@@ -325,12 +360,18 @@ class Studio:
         op, text = cmd.get("op"), str(cmd.get("text") or "").strip()[:MAX_TEXT]
         if op in ("make", "change") and not text:
             return
+        if op in ("make", "level") and cmd.get("level") in P.SEGMENTS:
+            self.level = cmd["level"]
         if op == "hello":
             self.hello()
         elif op == "make":
             self.make(text, str(cmd.get("model")), str(cmd.get("start") or "auto"))
         elif op == "change":
-            self.change(text, str(cmd.get("model")))
+            self.change(text, str(cmd.get("model")), str(cmd.get("part") or ""))
+        elif op == "paint":
+            self.paint(str(cmd.get("part")), str(cmd.get("color")))
+        elif op == "level":
+            self.set_level(self.level)
         elif op in ("undo", "save"):
             getattr(self, op)()
         elif op == "open":

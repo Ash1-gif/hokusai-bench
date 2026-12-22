@@ -159,7 +159,10 @@ def tool(name, a):
         ops = {"cube": bpy.ops.mesh.primitive_cube_add, "sphere": bpy.ops.mesh.primitive_uv_sphere_add,
                "cylinder": bpy.ops.mesh.primitive_cylinder_add, "cone": bpy.ops.mesh.primitive_cone_add,
                "torus": bpy.ops.mesh.primitive_torus_add, "plane": bpy.ops.mesh.primitive_plane_add}
-        ops[kind](location=loc)
+        n = max(6, min(64, int(a.get("segments", 32))))  # how round
+        fine = {"sphere": {"segments": n, "ring_count": max(4, n // 2)}, "cylinder": {"vertices": n}, "cone": {"vertices": n},
+                "torus": {"major_segments": n, "minor_segments": max(5, n // 3)}}.get(kind, {})
+        ops[kind](location=loc, **fine)
         obj = bpy.context.active_object
         # Primitives are 2 m wide (torus: ~2.5 m): scale them to the requested full extent.
         dims = obj.dimensions

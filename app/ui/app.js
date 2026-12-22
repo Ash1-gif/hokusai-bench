@@ -1265,7 +1265,12 @@ const bstTypeEn = t => BST_TYPES[t] || t;
 // -- Start ---------------------------------------------------------------------------------
 invoke("app_info").then(i => {
   const el = $("#core-info");
-  el.textContent = `Version ${i.version}`;
+  window.showStat = (model, free) => {
+    el.replaceChildren();
+    if (model) el.append(Object.assign(document.createElement("b"), { textContent: model }));
+    el.append(model && free ? `${(free / 1024).toFixed(1)} GB free` : `Version ${i.version}`);
+  };
+  window.showStat(null);
   el.title = `Core: ${i.bench}\nWorking folder: ${i.workdir}`;
 });
 renderFiles();
@@ -1298,3 +1303,15 @@ $("#live-leave").addEventListener("click", async () => {
   catch (e) { toast(String(e), true); }
 });
 loadLive();
+
+// -- The names: a short story behind each part, only when somebody asks --------------------------
+const WHY = {
+  volta: ["Volta", '<path d="M3.500 4h9M5 7h6M3.500 10h9M5 13h6"/>', "Alessandro Volta presented the first true battery in 1800: a stack of metal discs and wet cloth that gave steady current on a table. Here, the power also sits on your own desk."],
+  kepler: ["Kepler", '<ellipse cx="8" cy="8" rx="6.500" ry="4.200"/><circle cx="5" cy="8" r="1.300"/>', "Johannes Kepler expected circular orbits until precise measurements said otherwise. He gave up the circle and found the ellipse. This part works the same way: measured, not guessed."],
+  euler: ["Euler", '<path d="M8 1.800l5.500 3.100v6.200L8 14.200l-5.500-3.100V4.900zM8 8v6.200M8 8l5.500-3.100M8 8L2.500 4.900"/>', "Leonhard Euler found that corners minus edges plus faces equals 2 for every closed solid without holes. The rule still helps to check 3D models. This studio builds solids, so it carries his name."],
+};
+$$("[data-why]").forEach(b => b.addEventListener("click", () => {
+  const [name, icon, text] = WHY[b.dataset.why];
+  $("#why").innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${icon}</svg><h2>Why ${name}?</h2><p>${text}</p><form method="dialog"><button>Close</button></form>`;
+  $("#why").showModal();
+}));

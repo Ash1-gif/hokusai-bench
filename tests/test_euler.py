@@ -62,6 +62,9 @@ def test_make_change_undo_save_open(st, monkeypatch, capsys):
     st.run({"op": "change", "text": "make it red", "model": "m"})
     assert [v["parts"][0]["color"] for v in st.object["versions"]] == ["#112233", "#ff0000"]
     st.run({"op": "save"}), st.run({"op": "save"})
+    st.run({"op": "paint", "part": "body", "color": "#00ff00"}), st.run({"op": "level", "level": 4})
+    assert st.object["versions"][-1]["parts"][0]["color"] == "#00ff00" and st.object["versions"][-1]["level"] == 4
+    st.run({"op": "undo"})
     st.run({"op": "undo"})
     assert st.object["versions"][-1]["parts"][0]["color"] == "#112233"
     assert sorted(f.name for f in st.root.parent.glob("Downloads/*")) == ["gadget-2.glb", "gadget.glb"]
@@ -70,7 +73,7 @@ def test_make_change_undo_save_open(st, monkeypatch, capsys):
     st.run({"op": "open", "id": id})
     assert st.object["title"] == "Gadget" and st.saved()[0]["versions"] == 1
     events = [json.loads(x) for x in capsys.readouterr().out.splitlines()]
-    assert [e["version"] for e in events if e["event"] == "object"] == [1, 2, 1, 1]
+    assert [e["version"] for e in events if e["event"] == "object"] == [1, 2, 3, 3, 2, 1, 1]
     assert [e["file"] for e in events if e["event"] == "saved"] == ["gadget.glb", "gadget-2.glb"]
 
 
