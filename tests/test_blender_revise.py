@@ -46,9 +46,21 @@ def test_bigger_longer_and_the_whole_object():
     assert [p["length"] for p in revise.revise(ROCKET, {"stretch": [1, 1, 2]})] == [2.0, 1.0, 0.2]
 
 
+def test_longer_follows_the_longest_side_of_a_lying_box():
+    blade = {"name": "blatt", "shape": "box", "width": 5.0, "depth": 0.4, "height": 0.1, "color": "#111111", "on": "ground", "side": "top"}
+
+    def changed(**fields):
+        out = revise.revise([blade], {**NONE, "change": [{"name": "blatt", **fields}]})[0]
+        return out["width"], out["depth"], out["height"]
+    assert changed(longer=0.5) == (2.5, 0.4, 0.1)
+    assert changed(taller=2) == (5.0, 0.4, 0.2)
+    assert changed(thicker=2) == (5.0, 0.8, 0.2)
+    assert changed(bigger=2) == (10.0, 0.8, 0.2)
+
+
 def test_every_case_fits_the_library():
     import json
     library = json.loads(revise.LIBRARY_FILE.read_text(encoding="utf-8"))
-    for key, _, allowed, check in revise.CASES + revise.NEW_CASES:
+    for key, _, allowed, check in revise.CASES + revise.NEW_CASES + revise.FRESH_CASES:
         assert (allowed or set()) <= {p["name"] for p in library[key]}, key
         assert not revise.judge(library[key], library[key], allowed, check)[0], f"{key}: already fulfilled before the change"

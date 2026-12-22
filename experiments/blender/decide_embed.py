@@ -1,12 +1,14 @@
 """Does a small embedding model find the template when plain code (decide.py) is undecided? Not while another model is loaded.
 
-  .venv/bin/python experiments/blender/decide_embed.py
+  .venv/bin/python experiments/blender/decide_embed.py                 # embedding model
+  .venv/bin/python experiments/blender/decide_embed.py --ask qwen3.5-9b  # a language model on the same orders
 
 Compares three ways on the same orders: code alone, embedding alone, code first and embedding for the rest. Runs on the CPU,
 as on a weak laptop. The score of the best template is printed too: a limit for "nothing fits" must come from other orders
 than these, so none is chosen here.
 """
 
+import argparse
 import json
 import time
 from pathlib import Path
@@ -15,19 +17,49 @@ import blind
 import httpx
 from blueprint import HERE
 from decide import FRESH, decide
-from pick import ORDERS
-from run import LLAMA
+from pick import ORDERS, flat_none
+from run import LLAMA, MODELS
 
-from atelier.server import LlamaServer
+from atelier.client import ChatClient
+from atelier.config import load_config
+from atelier.detect import gguf
+from atelier.server import LlamaServer, server_args
 
 MODEL = Path.home() / "llm-bench/models/qwen3-embedding-0.6b/Qwen3-Embedding-0.6B-Q8_0.gguf"
 TASK = "Instruct: Given an order for a 3D object, find the object that is the same kind of thing or built most like it\nQuery: "
 
-# Typed into the design preview by a user, not by the author of the word lists. The second one names no object at all.
-USER = {"build a cake": ["cake"], "build a mechanical farm item": ["tractor", "windmill"]}
+# Typed into the design preview by a user, not by the author of the word lists. Three of them name no object at all.
+USER = {"build a cake": ["cake"], "build a mechanical farm item": ["tractor", "windmill"], "build a food": ["cake", "burger"],
+        "build raw material": []}
+
+
+def language_model(name: str) -> None:
+    names, cfg = sorted(json.loads((HERE / "library-claude.json").read_text(encoding="utf-8"))), load_config()
+    cfg["server"]["cache_ram_mb"] = 0
+    args = server_args(gguf.inspect(MODELS[name]["path"]).to_dict(), cfg, None, 4096, False)
+    with LlamaServer(str(LLAMA), args, HERE / f"server-pick-{name}.log") as server:
+        client = ChatClient(server.base_url, server.api_key, timeout_s=120)
+        for label, orders in (("bekannte", ORDERS), ("frische", FRESH), ("vom Nutzer", USER)):
+            t0, hit, both, empty, wrong = time.perf_counter(), 0, 0, 0, []
+            fits = {o: [g for g in good if g in names] for o, good in orders.items()}
+            for order, good in fits.items():
+                got = flat_none(client, order, names)
+                hit += got in good
+                both += (decide(order, names, blind.WORDS) or got) in good
+                empty += not good and got == "none"
+                if got not in good and (good or got != "none"):
+                    wrong.append(f"{order} = {got}")
+            n = sum(map(bool, fits.values()))
+            print(f"\n{label}: {name} allein {hit}/{n}, Code dann Modell {both}/{n}, richtig 'none' {empty}/{len(fits) - n}, "
+                  f"{(time.perf_counter() - t0) / len(fits):.1f} s pro Auftrag\n  falsch: {'; '.join(wrong)}", flush=True)
+        client.close()
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ask", choices=list(MODELS))
+    if name := ap.parse_args().ask:
+        return language_model(name)
     names = sorted(json.loads((HERE / "library-claude.json").read_text(encoding="utf-8")))
     args = ["-m", str(MODEL), "-ngl", "0", "-c", "2048", "--embeddings", "--pooling", "last", "--no-webui"]
     with LlamaServer(str(LLAMA), args, HERE / "server-embed.log") as server:

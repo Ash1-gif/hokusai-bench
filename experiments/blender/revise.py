@@ -22,7 +22,9 @@ from atelier.server import LlamaServer, server_args
 # 2: whole object or single parts, never both (a 9B model stretched the object and the part). bigger, longer and thicker
 #    instead of a factor per axis (it made wheels wider, not bigger). A part removed and added again is replaced, and
 #    what sits on a removed part goes with it (flames without candles).
-VERSION = 2
+# 3: longer works along the longest side of a box, taller is the height. Before, longer always meant the height, so correct
+#    answers of both models left lying boxes (rotor blades) as long as they were.
+VERSION = 3
 FACTORS = {"type": "array", "items": _num, "minItems": 3, "maxItems": 3}
 GUIDE = """The list describes a finished 3D object. The user wants a change. Answer only with what changes, every part you do not name stays exactly as it is.
 Either the whole object changes its proportions:
@@ -30,7 +32,7 @@ Either the whole object changes its proportions:
 Or single parts change:
 - change: name of a part and only the fields that become different:
   shape: box, sphere, cylinder, cone, torus or dome (half a ball, for rounded tips and roofs). color: hex.
-  bigger: factor for the whole part. longer: factor only for its length or height. thicker: factor only for its width. 1.5 = half as much again, 0.7 = smaller.
+  bigger: factor for the whole part. longer: factor only for its longest side. taller: factor only for its height. thicker: factor only across its longest side. 1.5 = half as much again, 0.7 = smaller.
   move [x, y, z]: metres, x negative = left, y negative = to the front, z positive = up.
   tilt: degrees by which the part swings open backwards.
 - remove: names of parts that go away.
@@ -42,7 +44,7 @@ def schema(parts: list[dict]) -> dict:
     name = {"type": "string", "enum": [p["name"] for p in parts]}
     change = {"type": "object", "additionalProperties": False, "required": ["name"], "properties": {
         "name": name, "shape": {"type": "string", "enum": list(SIZE_FIELDS)}, "color": COMMON_FIELDS["color"],
-        "bigger": _num, "longer": _num, "thicker": _num, "move": _pos, "tilt": _num}}
+        "bigger": _num, "longer": _num, "taller": _num, "thicker": _num, "move": _pos, "tilt": _num}}
     return {"anyOf": [
         {"type": "object", "additionalProperties": False, "required": ["stretch"], "properties": {"stretch": FACTORS}},
         {"type": "object", "additionalProperties": False, "required": ["change", "remove", "add"], "properties": {
@@ -60,6 +62,12 @@ def resize(p: dict, factors: list[float], shape: str | None = None) -> dict:
         size["diameter"] = (x * y * z) ** (1 / 3)
     kept = {k: v for k, v in p.items() if k not in size}
     return {**kept, "shape": kind, **{k: round(size[k], 4) for k in SIZE_FIELDS[kind]}}
+
+
+def long_axis(p: dict) -> int:
+    """Round shapes have their length along z, a box where it is longest."""
+    e = extents(p)
+    return 2 if p["shape"] != "box" or e[2] >= max(e) else e.index(max(e))
 
 
 def stretch(parts: list[dict], factors: list[float]) -> list[dict]:
@@ -84,9 +92,10 @@ def revise(parts: list[dict], edit: dict) -> list[dict]:
         p = base.get(c["name"])
         if p is None:
             continue
-        big, long, thick = (float(c.get(k, 1)) for k in ("bigger", "longer", "thicker"))
-        if c.get("shape", p["shape"]) != p["shape"] or (big, long, thick) != (1, 1, 1):
-            p = resize(p, [big * thick, big * thick, big * long], c.get("shape"))
+        big, long, tall, thick = (float(c.get(k, 1)) for k in ("bigger", "longer", "taller", "thicker"))
+        if c.get("shape", p["shape"]) != p["shape"] or (big, long, tall, thick) != (1, 1, 1, 1):
+            f = [big * (long if axis == long_axis(p) else thick) for axis in range(3)]
+            p = resize(p, [f[0], f[1], f[2] * tall], c.get("shape"))
         if any(c.get("move", [])):
             p["shift"] = [round(float(a) + float(m), 4) for a, m in zip(p.get("shift") or [0, 0, 0], c["move"])]
         if "color" in c:
@@ -174,6 +183,21 @@ NEW_CASES = [
     ("truck", "Mach den ganzen Laster länger.", None,
      lambda a, b: max(size(b["chassis"], 0), size(b["chassis"], 1)) > 1.1 * max(size(a["chassis"], 0), size(a["chassis"], 1)))]
 
+WINGS, SLATS = {"wing_left", "wing_right"}, {f"latte_{h}_{s}" for h in ("oben", "mitte", "unten") for s in ("links", "rechts")}
+# Written before version 3 ran for the first time, on objects that no wish had used.
+FRESH_CASES = [
+    ("plane", "Die Flügel sind zu kurz.", WINGS, lambda a, b: all(ratio(a, b, n, 0) > 1.1 and ratio(a, b, n, 2) < 1.1 for n in WINGS)),
+    ("ship", "Der Schornstein soll grün sein.", {"schornstein"},
+     lambda a, b: int(b["schornstein"]["color"][3:5], 16) > 1.3 * max(int(b["schornstein"]["color"][i:i + 2], 16) for i in (1, 5))),
+    ("tractor", "Die Kabine ist zu niedrig.", {"kabine"}, lambda a, b: ratio(a, b, "kabine", 2) > 1.1 and ratio(a, b, "kabine", 0) < 1.1),
+    ("cat", "Der Schwanz könnte länger sein.", {"schwanz"}, lambda a, b: ratio(a, b, "schwanz", 2) > 1.1 and ratio(a, b, "schwanz", 0) < 1.1),
+    ("fish", "Mach den Körper kürzer, der Fisch ist zu lang.", {"koerper"}, lambda a, b: ratio(a, b, "koerper", 1) < 0.95),
+    ("hammer", "Der Hammerkopf ist viel zu klein.", {"kopf"}, lambda a, b: all(ratio(a, b, "kopf", i) > 1.1 for i in range(3))),
+    ("clock", "Nimm das Pendel weg.", {"pendelstange", "pendel_scheibe"}, lambda a, b: not {"pendelstange", "pendel_scheibe"} & set(b)),
+    ("bucket", "Der ganze Eimer soll höher sein.", None, lambda a, b: ratio(a, b, "eimer", 2) > 1.1 and ratio(a, b, "eimer", 0) < 1.1),
+    ("fence", "Die Latten sind zu dünn.", SLATS, lambda a, b: all(max(ratio(a, b, n, 1), ratio(a, b, n, 2)) > 1.1 for n in SLATS)),
+    ("streetsign", "Das Schild soll rot sein statt blau.", {"schild"}, lambda a, b: red(b["schild"]))]
+
 
 def judge(before: list[dict], after: list[dict], allowed: set | None, check) -> tuple[bool, list[str]]:
     a, b = ({p["name"]: p for p in x} for x in (before, after))
@@ -188,10 +212,10 @@ def judge(before: list[dict], after: list[dict], allowed: set | None, check) -> 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="+", default=["qwen3.5-9b"])
-    ap.add_argument("--cases", default="all", choices=["first", "new", "all"], help="first: seen while building this, new: not")
+    ap.add_argument("--cases", default="all", choices=["first", "new", "fresh", "all"], help="first, new: seen while building this")
     a = ap.parse_args()
     library = json.loads(LIBRARY_FILE.read_text(encoding="utf-8"))
-    cases = {"first": CASES, "new": NEW_CASES, "all": CASES + NEW_CASES}[a.cases]
+    cases = {"first": CASES, "new": NEW_CASES, "fresh": FRESH_CASES, "all": CASES + NEW_CASES + FRESH_CASES}[a.cases]
     cfg = load_config()
     cfg["server"]["cache_ram_mb"] = 0
     for name in a.models:
