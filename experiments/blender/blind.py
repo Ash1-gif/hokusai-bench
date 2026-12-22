@@ -31,7 +31,17 @@ WORDS = {"snowman": "schneemann|snowman", "chest": "truhe|kiste|schatzkiste", "l
          "cactus": "kaktus|kakteen", "windmill": "mühle", "castle": "burg|schloss|festung", "bucket": "eimer|kübel",
          "shelf": "regal", "sword": "schwert|dolch|messer", "streetsign": "schild", "pencil": "stift",
          "cake": "torte|kuchen", "duck": "ente|vogel", "sofa": "sofa|couch", "guitar": "gitarre", "campfire": "feuer",
-         "bridge": "brücke", "teapot": "kanne"}
+         "bridge": "brücke", "teapot": "kanne",
+         "bus": "bus", "tractor": "traktor|trecker", "ship": "schiff|boot",
+         "helicopter": "hubschrauber|helikopter", "motorcycle": "motorrad|moped|roller", "cat": "katze|kater",
+         "fish": "fisch|hai", "owl": "eule|uhu|vogel", "horse": "pferd|pony", "elephant": "elefant",
+         "penguin": "pinguin", "flower": "blume|blüte", "pumpkin": "kürbis", "icecream": "eis",
+         "burger": "burger|sandwich", "hammer": "hammer", "axe": "axt|beil", "shield": "schild",
+         "crown": "krone", "key": "schlüssel", "clock": "uhr", "television": "fernseher|monitor|bildschirm|tv",
+         "laptop": "laptop|notebook|computer", "fridge": "kühlschrank", "stove": "herd|ofen", "bathtub": "wanne",
+         "mailbox": "briefkasten|postkasten|mailbox", "fence": "zaun", "church": "kirche|kapelle",
+         "vase": "vase", "bottle": "flasche", "pan": "pfanne", "drum": "trommel",
+         "piano": "klavier|piano|flügel", "telescope": "teleskop|fernrohr", "cannon": "kanone"}
 PROMPT = ("Zwei Ansichten desselben einfachen 3D-Modells aus Grundformen. Was soll es darstellen? Beschreibe kurz, was du siehst, "
           "und nenne dann deine drei besten Vermutungen, die wahrscheinlichste zuerst, je ein bis zwei Wörter. "
           "aussehen: 0 (unförmig) bis 10 (stimmige Proportionen, sauber gebaut).")

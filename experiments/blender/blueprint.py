@@ -199,7 +199,22 @@ LIBRARY = {"rocket": "Baue eine Rakete.", "mushroom": "Baue einen Pilz.", "barre
            "bucket": "Baue einen Eimer mit Henkel.", "shelf": "Baue ein Bücherregal.", "sword": "Baue ein Schwert.",
            "streetsign": "Baue ein Straßenschild.", "pencil": "Baue einen Bleistift.", "cake": "Baue eine Torte mit Kerzen.",
            "duck": "Baue eine Ente.", "sofa": "Baue ein Sofa.", "guitar": "Baue eine Gitarre.",
-           "campfire": "Baue ein Lagerfeuer.", "bridge": "Baue eine kleine Holzbrücke.", "teapot": "Baue eine Teekanne."}
+           "campfire": "Baue ein Lagerfeuer.", "bridge": "Baue eine kleine Holzbrücke.", "teapot": "Baue eine Teekanne.",
+           "bus": "Baue einen Bus.", "tractor": "Baue einen Traktor.", "ship": "Baue ein Frachtschiff.",
+           "helicopter": "Baue einen Hubschrauber.", "motorcycle": "Baue ein Motorrad.",
+           "cat": "Baue eine sitzende Katze.", "fish": "Baue einen Fisch.", "owl": "Baue eine Eule.",
+           "horse": "Baue ein Pferd.", "elephant": "Baue einen Elefanten.", "penguin": "Baue einen Pinguin.",
+           "flower": "Baue eine Blume.", "pumpkin": "Baue einen Kürbis.", "icecream": "Baue eine Eistüte.",
+           "burger": "Baue einen Hamburger.", "hammer": "Baue einen Hammer.", "axe": "Baue eine Axt.",
+           "shield": "Baue einen Ritterschild.", "crown": "Baue eine Krone.", "key": "Baue einen Schlüssel.",
+           "clock": "Baue eine Standuhr.", "television": "Baue einen Fernseher.",
+           "laptop": "Baue einen aufgeklappten Laptop.", "fridge": "Baue einen Kühlschrank.",
+           "stove": "Baue einen Küchenherd.", "bathtub": "Baue eine Badewanne.",
+           "mailbox": "Baue einen Briefkasten auf einem Pfosten.", "fence": "Baue einen Holzzaun.",
+           "church": "Baue eine Kirche.", "vase": "Baue eine Vase mit Blumen.", "bottle": "Baue eine Flasche.",
+           "pan": "Baue eine Bratpfanne.", "drum": "Baue eine Trommel mit zwei Stöcken.",
+           "piano": "Baue ein Klavier.", "telescope": "Baue ein Teleskop auf einem Stativ.",
+           "cannon": "Baue eine alte Kanone auf Rädern."}
 LIBRARY_FILE = HERE / "library.json"
 
 
@@ -354,11 +369,11 @@ def main() -> None:
     ap.add_argument("--library", action="store_true", help="start from the closest template in library.json")
     ap.add_argument("--think", action="store_true", help="let the model reason before it answers")
     a = ap.parse_args()
-    variant = "".join([a.lang if a.lang != "de" else "", "-plan" if a.plan else "", f"-ex{a.examples}" if a.examples > 1 else "", "-lib" if a.library else "", "-think" if a.think else ""]).strip("-")
+    library = json.loads(LIBRARY_FILE.read_text(encoding="utf-8")) if a.library else None
+    variant = "".join([a.lang if a.lang != "de" else "", "-plan" if a.plan else "", f"-ex{a.examples}" if a.examples > 1 else "", f"-lib{len(library)}" if library else "", "-think" if a.think else ""]).strip("-")
     out = HERE / "blueprint-results.jsonl"
     old = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()] if out.exists() else []
     done = {(r["model"], r["task"], r["seed"], r["version"], r.get("variant", "")) for r in old if not r.get("error")}
-    library = json.loads(LIBRARY_FILE.read_text(encoding="utf-8")) if a.library else None
     cfg = load_config()
     cfg["server"]["cache_ram_mb"] = 0
 

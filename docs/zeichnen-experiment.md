@@ -42,6 +42,44 @@ Prüfer-Korrekturen nach diesem Lauf: Die Lücke im Stapel kostet einzeln Punkte
 
 Aufbau: Blender 5.2 headless in einer Sandbox (`unshare -rn`, eigenes HOME, `--factory-startup`), gesteuert über einen eigenen MCP-Server (`experiments/blender/blender_mcp.py`). Werkbank `raw` = `run_bpy(code)`, `narrow` = Grundformen (`add_shape`, `transform`, `set_color`, `boolean`, `parent`, `delete`). `look` rendert (Workbench, 0,6 s) und gibt Bild und Objektliste zurück; Modelle mit Vision (gemma4) bekommen das Bild, die anderen nur die Liste. Prüfer liest den Szenengraph (`experiments/blender/grade.py`), getestet an Hand-Szenen: guter Schneemann 100, schwebende Nase −10, Kugeln nebeneinander 5, gute Truhe 100, geschlossene Kiste ohne Schloss 55.
 
+## Teil 3 · Bauliste statt Werkzeug-Schritte (2026-12-22)
+
+Das Modell schreibt einmal eine Teileliste in festem JSON-Format (Form, Maße, „sitzt an Teil X, Seite Y“). Unser Code baut
+sie in Blender und fragt höchstens einmal nach (`experiments/blender/blueprint.py`). Acht Übungsobjekte: Schneemann und
+Truhe mit genauer Beschreibung, dazu Stehlampe, Laubbaum, Haus, Auto, Tasse und Brunnen mit je einem Satz.
+
+Blind erkannt heißt: gemma4 26B sieht nur zwei Bilder, kennt den Auftrag nicht und nennt das richtige Wort unter drei
+freien Vermutungen (`blind.py`). Version 7, englische Anleitung:
+
+| Modell | Variante | blind erkannt | Sekunden pro Objekt |
+|---|---|---|---|
+| Qwen4 35B `IQ2_S` | 1 Beispiel | 15 von 16 | 33 |
+| Qwen3.6 35B `IQ4_XS` | 3 Beispiele | 13 von 16 | 33 |
+| Qwen3.6 35B `IQ4_XS` | 1 Beispiel | 12 von 16 | 41 |
+| Qwen3-VL-8B | 17 Vorlagen | 10 von 16 | 85 |
+| Qwen3-VL-8B | 3 Beispiele | 6 von 16 | 61 |
+| Qwen3-4B | 1 Beispiel | 9 von 24 | 43 |
+| Qwen3-4B | 3 Beispiele und Planung | 9 von 24 | 43 |
+| Qwen3-4B | 17 Vorlagen | 7 von 24 | 53 |
+| Qwen3-4B | 3 Beispiele | 5 von 24 | 47 |
+
+### Befunde
+
+- Das Format trägt: Große Modelle bauen aus einem Satz erkennbare Autos, Lampen und Häuser, meist ohne Rückfrage.
+- Kleinen Modellen fehlt das Wissen über den Aufbau. Mit genauer Beschreibung klappen Schneemann und Truhe.
+- Vorlagen: Qwen4 baute 24 andere Objekte, 17 wurden blind erkannt und gesammelt. Qwen3-VL-8B wählt daraus passend aus,
+  Qwen3-4B nicht (Ente für Baum).
+- Denkmodus bei Qwen3-4B (Version 6): 335 statt 46 Sekunden pro Objekt, kein klarer Gewinn.
+- Speicher mit Qwen3-VL-8B, 8192 Kontext, inklusive Blender: Spitze 6,6 GB, mit `-ctk q8_0 -ctv q8_0 -ub 256` 6,1 GB.
+
+### Grenzen
+
+- 16 bis 24 Bilder pro Zeile sind wenig, Unterschiede von zwei bis drei Bildern können Zufall sein.
+- Der Bildprüfer irrt sich auch. Qwen3-VL-8B als zweiter Prüfer erkannte bei Qwen4 nur 12 von 16.
+- Vorlagen enthalten kein Übungs- oder Testobjekt, aber Verwandtes (Lastwagen für Auto).
+- Das Tempo auf Laptops mit schwächerer Grafik ist nicht gemessen.
+- Tisch, Leuchtturm und Schubkarre sind mit der Bauliste noch nicht gelaufen. Sie folgen einmalig zum Schluss.
+
 ## Nächste Schritte
 
 1. Blender-Lauf wiederholen, vorher Browser, Spotify und offene Blender-Fenster schließen (Ollama muss nicht gestoppt werden). Danach erst Truhe, `raw` gegen `narrow`, gemma4 mit Bild-Rückmeldung, dann `look` aus.
