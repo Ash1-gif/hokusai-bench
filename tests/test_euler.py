@@ -11,8 +11,8 @@ from atelier.euler.start import find, templates
 @pytest.mark.parametrize("order, want", [
     ("Build a small red cat", "cat"), ("Baue eine Katze, die auf einem Sofa sitzt.", "cat"), ("build a fishing boat with a flag", "ship"),
     ("Bau mir ein Straßenschild", "streetsign"), ("Make me a castle please", "castle"), ("a double bed", "bed"),
-    ("build a cat house", None), ("Baue einen Ritterschild", None), ("Baue eine Achterbahn", None), ("build a scarf", None),
-    ("Build an umbrella", None), ("build a pancake", None), ("", None)])
+    ("build a cat house", None), ("Baue einen Ritterschild", "shield"), ("Baue einen Drachen", None), ("Baue eine Achterbahn", None), ("build a scarf", None),
+    ("Build an umbrella", "umbrella"), ("build a shopping cart", None), ("build a pancake", None), ("", None)])
 def test_find(order, want):
     assert find(order) == want
 
