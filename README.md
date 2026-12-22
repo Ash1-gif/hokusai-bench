@@ -37,7 +37,7 @@ One app for all three. Each part is named after a scientist, because Hokusai is 
 
 ![Ten templates: robot, sailing ship, crystals, mushroom, submarine, barrel, campfire, igloo, potion and market stall](docs/images/euler-templates.png)
 
-*Ten new starting points for Euler, built by Claude from basic shapes. A local model adapts such templates to your sentence.*
+*Ten new starting points for Euler, made from basic shapes. A local model adapts such templates to your sentence.*
 
 - **Works with small models.** They are weak at inventing objects and good at adapting them. So Euler finds the closest template first, then the model changes colours, proportions and parts.
 - **Change it by talking.** "The tip is too sharp, make it round." The model edits those parts, and the rest is meant to stay as it is.
