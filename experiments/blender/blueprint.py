@@ -12,6 +12,8 @@ from __future__ import annotations
 import argparse
 import json
 import time
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
 
 from grade import GRADERS
 from host import Blender
@@ -381,6 +383,8 @@ def main() -> None:
     ap.add_argument("--lang", default="de", choices=["de", "en"], help="language of the guide")
     ap.add_argument("--examples", type=int, default=1, choices=[1, 2, 3], help="examples in the guide")
     ap.add_argument("--library", action="store_true", help="start from the closest template in library.json")
+    ap.add_argument("--parallel", type=int, default=1,
+                    help="orders at the same time: faster overall, but seconds per object no longer comparable")
     ap.add_argument("--think", action="store_true", help="let the model reason before it answers")
     a = ap.parse_args()
     library = json.loads(LIBRARY_FILE.read_text(encoding="utf-8")) if a.library else None
@@ -391,26 +395,30 @@ def main() -> None:
     cfg = load_config()
     cfg["server"]["cache_ram_mb"] = 0
 
+    lock = Lock()
+
     def run_tasks(client: ChatClient, name: str, ctx: int | None, memory: dict | None) -> None:
-        for task in a.tasks:
-            for seed in range(42, 42 + a.reps):
-                if (name, task, seed, VERSION, variant) in done:
-                    continue
-                folder = "".join(c if c.isalnum() or c in "-_." else "_" for c in name)
-                work = HERE / "work" / f"{folder}-{task}-blueprint{VERSION}{'-' + variant if variant else ''}-{seed}"
-                t0 = time.perf_counter()
-                try:
-                    res = attempt(client, task, work, seed, a.think, a.plan, a.lang, a.examples, library)
-                except Exception as exc:  # noqa: BLE001 - record, go on
-                    res = {"score": 0.0, "notes": [f"Fehler: {type(exc).__name__}: {str(exc)[:200]}"], "error": True}
-                rec = {"model": name, "task": task, "bench": "blueprint", "version": VERSION, "seed": seed, "ctx": ctx,
-                       "think": a.think, "variant": variant, "memory": memory, "seconds": round(time.perf_counter() - t0, 1), **res,
-                       "work": str(work.relative_to(HERE))}
-                with open(out, "a", encoding="utf-8") as f:
-                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        def one(job: tuple[str, int]) -> None:
+            task, seed = job
+            folder = "".join(c if c.isalnum() or c in "-_." else "_" for c in name)
+            work = HERE / "work" / f"{folder}-{task}-blueprint{VERSION}{'-' + variant if variant else ''}-{seed}"
+            t0 = time.perf_counter()
+            try:
+                res = attempt(client, task, work, seed, a.think, a.plan, a.lang, a.examples, library)
+            except Exception as exc:  # noqa: BLE001 - record, go on
+                res = {"score": 0.0, "notes": [f"Fehler: {type(exc).__name__}: {str(exc)[:200]}"], "error": True}
+            rec = {"model": name, "task": task, "bench": "blueprint", "version": VERSION, "seed": seed, "ctx": ctx,
+                   "think": a.think, "variant": variant, "memory": memory, "parallel": a.parallel,
+                   "seconds": round(time.perf_counter() - t0, 1), **res, "work": str(work.relative_to(HERE))}
+            with lock, open(out, "a", encoding="utf-8") as f:
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 score = "–" if rec["score"] is None else rec["score"]
                 print(f"{name:14s} {task:8s} seed {seed}: {score:>5} asks {res.get('asks')} tokens {res.get('tokens')} "
                       f"{rec['seconds']} s · {'; '.join(res['notes'])[:150]}", flush=True)
+
+        jobs = [(t, seed) for seed in range(42, 42 + a.reps) for t in a.tasks if (name, t, seed, VERSION, variant) not in done]
+        with ThreadPoolExecutor(a.parallel) as pool:
+            list(pool.map(one, jobs))
 
     if a.server:  # the person's own server holds the model: we neither load nor stop anything
         for name in a.models:
@@ -421,13 +429,15 @@ def main() -> None:
     for name in a.models:
         # Same flags as `bench run`. Models with an n-gram table (Qwen4) keep it on the SSD: mmap plus lazy mode.
         model = gguf.inspect(MODELS[name]["path"]).to_dict()
-        ctx = 2 * CTX if a.think else CTX
-        need, avail = ram_need_mb(model, False, cfg, ctx) + BLENDER_MB, system.mem_available_mb() or 0
+        ctx = 2 * CTX if a.think else CTX  # per order
+        need, avail = ram_need_mb(model, False, cfg, ctx * a.parallel) + BLENDER_MB * a.parallel, system.mem_available_mb() or 0
         if need > avail:
             print(f"{name}: übersprungen, zu wenig freier Speicher ({avail / 1024:.1f} GB frei, "
                   f"etwa {need / 1024:.1f} GB nötig)", flush=True)
             continue
-        with LlamaServer(str(LLAMA), server_args(model, cfg, None, ctx, False), HERE / f"server-blueprint-{name}.log") as server:
+        args = server_args(model, cfg, None, ctx * a.parallel, False)
+        args[args.index("-np") + 1] = str(a.parallel)
+        with LlamaServer(str(LLAMA), args, HERE / f"server-blueprint-{name}.log") as server:
             client = ChatClient(server.base_url, server.api_key, timeout_s=900)
             memory = server.memory_report()  # model, KV cache and compute buffers as llama-server allocated them
             print(f"{name}: Speicher {memory}", flush=True)

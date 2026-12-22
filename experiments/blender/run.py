@@ -44,6 +44,8 @@ MODELS = {
     # Light mode candidates (16 GB laptops)
     "phi-4-mini": {"path": Path.home() / "llm-bench/models/phi-4-mini/Phi-4-mini-instruct-Q4_K_M.gguf"},
     "qwen3-4b": {"path": Path.home() / "llm-bench/models/qwen3-4b/Qwen3-4B-Q4_K_M.gguf"},
+    "qwen3.5-9b": {"path": Path.home() / "llm-bench/models/qwen3.5-9b/Qwen3.5-9B-Q4_K_M.gguf"},
+    "lfm2.5-8b-a1b": {"path": Path.home() / "llm-bench/models/lfm2.5-8b-a1b/LFM2.5-8B-A1B-UD-Q4_K_M.gguf"},
     "qwen3-vl-8b": {"path": Path.home() / "llm-bench/models/jury-qwen3-vl-8b/Qwen3VL-8B-Instruct-Q4_K_M.gguf",
                     "mmproj": Path.home() / "llm-bench/models/jury-qwen3-vl-8b/mmproj-Qwen3VL-8B-Instruct-F16.gguf"},
 }
