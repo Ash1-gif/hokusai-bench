@@ -68,7 +68,7 @@ window.euler = (() => {
   }
 
   function panel() {
-    const parts = object?.controls ? [] : object?.parts ?? [];
+    const seen = new Set(), parts = object?.controls ? [] : (object?.parts ?? []).filter(p => !seen.has(p.name) && seen.add(p.name)); // a pair is one part
     el("parts-title").hidden = !!object?.controls;
     el("parts").replaceChildren(...(working && !object ? names.map(n => make("div", { className: "eu-part" }, make("span", { textContent: nice(n) }))) : parts.map(p => {
       const color = make("input", { type: "color", value: p.color, title: "Change the color", disabled: !!working });
@@ -76,7 +76,9 @@ window.euler = (() => {
       color.onchange = () => send({ op: "paint", part: p.name, color: color.value.toLowerCase() });
       const name = make("button", { type: "button", textContent: nice(p.name), title: "Point at this part", onclick: () => pick(picked === p.name ? null : p.name) });
       name.setAttribute("aria-pressed", picked === p.name);
-      return make("div", { className: "eu-part" + (picked === p.name ? " on" : "") }, color, name);
+      const more = make("button", { type: "button", className: "eu-more", textContent: "More detail", title: "Euler adds smaller parts to this one", disabled: !!working,
+        onclick: () => { names = []; send({ op: "detail", part: p.name, model: el("model").value }); pick(null); work("think"); } });
+      return make("div", { className: "eu-part" + (picked === p.name ? " on" : "") }, color, name, ...(picked === p.name ? [more] : []));
     })));
     if (object?.controls) el("parts").replaceChildren(...sliders());
     if (!el("parts").children.length) el("parts").append(make("p", { textContent: "They appear here while Euler plans." }));
@@ -137,7 +139,7 @@ window.euler = (() => {
       object = e;
       if (!e.parts.some(p => p.name === picked)) picked = null;
       el("title").textContent = e.title;
-      el("facts").textContent = e.controls ? `Built from rules, version ${e.version}` : `${e.parts.length} parts, version ${e.version}`;
+      el("facts").textContent = e.controls ? `Built from rules, version ${e.version}` : `${new Set(e.parts.map(p => p.name)).size} parts, version ${e.version}`;
       wave.set(e.level);
       view ??= viewer(el("gl"));
       view.show(e.parts, same, e.rig);
@@ -146,7 +148,7 @@ window.euler = (() => {
       if (!same) el("shots").replaceChildren();
       while (el("shots").children.length >= Math.min(e.version, 7)) el("shots")[same && working !== "undo" && working !== "level" ? "firstChild" : "lastChild"].remove();
       el("shots").append(make("img", { src: view.shot(), alt: `Version ${e.version}` }));
-      say({ undo: "Back to the version before.", level: "Same object, new level of detail.", paint: "Painted.", set: "Done. Move another slider, or say what to change.", change: "Changed. What next?", open: "Welcome back. What should be different?" }[working]
+      say({ undo: "Back to the version before.", level: "Same object, new level of detail.", paint: "Painted.", detail: "More detail added. You can go deeper on the new parts too.", set: "Done. Move another slider, or say what to change.", change: "Changed. What next?", open: "Welcome back. What should be different?" }[working]
         ?? (e.start === "animal" ? "An animal, built from rules. Try Walk at the top, or the sliders on the right." : e.start ? `I started from a finished ${e.start} and adapted it. Wrong idea? Choose “Invent from scratch” for a new object.` : "Drag to look around, or tell me what to change."));
     },
     saved(e) { say(`Saved as ${e.file} in ${e.folder}.`); },

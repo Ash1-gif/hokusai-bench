@@ -17,7 +17,7 @@ import sys
 import traceback
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 KINDS = {"cube", "sphere", "cylinder", "cone", "torus", "plane"}
 
@@ -112,7 +112,7 @@ def vec(v, n=3, name="Wert"):
 SIDES = {"top": (2, 1), "bottom": (2, -1), "back": (1, 1), "front": (1, -1), "right": (0, 1), "left": (0, -1)}
 
 
-def place(obj, target, side, offset):
+def place(obj, target, side, offset, nearest=False):
     """Move obj until it touches the real surface of target (ray cast, so round shapes work too)."""
     bpy.context.view_layer.update()
     off = vec(offset if offset is not None else [0, 0, 0], name="offset")
@@ -122,6 +122,13 @@ def place(obj, target, side, offset):
         obj.matrix_world.translation += Vector((off[0] - mid.x, off[1] - mid.y, -lo.z))
         bpy.context.view_layer.update()
         return {"ok": True, "center": [round(v, 3) for v in sum((Vector(v) for v in world_bbox(obj)), Vector()) / 2]}
+    if side == "end":  # the tip of a tube, wherever it bends to
+        tip = get(target)
+        if "end" in tip:
+            obj.matrix_world.translation += tip.matrix_world @ Vector(tip["end"]) - mid
+            bpy.context.view_layer.update()
+            return {"ok": True}
+        side = "top"
     if side not in SIDES:
         raise ValueError(f"side muss einer von {list(SIDES)} sein")
     tgt = get(target)
@@ -134,6 +141,13 @@ def place(obj, target, side, offset):
     ray = Vector([-sign if i == axis else 0 for i in range(3)])
     inv = tgt.matrix_world.inverted()
     hit, point, _, _ = tgt.ray_cast(inv @ start, (inv.to_3x3() @ ray).normalized())
+    if not hit and nearest:  # a bent or hollow part has no surface in its middle: take the closest spot it has
+        middle = (tlo + thi) / 2 + Vector(off)
+        hit, point, _, _ = tgt.closest_point_on_mesh(inv @ middle)
+        if hit:
+            obj.matrix_world.translation += tgt.matrix_world @ point - mid
+            bpy.context.view_layer.update()
+            return {"ok": True}
     if not hit:
         half = [round((thi[i] - tlo[i]) / 2, 3) for i in range(3)]
         raise ValueError(f"offset liegt neben {tgt.name}: von der Mitte sind höchstens ±{half} möglich, "
@@ -148,7 +162,154 @@ def place(obj, target, side, offset):
     return {"ok": True, "center": [round(v, 3) for v in want]}
 
 
+def smooth(path, closed, steps):
+    """Catmull-Rom curve through the points, so a few points make a clean bend. Returns (position along the path, point)."""
+    n, out = len(path), []
+    for i in range(n if closed else n - 1):
+        at = (lambda k: path[k % n]) if closed else (lambda k: path[min(n - 1, max(0, k))])
+        a, b, c, d = at(i - 1), at(i), at(i + 1), at(i + 2)
+        for s in range(steps):
+            t = s / steps
+            out.append((i + t, 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)))
+    return out if closed else out + [(n - 1, path[-1])]
+
+
+def shape_mesh(kind, a):
+    """Vertices and faces of the free shapes: turned (profile around an axis), tube (round along a path), plate (outline with depth)."""
+    n = max(6, min(64, int(a.get("segments", 32))))
+    if kind == "turned":
+        prof = [(max(0.0, float(r)), float(z)) for r, z in a["profile"]]
+        if prof[0][0] > 0:
+            prof.insert(0, (0.0, prof[0][1]))
+        if prof[-1][0] > 0:
+            prof.append((0.0, prof[-1][1]))
+        if a.get("round") and len(prof) > 3:  # flat ends stay flat, everything between becomes a curve
+            prof = [prof[0], *((max(0.0, p.x), p.z) for _, p in smooth([Vector((r, 0, z)) for r, z in prof[1:-1]], False, max(2, n // 6))), prof[-1]]
+        verts, rings = [], []
+        for r, z in prof:
+            if r == 0:
+                rings.append([len(verts)] * n)
+                verts.append((0, 0, z))
+            else:
+                rings.append([len(verts) + i for i in range(n)])
+                verts += [(r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n), z) for i in range(n)]
+        faces = []
+        for lo, hi in zip(rings, rings[1:]):
+            for i in range(n):
+                f = list(dict.fromkeys([lo[i], lo[(i + 1) % n], hi[(i + 1) % n], hi[i]]))
+                if len(f) > 2:
+                    faces.append(f)
+        return verts, faces
+    if kind == "tube":
+        path = [Vector(p) for p in a["path"]]
+        closed = len(path) > 3 and (path[0] - path[-1]).length < 0.02 * max(1e-6, max((p - path[0]).length for p in path))
+        if closed:
+            path.pop()
+        t0, t1 = float(a["thickness"]) / 2, float(a.get("end_thickness") or a["thickness"]) / 2
+        line, k = smooth(path, closed, max(2, n // 5)), max(6, n // 2)
+        last = len(path) if closed else len(path) - 1
+        pts = [(p, t0 + (t1 - t0) * (0 if closed else u / last)) for u, p in line]
+        if not closed:  # round ends
+            for end, other in ((0, 1), (-1, -2)):
+                p, r = pts[end]
+                d = (p - pts[other][0]).normalized()
+                cap = [(p + d * r * math.sin(x), max(1e-4, r * math.cos(x))) for x in (math.pi / 4, math.pi / 2.05)]
+                pts = [*reversed(cap), *pts] if end == 0 else [*pts, *cap]
+        m, verts, side = len(pts), [], None
+        for i, (p, r) in enumerate(pts):
+            before, after = pts[(i - 1) % m if closed else max(0, i - 1)][0], pts[(i + 1) % m if closed else min(m - 1, i + 1)][0]
+            d = (after - before).normalized()
+            if side is None:
+                side = d.cross(Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0)))
+            side = (side - d * side.dot(d)).normalized()  # carried along, so the tube does not twist
+            up = d.cross(side)
+            verts += [tuple(p + r * (math.cos(2 * math.pi * j / k) * side + math.sin(2 * math.pi * j / k) * up)) for j in range(k)]
+        faces = [[i * k + j, i * k + (j + 1) % k, (i + 1) % m * k + (j + 1) % k, (i + 1) % m * k + j] for i in range(m if closed else m - 1) for j in range(k)]
+        if not closed:
+            faces += [list(range(k))[::-1], [(m - 1) * k + j for j in range(k)]]
+        return verts, faces
+    line, d = [(float(x), float(z)) for x, z in a["outline"]], float(a["depth"]) / 2
+    if line[0] == line[-1]:
+        line.pop()
+    if a.get("round"):
+        line = [(p.x, p.z) for _, p in smooth([Vector((x, 0, z)) for x, z in line], True, max(2, n // 6))]
+    m = len(line)
+    verts = [(x, -d, z) for x, z in line] + [(x, d, z) for x, z in line]
+    return verts, [list(range(m)), [m + i for i in range(m)][::-1], *([(i + 1) % m, i, m + i, m + (i + 1) % m] for i in range(m))]
+
+
+def add_free(kind, a):
+    import bmesh
+    verts, faces = shape_mesh(kind, a)
+    mesh = bpy.data.meshes.new(str(a["name"])[:60])
+    mesh.from_pydata([tuple(v) for v in verts], [], faces)
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if kind == "plate":  # an outline may bend inwards
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    bm.to_mesh(mesh)
+    bm.free()
+    if not mesh.polygons:
+        raise ValueError("Form ohne Fläche")
+    obj = bpy.data.objects.new(str(a["name"])[:60], mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    bpy.context.view_layer.objects.active = obj
+    obj.rotation_euler = [math.radians(r) for r in a.get("rotation", [0, 0, 0])]
+    obj["atelier_kind"] = kind
+    if kind == "tube":
+        obj["end"] = [float(v) for v in a["path"][-1]]
+    material(obj, parse_color(a["color"]))
+    bpy.context.view_layer.update()
+    return {"ok": True, "name": obj.name}
+
+
+def start_at(obj, target, side, offset, nearest=False):
+    """A tube begins on the surface: its first point goes where a small ball would be placed."""
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.005)
+    ball = bpy.context.active_object
+    try:
+        place(ball, target, side, offset, nearest)
+        obj.matrix_world.translation = ball.matrix_world.translation.copy()
+    finally:
+        bpy.data.objects.remove(ball, do_unlink=True)
+    bpy.context.view_layer.update()
+    return {"ok": True}
+
+
+def copies(names, on, mirror, around):
+    """The other half of a pair, or the rest of a ring, exactly as the first one was built. Returns the new names."""
+    if on and on in bpy.data.objects:
+        lo, hi = world_bbox(bpy.data.objects[on])
+        c = Vector([(p + q) / 2 for p, q in zip(lo, hi)])
+    else:
+        c = Vector((0, 0, 0))
+    move = Matrix.Translation(c)
+    turns = [Matrix.Diagonal((-1, 1, 1, 1))] if mirror else [Matrix.Rotation(2 * math.pi * i / around, 4, "Z") for i in range(1, around)]
+    out = []
+    for t in turns:
+        for n in names:
+            o = bpy.data.objects[n]
+            q = o.copy()
+            q.data = o.data.copy()
+            bpy.context.scene.collection.objects.link(q)
+            q["part"] = o.get("part") or o.name
+            q.data.transform(move @ t @ move.inverted() @ o.matrix_world)
+            if mirror:
+                q.data.flip_normals()
+            q.matrix_world = Matrix()
+            out.append(q.name)
+    bpy.context.view_layer.update()
+    return {"ok": True, "names": out}
+
+
 def tool(name, a):
+    if name == "add_free":
+        return add_free(a.get("kind"), a)
+    if name == "start_at":
+        return start_at(get(a["name"]), a.get("target"), a.get("side", "top"), a.get("offset"), a.get("nearest"))
+    if name == "copies":
+        return copies(a["names"], a.get("on"), a.get("mirror"), int(a.get("around") or 1))
     if name == "add_shape":
         kind = a.get("kind")
         if kind not in KINDS:
@@ -190,7 +351,7 @@ def tool(name, a):
         bpy.context.view_layer.update()
         return {"ok": True}
     if name == "place":
-        return place(get(a.get("name")), a.get("target"), a.get("side", "top"), a.get("offset"))
+        return place(get(a.get("name")), a.get("target"), a.get("side", "top"), a.get("offset"), a.get("nearest"))
     if name == "move_by":
         obj, by = get(a.get("name")), vec(a.get("by"), name="by")
         obj.matrix_world.translation += Vector(by)

@@ -1,7 +1,7 @@
 """Euler as a running process for the app: JSON commands on stdin, JSON events on stdout.
 
 Commands: hello · make {text, model, level, start: auto | free | <template>} · change {text, model, part} · paint {part, color}
-          set {field, value} · level {level} · undo · save · open {id} · stop
+          set {field, value} · detail {part, model} · level {level} · undo · save · open {id} · stop
 Events:   hello · status · part · object · saved · stopped · error · done (ends every command)
 
 Every version is on disk before the app hears of it: <data_dir>/euler/<id>/object.json and v<n>.glb.
@@ -38,9 +38,8 @@ FINISH = r'''
 import base64, json
 D = json.loads(base64.b64decode("{data}").decode())
 out = []
-for name in D["order"]:
-    o = bpy.data.objects.get(name)
-    if o is None or o.type != "MESH": continue
+for o in sorted((o for o in bpy.data.objects if o.type == "MESH"), key=lambda o: D["order"].index(o.get("part") or o.name)):
+    name = o.get("part") or o.name
     bpy.ops.object.select_all(action="DESELECT")
     o.select_set(True); bpy.context.view_layer.objects.active = o
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
@@ -260,14 +259,12 @@ class Studio:
             return self.keep(text, fields, meshes, model, "animal")
         if base:
             template = templates()[base]["parts"]
-            guide = P.GUIDE.rsplit("\n", 2)[0]
-            msgs = [{"role": "user", "content": f"{text}\n\n{P.COMMON_EN}\n\n{guide}\n\n{edit.EDIT.format(name=base)}"
+            msgs = [{"role": "user", "content": f"{text}\n\n{P.COMMON_EN}\n\n{P.GUIDE}\n{edit.EDIT.format(name=base)}"
                      f"{json.dumps({'parts': template}, ensure_ascii=False)}\n\n{text}"}]
             make: Callable[[dict], list[dict]] = lambda a: edit.apply_edit(template, a)
             schema = edit.edit_schema(template)
         else:
-            more = "".join(f"\nExample {en}:\n{json.dumps(ex, ensure_ascii=False)}" for _, en, ex in P.MORE_EXAMPLES)
-            msgs = [{"role": "user", "content": f"{text}\n\n{P.COMMON_EN}\n\n{P.GUIDE}{json.dumps(P.EXAMPLE, ensure_ascii=False)}{more}"}]
+            msgs = [{"role": "user", "content": P.order_text(text)}]
             make, schema = (lambda a: a["parts"]), P.SCHEMA
         seed = int(time.time()) % 1_000_000  # the same sentence twice may give two different objects
         parts, problems, meshes = [], [], []
@@ -312,6 +309,22 @@ class Studio:
         if after == before:
             raise Refused(tr("Das Modell hat nichts geändert. Sag es genauer.", "The model changed nothing. Try naming the part, for example “the roof”."))
         self.next(text, after, model)
+
+    def detail(self, part: str, model: str) -> None:
+        """One part gets smaller parts of its own. Works the same for every object and as deep as the user likes."""
+        before = self.content(self.object["versions"][-1]) if self.object else None
+        if not isinstance(before, list) or part not in {p["name"] for p in before}:
+            raise Refused(tr("Wähle zuerst ein Teil aus.", "Pick a part first."))
+        self.load(model)
+        try:
+            answer = self.ask([{"role": "user", "content": edit.detail_prompt(before, self.object["title"], part)}], edit.detail_schema(before), 0.4,
+                              42 + len(self.object["versions"]))
+        except json.JSONDecodeError:
+            raise Refused(tr("Die Antwort des Modells war nicht vollständig.", "The model did not finish its answer. Please try again.")) from None
+        after = edit.detail(before, part, answer["json"]["add"])
+        if len(after) == len(before):
+            raise Refused(tr("Dem Modell fiel dazu nichts ein.", "The model found nothing to add here. Try another part."))
+        self.next(tr(f"Mehr Details: {part}", f"More detail: {part.replace('_', ' ')}"), after, model)
 
     @staticmethod
     def content(version: dict) -> list[dict] | dict:
@@ -411,6 +424,8 @@ class Studio:
             self.change(text, str(cmd.get("model")), str(cmd.get("part") or ""))
         elif op == "paint":
             self.paint(str(cmd.get("part")), str(cmd.get("color")))
+        elif op == "detail":
+            self.detail(str(cmd.get("part")), str(cmd.get("model")))
         elif op == "set":
             self.set_field(str(cmd.get("field")), cmd.get("value"))
         elif op == "level":

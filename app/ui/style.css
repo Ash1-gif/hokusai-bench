@@ -502,6 +502,8 @@ main:has(#page-euler.active) { padding: 0; overflow: hidden; }
 .eu-part:hover, .eu-part.on { background: var(--sunken); }
 .eu-part button { all: unset; cursor: pointer; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eu-part button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 4px; }
+.eu-part .eu-more { flex: none; font-size: 12px; font-weight: 500; color: var(--accent); }
+.eu-part .eu-more:hover { text-decoration: underline; }
 .eu-part input { appearance: none; -webkit-appearance: none; flex: none; width: 14px; height: 14px; padding: 0; border: 0; border-radius: 4px; cursor: pointer; background: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, .16); overflow: hidden; }
 .eu-part input::-webkit-color-swatch-wrapper { padding: 0; }
 .eu-part input::-webkit-color-swatch { border: 0; }

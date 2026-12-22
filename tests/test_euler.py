@@ -23,6 +23,24 @@ def test_templates_are_buildable_lists():
         assert len(order) == len(t["parts"]) and not problems, name
 
 
+def test_examples_and_free_shapes():
+    for name, ex in P.EXAMPLES:
+        assert not P.check([{**P.DEFAULTS, **p} for p in ex["parts"]])[1], name
+    pot, spout, *_ = P.EXAMPLES[0][1]["parts"]
+    assert P.extents(pot) == (0.36, 0.36, 0.25)
+    from atelier.euler import edit
+    wide = edit.stretch([pot, spout], [2, 2, 1])
+    assert P.extents(wide[0])[:2] == (0.72, 0.72) and wide[1]["path"][-1] == [0.28, 0, 0.13]
+
+
+def test_detail_only_adds():
+    from atelier.euler import edit
+    small = {"name": "body", "shape": "sphere", "diameter": 5, "color": "#ffffff", "on": "body", "side": "front"}
+    lost = {**small, "name": "lost", "on": "nowhere"}
+    out = edit.detail([BOX], "body", [small, lost, {**small, "name": "dot", "diameter": 0.1}])
+    assert out[0] == BOX and [p["name"] for p in out] == ["body", "body_2", "dot"] and out[1]["diameter"] == 0.8
+
+
 def test_title():
     assert studio.title_of("Build me a red cat.") == "Red cat"
     assert studio.title_of("Baue eine Burg") == "Burg"

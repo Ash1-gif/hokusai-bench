@@ -5,7 +5,9 @@ Taken over from experiments/blender/blueprint.py (edit) and revise.py (version 3
 
 from __future__ import annotations
 
-from atelier.euler.parts import _num, _pos, COMMON_FIELDS, SCHEMA, SIZE_FIELDS, extents, family
+import json
+
+from atelier.euler.parts import _num, _pos, COMMON_EN, COMMON_FIELDS, FREE, GUIDE, SCHEMA, SIZE_FIELDS, extents, family, resized
 
 def removable(template: list[dict]) -> list[str]:
     """Parts that carry nothing, without the first one: leaving these out cannot take the object apart."""
@@ -49,7 +51,9 @@ def apply_edit(template: list[dict], edit: dict) -> list[dict]:
         along = {"left": fx, "right": fx, "front": fy, "back": fy}.get(p.get("points", "up"), fz)
         factor = {"width": fx, "depth": fy, "height": fz, "diameter": flat if p["shape"] != "sphere" else (fx * fy * fz) ** (1 / 3),
                   "length": along, "thickness": min(flat, fz)}
-        for k in SIZE_FIELDS[p["shape"]]:
+        if p["shape"] in FREE:
+            p.update(resized(p, (fx, fy, fz)))
+        for k in SIZE_FIELDS.get(p["shape"], []):
             p[k] = float(p[k]) * factor[k]
         if p.get("shift"):
             p["shift"] = [float(v) * f for v, f in zip(p["shift"], (fx, fy, fz))]
@@ -58,10 +62,43 @@ def apply_edit(template: list[dict], edit: dict) -> list[dict]:
     for p in edit["add"][:MAX_ADD]:
         if p["name"] in names or p["on"] not in names:
             continue
-        shrink = min(1.0, limit / max(0.01, *(abs(float(p[k])) for k in SIZE_FIELDS[p["shape"]])))
-        parts.append({**p, **{k: float(p[k]) * shrink for k in SIZE_FIELDS[p["shape"]]}})
+        shrink = min(1.0, limit / max(extents(p)))
+        parts.append(resized(p, [shrink] * 3) if p["shape"] in FREE else {**p, **{k: float(p[k]) * shrink for k in SIZE_FIELDS[p["shape"]]}})
         names.add(p["name"])
     return parts
+
+
+def detail_prompt(parts: list[dict], title: str, part: str) -> str:
+    """Going deeper is one rule for everything: any part can carry smaller parts, and those can carry smaller ones again."""
+    p = next(q for q in parts if q["name"] == part)
+    size = " x ".join(f"{v:.3g}" for v in extents(p))
+    on_it = [q["name"] for q in parts if q["on"] == part]
+    return (f"This is a finished 3D object: {title}. The user wants more detail on one part of it: {part} ({p['shape']}, {size} metres, color {p['color']}).\n"
+            f"Which small things does this part have on a real {title}? Add 3 to 8 of them. Each one sits on {part} or on another new part, is clearly "
+            f"smaller than {part}, and stays inside its outline. Already there: {', '.join(on_it) or 'nothing'}.\n\n"
+            f"{COMMON_EN}\n{GUIDE}\nObject:\n{json.dumps({'parts': parts}, ensure_ascii=False)}")
+
+
+def detail_schema(parts: list[dict]) -> dict:
+    return {"type": "object", "additionalProperties": False, "required": ["add"], "properties": {
+        "add": {"type": "array", "minItems": 1, "maxItems": 8, "items": SCHEMA["properties"]["parts"]["items"]}}}
+
+
+def detail(parts: list[dict], part: str, add: list[dict]) -> list[dict]:
+    """The object with the new small parts. Nothing that was there changes; what is too large shrinks, what hangs elsewhere is left out."""
+    limit, names, out = max(extents(next(p for p in parts if p["name"] == part))) * 0.8, {p["name"] for p in parts}, list(parts)
+    mine = {part}
+    for p in add:
+        if p["on"] not in mine:
+            continue
+        name, n = p["name"], 2
+        while name in names:
+            name, n = f"{p['name']}_{n}"[:30], n + 1
+        shrink = min(1.0, limit / max(extents(p)))
+        out.append({**(resize(p, [shrink] * 3) if shrink < 1 else p), "name": name})
+        names.add(name)
+        mine |= {p["name"], name}
+    return out
 
 
 FACTORS = {"type": "array", "items": _num, "minItems": 3, "maxItems": 3}
@@ -82,7 +119,7 @@ If the user means several parts, for example all wheels, name each of them. Leav
 def change_schema(parts: list[dict]) -> dict:
     name = {"type": "string", "enum": [p["name"] for p in parts]}
     change = {"type": "object", "additionalProperties": False, "required": ["name"], "properties": {
-        "name": name, "shape": {"type": "string", "enum": list(SIZE_FIELDS)}, "color": COMMON_FIELDS["color"],
+        "name": name, "shape": {"type": "string", "enum": [*SIZE_FIELDS, *FREE]}, "color": COMMON_FIELDS["color"],
         "bigger": _num, "longer": _num, "taller": _num, "thicker": _num, "move": _pos, "tilt": _num}}
     return {"anyOf": [
         {"type": "object", "additionalProperties": False, "required": ["stretch"], "properties": {"stretch": FACTORS}},
@@ -94,19 +131,21 @@ def change_schema(parts: list[dict]) -> dict:
 
 def resize(p: dict, factors: list[float], shape: str | None = None) -> dict:
     """The part with new sizes, and in a new shape if wanted: it keeps the room the old shape took."""
+    if p["shape"] in FREE and shape in (None, p["shape"]):
+        return resized(p, [min(10.0, max(0.1, abs(float(f)) or 1.0)) for f in factors])
     x, y, z = (e * min(10.0, max(0.1, abs(float(f)) or 1.0)) for e, f in zip(extents(p), factors))
     kind = shape or p["shape"]
     size = {"width": x, "depth": y, "height": z, "length": z, "thickness": z, "diameter": (x * y) ** 0.5}
     if kind == "sphere":
         size["diameter"] = (x * y * z) ** (1 / 3)
-    kept = {k: v for k, v in p.items() if k not in size}
+    kept = {k: v for k, v in p.items() if k not in size and k not in FREE.get(p["shape"], {})}
     return {**kept, "shape": kind, **{k: round(size[k], 4) for k in SIZE_FIELDS[kind]}}
 
 
 def long_axis(p: dict) -> int:
     """Round shapes have their length along z, a box where it is longest."""
     e = extents(p)
-    return 2 if p["shape"] != "box" or e[2] >= max(e) else e.index(max(e))
+    return 2 if p["shape"] not in ("box", *FREE) or e[2] >= max(e) else e.index(max(e))
 
 
 def stretch(parts: list[dict], factors: list[float]) -> list[dict]:

@@ -5,82 +5,83 @@ Taken over from experiments/blender/blueprint.py (version 7), where it was measu
 
 from __future__ import annotations
 
+import json
+
 from atelier.euler.blender import Blender
 
 SHAPES = {"box": "cube", "sphere": "sphere", "cylinder": "cylinder", "cone": "cone", "torus": "torus", "dome": "sphere"}
-SIDES = ["top", "bottom", "front", "back", "left", "right"]
+SIDES = ["top", "bottom", "front", "back", "left", "right", "end"]
 _num = {"type": "number"}
 _pos = {"type": "array", "items": _num, "minItems": 3, "maxItems": 3}
 COMMON_FIELDS = {
     "color": {"type": "string", "pattern": "^#[0-9a-f]{6}$"}, "on": {"type": "string", "maxLength": 30},
     "side": {"type": "string", "enum": SIDES}, "shift": _pos,
     "points": {"type": "string", "enum": ["up", "front", "back", "left", "right"]},
-    "open_top": {"type": "boolean"}, "tilt": _num}
+    "open_top": {"type": "boolean"}, "tilt": _num, "mirror": {"type": "boolean"}, "around": {"type": "integer", "minimum": 1, "maximum": 24}}
 SIZE_FIELDS = {"sphere": ["diameter"], "cylinder": ["diameter", "length"], "cone": ["diameter", "length"],
                "torus": ["diameter", "thickness"], "box": ["width", "depth", "height"],
                "dome": ["diameter", "length"]}
-OPTIONAL = ["shift", "points", "open_top", "tilt"]
-DEFAULTS = {"shift": [0, 0, 0], "points": "up", "open_top": False, "tilt": 0}
+OPTIONAL = ["shift", "points", "open_top", "tilt", "mirror", "around", "end_thickness", "round"]
+DEFAULTS = {"shift": [0, 0, 0], "points": "up", "open_top": False, "tilt": 0, "mirror": False, "around": 1}
+_pair = {"type": "array", "items": _num, "minItems": 2, "maxItems": 2}
+# Shapes with their own points. Together with mirror and around they reach what balls and boxes cannot: bowls, horns, cloth, stars.
+FREE = {"turned": {"profile": {"type": "array", "items": _pair, "minItems": 2, "maxItems": 12}, "round": {"type": "boolean"}},
+        "tube": {"path": {"type": "array", "items": _pos, "minItems": 2, "maxItems": 9}, "thickness": _num, "end_thickness": _num},
+        "plate": {"outline": {"type": "array", "items": _pair, "minItems": 3, "maxItems": 16}, "depth": _num, "round": {"type": "boolean"}}}
 
 
 def _part(shape: str) -> dict:
-    size = SIZE_FIELDS[shape]
-    props = {"name": {"type": "string", "maxLength": 30}, "shape": {"type": "string", "enum": [shape]}, **{k: _num for k in size}, **COMMON_FIELDS}
+    size = FREE.get(shape) or {k: _num for k in SIZE_FIELDS[shape]}
+    common = {k: v for k, v in COMMON_FIELDS.items() if shape not in FREE or k not in ("open_top", "points" if shape != "turned" else "")}
+    props = {"name": {"type": "string", "maxLength": 30}, "shape": {"type": "string", "enum": [shape]}, **size, **common}
     return {"type": "object", "additionalProperties": False, "properties": props,
             "required": [k for k in props if k not in OPTIONAL]}
 
 
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["parts"], "properties": {"parts": {
-    "type": "array", "minItems": 1, "maxItems": 30, "items": {"anyOf": [_part(k) for k in SIZE_FIELDS if k != "dome"]}}}}
-EXAMPLE = {"parts": [
-    {"name": "kanne", "shape": "cylinder", "diameter": 0.3, "length": 0.3, "color": "#3a7d44", "on": "ground", "side": "top",
-     "open_top": True},
-    {"name": "rohr", "shape": "cylinder", "diameter": 0.05, "length": 0.3, "color": "#3a7d44", "on": "kanne",
-     "side": "right", "shift": [0, 0, 0.05], "points": "right"},
-    {"name": "brause", "shape": "sphere", "diameter": 0.1, "color": "#c9a227", "on": "rohr", "side": "right"},
-    {"name": "griff", "shape": "box", "width": 0.04, "depth": 0.04, "height": 0.25, "color": "#1f4d2b", "on": "kanne",
-     "side": "left"},
-    {"name": "niete_links", "shape": "sphere", "diameter": 0.03, "color": "#d9d9d9", "on": "kanne", "side": "front",
-     "shift": [-0.07, 0, 0.08]},
-    {"name": "niete_rechts", "shape": "sphere", "diameter": 0.03, "color": "#d9d9d9", "on": "kanne", "side": "front",
-     "shift": [0.07, 0, 0.08]},
-    {"name": "stutzen", "shape": "cone", "diameter": 0.06, "length": 0.1, "color": "#c9a227", "on": "kanne",
-     "side": "front", "shift": [0, 0, -0.05], "points": "front"}]}
-MORE_EXAMPLES = [
-    ("Roboter", "robot", {"parts": [
-        {"name": "rumpf", "shape": "box", "width": 0.4, "depth": 0.25, "height": 0.5, "color": "#7f8c8d",
-         "on": "ground", "side": "top"},
-        {"name": "bein_links", "shape": "box", "width": 0.12, "depth": 0.15, "height": 0.4, "color": "#2c3e50",
-         "on": "rumpf", "side": "bottom", "shift": [-0.1, 0, 0]},
-        {"name": "bein_rechts", "shape": "box", "width": 0.12, "depth": 0.15, "height": 0.4, "color": "#2c3e50",
-         "on": "rumpf", "side": "bottom", "shift": [0.1, 0, 0]},
-        {"name": "arm_links", "shape": "cylinder", "diameter": 0.09, "length": 0.45, "color": "#2c3e50",
-         "on": "rumpf", "side": "left"},
-        {"name": "arm_rechts", "shape": "cylinder", "diameter": 0.09, "length": 0.45, "color": "#2c3e50",
-         "on": "rumpf", "side": "right"},
-        {"name": "kopf", "shape": "box", "width": 0.28, "depth": 0.22, "height": 0.22, "color": "#bdc3c7",
-         "on": "rumpf", "side": "top"},
-        {"name": "auge_links", "shape": "sphere", "diameter": 0.05, "color": "#e74c3c", "on": "kopf", "side": "front",
-         "shift": [-0.06, 0, 0.03]},
-        {"name": "auge_rechts", "shape": "sphere", "diameter": 0.05, "color": "#e74c3c", "on": "kopf", "side": "front",
-         "shift": [0.06, 0, 0.03]},
-        {"name": "antenne", "shape": "cone", "diameter": 0.04, "length": 0.15, "color": "#e74c3c", "on": "kopf",
-         "side": "top"}]}),
-    ("Segelboot", "sailing boat", {"parts": [
-        {"name": "rumpf", "shape": "box", "width": 1.4, "depth": 0.5, "height": 0.25, "color": "#8e4b23",
-         "on": "ground", "side": "top"},
-        {"name": "bug", "shape": "cone", "diameter": 0.25, "length": 0.35, "color": "#8e4b23", "on": "rumpf",
-         "side": "right", "points": "right"},
-        {"name": "mast", "shape": "cylinder", "diameter": 0.05, "length": 1.5, "color": "#d2a679", "on": "rumpf",
-         "side": "top"},
-        {"name": "segel", "shape": "box", "width": 0.6, "depth": 0.02, "height": 1.0, "color": "#f5f5f0", "on": "mast",
-         "side": "left", "shift": [0, 0, 0.1]},
-        {"name": "wimpel", "shape": "box", "width": 0.2, "depth": 0.02, "height": 0.1, "color": "#c0392b", "on": "mast",
-         "side": "right", "shift": [0, 0, 0.68]}]})]
+    "type": "array", "minItems": 1, "maxItems": 30, "items": {"anyOf": [_part(k) for k in [*(k for k in SIZE_FIELDS if k != "dome"), *FREE]]}}}}
+EXAMPLES = [("kettle", {"parts": [
+    {"name": "pot", "shape": "turned", "profile": [[0.1, 0], [0.16, 0.03], [0.18, 0.12], [0.13, 0.22], [0.06, 0.25]], "round": True,
+     "color": "#b5482f", "on": "ground", "side": "top"},
+    {"name": "spout", "shape": "tube", "path": [[0, 0, 0], [0.09, 0, 0.03], [0.14, 0, 0.13]], "thickness": 0.05, "end_thickness": 0.025,
+     "color": "#b5482f", "on": "pot", "side": "right"},
+    {"name": "handle", "shape": "tube", "path": [[0, 0, 0], [-0.1, 0, 0.03], [-0.1, 0, -0.09], [0, 0, -0.12]], "thickness": 0.025,
+     "color": "#333333", "on": "pot", "side": "left", "shift": [0, 0, 0.05]},
+    {"name": "knob", "shape": "sphere", "diameter": 0.05, "color": "#333333", "on": "pot", "side": "top"}]}),
+    ("robot", {"parts": [
+    {"name": "body", "shape": "box", "width": 0.4, "depth": 0.25, "height": 0.5, "color": "#7f8c8d", "on": "ground", "side": "top"},
+    {"name": "leg", "shape": "box", "width": 0.12, "depth": 0.15, "height": 0.4, "color": "#2c3e50", "on": "body", "side": "bottom",
+     "shift": [0.1, 0, 0], "mirror": True},
+    {"name": "arm", "shape": "tube", "path": [[0, 0, 0], [0.14, 0, -0.06], [0.14, -0.08, -0.25]], "thickness": 0.09, "color": "#2c3e50",
+     "on": "body", "side": "right", "shift": [0, 0, 0.15], "mirror": True},
+    {"name": "hand", "shape": "sphere", "diameter": 0.12, "color": "#e74c3c", "on": "arm", "side": "end"},
+    {"name": "head", "shape": "box", "width": 0.28, "depth": 0.22, "height": 0.22, "color": "#bdc3c7", "on": "body", "side": "top"},
+    {"name": "eye", "shape": "sphere", "diameter": 0.05, "color": "#e74c3c", "on": "head", "side": "front", "shift": [0.06, 0, 0.03],
+     "mirror": True},
+    {"name": "antenna", "shape": "cone", "diameter": 0.04, "length": 0.15, "color": "#e74c3c", "on": "head", "side": "top"}]}),
+    ("daisy in a pot", {"parts": [
+    {"name": "pot", "shape": "turned", "profile": [[0.08, 0], [0.12, 0.16], [0.13, 0.16], [0.13, 0.19], [0.1, 0.19], [0.09, 0.12], [0, 0.12]],
+     "color": "#b0603a", "on": "ground", "side": "top"},
+    {"name": "stem", "shape": "tube", "path": [[0, 0, 0], [0.02, 0, 0.2], [0, 0, 0.4]], "thickness": 0.02, "color": "#3f8f3f", "on": "pot",
+     "side": "top"},
+    {"name": "leaf", "shape": "plate", "outline": [[0, 0], [0.08, 0.05], [0.16, 0.04], [0.08, -0.02]], "depth": 0.008, "round": True,
+     "color": "#3f8f3f", "on": "stem", "side": "right", "mirror": True},
+    {"name": "middle", "shape": "sphere", "diameter": 0.09, "color": "#e8b923", "on": "stem", "side": "end"},
+    {"name": "petal", "shape": "sphere", "diameter": 0.07, "color": "#f4f1e6", "on": "middle", "side": "right", "around": 8}]})]
 
 
 def extents(p: dict) -> tuple[float, float, float]:
     """Size along the shape's own axes, clamped to something buildable."""
+    if p["shape"] in FREE:
+        if p["shape"] == "turned":
+            r, z = max(abs(v[0]) for v in p["profile"]), [v[1] for v in p["profile"]]
+            raw = (2 * r, 2 * r, max(z) - min(z))
+        elif p["shape"] == "tube":
+            raw = tuple(max(c) - min(c) + max(p["thickness"], p.get("end_thickness") or 0) for c in zip(*p["path"]))
+        else:
+            x, z = zip(*p["outline"])
+            raw = (max(x) - min(x), p["depth"], max(z) - min(z))
+        return tuple(min(20.0, max(0.01, float(v))) for v in raw)
     dia = p.get("diameter", 0.1)
     raw = {"box": (p.get("width"), p.get("depth"), p.get("height")), "sphere": (dia, dia, dia),
            "torus": (dia, dia, p.get("thickness"))}.get(p["shape"], (dia, dia, p.get("length")))
@@ -121,16 +122,27 @@ o.data.update()
 bpy.context.view_layer.update()
 """
 GUIDE = (
-    "Describe the object as a parts list in JSON. A program builds it and sets the parts in contact, you do not calculate positions. Fields per part:\n"
-    "- name: unique. shape: box, sphere, cylinder, cone or torus. color: hex.\n"
-    "- Sizes in metres: box has width (x), depth (y), height (z). sphere has diameter. cylinder and cone have diameter and length. torus has diameter and thickness.\n"
-    "- on: name of the part it is attached to, or ground. side: the side of that part it touches, front = the front.\n"
+    "Describe the object as a parts list in JSON. A program builds it and sets the parts in contact, you do not calculate positions. Think first which shape fits each part best.\n"
+    "Fields per part: name (unique), shape, color (hex), sizes in metres, on (name of the part it is attached to, or ground), side (the side of that part it touches: top, bottom, left, right, front, back, or end for the tip of a tube).\n"
+    "Shapes:\n"
+    "- box: width (x), depth (y), height (z). sphere: diameter. cylinder, cone: diameter, length. torus: diameter, thickness.\n"
+    "- turned: anything round like on a potter's wheel or lathe: bowls, bottles, cups, hats, lampshades, wheels. profile: [radius, height] from the bottom outside up, and back down inside if it is hollow. round: true for soft curves.\n"
+    "- tube: anything long, bent or tapering: handles, horns, tails, arms, branches, wires, bananas. path: points [x, y, z] from where it is attached, thickness, end_thickness if it gets thinner. Last point = first point makes a ring.\n"
+    "- plate: anything flat with an own outline: cloth, leaves, stars, wings, signs, blades. outline: points [x, z] seen from the front, depth: how thick. round: true for soft outlines.\n"
     "Only if needed:\n"
-    "- shift [x, y, z]: distance from the middle of that side in metres, x negative = left, z positive = higher.\n"
-    "- points: where the tip or axis points, for example front. Without points the part stands upright.\n"
-    "- open_top: true makes this part a container that is open at the top. No separate part for the hole.\n"
-    "- tilt: degrees by which the part swings open backwards at its lower back edge, for open lids for example 70.\n"
-    "Name every visible part once, usually 5 to 20 parts are enough. Keep the proportions right. Example for a watering can:\n")
+    "- shift [x, y, z]: distance from the middle of that side in metres, x negative = left, y negative = front, z positive = higher.\n"
+    "- mirror: true for pairs. Describe the right one, the left one is made for you, with everything attached to it.\n"
+    "- around: number of equal parts in a circle around the part it is attached to, for petals, spokes, legs of a stool. Describe one.\n"
+    "- points: where the tip or axis points, for example front for a wheel's axis. Without points the part stands upright.\n"
+    "- open_top: true makes a box or cylinder a container that is open at the top. tilt: degrees by which a lid swings open backwards.\n"
+    "Name every visible part once, usually 5 to 20 parts are enough. Keep the proportions right.\n")
+
+
+def order_text(order: str) -> str:
+    """The whole request for an object built freely."""
+    shown = "".join(f"\nExample {n}:\n{json.dumps(ex)}" for n, ex in EXAMPLES)
+    return f"{order}\n\n{COMMON_EN}\n\n{GUIDE}{shown}\n\n{order}"
+
 
 GROUND = """
 from mathutils import Vector
@@ -185,6 +197,19 @@ def family(name: str, parts: list[dict]) -> list[str]:
 SEGMENTS = {1: 8, 2: 20, 3: 32, 4: 48}  # Ripple, Wave, Surge, The Great Wave: how round the shapes are
 
 
+def resized(p: dict, f: tuple[float, float, float] | list[float]) -> dict:
+    """A free shape stretched along x, y and z."""
+    r3 = lambda v: round(float(v), 4)
+    if p["shape"] == "turned":
+        flat = (f[0] * f[1]) ** 0.5
+        return {**p, "profile": [[r3(r * flat), r3(z * f[2])] for r, z in p["profile"]]}
+    if p["shape"] == "plate":
+        return {**p, "outline": [[r3(x * f[0]), r3(z * f[2])] for x, z in p["outline"]], "depth": r3(p["depth"] * f[1])}
+    thick = min(f) if len({round(v, 3) for v in f}) > 1 else f[0]
+    q = {**p, "path": [[r3(v * k) for v, k in zip(pt, f)] for pt in p["path"]], "thickness": r3(p["thickness"] * thick)}
+    return {**q, "end_thickness": r3(p["end_thickness"] * thick)} if p.get("end_thickness") else q
+
+
 def build(b: Blender, parts: list[dict], level: int = 3) -> list[str]:
     """Build the parts in a fresh scene. Returns what went wrong, in words the model can act on."""
     b.call({"op": "reset"})
@@ -197,17 +222,20 @@ def build(b: Blender, parts: list[dict], level: int = 3) -> list[str]:
     for p in order:
         w, d, h = extents(p)
         rot = {"front": [90, 0, 0], "back": [-90, 0, 0], "left": [0, -90, 0], "right": [0, 90, 0]}.get(p["points"], [0, 0, 0])
-        r = tool("add_shape", kind=SHAPES[p["shape"]], name=p["name"], size=[w, d, 2 * h if p["shape"] == "dome" else h], rotation=rot,
-                 segments=SEGMENTS[level],
-                 color=p["color"])
+        look = {"name": p["name"], "color": p["color"], "segments": SEGMENTS[level]}
+        if p["shape"] in FREE:
+            r = tool("add_free", kind=p["shape"], rotation=rot, **look, **{k: p[k] for k in FREE[p["shape"]] if k in p})
+        else:
+            r = tool("add_shape", kind=SHAPES[p["shape"]], size=[w, d, 2 * h if p["shape"] == "dome" else h], rotation=rot, **look)
         if "error" in r:
             problems.append(f"'{p['name']}': {r['error']}")
             continue
         if p["shape"] == "dome":  # half a ball
             b.call({"op": "exec", "code": DOME.format(name=p["name"])})
         shift = [float(v) for v in p["shift"]]
-        for _ in range(8):  # beside the surface: move towards the middle until it touches
-            r = tool("place", name=p["name"], target=p["on"], side=p["side"], offset=shift)
+        where = "start_at" if p["shape"] == "tube" and p["on"] != "ground" else "place"
+        for turn in range(8):  # beside the surface: move towards the middle until it touches
+            r = tool(where, name=p["name"], target=p["on"], side=p["side"], offset=shift if turn < 7 else p["shift"], nearest=turn == 7)
             if "error" not in r:
                 break
             shift = [v * 0.75 for v in shift]
@@ -215,7 +243,7 @@ def build(b: Blender, parts: list[dict], level: int = 3) -> list[str]:
             problems.append(f"'{p['name']}' ließ sich nicht an '{p['on']}' setzen.")
         built.append((p, w, d, h))
     for p, w, d, h in built:  # after placing: a lid must rest on the rim, not fall into the hollow
-        if p["open_top"] and p["points"] == "up":
+        if p["open_top"] and p["points"] == "up" and p["shape"] not in FREE:
             c = next(o for o in b.call({"op": "scene"})["objects"] if o["name"] == p["name"])["center"]
             wall = 0.12 * min(w, d)
             tool("add_shape", kind=SHAPES[p["shape"]], name="__cut", size=[w - 2 * wall, d - 2 * wall, h], segments=SEGMENTS[level],
@@ -224,6 +252,14 @@ def build(b: Blender, parts: list[dict], level: int = 3) -> list[str]:
     for p, *_ in built:
         if abs(p["tilt"]) >= 1:
             b.call({"op": "exec", "code": HINGE.format(names=family(p["name"], order), on=p["on"], side=p["side"], deg=min(120.0, abs(float(p["tilt"]))))})
+    groups = {p["name"]: [p["name"]] for p, *_ in built}
+    for p, *_ in reversed(built):  # leaves first: a mirrored arm takes its mirrored fingers along
+        around = min(24, max(1, int(p["around"])))
+        for mirror, n in ((bool(p["mirror"]), 1), (False, around)):
+            if mirror or n > 1:
+                names = [o for m in family(p["name"], order) for o in groups.get(m, [])]
+                r = tool("copies", names=names, on=None if p["on"] == "ground" else p["on"], mirror=mirror, around=n)
+                groups[p["name"]] += r.get("names", [])
     if built:
         b.call({"op": "exec", "code": GROUND})
     return problems
