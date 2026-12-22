@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"stretch\": [1, 1, 1], \"remove\": [\"klingen_spitze\", \"griff_wicklung_1\"], \"recolor\": [], \"add\": [{\"name\": \"dolch_scheide\", \"shape\": \"box\", \"width\": 0.08, \"depth\": 0.025, \"height\": 0.3, \"color\": \"#2a1a0a\", \"on\": \"ground\", \"side\": \"top\"}, {\"name\": \"dolch_schwert\", \"shape\": \"box\", \"width\": 0.04, \"depth\": 0.004, \"height\": 0.22, \"color\": \"#c0c0c0\", \"on\": \"dolch_scheide\", \"side\": \"top\", \"points\": \"front\"}, {\"name\": \"dolch_griffkern\", \"shape\": \"cylinder\", \"diameter\": 0.03, \"length\": 0.08, \"color\": \"#3e2723\", \"on\": \"dolch_schwert\", \"side\": \"bottom\", \"points\": \"up\"}, {\"name\": \"dolch_griff\", \"shape\": \"cylinder\", \"diameter\": 0.035, \"length\": 0.06, \"color\": \"#d4a017\", \"on\": \"dolch_griffkern\", \"side\": \"bottom\", \"points\": \"up\"}]}",
+  "problems": []
+ }
+]

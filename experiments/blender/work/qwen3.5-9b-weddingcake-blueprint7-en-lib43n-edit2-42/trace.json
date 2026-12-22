@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"stretch\": [1.2, 1.0, 1.0], \"remove\": [\"flamme_1\", \"flamme_2\"], \"recolor\": [{\"name\": \"unten\", \"color\": \"#d4a373\"}, {\"name\": \"mitte\", \"color\": \"#fefae0\"}, {\"name\": \"oben\", \"color\": \"#e9edc9\"}, {\"name\": \"glasur\", \"color\": \"#fffacd\"}], \"add\": [{\"name\": \"herz_deko_1\", \"shape\": \"sphere\", \"diameter\": 0.04, \"color\": \"#ff6b6b\", \"on\": \"glasur\", \"side\": \"top\", \"shift\": [-0.05, 0.0, 0.0]}, {\"name\": \"herz_deko_2\", \"shape\": \"sphere\", \"diameter\": 0.04, \"color\": \"#ff6b6b\", \"on\": \"glasur\", \"side\": \"top\", \"shift\": [0.05, 0.0, 0.0]}, {\"name\": \"herz_deko_3\", \"shape\": \"sphere\", \"diameter\": 0.04, \"color\": \"#ff6b6b\", \"on\": \"glasur\", \"side\": \"top\", \"shift\": [0.0, 0.05, 0.0]}, {\"name\": \"herz_deko_4\", \"shape\": \"sphere\", \"diameter\": 0.04, \"color\": \"#ff6b6b\", \"on\": \"glasur\", \"side\": \"top\", \"shift\": [0.0, -0.05, 0.0]}]}",
+  "problems": []
+ }
+]

@@ -1,0 +1,357 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "bus_rumpf",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -5.0,
+    -1.5,
+    1.18
+   ],
+   "bbox_max": [
+    5.0,
+    1.5,
+    4.68
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.93
+   ],
+   "size": [
+    10.0,
+    3.0,
+    3.5
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bus_dach",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -4.75,
+    -1.25,
+    4.66
+   ],
+   "bbox_max": [
+    4.75,
+    1.25,
+    5.16
+   ],
+   "center": [
+    0.0,
+    0.0,
+    4.91
+   ],
+   "size": [
+    9.5,
+    2.5,
+    0.5
+   ],
+   "color": [
+    0.627,
+    0.322,
+    0.176
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bus_fenster_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -5.78,
+    -0.6,
+    3.3425
+   ],
+   "bbox_max": [
+    -4.98,
+    0.6,
+    5.1425
+   ],
+   "center": [
+    -5.38,
+    0.0,
+    4.2425
+   ],
+   "size": [
+    0.8,
+    1.2,
+    1.8
+   ],
+   "color": [
+    0.827,
+    0.827,
+    0.827
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bus_fenster_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    4.98,
+    -0.6,
+    3.3425
+   ],
+   "bbox_max": [
+    5.78,
+    0.6,
+    5.1425
+   ],
+   "center": [
+    5.38,
+    0.0,
+    4.2425
+   ],
+   "size": [
+    0.8,
+    1.2,
+    1.8
+   ],
+   "color": [
+    0.827,
+    0.827,
+    0.827
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bus_tür",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.6,
+    -2.28,
+    3.3425
+   ],
+   "bbox_max": [
+    0.6,
+    -1.48,
+    5.1425
+   ],
+   "center": [
+    0.0,
+    -1.88,
+    4.2425
+   ],
+   "size": [
+    1.2,
+    0.8,
+    1.8
+   ],
+   "color": [
+    0.827,
+    0.827,
+    0.827
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bus_räder_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -5.1,
+    -0.15,
+    -0.0
+   ],
+   "bbox_max": [
+    -3.9,
+    0.15,
+    1.2
+   ],
+   "center": [
+    -4.5,
+    0.0,
+    0.6
+   ],
+   "size": [
+    1.2,
+    0.3,
+    1.2
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "bus_räder_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    3.9,
+    -0.15,
+    -0.0
+   ],
+   "bbox_max": [
+    5.1,
+    0.15,
+    1.2
+   ],
+   "center": [
+    4.5,
+    0.0,
+    0.6
+   ],
+   "size": [
+    1.2,
+    0.3,
+    1.2
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "bus_sitz_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -4.75,
+    -0.15,
+    4.66
+   ],
+   "bbox_max": [
+    -4.25,
+    0.15,
+    5.06
+   ],
+   "center": [
+    -4.5,
+    0.0,
+    4.86
+   ],
+   "size": [
+    0.5,
+    0.3,
+    0.4
+   ],
+   "color": [
+    0.659,
+    0.659,
+    0.659
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "bus_sitz_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    4.25,
+    -0.15,
+    4.66
+   ],
+   "bbox_max": [
+    4.75,
+    0.15,
+    5.06
+   ],
+   "center": [
+    4.5,
+    0.0,
+    4.86
+   ],
+   "size": [
+    0.5,
+    0.3,
+    0.4
+   ],
+   "color": [
+    0.659,
+    0.659,
+    0.659
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "bus_spiegel_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.85,
+    -1.69,
+    4.18
+   ],
+   "bbox_max": [
+    -3.65,
+    -1.49,
+    4.38
+   ],
+   "center": [
+    -3.75,
+    -1.59,
+    4.28
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "bus_spiegel_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    3.65,
+    -1.69,
+    4.18
+   ],
+   "bbox_max": [
+    3.85,
+    -1.49,
+    4.38
+   ],
+   "center": [
+    3.75,
+    -1.59,
+    4.28
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 16
+  }
+ ]
+}

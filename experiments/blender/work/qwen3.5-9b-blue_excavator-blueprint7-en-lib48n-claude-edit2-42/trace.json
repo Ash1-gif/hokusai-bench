@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\n  \"stretch\": [1, 1, 1],\n  \"remove\": [\n    \"track_back\",\n    \"track_back\"\n  ],\n  \"recolor\": [\n    {\n      \"name\": \"chassis\",\n      \"color\": \"#3a5a6e\"\n    },\n    {\n      \"name\": \"body\",\n      \"color\": \"#3a5a6e\"\n    },\n    {\n      \"name\": \"engine\",\n      \"color\": \"#3a5a6e\"\n    },\n    {\n      \"name\": \"cabin\",\n      \"color\": \"#3a5a6e\"\n    },\n    {\n      \"name\": \"boom\",\n      \"color\": \"#3a5a6e\"\n    },\n    {\n      \"name\": \"arm\",\n      \"color\": \"#3a5a6e\"\n    },\n    {\n      \"name\": \"stick\",\n      \"color\": \"#3a5a6e\"\n    },\n    {\n      \"name\": \"bucket\",\n      \"color\": \"#3a5a6e\"\n    }\n  ],\n  \"add\": [\n    {\n      \"name\": \"track_front\",\n      \"shape\": \"box\",\n      \"width\": 2.4,\n      \"depth\": 0.5,\n      \"height\": 0.6,\n      \"color\": \"#3a5a6e\",\n      \"on\": \"ground\",\n      \"side\": \"top\",\n      \"shift\": [0, -0.7, 0]\n    },\n    {\n      \"name\": \"track_back\",\n      \"shape\": \"box\",\n      \"width\": 2.4,\n      \"depth\": 0.5,\n      \"height\": 0.6,\n      \"color\": \"#3a5a6e\",\n      \"on\": \"ground\",\n      \"side\": \"top\",\n      \"shift\": [0, 0.7, 0]\n    }\n  ]\n}",
+  "problems": []
+ }
+]

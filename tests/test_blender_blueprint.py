@@ -81,3 +81,19 @@ def test_every_template_has_one_category_and_orders_stay_apart():
     assert not set(pick.ORDERS) & {*blueprint.SENTENCES.values(), *run.TASKS.values()}
     for word in ("schneemann", "truhe", "lampe", "baum", "brunnen", "tasse", "tisch", "leuchtturm", "schubkarre"):
         assert word not in orders
+
+
+def test_edit_keeps_the_template_standing():
+    base = [{**part("mast"), "side": "top"}, {**part("schild", "mast"), "side": "top"}, {**part("pfeil", "schild"), "side": "top"}]
+    base = [{**p, "shape": "box", "width": 1, "depth": 1, "height": 1, "color": "#0000ff"} for p in base]
+    none = {"stretch": [1, 1, 1], "remove": [], "recolor": [], "add": []}
+    assert blueprint.apply_edit(base, none) == base
+    red = blueprint.apply_edit(base, {**none, "recolor": [{"name": "schild", "color": "#ff0000"}], "stretch": [1, 1, 9]})
+    assert [p["color"] for p in red] == ["#0000ff", "#ff0000", "#0000ff"]
+    assert red[1]["height"] == 2  # stretch is capped
+    cut = blueprint.apply_edit(base, {**none, "remove": ["mast", "schild", "pfeil"]})
+    assert [p["name"] for p in cut] == ["mast", "schild"]  # parts that carry others stay
+    big = {**base[0], "name": "neu", "on": "mast", "width": 50}
+    lost = {**big, "name": "lose", "on": "gibt es nicht"}
+    added = blueprint.apply_edit(base, {**none, "add": [big, lost]})
+    assert added[-1]["name"] == "neu" and added[-1]["width"] == 0.5 and len(added) == 4

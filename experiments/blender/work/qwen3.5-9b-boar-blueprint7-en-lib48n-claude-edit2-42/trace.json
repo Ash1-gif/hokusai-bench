@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\n  \"stretch\": [1, 1, 1],\n  \"remove\": [],\n  \"recolor\": [\n    {\"name\": \"body\", \"color\": \"#654321\"},\n    {\"name\": \"head\", \"color\": \"#654321\"},\n    {\"name\": \"rump\", \"color\": \"#654321\"},\n    {\"name\": \"snout\", \"color\": \"#5c3a1e\"},\n    {\"name\": \"nostril_left\", \"color\": \"#2e2e2e\"},\n    {\"name\": \"nostril_right\", \"color\": \"#2e2e2e\"},\n    {\"name\": \"eye_left\", \"color\": \"#000000\"},\n    {\"name\": \"eye_right\", \"color\": \"#000000\"},\n    {\"name\": \"ear_left\", \"color\": \"#5c3a1e\"},\n    {\"name\": \"ear_right\", \"color\": \"#5c3a1e\"},\n    {\"name\": \"leg_0\", \"color\": \"#654321\"},\n    {\"name\": \"leg_1\", \"color\": \"#654321\"},\n    {\"name\": \"leg_2\", \"color\": \"#654321\"},\n    {\"name\": \"leg_3\", \"color\": \"#654321\"},\n    {\"name\": \"hoof_0\", \"color\": \"#3e2716\"},\n    {\"name\": \"hoof_1\", \"color\": \"#3e2716\"},\n    {\"name\": \"hoof_2\", \"color\": \"#3e2716\"},\n    {\"name\": \"hoof_3\", \"color\": \"#3e2716\"},\n    {\"name\": \"tail\", \"color\": \"#4a3322\"}\n  ],\n  \"add\": []\n}",
+  "problems": []
+ }
+]

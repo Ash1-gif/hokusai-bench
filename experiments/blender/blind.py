@@ -15,6 +15,7 @@ import json
 import re
 import time
 
+import motifs
 from run import HERE, LLAMA, MODELS
 
 from atelier.client import ChatClient
@@ -44,7 +45,10 @@ WORDS = {"snowman": "schneemann|snowman", "chest": "truhe|kiste|schatzkiste", "l
          "laptop": "laptop|notebook|computer", "fridge": "kühlschrank", "stove": "herd|ofen", "bathtub": "wanne",
          "mailbox": "briefkasten|postkasten|mailbox", "fence": "zaun", "church": "kirche|kapelle",
          "vase": "vase", "bottle": "flasche", "pan": "pfanne", "drum": "trommel",
-         "piano": "klavier|piano|flügel", "telescope": "teleskop|fernrohr", "cannon": "kanone"}
+         "piano": "klavier|piano|flügel", "telescope": "teleskop|fernrohr", "cannon": "kanone",
+         # orders of the author comparison
+         "blue_excavator": "bagger", "boar": "schwein|eber", "black_knight": "ritter|soldat|krieger|paladin",
+         "marble_temple": "tempel", "soup_cauldron": "kessel|topf"}
 PROMPT = ("Zwei Ansichten desselben einfachen 3D-Modells aus Grundformen. Was soll es darstellen? Beschreibe kurz, was du siehst, "
           "und nenne dann deine drei besten Vermutungen, die wahrscheinlichste zuerst, je ein bis zwei Wörter. "
           "aussehen: 0 (unförmig) bis 10 (stimmige Proportionen, sauber gebaut).")
@@ -52,6 +56,9 @@ SCHEMA = {"type": "object", "additionalProperties": False, "required": ["beschre
     "beschreibung": {"type": "string", "maxLength": 300},
     "vermutungen": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "maxLength": 40}},
     "aussehen": {"type": "integer", "enum": list(range(11))}}}
+
+
+WORDS |= motifs.WORDS
 
 
 def rank(task: str, guesses: list[str]) -> int | None:

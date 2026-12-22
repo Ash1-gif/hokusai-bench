@@ -1,0 +1,197 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "klinge",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.005,
+    0.114
+   ],
+   "bbox_max": [
+    0.025,
+    0.005,
+    0.314
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.214
+   ],
+   "size": [
+    0.05,
+    0.01,
+    0.2
+   ],
+   "color": [
+    0.722,
+    0.776,
+    0.851
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dolch_scheide",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.06,
+    0.0495,
+    0.114
+   ],
+   "bbox_max": [
+    0.06,
+    0.3589,
+    0.2597
+   ],
+   "center": [
+    0.0,
+    0.2042,
+    0.1868
+   ],
+   "size": [
+    0.12,
+    0.3094,
+    0.1457
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "klingen_spitze",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.02,
+    -0.02,
+    0.3065
+   ],
+   "bbox_max": [
+    0.02,
+    0.02,
+    0.4565
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.3815
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.15
+   ],
+   "color": [
+    0.722,
+    0.776,
+    0.851
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "querschutz",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.06,
+    -0.0175,
+    0.095
+   ],
+   "bbox_max": [
+    0.06,
+    0.0175,
+    0.115
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.105
+   ],
+   "size": [
+    0.12,
+    0.035,
+    0.02
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dolch_scheide_boden",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.06,
+    0.016,
+    0.1605
+   ],
+   "bbox_max": [
+    0.06,
+    0.0576,
+    0.1839
+   ],
+   "center": [
+    0.0,
+    0.0368,
+    0.1722
+   ],
+   "size": [
+    0.12,
+    0.0416,
+    0.0234
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "griffkern",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.015,
+    -0.015,
+    0.0
+   ],
+   "bbox_max": [
+    0.015,
+    0.015,
+    0.1
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.05
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.1
+   ],
+   "color": [
+    0.29,
+    0.157,
+    0.0
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

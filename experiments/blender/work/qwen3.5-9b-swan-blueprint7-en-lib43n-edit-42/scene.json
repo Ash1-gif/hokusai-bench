@@ -1,0 +1,517 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "koerper",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.21,
+    -0.4125,
+    0.1995
+   ],
+   "bbox_max": [
+    0.21,
+    0.4125,
+    0.4745
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.337
+   ],
+   "size": [
+    0.42,
+    0.825,
+    0.275
+   ],
+   "color": [
+    0.961,
+    0.784,
+    0.259
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schwanz",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.1207,
+    0.3975,
+    0.3043
+   ],
+   "bbox_max": [
+    0.1207,
+    0.6975,
+    0.5457
+   ],
+   "center": [
+    0.0,
+    0.5475,
+    0.425
+   ],
+   "size": [
+    0.2414,
+    0.3,
+    0.2414
+   ],
+   "color": [
+    1.0,
+    0.992,
+    0.816
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "kopf",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.1005,
+    -0.6034,
+    0.2365
+   ],
+   "bbox_max": [
+    0.1005,
+    -0.4025,
+    0.4375
+   ],
+   "center": [
+    0.0,
+    -0.503,
+    0.337
+   ],
+   "size": [
+    0.201,
+    0.2009,
+    0.201
+   ],
+   "color": [
+    1.0,
+    0.992,
+    0.816
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "fluegel_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2442,
+    -0.1125,
+    0.2545
+   ],
+   "bbox_max": [
+    -0.2082,
+    0.2625,
+    0.4195
+   ],
+   "center": [
+    -0.2262,
+    0.075,
+    0.337
+   ],
+   "size": [
+    0.036,
+    0.375,
+    0.165
+   ],
+   "color": [
+    1.0,
+    0.992,
+    0.816
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fluegel_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.2082,
+    -0.1125,
+    0.2545
+   ],
+   "bbox_max": [
+    0.2442,
+    0.2625,
+    0.4195
+   ],
+   "center": [
+    0.2262,
+    0.075,
+    0.337
+   ],
+   "size": [
+    0.036,
+    0.375,
+    0.165
+   ],
+   "color": [
+    1.0,
+    0.992,
+    0.816
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hals_vorderer_teil",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.07,
+    -0.7925,
+    0.267
+   ],
+   "bbox_max": [
+    0.07,
+    -0.3925,
+    0.407
+   ],
+   "center": [
+    0.0,
+    -0.5925,
+    0.337
+   ],
+   "size": [
+    0.14,
+    0.4,
+    0.14
+   ],
+   "color": [
+    1.0,
+    0.992,
+    0.816
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "fluegel_links_groes",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.59,
+    -0.2,
+    0.137
+   ],
+   "bbox_max": [
+    -0.19,
+    0.4,
+    0.537
+   ],
+   "center": [
+    -0.39,
+    0.1,
+    0.337
+   ],
+   "size": [
+    0.4,
+    0.6,
+    0.4
+   ],
+   "color": [
+    1.0,
+    0.992,
+    0.816
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "fluegel_rechts_groes",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    0.19,
+    -0.2,
+    0.137
+   ],
+   "bbox_max": [
+    0.59,
+    0.4,
+    0.537
+   ],
+   "center": [
+    0.39,
+    0.1,
+    0.337
+   ],
+   "size": [
+    0.4,
+    0.6,
+    0.4
+   ],
+   "color": [
+    1.0,
+    0.992,
+    0.816
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "bein_links_lang",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.15,
+    -0.275,
+    0.1425
+   ],
+   "bbox_max": [
+    -0.09,
+    -0.025,
+    0.2025
+   ],
+   "center": [
+    -0.12,
+    -0.15,
+    0.1725
+   ],
+   "size": [
+    0.06,
+    0.25,
+    0.06
+   ],
+   "color": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "bein_rechts_lang",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.09,
+    -0.275,
+    0.1425
+   ],
+   "bbox_max": [
+    0.15,
+    -0.025,
+    0.2025
+   ],
+   "center": [
+    0.12,
+    -0.15,
+    0.1725
+   ],
+   "size": [
+    0.06,
+    0.25,
+    0.06
+   ],
+   "color": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schnabel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.048,
+    -0.7399,
+    0.2875
+   ],
+   "bbox_max": [
+    0.048,
+    -0.5899,
+    0.3205
+   ],
+   "center": [
+    0.0,
+    -0.6649,
+    0.304
+   ],
+   "size": [
+    0.096,
+    0.15,
+    0.033
+   ],
+   "color": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "auge_links",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.0757,
+    -0.6051,
+    0.3543
+   ],
+   "bbox_max": [
+    -0.0443,
+    -0.5738,
+    0.3857
+   ],
+   "center": [
+    -0.06,
+    -0.5895,
+    0.37
+   ],
+   "size": [
+    0.0314,
+    0.0313,
+    0.0314
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "auge_rechts",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.0443,
+    -0.6051,
+    0.3543
+   ],
+   "bbox_max": [
+    0.0757,
+    -0.5738,
+    0.3857
+   ],
+   "center": [
+    0.06,
+    -0.5895,
+    0.37
+   ],
+   "size": [
+    0.0314,
+    0.0313,
+    0.0314
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "hals_hinterer_teil",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.06,
+    -1.0775,
+    0.277
+   ],
+   "bbox_max": [
+    0.06,
+    -0.7775,
+    0.397
+   ],
+   "center": [
+    0.0,
+    -0.9275,
+    0.337
+   ],
+   "size": [
+    0.12,
+    0.3,
+    0.12
+   ],
+   "color": [
+    1.0,
+    0.992,
+    0.816
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "schwanzfedern",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.175,
+    0.4225,
+    0.0321
+   ],
+   "bbox_max": [
+    0.175,
+    0.6725,
+    0.3821
+   ],
+   "center": [
+    0.0,
+    0.5475,
+    0.2071
+   ],
+   "size": [
+    0.35,
+    0.25,
+    0.35
+   ],
+   "color": [
+    1.0,
+    0.992,
+    0.816
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "fuss_links_schwan",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.16,
+    -0.17,
+    -0.0
+   ],
+   "bbox_max": [
+    -0.08,
+    -0.13,
+    0.15
+   ],
+   "center": [
+    -0.12,
+    -0.15,
+    0.075
+   ],
+   "size": [
+    0.08,
+    0.04,
+    0.15
+   ],
+   "color": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

@@ -1,0 +1,581 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "rumpf",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -7.0,
+    -10.0,
+    0.0
+   ],
+   "bbox_max": [
+    7.0,
+    10.0,
+    9.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    4.5
+   ],
+   "size": [
+    14.0,
+    20.0,
+    9.0
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.18
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deck_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -6.5,
+    -15.1758,
+    8.98
+   ],
+   "bbox_max": [
+    6.5,
+    -3.1758,
+    9.48
+   ],
+   "center": [
+    0.0,
+    -9.1758,
+    9.23
+   ],
+   "size": [
+    13.0,
+    12.0,
+    0.5
+   ],
+   "color": [
+    0.29,
+    0.29,
+    0.369
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deck_mitte",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -6.5,
+    -10.0,
+    8.98
+   ],
+   "bbox_max": [
+    6.5,
+    10.0,
+    9.48
+   ],
+   "center": [
+    0.0,
+    0.0,
+    9.23
+   ],
+   "size": [
+    13.0,
+    20.0,
+    0.5
+   ],
+   "color": [
+    0.29,
+    0.29,
+    0.369
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deck_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -6.5,
+    -1.0898,
+    8.98
+   ],
+   "bbox_max": [
+    6.5,
+    16.9102,
+    9.48
+   ],
+   "center": [
+    0.0,
+    7.9102,
+    9.23
+   ],
+   "size": [
+    13.0,
+    18.0,
+    0.5
+   ],
+   "color": [
+    0.29,
+    0.29,
+    0.369
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bugspriess",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -1.5,
+    -17.98,
+    3.0
+   ],
+   "bbox_max": [
+    1.5,
+    -9.98,
+    6.0
+   ],
+   "center": [
+    0.0,
+    -13.98,
+    4.5
+   ],
+   "size": [
+    3.0,
+    8.0,
+    3.0
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.18
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "bruecke",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -6.0,
+    -13.1758,
+    9.46
+   ],
+   "bbox_max": [
+    6.0,
+    -5.1758,
+    14.46
+   ],
+   "center": [
+    0.0,
+    -9.1758,
+    11.96
+   ],
+   "size": [
+    12.0,
+    8.0,
+    5.0
+   ],
+   "color": [
+    0.91,
+    0.91,
+    0.91
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schornstein",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.25,
+    10.6602,
+    9.46
+   ],
+   "bbox_max": [
+    1.25,
+    13.1602,
+    15.46
+   ],
+   "center": [
+    0.0,
+    11.9102,
+    12.46
+   ],
+   "size": [
+    2.5,
+    2.5,
+    6.0
+   ],
+   "color": [
+    0.8,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "mast_vorne",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.3,
+    -13.4758,
+    9.46
+   ],
+   "bbox_max": [
+    0.3,
+    -12.8758,
+    23.46
+   ],
+   "center": [
+    0.0,
+    -13.1758,
+    16.46
+   ],
+   "size": [
+    0.6,
+    0.6,
+    14.0
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "container_blau",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -4.2,
+    -8.0,
+    9.46
+   ],
+   "bbox_max": [
+    -1.8,
+    -2.0,
+    12.06
+   ],
+   "center": [
+    -3.0,
+    -5.0,
+    10.76
+   ],
+   "size": [
+    2.4,
+    6.0,
+    2.6
+   ],
+   "color": [
+    0.133,
+    0.333,
+    0.667
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "container_rot",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.8,
+    -8.0,
+    9.46
+   ],
+   "bbox_max": [
+    4.2,
+    -2.0,
+    12.06
+   ],
+   "center": [
+    3.0,
+    -5.0,
+    10.76
+   ],
+   "size": [
+    2.4,
+    6.0,
+    2.6
+   ],
+   "color": [
+    0.8,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "container_gruen",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -4.2,
+    2.0,
+    9.46
+   ],
+   "bbox_max": [
+    -1.8,
+    8.0,
+    12.06
+   ],
+   "center": [
+    -3.0,
+    5.0,
+    10.76
+   ],
+   "size": [
+    2.4,
+    6.0,
+    2.6
+   ],
+   "color": [
+    0.2,
+    0.667,
+    0.333
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "container_gelb",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.8,
+    2.0,
+    9.46
+   ],
+   "bbox_max": [
+    4.2,
+    8.0,
+    12.06
+   ],
+   "center": [
+    3.0,
+    5.0,
+    10.76
+   ],
+   "size": [
+    2.4,
+    6.0,
+    2.6
+   ],
+   "color": [
+    0.867,
+    0.667,
+    0.133
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "krahn",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.0,
+    -9.0898,
+    9.46
+   ],
+   "bbox_max": [
+    1.0,
+    8.9102,
+    11.46
+   ],
+   "center": [
+    0.0,
+    -0.0898,
+    10.46
+   ],
+   "size": [
+    2.0,
+    18.0,
+    2.0
+   ],
+   "color": [
+    0.333,
+    0.42,
+    0.184
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "bruecke_kanzel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -7.0,
+    -11.1758,
+    14.44
+   ],
+   "bbox_max": [
+    7.0,
+    -7.1758,
+    17.44
+   ],
+   "center": [
+    0.0,
+    -9.1758,
+    15.94
+   ],
+   "size": [
+    14.0,
+    4.0,
+    3.0
+   ],
+   "color": [
+    0.91,
+    0.91,
+    0.91
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schornstein_kappe",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.4,
+    10.5102,
+    15.44
+   ],
+   "bbox_max": [
+    1.4,
+    13.3102,
+    16.44
+   ],
+   "center": [
+    0.0,
+    11.9102,
+    15.94
+   ],
+   "size": [
+    2.8,
+    2.8,
+    1.0
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "container_blau2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -4.2,
+    -8.0,
+    12.04
+   ],
+   "bbox_max": [
+    -1.8,
+    -2.0,
+    14.64
+   ],
+   "center": [
+    -3.0,
+    -5.0,
+    13.34
+   ],
+   "size": [
+    2.4,
+    6.0,
+    2.6
+   ],
+   "color": [
+    0.133,
+    0.333,
+    0.667
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "container_rot2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.8,
+    -8.0,
+    12.04
+   ],
+   "bbox_max": [
+    4.2,
+    -2.0,
+    14.64
+   ],
+   "center": [
+    3.0,
+    -5.0,
+    13.34
+   ],
+   "size": [
+    2.4,
+    6.0,
+    2.6
+   ],
+   "color": [
+    0.8,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bruecke_kanzel_dach",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -7.25,
+    -11.4258,
+    17.425
+   ],
+   "bbox_max": [
+    7.25,
+    -6.9258,
+    17.725
+   ],
+   "center": [
+    0.0,
+    -9.1758,
+    17.575
+   ],
+   "size": [
+    14.5,
+    4.5,
+    0.3
+   ],
+   "color": [
+    0.29,
+    0.29,
+    0.369
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

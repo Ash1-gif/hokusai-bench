@@ -1,0 +1,709 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "krepis",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -6.0,
+    -10.0,
+    0.0
+   ],
+   "bbox_max": [
+    6.0,
+    10.0,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    12.0,
+    20.0,
+    0.5
+   ],
+   "color": [
+    0.831,
+    0.788,
+    0.659
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "stufen_vorne_1",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -6.0,
+    -0.5,
+    0.0
+   ],
+   "bbox_max": [
+    6.0,
+    0.5,
+    0.3
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.15
+   ],
+   "size": [
+    12.0,
+    1.0,
+    0.3
+   ],
+   "color": [
+    0.831,
+    0.788,
+    0.659
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "stufen_vorne_2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -6.0,
+    -0.5,
+    0.285
+   ],
+   "bbox_max": [
+    6.0,
+    0.5,
+    0.585
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.435
+   ],
+   "size": [
+    12.0,
+    1.0,
+    0.3
+   ],
+   "color": [
+    0.831,
+    0.788,
+    0.659
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "saule_vorne_l1",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -3.825,
+    -9.45,
+    0.48
+   ],
+   "bbox_max": [
+    -2.925,
+    -8.55,
+    7.48
+   ],
+   "center": [
+    -3.375,
+    -9.0,
+    3.98
+   ],
+   "size": [
+    0.9,
+    0.9,
+    7.0
+   ],
+   "color": [
+    0.91,
+    0.863,
+    0.784
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "saule_vorne_l2",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -2.325,
+    -9.45,
+    0.48
+   ],
+   "bbox_max": [
+    -1.425,
+    -8.55,
+    7.48
+   ],
+   "center": [
+    -1.875,
+    -9.0,
+    3.98
+   ],
+   "size": [
+    0.9,
+    0.9,
+    7.0
+   ],
+   "color": [
+    0.91,
+    0.863,
+    0.784
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "saule_vorne_l3",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.825,
+    -9.45,
+    0.48
+   ],
+   "bbox_max": [
+    0.075,
+    -8.55,
+    7.48
+   ],
+   "center": [
+    -0.375,
+    -9.0,
+    3.98
+   ],
+   "size": [
+    0.9,
+    0.9,
+    7.0
+   ],
+   "color": [
+    0.91,
+    0.863,
+    0.784
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "saule_vorne_r1",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.675,
+    -9.45,
+    0.48
+   ],
+   "bbox_max": [
+    1.575,
+    -8.55,
+    7.48
+   ],
+   "center": [
+    1.125,
+    -9.0,
+    3.98
+   ],
+   "size": [
+    0.9,
+    0.9,
+    7.0
+   ],
+   "color": [
+    0.91,
+    0.863,
+    0.784
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "saule_vorne_r2",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    2.175,
+    -9.45,
+    0.48
+   ],
+   "bbox_max": [
+    3.075,
+    -8.55,
+    7.48
+   ],
+   "center": [
+    2.625,
+    -9.0,
+    3.98
+   ],
+   "size": [
+    0.9,
+    0.9,
+    7.0
+   ],
+   "color": [
+    0.91,
+    0.863,
+    0.784
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "saule_vorne_r3",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    3.3,
+    -9.45,
+    0.48
+   ],
+   "bbox_max": [
+    4.2,
+    -8.55,
+    7.48
+   ],
+   "center": [
+    3.75,
+    -9.0,
+    3.98
+   ],
+   "size": [
+    0.9,
+    0.9,
+    7.0
+   ],
+   "color": [
+    0.91,
+    0.863,
+    0.784
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "saule_hinten_l1",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -3.825,
+    8.55,
+    0.48
+   ],
+   "bbox_max": [
+    -2.925,
+    9.45,
+    7.48
+   ],
+   "center": [
+    -3.375,
+    9.0,
+    3.98
+   ],
+   "size": [
+    0.9,
+    0.9,
+    7.0
+   ],
+   "color": [
+    0.91,
+    0.863,
+    0.784
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "saule_hinten_l2",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -2.325,
+    8.55,
+    0.48
+   ],
+   "bbox_max": [
+    -1.425,
+    9.45,
+    7.48
+   ],
+   "center": [
+    -1.875,
+    9.0,
+    3.98
+   ],
+   "size": [
+    0.9,
+    0.9,
+    7.0
+   ],
+   "color": [
+    0.91,
+    0.863,
+    0.784
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "saule_hinten_l3",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.825,
+    8.55,
+    0.48
+   ],
+   "bbox_max": [
+    0.075,
+    9.45,
+    7.48
+   ],
+   "center": [
+    -0.375,
+    9.0,
+    3.98
+   ],
+   "size": [
+    0.9,
+    0.9,
+    7.0
+   ],
+   "color": [
+    0.91,
+    0.863,
+    0.784
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "saule_hinten_r1",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.675,
+    8.55,
+    0.48
+   ],
+   "bbox_max": [
+    1.575,
+    9.45,
+    7.48
+   ],
+   "center": [
+    1.125,
+    9.0,
+    3.98
+   ],
+   "size": [
+    0.9,
+    0.9,
+    7.0
+   ],
+   "color": [
+    0.91,
+    0.863,
+    0.784
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "saule_hinten_r2",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    2.175,
+    8.55,
+    0.48
+   ],
+   "bbox_max": [
+    3.075,
+    9.45,
+    7.48
+   ],
+   "center": [
+    2.625,
+    9.0,
+    3.98
+   ],
+   "size": [
+    0.9,
+    0.9,
+    7.0
+   ],
+   "color": [
+    0.91,
+    0.863,
+    0.784
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "saule_hinten_r3",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    3.3,
+    8.55,
+    0.48
+   ],
+   "bbox_max": [
+    4.2,
+    9.45,
+    7.48
+   ],
+   "center": [
+    3.75,
+    9.0,
+    3.98
+   ],
+   "size": [
+    0.9,
+    0.9,
+    7.0
+   ],
+   "color": [
+    0.91,
+    0.863,
+    0.784
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "architrav",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -6.0,
+    -10.0,
+    0.48
+   ],
+   "bbox_max": [
+    6.0,
+    10.0,
+    1.68
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.08
+   ],
+   "size": [
+    12.0,
+    20.0,
+    1.2
+   ],
+   "color": [
+    0.878,
+    0.831,
+    0.722
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "stufen_vorne_3",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -6.0,
+    -0.5,
+    0.57
+   ],
+   "bbox_max": [
+    6.0,
+    0.5,
+    0.87
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.72
+   ],
+   "size": [
+    12.0,
+    1.0,
+    0.3
+   ],
+   "color": [
+    0.831,
+    0.788,
+    0.659
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "giebel_fassade",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -6.0,
+    -8.0063,
+    1.66
+   ],
+   "bbox_max": [
+    6.0,
+    -7.4062,
+    4.16
+   ],
+   "center": [
+    0.0,
+    -7.7062,
+    2.91
+   ],
+   "size": [
+    12.0,
+    0.6001,
+    2.5
+   ],
+   "color": [
+    0.91,
+    0.863,
+    0.784
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "giebel_rueckseite",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -6.0,
+    7.4062,
+    1.66
+   ],
+   "bbox_max": [
+    6.0,
+    8.0063,
+    4.16
+   ],
+   "center": [
+    0.0,
+    7.7062,
+    2.91
+   ],
+   "size": [
+    12.0,
+    0.6001,
+    2.5
+   ],
+   "color": [
+    0.91,
+    0.863,
+    0.784
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "giebel_dach_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -6.0,
+    -10.0,
+    1.66
+   ],
+   "bbox_max": [
+    -5.4,
+    10.0,
+    4.16
+   ],
+   "center": [
+    -5.7,
+    0.0,
+    2.91
+   ],
+   "size": [
+    0.6,
+    20.0,
+    2.5
+   ],
+   "color": [
+    0.91,
+    0.863,
+    0.784
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "giebel_dach_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    5.4,
+    -10.0,
+    1.66
+   ],
+   "bbox_max": [
+    6.0,
+    10.0,
+    4.16
+   ],
+   "center": [
+    5.7,
+    0.0,
+    2.91
+   ],
+   "size": [
+    0.6,
+    20.0,
+    2.5
+   ],
+   "color": [
+    0.91,
+    0.863,
+    0.784
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dach",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -6.5,
+    -17.7062,
+    4.14
+   ],
+   "bbox_max": [
+    6.5,
+    2.2937,
+    4.54
+   ],
+   "center": [
+    0.0,
+    -7.7062,
+    4.34
+   ],
+   "size": [
+    13.0,
+    19.9999,
+    0.4
+   ],
+   "color": [
+    0.769,
+    0.659,
+    0.384
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

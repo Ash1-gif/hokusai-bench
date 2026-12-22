@@ -10,6 +10,7 @@ import argparse
 import json
 import time
 
+import motifs
 from blueprint import HERE, LIBRARY, LIBRARY_FILE
 from run import LLAMA, MODELS
 
@@ -30,6 +31,8 @@ CATEGORIES = {
     "tools, weapons and small items": ["sword", "hammer", "axe", "shield", "crown", "key", "pencil", "guitar", "drum", "telescope"],
     "things on a pole": ["streetsign", "mailbox"],
 }
+for _name, _group in motifs.MOTIFS.items():
+    CATEGORIES[_name] = [*CATEGORIES.get(_name, []), *_group]
 ORDERS = {
     "Baue einen Reisebus.": ["bus"], "Baue ein Polizeiauto.": ["bus", "truck"], "Baue einen Traktor mit rotem Dach.": ["tractor"],
     "Baue einen Panzer.": ["cannon", "tractor", "truck"], "Baue ein Segelflugzeug.": ["plane"], "Baue ein Ruderboot.": ["ship"],

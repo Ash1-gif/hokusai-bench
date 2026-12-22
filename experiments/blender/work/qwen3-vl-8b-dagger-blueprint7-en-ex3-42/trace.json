@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\n  \"parts\": [\n    {\n      \"name\": \"klinge\",\n      \"shape\": \"cone\",\n      \"diameter\": 0.04,\n      \"length\": 0.3,\n      \"color\": \"#3a7d44\",\n      \"on\": \"griff\",\n      \"side\": \"front\",\n      \"points\": \"front\",\n      \"tilt\": 70\n    },\n    {\n      \"name\": \"griff\",\n      \"shape\": \"box\",\n      \"width\": 0.04,\n      \"depth\": 0.08,\n      \"height\": 0.2,\n      \"color\": \"#1f4d2b\",\n      \"on\": \"ground\",\n      \"side\": \"top\",\n      \"shift\": [0, 0, 0.05]\n    },\n    {\n      \"name\": \"schutzkappe\",\n      \"shape\": \"sphere\",\n      \"diameter\": 0.03,\n      \"color\": \"#d9d9d9\",\n      \"on\": \"griff\",\n      \"side\": \"front\",\n      \"shift\": [0, 0, 0.15]\n    },\n    {\n      \"name\": \"griffstange\",\n      \"shape\": \"cylinder\",\n      \"diameter\": 0.02,\n      \"length\": 0.1,\n      \"color\": \"#3a7d44\",\n      \"on\": \"griff\",\n      \"side\": \"front\",\n      \"shift\": [0, 0, 0.1]\n    },\n    {\n      \"name\": \"klingenbasis\",\n      \"shape\": \"box\",\n      \"width\": 0.02,\n      \"depth\": 0.02,\n      \"height\": 0.02,\n      \"color\": \"#555555\",\n      \"on\": \"griff\",\n      \"side\": \"front\",\n      \"shift\": [0, 0, 0.05]\n    }\n  ]\n}",
+  "problems": []
+ }
+]

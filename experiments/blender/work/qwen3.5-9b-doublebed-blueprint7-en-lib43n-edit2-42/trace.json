@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\n  \"stretch\": [1.2, 2.2, 1.0],\n  \"remove\": [\"decke\", \"kissen_links\"],\n  \"recolor\": [{\"name\": \"matratze\", \"color\": \"#e0d8cc\"}],\n  \"add\": [\n    {\n      \"name\": \"bettkasten\",\n      \"shape\": \"box\",\n      \"width\": 1.44,\n      \"depth\": 2.2,\n      \"height\": 0.4,\n      \"color\": \"#8c5e38\",\n      \"on\": \"rahmen\",\n      \"side\": \"bottom\",\n      \"tilt\": 0\n    },\n    {\n      \"name\": \"polster_lehne\",\n      \"shape\": \"box\",\n      \"width\": 1.44,\n      \"depth\": 0.08,\n      \"height\": 0.6,\n      \"color\": \"#8c5e38\",\n      \"on\": \"kopfteil\",\n      \"side\": \"back\",\n      \"shift\": [0, 0.03, 0]\n    },\n    {\n      \"name\": \"polster_sitz\",\n      \"shape\": \"box\",\n      \"width\": 1.2,\n      \"depth\": 0.1,\n      \"height\": 0.3,\n      \"color\": \"#8c5e38\",\n      \"on\": \"rahmen\",\n      \"side\": \"top\",\n      \"shift\": [0, 1.05, 0]\n    }\n  ]\n}",
+  "problems": []
+ }
+]

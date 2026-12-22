@@ -1,0 +1,453 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "kessel",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.25,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.25,
+    0.25,
+    0.4389
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.2195
+   ],
+   "size": [
+    0.5,
+    0.5,
+    0.4389
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 770
+  },
+  {
+   "name": "bein_vorne_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.14,
+    -0.14,
+    0.0
+   ],
+   "bbox_max": [
+    -0.1,
+    -0.1,
+    0.12
+   ],
+   "center": [
+    -0.12,
+    -0.12,
+    0.06
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.12
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "bein_vorne_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.1,
+    -0.14,
+    0.0
+   ],
+   "bbox_max": [
+    0.14,
+    -0.1,
+    0.12
+   ],
+   "center": [
+    0.12,
+    -0.12,
+    0.06
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.12
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "bein_hinten_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.14,
+    0.1,
+    0.0
+   ],
+   "bbox_max": [
+    -0.1,
+    0.14,
+    0.12
+   ],
+   "center": [
+    -0.12,
+    0.12,
+    0.06
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.12
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "bein_hinten_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.1,
+    0.1,
+    0.0
+   ],
+   "bbox_max": [
+    0.14,
+    0.14,
+    0.12
+   ],
+   "center": [
+    0.12,
+    0.12,
+    0.06
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.12
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rand",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.22,
+    -0.22,
+    0.498
+   ],
+   "bbox_max": [
+    0.22,
+    0.22,
+    0.538
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.518
+   ],
+   "size": [
+    0.44,
+    0.44,
+    0.04
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "griff_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2703,
+    -0.015,
+    0.22
+   ],
+   "bbox_max": [
+    -0.2403,
+    0.015,
+    0.4
+   ],
+   "center": [
+    -0.2553,
+    0.0,
+    0.31
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.18
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "griff_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.2403,
+    -0.015,
+    0.22
+   ],
+   "bbox_max": [
+    0.2703,
+    0.015,
+    0.4
+   ],
+   "center": [
+    0.2553,
+    0.0,
+    0.31
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.18
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "deckel",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.2,
+    0.0632,
+    0.4389
+   ],
+   "bbox_max": [
+    0.2,
+    0.341,
+    0.866
+   ],
+   "center": [
+    0.0,
+    0.2021,
+    0.6524
+   ],
+   "size": [
+    0.4,
+    0.2778,
+    0.4271
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "blase_gross",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.04,
+    -0.04,
+    0.496
+   ],
+   "bbox_max": [
+    0.04,
+    0.04,
+    0.576
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.536
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "color": [
+    0.482,
+    0.176,
+    0.545
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "blase_klein",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.055,
+    -0.075,
+    0.4788
+   ],
+   "bbox_max": [
+    0.105,
+    -0.025,
+    0.5288
+   ],
+   "center": [
+    0.08,
+    -0.05,
+    0.5038
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.608,
+    0.302,
+    0.792
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "stern_deko",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.03,
+    -0.2748,
+    0.07
+   ],
+   "bbox_max": [
+    0.03,
+    -0.1948,
+    0.13
+   ],
+   "center": [
+    0.0,
+    -0.2348,
+    0.1
+   ],
+   "size": [
+    0.06,
+    0.08,
+    0.06
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "griff_querstange",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.3453,
+    -0.015,
+    0.3985
+   ],
+   "bbox_max": [
+    -0.1653,
+    0.015,
+    0.4285
+   ],
+   "center": [
+    -0.2553,
+    0.0,
+    0.4135
+   ],
+   "size": [
+    0.18,
+    0.03,
+    0.03
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "deckel_knauf",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.03,
+    0.2595,
+    0.6489
+   ],
+   "bbox_max": [
+    0.03,
+    0.3364,
+    0.7258
+   ],
+   "center": [
+    0.0,
+    0.2979,
+    0.6874
+   ],
+   "size": [
+    0.06,
+    0.0769,
+    0.0769
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

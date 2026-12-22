@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\n  \"parts\": [\n    {\n      \"name\": \"base\",\n      \"shape\": \"cylinder\",\n      \"diameter\": 0.3,\n      \"length\": 0.2,\n      \"color\": \"#2c3e50\",\n      \"on\": \"ground\",\n      \"side\": \"bottom\",\n      \"open_top\": false,\n      \"tilt\": 0\n    },\n    {\n      \"name\": \"stem\",\n      \"shape\": \"cylinder\",\n      \"diameter\": 0.05,\n      \"length\": 0.4,\n      \"color\": \"#7f8c8d\",\n      \"on\": \"base\",\n      \"side\": \"top\",\n      \"open_top\": false,\n      \"tilt\": 0\n    },\n    {\n      \"name\": \"globe\",\n      \"shape\": \"sphere\",\n      \"diameter\": 0.2,\n      \"color\": \"#c9a227\",\n      \"on\": \"stem\",\n      \"side\": \"top\",\n      \"open_top\": false,\n      \"tilt\": 0\n    },\n    {\n      \"name\": \"knob\",\n      \"shape\": \"sphere\",\n      \"diameter\": 0.05,\n      \"color\": \"#e74c3c\",\n      \"on\": \"globe\",\n      \"side\": \"top\",\n      \"open_top\": false,\n      \"tilt\": 0\n    },\n    {\n      \"name\": \"shade\",\n      \"shape\": \"box\",\n      \"width\": 0.15,\n      \"depth\": 0.15,\n      \"height\": 0.1,\n      \"color\": \"#f5f5f0\",\n      \"on\": \"knob\",\n      \"side\": \"top\",\n      \"open_top\": true,\n      \"tilt\": 0\n    }\n  ]\n}",
+  "problems": []
+ }
+]

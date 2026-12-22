@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\n  \"parts\": [\n    {\n      \"name\": \"mug_body\",\n      \"shape\": \"cylinder\",\n      \"diameter\": 0.09,\n      \"length\": 0.12,\n      \"color\": \"#6b4c3b\",\n      \"on\": \"ground\",\n      \"side\": \"bottom\",\n      \"open_top\": true\n    },\n    {\n      \"name\": \"handle\",\n      \"shape\": \"box\",\n      \"width\": 0.12,\n      \"depth\": 0.04,\n      \"height\": 0.03,\n      \"color\": \"#6b4c3b\",\n      \"on\": \"mug_body\",\n      \"side\": \"right\",\n      \"shift\": [0.1, 0, 0]\n    },\n    {\n      \"name\": \"spout\",\n      \"shape\": \"cone\",\n      \"diameter\": 0.05,\n      \"length\": 0.07,\n      \"color\": \"#6b4c3b\",\n      \"on\": \"mug_body\",\n      \"side\": \"front\",\n      \"points\": \"front\"\n    },\n    {\n      \"name\": \"base\",\n      \"shape\": \"box\",\n      \"width\": 0.3,\n      \"depth\": 0.3,\n      \"height\": 0.005,\n      \"color\": \"#6b4c3b\",\n      \"on\": \"mug_body\",\n      \"side\": \"bottom\"\n    },\n    {\n      \"name\": \"rim\",\n      \"shape\": \"cylinder\",\n      \"diameter\": 0.05,\n      \"length\": 0.02,\n      \"color\": \"#6b4c3b\",\n      \"on\": \"mug_body\",\n      \"side\": \"top\"\n    }\n  ]\n}",
+  "problems": []
+ }
+]

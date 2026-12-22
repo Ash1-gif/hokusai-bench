@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Euler detail wave</title>
+<meta name="claude:search" content="Interactive preview of a chat with a 3D studio. A fire engine sits in the conversation, and a small slider in the message box sets its level of detail: Ripple, Wave, Surge or The Great Wave. Parts appear and vanish as it moves. Drag to rotate. Effort picker, detail slider, chat composer.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111418);--raise:light-dark(#fff,#1b2026);--fill:light-dark(#eff1f3,#22282f);--ink:light-dark(#15191d,#eceef0);--mid:light-dark(#4d565f,#a9b1b9);--line:light-dark(#dfe3e7,#2c333b);--stage:light-dark(#eef1f3,#1a1f25);--on:light-dark(#fff,#081420)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Inter Variable",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+button,textarea{font:inherit;color:inherit;background:none;border:0;padding:0}button{cursor:pointer}p,h1{margin:0}
+:focus-visible{outline:2px solid var(--w);outline-offset:2px}
+header{display:flex;align-items:baseline;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:17px;font-weight:600}header span{color:var(--mid);font-size:14px}
+#chat{overflow-y:auto;padding:20px 16px 12px}#chat>*{max-width:680px;margin:0 auto 16px}
+.me{width:fit-content;max-width:85%!important;margin-right:max(0px,calc(50% - 340px))!important;background:var(--fill);border-radius:18px 18px 5px 18px;padding:9px 15px}
+#stage{background:var(--stage);border-radius:16px;overflow:hidden}
+#gl{display:block;width:100%;height:clamp(200px,38vh,380px);touch-action:pan-y;cursor:grab}#gl:active{cursor:grabbing}
+#facts{display:flex;flex-wrap:wrap;gap:2px 16px;padding:10px 16px 12px;font-size:14px;color:var(--mid);font-variant-numeric:tabular-nums}#facts b{color:var(--ink);font-weight:600}
+footer{padding:4px 12px max(12px,env(safe-area-inset-bottom))}
+#box{position:relative;max-width:704px;margin:auto;background:var(--raise);border:1px solid var(--line);border-radius:22px;padding:12px 12px 10px 16px;box-shadow:0 6px 24px -10px light-dark(#0f192338,#000)}
+textarea{display:block;width:100%;height:26px;line-height:26px;resize:none;outline:0}textarea::placeholder{color:var(--mid)}
+.row{display:flex;align-items:center;gap:8px;margin-top:8px}
+#chip{display:flex;align-items:center;gap:8px;height:44px;margin:-4px 0 -4px -8px;padding:0 8px;font-weight:500;font-size:15px;border-radius:14px}
+#chip span{display:flex;align-items:center;gap:8px;height:34px;padding:0 13px 0 10px;border-radius:17px;color:var(--w);background:color-mix(in srgb,var(--w) 12%,transparent);transition:background .3s,color .3s}
+#chip.top span{background:var(--w);color:var(--on)}
+#chip svg{width:26px;height:16px}#chip path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#send{margin-left:auto;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}#send svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#pop{display:grid;grid-template-rows:1fr;transition:grid-template-rows .26s cubic-bezier(.3,.8,.3,1),opacity .2s;margin:0 4px 0 0}#pop[hidden]{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden}
+#pop>div{overflow:hidden;margin:0 -6px;padding:0 6px}#pop section{padding:2px 0 10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.say{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.say b{font-size:17px;font-weight:600}.say span{color:var(--mid);font-size:14px}
+#track{position:relative;height:44px}#track canvas{position:absolute;inset:0;width:100%;height:100%}
+input{appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input::-webkit-slider-runnable-track{height:44px;background:none}input::-moz-range-track{height:44px;background:none}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:9px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px #0f192322,0 2px 7px #0005}
+input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px #0f192322,0 2px 7px #0005}
+input:focus-visible{border-radius:10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1>Euler</h1><span>Design preview</span></header>
+<div id="chat">
+<p class="me">Build a fire engine</p>
+<p>Here is your fire engine. Drag it to look around, or tell me what to change.</p>
+<div id="stage"><canvas id="gl" aria-label="3D fire engine, drag to rotate"></canvas><div id="facts"><b id="lv"></b><span id="cnt"></span><span id="tri"></span></div></div>
+</div>
+<footer><form id="box">
+<div id="pop"><div><section><div class="say" aria-live="polite"><b id="name"></b><span id="sub"></span></div>
+<div id="track"><canvas id="wave" aria-hidden="true"></canvas><input id="level" type="range" min="1" max="4" step="1" value="2" aria-label="Level of detail"></div></section></div></div>
+<textarea id="msg" rows="1" placeholder="Change something" aria-label="Message"></textarea>
+<div class="row"><button id="chip" type="button" aria-expanded="true" aria-controls="pop" aria-label="Level of detail"><span><svg viewBox="0 0 26 16"><path id="ic"/></svg><i id="cn" style="font-style:normal"></i></span></button>
+<button id="send" aria-label="Send"><svg viewBox="0 0 18 18"><path d="M9 15V3M4 8l5-5 5 5"/></svg></button></div>
+</form></footer>
+<script>{
+const PARTS=[["box",5.0,1.9,0.35,0.0,0.0,0.55,"up","#2b2b2b",1,"chassis"],["box",1.4,2.0,1.6,1.75,0.0,1.505,"up","#c8202a",1,"cab"],["box",3.3,2.0,1.5,-0.7,0.0,1.455,"up","#c8202a",1,"body"],["cylinder",0.9,0.9,0.3,-1.5,-1.085,0.45,"front","#1a1a1a",1,"wheel_front_0"],["cylinder",0.9,0.9,0.3,1.6,-1.085,0.45,"front","#1a1a1a",1,"wheel_front_1"],["cylinder",0.9,0.9,0.3,-1.5,1.085,0.45,"front","#1a1a1a",1,"wheel_back_0"],["cylinder",0.9,0.9,0.3,1.6,1.085,0.45,"front","#1a1a1a",1,"wheel_back_1"],["box",0.04,1.7,0.6,2.468,0.0,1.805,"up","#8fc7e8",2,"windscreen"],["box",0.8,0.04,0.6,1.75,-1.018,1.805,"up","#8fc7e8",2,"window_front"],["box",0.8,0.04,0.6,1.75,1.018,1.805,"up","#8fc7e8",2,"window_back"],["box",3.3,0.03,0.18,-0.7,-1.014,1.055,"up","#f4f4f0",2,"stripe_front"],["box",3.3,0.03,0.18,-0.7,1.014,1.055,"up","#f4f4f0",2,"stripe_back"],["box",0.85,0.03,0.7,-1.75,-1.014,1.655,"up","#c3c8cc",2,"locker_front_0"],["box",0.85,0.03,0.7,-0.7,-1.014,1.655,"up","#c3c8cc",2,"locker_front_1"],["box",0.85,0.03,0.7,0.35,-1.014,1.655,"up","#c3c8cc",2,"locker_front_2"],["box",0.85,0.03,0.7,-1.75,1.014,1.655,"up","#c3c8cc",2,"locker_back_0"],["box",0.85,0.03,0.7,-0.7,1.014,1.655,"up","#c3c8cc",2,"locker_back_1"],["box",0.85,0.03,0.7,0.35,1.014,1.655,"up","#c3c8cc",2,"locker_back_2"],["box",3.6,0.08,0.12,-0.7,-0.28,2.259,"up","#d9dde0",2,"rail_0"],["box",3.6,0.08,0.12,-0.7,0.28,2.259,"up","#d9dde0",2,"rail_1"],["box",0.08,0.5,0.07,-2.1,0.0,2.236,"up","#d9dde0",2,"rung_0"],["box",0.08,0.5,0.07,-1.4,0.0,2.236,"up","#d9dde0",2,"rung_1"],["box",0.08,0.5,0.07,-0.7,0.0,2.236,"up","#d9dde0",2,"rung_2"],["box",0.08,0.5,0.07,0.0,0.0,2.236,"up","#d9dde0",2,"rung_3"],["box",0.08,0.5,0.07,0.7,0.0,2.236,"up","#d9dde0",2,"rung_4"],["dome",0.3,0.3,0.25,1.75,-0.55,2.417,"up","#1f6fe0",2,"blue_light_0"],["dome",0.3,0.3,0.25,1.75,0.55,2.417,"up","#1f6fe0",2,"blue_light_1"],["box",0.15,2.0,0.25,2.567,0.0,0.55,"up","#d9dde0",2,"bumper"],["sphere",0.22,0.22,0.22,2.549,-0.7,1.105,"up","#fff3b0",2,"headlight_0"],["sphere",0.22,0.22,0.22,2.549,0.7,1.105,"up","#fff3b0",2,"headlight_1"],["cylinder",0.52,0.52,0.06,-1.5,-1.262,0.45,"front","#d9dde0",3,"rim_front_0"],["cylinder",0.52,0.52,0.06,1.6,-1.262,0.45,"front","#d9dde0",3,"rim_front_1"],["cylinder",0.52,0.52,0.06,-1.5,1.262,0.45,"front","#d9dde0",3,"rim_back_0"],["cylinder",0.52,0.52,0.06,1.6,1.262,0.45,"front","#d9dde0",3,"rim_back_1"],["box",1.05,0.12,0.07,-1.5,-1.054,0.755,"up","#8f1720",3,"guard_front_0"],["box",1.05,0.12,0.07,1.6,-1.054,0.765,"up","#8f1720",3,"guard_front_1"],["box",1.05,0.12,0.07,-1.5,1.054,0.755,"up","#8f1720",3,"guard_back_0"],["box",1.05,0.12,0.07,1.6,1.054,0.765,"up","#8f1720",3,"guard_back_1"],["box",0.3,0.05,0.05,-1.75,-1.051,1.385,"up","#2b2b2b",3,"locker_handle_0"],["box",0.3,0.05,0.05,-0.7,-1.051,1.385,"up","#2b2b2b",3,"locker_handle_1"],["box",0.3,0.05,0.05,0.35,-1.051,1.385,"up","#2b2b2b",3,"locker_handle_2"],["box",0.92,0.02,1.42,1.75,-1.009,1.505,"up","#d42b35",3,"door"],["box",0.18,0.06,0.05,1.45,-1.046,1.385,"up","#d9dde0",3,"door_handle"],["box",0.05,0.22,0.05,2.35,-1.099,2.005,"up","#2b2b2b",3,"mirror_arm_front"],["box",0.05,0.22,0.05,2.35,1.099,2.005,"up","#2b2b2b",3,"mirror_arm_back"],["box",0.07,0.16,0.34,2.35,-1.281,2.005,"up","#2b2b2b",3,"mirror_front"],["box",0.07,0.16,0.34,2.35,1.281,2.005,"up","#2b2b2b",3,"mirror_back"],["box",0.04,0.95,0.05,2.468,0.0,1.225,"up","#2b2b2b",3,"grille_0"],["box",0.04,0.95,0.05,2.468,0.0,1.115,"up","#2b2b2b",3,"grille_1"],["box",0.04,0.95,0.05,2.468,0.0,1.005,"up","#2b2b2b",3,"grille_2"],["box",0.04,0.95,0.05,2.468,0.0,0.895,"up","#2b2b2b",3,"grille_3"],["box",0.08,0.5,0.07,-1.75,0.0,2.236,"up","#d9dde0",3,"rung_more_0"],["box",0.08,0.5,0.07,-1.05,0.0,2.236,"up","#d9dde0",3,"rung_more_1"],["box",0.08,0.5,0.07,-0.35,0.0,2.236,"up","#d9dde0",3,"rung_more_2"],["box",0.08,0.5,0.07,0.35,0.0,2.236,"up","#d9dde0",3,"rung_more_3"],["box",0.24,0.7,0.12,1.75,0.0,2.359,"up","#f4f4f0",3,"light_bar"],["box",0.03,0.52,0.13,2.656,0.0,0.55,"up","#f4f4f0",3,"plate"],["torus",0.52,0.52,0.16,-2.422,0.0,1.555,"right","#e8d9b0",3,"hose_reel"],["cylinder",0.2,0.2,0.2,-2.44,0.0,1.555,"left","#2b2b2b",3,"reel_hub"],["dome",0.2,0.2,0.07,-1.5,-1.323,0.45,"front","#8d949a",4,"hub_front_0"],["dome",0.2,0.2,0.07,1.6,-1.323,0.45,"front","#8d949a",4,"hub_front_1"],["dome",0.2,0.2,0.07,-1.5,1.323,0.45,"back","#8d949a",4,"hub_back_0"],["dome",0.2,0.2,0.07,1.6,1.323,0.45,"back","#8d949a",4,"hub_back_1"],["cylinder",0.05,0.05,0.03,-1.5,-1.306,0.63,"front","#70777d",4,"bolt_0_0"],["cylinder",0.05,0.05,0.03,-1.33,-1.306,0.51,"front","#70777d",4,"bolt_0_1"],["cylinder",0.05,0.05,0.03,-1.39,-1.306,0.3,"front","#70777d",4,"bolt_0_2"],["cylinder",0.05,0.05,0.03,-1.61,-1.306,0.3,"front","#70777d",4,"bolt_0_3"],["cylinder",0.05,0.05,0.03,-1.67,-1.306,0.51,"front","#70777d",4,"bolt_0_4"],["cylinder",0.05,0.05,0.03,1.6,-1.306,0.63,"front","#70777d",4,"bolt_1_0"],["cylinder",0.05,0.05,0.03,1.77,-1.306,0.51,"front","#70777d",4,"bolt_1_1"],["cylinder",0.05,0.05,0.03,1.71,-1.306,0.3,"front","#70777d",4,"bolt_1_2"],["cylinder",0.05,0.05,0.03,1.49,-1.306,0.3,"front","#70777d",4,"bolt_1_3"],["cylinder",0.05,0.05,0.03,1.43,-1.306,0.51,"front","#70777d",4,"bolt_1_4"],["box",0.81,0.02,0.02,-1.75,-1.038,1.525,"up","#9aa1a6",4,"slat_0_0"],["box",0.81,0.02,0.02,-1.75,-1.038,1.645,"up","#9aa1a6",4,"slat_0_1"],["box",0.81,0.02,0.02,-1.75,-1.038,1.765,"up","#9aa1a6",4,"slat_0_2"],["box",0.81,0.02,0.02,-1.75,-1.038,1.885,"up","#9aa1a6",4,"slat_0_3"],["box",0.81,0.02,0.02,-0.7,-1.038,1.525,"up","#9aa1a6",4,"slat_1_0"],["box",0.81,0.02,0.02,-0.7,-1.038,1.645,"up","#9aa1a6",4,"slat_1_1"],["box",0.81,0.02,0.02,-0.7,-1.038,1.765,"up","#9aa1a6",4,"slat_1_2"],["box",0.81,0.02,0.02,-0.7,-1.038,1.885,"up","#9aa1a6",4,"slat_1_3"],["box",0.81,0.02,0.02,0.35,-1.038,1.525,"up","#9aa1a6",4,"slat_2_0"],["box",0.81,0.02,0.02,0.35,-1.038,1.645,"up","#9aa1a6",4,"slat_2_1"],["box",0.81,0.02,0.02,0.35,-1.038,1.765,"up","#9aa1a6",4,"slat_2_2"],["box",0.81,0.02,0.02,0.35,-1.038,1.885,"up","#9aa1a6",4,"slat_2_3"],["box",0.03,0.03,0.42,2.502,-0.4,1.745,"up","#2b2b2b",4,"wiper_0"],["box",0.03,0.03,0.42,2.502,0.4,1.745,"up","#2b2b2b",4,"wiper_1"],["cylinder",0.3,0.3,0.2,0.65,-0.68,2.295,"up","#2b2b2b",4,"cannon_base"],["cylinder",0.13,0.13,0.75,0.75,-0.68,2.454,"right","#c9a227",4,"cannon"],["cone",0.2,0.2,0.22,1.224,-0.68,2.454,"left","#c9a227",4,"nozzle"],["cylinder",0.025,0.025,0.7,1.2,0.75,2.635,"up","#2b2b2b",4,"antenna"],["box",0.05,0.16,0.1,2.473,-0.82,0.905,"up","#f08a1c",4,"signal_0"],["box",0.05,0.16,0.1,2.473,0.82,0.905,"up","#f08a1c",4,"signal_1"],["box",0.04,0.16,0.26,-2.368,-0.8,1.005,"up","#ff4a3d",4,"tail_light_0"],["box",0.04,0.16,0.26,-2.368,0.8,1.005,"up","#ff4a3d",4,"tail_light_1"],["cylinder",0.15,0.15,0.12,-0.45,-1.054,0.855,"front","#c9a227",4,"coupling_0"],["cylinder",0.15,0.15,0.12,-0.2,-1.054,0.855,"front","#c9a227",4,"coupling_1"],["cylinder",0.15,0.15,0.12,0.05,-1.054,0.855,"front","#c9a227",4,"coupling_2"],["box",0.045,0.015,0.26,1.58,-1.026,1.145,"up","#f4f4f0",4,"one_0"],["box",0.045,0.015,0.26,1.72,-1.026,1.145,"up","#f4f4f0",4,"one_1"],["box",0.15,0.015,0.04,1.91,-1.026,1.255,"up","#f4f4f0",4,"two_0"],["box",0.045,0.015,0.11,1.962,-1.026,1.2,"up","#f4f4f0",4,"two_1"],["box",0.15,0.015,0.04,1.91,-1.026,1.145,"up","#f4f4f0",4,"two_2"],["box",0.045,0.015,0.11,1.857,-1.026,1.09,"up","#f4f4f0",4,"two_3"],["box",0.15,0.015,0.04,1.91,-1.026,1.035,"up","#f4f4f0",4,"two_4"]];
+const L=[,{n:'Ripple',s:'Simple shapes',c:['#3f728f','#8fbdd6'],seg:10},{n:'Wave',s:'Balanced',c:['#33759f','#74b3da'],seg:18},{n:'Surge',s:'Rich detail',c:['#1f5a88','#559fd3'],seg:32},{n:'The Great Wave',s:'Everything we’ve got',c:['#113f6d','#3d8fce'],seg:48}];
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)'),TAU=Math.PI*2;
+let level=2,since=0,pulse=-1;
+
+/* geometry: triangles with normals, unit size, z up */
+const shapes={
+ box(s,bevel,e){const T=[];if(!bevel){for(let a=0;a<3;a++)for(const g of[-1,1]){const n=[0,0,0];n[a]=g;const q=(u,v)=>{const p=[0,0,0];p[a]=g*.5;p[(a+1)%3]=u*.5*g;p[(a+2)%3]=v*.5;return p};quad(T,q(-1,-1),q(1,-1),q(1,1),q(-1,1),n)}return T}
+  const b=Math.min(.05,...e.map(x=>x*.22)),i=e.map(x=>.5-b/x),P=(sx,sy,sz,a)=>[sx,sy,sz].map((g,k)=>g*(k===a?.5:i[k]));
+  for(let a=0;a<3;a++)for(const g of[-1,1]){const u=(a+1)%3,v=(a+2)%3,n=[0,0,0];n[a]=g;const q=(x,y)=>{const s=[0,0,0];s[a]=g;s[u]=x*g;s[v]=y;return P(...s,a)};quad(T,q(-1,-1),q(1,-1),q(1,1),q(-1,1),n);
+   for(const w of[-1,1]){if(g===undefined)continue;const m=[0,0,0];m[a]=g;m[u]=w;const f=(z,k)=>{const s=[0,0,0];s[a]=g;s[u]=w;s[v]=z;return P(...s,k)};quad(T,f(-1,a),f(-1,u),f(1,u),f(1,a),m)}}
+  for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])tri(T,P(x,y,z,0),P(x,y,z,1),P(x,y,z,2),[x,y,z]);return T},
+ cylinder(s){return lathe([[0,-.5],[.5,-.5],[.5,.5],[0,.5]],s,1)},
+ cone(s){return lathe([[0,-.5],[.5,-.5],[0,.5]],s,1)},
+ sphere(s){const k=Math.max(5,s>>1);return lathe([...Array(k+1)].map((_,i)=>[.5*Math.sin(Math.PI*i/k),-.5*Math.cos(Math.PI*i/k)]),s,0)},
+ dome(s){const k=Math.max(3,s>>2);return lathe([[0,-.5],...[...Array(k+1)].map((_,i)=>[.5*Math.cos(Math.PI/2*i/k),-.5+Math.sin(Math.PI/2*i/k)])],s,0,1)},
+ torus(s,_,e){const r=e[2]/2/e[0],k=Math.max(6,s>>1);return lathe([...Array(k+1)].map((_,i)=>[.5-r+r*Math.cos(TAU*i/k),.5*Math.sin(TAU*i/k)]),s,0)}};
+function tri(T,a,b,c,n,n2,n3){const u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]),k=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];if(Math.hypot(...k)<1e-9)return;n=n||k;T.push([a,n],[b,n2||n],[c,n3||n2||n])}
+function quad(T,a,b,c,d,n){tri(T,a,b,c,n);tri(T,a,c,d,n)}
+function lathe(pr,s,sharp,skip){const T=[];for(let i=0;i<pr.length-1;i++){const[r0,z0]=pr[i],[r1,z1]=pr[i+1],dr=r1-r0,dz=z1-z0;for(let j=0;j<s;j++){const A=TAU*j/s,B=TAU*(j+1)/s,p=(r,z,t)=>[r*Math.cos(t),r*Math.sin(t),z],soft=s>=18;
+ const N=(k,t)=>{let nr=dz,nz=-dr;if(!sharp&&!(skip&&i<skip)){const q=pr[k-1]||pr[k],w=pr[k+1]||pr[k],lo=skip&&k===skip?pr[k]:q;nr=w[1]-lo[1];nz=-(w[0]-lo[0])}return[nr*Math.cos(t),nr*Math.sin(t),nz]};
+ const M=(A+B)/2,f=[dz*Math.cos(M),dz*Math.sin(M),-dr];
+ if(soft){tri(T,p(r0,z0,A),p(r0,z0,B),p(r1,z1,B),N(i,A),N(i,B),N(i+1,B));tri(T,p(r0,z0,A),p(r1,z1,B),p(r1,z1,A),N(i,A),N(i+1,B),N(i+1,A))}
+ else{tri(T,p(r0,z0,A),p(r0,z0,B),p(r1,z1,B),f);tri(T,p(r0,z0,A),p(r1,z1,B),p(r1,z1,A),f)}}}return T}
+/* turn a point from the part's own axes to where it points */
+const turn={up:p=>p,front:([x,y,z])=>[x,-z,y],back:([x,y,z])=>[x,z,-y],left:([x,y,z])=>[-z,y,x],right:([x,y,z])=>[z,y,-x]};
+
+const gc=$('gl'),g=gc.getContext('webgl',{antialias:true,alpha:true}),MID=[0,0,1.05];
+let draw3=()=>{},count=()=>0;
+if(!g){gc.replaceWith(Object.assign(document.createElement('p'),{textContent:'This browser cannot show 3D.',style:'padding:24px'}))}else{
+ const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);return o},pg=g.createProgram();
+ g.attachShader(pg,sh(g.VERTEX_SHADER,'attribute vec3 p,n;uniform mat4 m;uniform vec3 o,c;uniform float k;varying vec3 N,W;void main(){vec3 w=(p-c)*k+c+o;N=n;W=w;gl_Position=m*vec4(w,1.);}'));
+ g.attachShader(pg,sh(g.FRAGMENT_SHADER,'precision highp float;varying vec3 N,W;uniform vec3 col,eye;uniform float fine,sh;void main(){if(sh>0.){float d=length(W.xy/vec2(3.1,1.55));gl_FragColor=vec4(.03,.08,.15,smoothstep(1.,.25,d)*sh);return;}vec3 n=normalize(N),l=normalize(vec3(.45,-.75,1.)),v=normalize(eye-W);float d=max(dot(n,l),0.),s=pow(max(dot(n,normalize(l+v)),0.),42.),r=pow(1.-max(dot(n,v),0.),3.);vec3 a=mix(vec3(.36,.42,.5),vec3(.62,.66,.7),n.z*.5+.5);vec3 c=col*(a+vec3(.72,.69,.63)*d)+fine*(s*.45+r*.13);gl_FragColor=vec4(c,1.);}'));
+ g.linkProgram(pg);g.useProgram(pg);const U={};for(const u of['m','o','c','k','col','eye','fine','sh'])U[u]=g.getUniformLocation(pg,u);
+ const ap=g.getAttribLocation(pg,'p'),an=g.getAttribLocation(pg,'n');g.enableVertexAttribArray(ap);g.enableVertexAttribArray(an);g.enable(g.DEPTH_TEST);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);
+ const cache={},make=(i,l)=>cache[i+'_'+l]??=(()=>{const[s,x,y,z,cx,cy,cz,pt]=PARTS[i],e=[x,y,z],T=shapes[s](L[l].seg,l===4,e),A=[];for(const[p,n]of T){const q=turn[pt](p.map((v,k)=>v*e[k])),w=turn[pt](n.map((v,k)=>v/e[k])),h=Math.hypot(...w)||1;A.push(q[0]+cx,q[1]+cy,q[2]+cz,w[0]/h,w[1]/h,w[2]/h)}const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array(A),g.STATIC_DRAW);return{b,n:A.length/6}})();
+ count=l=>PARTS.reduce((t,p,i)=>t+(p[9]<=l?make(i,l).n/3:0),0);
+ const st=PARTS.map(p=>({k:p[9]<=2?1:0,col:[1,3,5].map(i=>parseInt(p[8].slice(i,i+2),16)/255)})),floor=(()=>{const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);const q=[[-4,-2.5],[4,-2.5],[4,2.5],[-4,-2.5],[4,2.5],[-4,2.5]];g.bufferData(g.ARRAY_BUFFER,new Float32Array(q.flatMap(v=>[...v,-.01,0,0,1])),g.STATIC_DRAW);return b})();
+ const bind=b=>{g.bindBuffer(g.ARRAY_BUFFER,b);g.vertexAttribPointer(ap,3,g.FLOAT,false,24,0);g.vertexAttribPointer(an,3,g.FLOAT,false,24,12)};
+ let yaw=.72,pitch=.42,spin=0,drag=null,idle=0;
+ gc.onpointerdown=e=>{drag=[e.clientX,e.clientY];gc.setPointerCapture(e.pointerId)};gc.onpointerup=gc.onpointercancel=()=>drag=null;
+ gc.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.009;if(e.pointerType==='mouse')pitch=Math.min(1.35,Math.max(.03,pitch+(e.clientY-drag[1])*.007));drag=[e.clientX,e.clientY];idle=0};
+ draw3=(t,dt)=>{const r=Math.min(devicePixelRatio||1,2),w=gc.clientWidth*r|0,h=gc.clientHeight*r|0;if(gc.width!==w||gc.height!==h){gc.width=w;gc.height=h}g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+  idle+=dt;spin+=((level===4&&!drag&&idle>1.2&&!calm.matches?.32:0)-spin)*Math.min(1,dt*2);yaw+=spin*dt;
+  const asp=w/h,f=2.6,D=Math.max(8.4,9.6/Math.min(asp,1.25)),cp=Math.cos(pitch),sp=Math.sin(pitch),F=[cp*Math.sin(yaw+Math.PI),-cp*Math.cos(yaw+Math.PI),sp].map((v,i)=>i<2?-v:v),R=[-F[1],F[0],0],hl=Math.hypot(R[0],R[1]);R[0]/=hl;R[1]/=hl;
+  const Up=[F[1]*R[2]-F[2]*R[1],F[2]*R[0]-F[0]*R[2],F[0]*R[1]-F[1]*R[0]],E=F.map((v,i)=>v*D+MID[i]),d=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],n=1,z=40,A=(z+n)/(n-z),B=2*z*n/(n-z),fx=f/asp,ty=-d(Up,E),tx=-d(R,E),tz=-d(F,E);
+  g.uniformMatrix4fv(U.m,false,[fx*R[0],f*Up[0],A*F[0],-F[0],fx*R[1],f*Up[1],A*F[1],-F[1],fx*R[2],f*Up[2],A*F[2],-F[2],fx*tx,f*ty,A*tz+B,-tz]);g.uniform3fv(U.eye,E);g.uniform1f(U.fine,level===4?1:level===3?.35:0);g.uniform1f(U.sh,0);
+  let j=0;PARTS.forEach((p,i)=>{const s=st[i],want=p[9]<=level?1:0;if(s.k!==want){const wait=calm.matches?0:Math.min(.9,j++*.016);if(calm.matches)s.k=want;else if((t-since)/1000>wait)s.k=want?Math.min(1,s.k+dt*3.2):Math.max(0,s.k-dt*5)}if(s.k<=0)return;
+   const e=1-(1-s.k)**3,b=s.k<1?1+Math.sin(s.k*Math.PI)*.18:1,q=make(i,Math.max(level,p[9])),c=[p[4],p[5],p[6]],o=c.map((v,k)=>(v-MID[k])*(1-e)*.7);bind(q.b);g.uniform3fv(U.c,c);g.uniform3fv(U.o,o);g.uniform1f(U.k,e*b);g.uniform3fv(U.col,s.col);g.drawArrays(g.TRIANGLES,0,q.n)});
+  g.enable(g.BLEND);bind(floor);g.uniform3f(U.o,0,0,0);g.uniform1f(U.k,1);g.uniform1f(U.sh,.34);g.drawArrays(g.TRIANGLES,0,6);g.disable(g.BLEND)}
+}
+
+/* the slider line: flat ahead of the thumb, a moving wave behind it that grows with the level */
+const wc=$('wave'),x=wc.getContext('2d');let pos=1/3,amp=2;
+const dark=()=>getComputedStyle(document.body).colorScheme==='dark'||(document.documentElement.dataset.theme!=='light'&&(document.documentElement.dataset.theme==='dark'||matchMedia('(prefers-color-scheme:dark)').matches));
+let tone='#33759f',rest='#ccc';
+function paint(){const d=dark();tone=L[level].c[+d];rest=d?'#39424c':'#d5dade';document.documentElement.style.setProperty('--w',tone)}
+function wave(t,dt){const r=Math.min(devicePixelRatio||1,2),W=wc.clientWidth,Y=wc.clientHeight;if(!W||$('pop').hidden)return;if(wc.width!==(W*r|0)){wc.width=W*r;wc.height=Y*r}x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,W,Y);
+ const q=calm.matches?1:Math.min(1,dt*9),T=calm.matches?0:t/1000;pos+=((level-1)/3-pos)*q;amp+=([0,1.5,3.5,6,9][level]-amp)*q;if(pulse>=0){pulse+=dt/.9;if(pulse>1)pulse=-1}
+ const X=13+pos*(W-26),m=Y/2;x.lineCap='round';x.lineJoin='round';x.lineWidth=3.5;x.strokeStyle=rest;x.beginPath();x.moveTo(X,m);x.lineTo(W-3,m);x.stroke();
+ for(let i=0;i<4;i++){const u=13+i/3*(W-26);if(u>X+4){x.fillStyle=rest;x.beginPath();x.arc(u,m,4,0,TAU);x.fill()}}
+ x.strokeStyle=tone;x.beginPath();for(let u=3;u<=X;u+=2){const e=Math.min(1,(u-3)/40)*Math.min(1,(X-u)/26+.12),b=pulse>=0?1+1.1*Math.exp(-(((u/X-pulse)*7)**2)):1,y=m+Math.sin(u/34*TAU-T*3.2)*Math.min(17,amp*e*b);u>3?x.lineTo(u,y):x.moveTo(u,y)}x.stroke()}
+function icon(l){const a=[0,1.4,3,4.6,6.2][l];let d='';for(let i=0;i<=24;i++)d+=(i?'L':'M')+(1+i)+' '+(8+Math.sin(i/12*TAU)*a).toFixed(2);$('ic').setAttribute('d',d)}
+function set(l){const old=level;level=+l;since=performance.now();const o=L[level],n=PARTS.filter(p=>p[9]<=level).length;$('level').value=level;$('level').setAttribute('aria-valuetext',o.n+', '+o.s);
+ for(const i of['name','cn','lv'])$(i).textContent=o.n;$('sub').textContent=o.s;$('tri').textContent=count(level).toLocaleString('en')+' triangles';$('cnt').textContent=n+' parts';icon(level);paint();$('chip').classList.toggle('top',level===4);if(level===4&&old!==4)pulse=0}
+$('level').oninput=e=>{if(+e.target.value!==level)set(e.target.value)};
+$('chip').onclick=()=>{const p=$('pop');p.hidden=!p.hidden;$('chip').setAttribute('aria-expanded',!p.hidden)};
+$('box').onsubmit=e=>{e.preventDefault();const v=$('msg').value.trim();if(!v)return;for(const[c,t]of[['me',v],['','This is a design preview: only the level of detail works here so far.']]){const p=document.createElement('p');p.className=c;p.textContent=t;$('chat').append(p)}$('msg').value='';$('chat').scrollTo({top:1e6,behavior:calm.matches?'auto':'smooth'})};
+$('msg').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('box').requestSubmit()}};
+new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);
+const h=+location.hash.slice(6);set(h>=1&&h<=4?h:2);
+let last=performance.now();(function loop(t){const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;draw3(t,dt);wave(t,dt);requestAnimationFrame(loop)})(last);
+}</script></body></html>

@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"sockel\", \"shape\": \"box\", \"width\": 0.25, \"depth\": 0.25, \"height\": 0.05, \"color\": \"#f5f5dc\", \"on\": \"ground\", \"side\": \"top\"}, {\"name\": \"stamm\", \"shape\": \"cylinder\", \"diameter\": 0.04, \"length\": 1.2, \"color\": \"#8b4513\", \"on\": \"sockel\", \"side\": \"top\", \"shift\": [0, 0, 0.025]}, {\"name\": \"schirm\", \"shape\": \"cone\", \"diameter\": 0.5, \"length\": 0.3, \"color\": \"#ffffff\", \"on\": \"stamm\", \"side\": \"top\", \"shift\": [0, 0, 0.02], \"points\": \"front\", \"tilt\": 15}, {\"name\": \"schirm_innen\", \"shape\": \"cone\", \"diameter\": 0.4, \"length\": 0.25, \"color\": \"#e0e0e0\", \"on\": \"schirm\", \"side\": \"bottom\", \"shift\": [0, 0, -0.05], \"points\": \"front\", \"tilt\": 15}, {\"name\": \"arm_links\", \"shape\": \"box\", \"width\": 0.03, \"depth\": 0.03, \"height\": 0.2, \"color\": \"#8b4513\", \"on\": \"stamm\", \"side\": \"left\", \"shift\": [-0.02, 0, 0.4]}, {\"name\": \"arm_rechts\", \"shape\": \"box\", \"width\": 0.03, \"depth\": 0.03, \"height\": 0.2, \"color\": \"#8b4513\", \"on\": \"stamm\", \"side\": \"right\", \"shift\": [0.02, 0, 0.4]}, {\"name\": \"kappe\", \"shape\": \"cylinder\", \"diameter\": 0.08, \"length\": 0.05, \"color\": \"#d2691e\", \"on\": \"schirm\", \"side\": \"top\", \"shift\": [0, 0, 0.15]}]}",
+  "problems": []
+ }
+]

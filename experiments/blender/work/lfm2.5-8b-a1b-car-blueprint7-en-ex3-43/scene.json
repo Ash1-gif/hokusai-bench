@@ -1,0 +1,389 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "chassis",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.0,
+    -0.25,
+    0.285
+   ],
+   "bbox_max": [
+    1.0,
+    0.25,
+    1.085
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.685
+   ],
+   "size": [
+    2.0,
+    0.5,
+    0.8
+   ],
+   "color": [
+    0.267,
+    0.267,
+    0.267
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "front_door",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -0.2975,
+    0.635
+   ],
+   "bbox_max": [
+    0.0,
+    -0.2475,
+    0.735
+   ],
+   "center": [
+    -0.1,
+    -0.2725,
+    0.685
+   ],
+   "size": [
+    0.2,
+    0.05,
+    0.1
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rear_door",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.0,
+    0.2475,
+    0.635
+   ],
+   "bbox_max": [
+    0.2,
+    0.2975,
+    0.735
+   ],
+   "center": [
+    0.1,
+    0.2725,
+    0.685
+   ],
+   "size": [
+    0.2,
+    0.05,
+    0.1
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hood",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.15,
+    -0.2,
+    1.07
+   ],
+   "bbox_max": [
+    0.15,
+    0.2,
+    1.37
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.22
+   ],
+   "size": [
+    0.3,
+    0.4,
+    0.3
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "hood_handle",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.025,
+    1.084
+   ],
+   "bbox_max": [
+    0.01,
+    0.025,
+    1.104
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.094
+   ],
+   "size": [
+    0.02,
+    0.05,
+    0.02
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "left_wheel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.9965,
+    -0.03,
+    0.55
+   ],
+   "bbox_max": [
+    1.0665,
+    0.03,
+    0.62
+   ],
+   "center": [
+    1.0315,
+    0.0,
+    0.585
+   ],
+   "size": [
+    0.07,
+    0.06,
+    0.07
+   ],
+   "color": [
+    0.467,
+    0.467,
+    0.467
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "right_wheel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.9965,
+    -0.03,
+    0.55
+   ],
+   "bbox_max": [
+    1.0665,
+    0.03,
+    0.62
+   ],
+   "center": [
+    1.0315,
+    0.0,
+    0.585
+   ],
+   "size": [
+    0.07,
+    0.06,
+    0.07
+   ],
+   "color": [
+    0.467,
+    0.467,
+    0.467
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "engine_block",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.15,
+    1.075
+   ],
+   "bbox_max": [
+    0.45,
+    0.15,
+    1.275
+   ],
+   "center": [
+    0.2,
+    0.0,
+    1.175
+   ],
+   "size": [
+    0.5,
+    0.3,
+    0.2
+   ],
+   "color": [
+    0.541,
+    0.169,
+    0.886
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "driver_seat",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -0.25,
+    -0.0
+   ],
+   "bbox_max": [
+    0.2,
+    0.25,
+    0.3
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.15
+   ],
+   "size": [
+    0.4,
+    0.5,
+    0.3
+   ],
+   "color": [
+    0.651,
+    0.486,
+    0.322
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "engine",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.05,
+    -0.53,
+    1.025
+   ],
+   "bbox_max": [
+    0.35,
+    -0.13,
+    1.325
+   ],
+   "center": [
+    0.2,
+    -0.33,
+    1.175
+   ],
+   "size": [
+    0.3,
+    0.4,
+    0.3
+   ],
+   "color": [
+    0.753,
+    0.224,
+    0.169
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "steering_wheel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.3425,
+    -0.075,
+    0.15
+   ],
+   "bbox_max": [
+    -0.1925,
+    0.075,
+    0.35
+   ],
+   "center": [
+    -0.2675,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.2
+   ],
+   "color": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "mirror",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.2475,
+    -0.025,
+    0.175
+   ],
+   "bbox_max": [
+    -0.1975,
+    0.025,
+    0.225
+   ],
+   "center": [
+    -0.2225,
+    0.0,
+    0.2
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.831,
+    0.686,
+    0.216
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

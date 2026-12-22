@@ -1,0 +1,133 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "base",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.25,
+    -0.1,
+    -0.0
+   ],
+   "bbox_max": [
+    0.25,
+    0.1,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.5,
+    0.2,
+    0.5
+   ],
+   "color": [
+    0.545,
+    0.49,
+    0.408
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "shaft",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.0,
+    -0.15,
+    0.485
+   ],
+   "bbox_max": [
+    1.0,
+    0.15,
+    0.785
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.635
+   ],
+   "size": [
+    2.0,
+    0.3,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.2
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rim",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.78
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    0.88
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.83
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.659,
+    0.722,
+    0.58
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "water_surface",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    0.59
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    0.79
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.69
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "color": [
+    0.118,
+    0.235,
+    0.447
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

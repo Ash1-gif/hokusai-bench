@@ -13,8 +13,10 @@ import argparse
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from threading import Lock
 
+import motifs
 from grade import GRADERS
 from host import Blender
 from run import BLENDER_MB, COMMON, HERE, LLAMA, MODELS, TASKS
@@ -38,7 +40,7 @@ from atelier.server import LlamaServer, server_args
 #    stands upright unless points is set, small objects fill the picture, and --examples 3 as a variant.
 VERSION = 7
 CTX = 8192  # one short answer: far less memory than the tool loop
-SHAPES = {"box": "cube", "sphere": "sphere", "cylinder": "cylinder", "cone": "cone", "torus": "torus"}
+SHAPES = {"box": "cube", "sphere": "sphere", "cylinder": "cylinder", "cone": "cone", "torus": "torus", "dome": "sphere"}
 SIDES = ["top", "bottom", "front", "back", "left", "right"]
 _num = {"type": "number"}
 _pos = {"type": "array", "items": _num, "minItems": 3, "maxItems": 3}
@@ -48,7 +50,8 @@ COMMON_FIELDS = {
     "points": {"type": "string", "enum": ["up", "front", "back", "left", "right"]},
     "open_top": {"type": "boolean"}, "tilt": _num}
 SIZE_FIELDS = {"sphere": ["diameter"], "cylinder": ["diameter", "length"], "cone": ["diameter", "length"],
-               "torus": ["diameter", "thickness"], "box": ["width", "depth", "height"]}
+               "torus": ["diameter", "thickness"], "box": ["width", "depth", "height"],
+               "dome": ["diameter", "length"]}  # dome: only in revise.py so far, the schema below leaves it out
 OPTIONAL = ["shift", "points", "open_top", "tilt"]
 DEFAULTS = {"shift": [0, 0, 0], "points": "up", "open_top": False, "tilt": 0}
 
@@ -61,7 +64,7 @@ def _part(shape: str) -> dict:
 
 
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["parts"], "properties": {"parts": {
-    "type": "array", "minItems": 1, "maxItems": 30, "items": {"anyOf": [_part(k) for k in SIZE_FIELDS]}}}}
+    "type": "array", "minItems": 1, "maxItems": 30, "items": {"anyOf": [_part(k) for k in SIZE_FIELDS if k != "dome"]}}}}
 PLAN_SCHEMA = {**SCHEMA, "required": ["plan", "parts"], "properties": {"plan": {"type": "string", "maxLength": 500}, **SCHEMA["properties"]}}
 # The example (a watering can) is neither a development nor a test task.
 EXAMPLE = {"parts": [
@@ -178,6 +181,18 @@ for n in names:
     if x: x.matrix_world = turn @ x.matrix_world
 bpy.context.view_layer.update()
 """
+DOME = """
+import bmesh
+o = bpy.data.objects[{name!r}]
+m = bmesh.new()
+m.from_mesh(o.data)
+cut = bmesh.ops.bisect_plane(m, geom=m.verts[:] + m.edges[:] + m.faces[:], plane_co=(0, 0, 0), plane_no=(0, 0, 1), clear_inner=True)
+bmesh.ops.contextual_create(m, geom=[e for e in cut['geom_cut'] if isinstance(e, bmesh.types.BMEdge)])
+m.to_mesh(o.data)
+m.free()
+o.data.update()
+bpy.context.view_layer.update()
+"""
 GROUND = """
 from mathutils import Vector
 objs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
@@ -217,6 +232,7 @@ LIBRARY = {"rocket": "Baue eine Rakete.", "mushroom": "Baue einen Pilz.", "barre
            "pan": "Baue eine Bratpfanne.", "drum": "Baue eine Trommel mit zwei Stöcken.",
            "piano": "Baue ein Klavier.", "telescope": "Baue ein Teleskop auf einem Stativ.",
            "cannon": "Baue eine alte Kanone auf Rädern."}
+LIBRARY |= motifs.ORDERS
 LIBRARY_FILE = HERE / "library.json"
 
 
@@ -225,6 +241,11 @@ HITS = {"coach": "Baue einen Reisebus.", "swan": "Baue einen Schwan.", "doublebe
         "armchair": "Baue einen gemütlichen Sessel.", "chapel": "Baue eine Kapelle.", "stopsign": "Baue ein Stoppschild.",
         "dagger": "Baue einen Dolch.", "winebottle": "Baue eine Weinflasche.", "weddingcake": "Baue eine Hochzeitstorte.",
         "sunflower": "Baue eine Sonnenblume.", "oven": "Baue einen Backofen.", "spaceship": "Baue ein Raumschiff."}
+# Orders for the comparison of template authors: the same five templates by Claude or by Qwen4 (library-*.json).
+AUTHORS = {"blue_excavator": "Baue einen blauen Bagger.", "boar": "Baue ein braunes Wildschwein.",
+           "black_knight": "Baue einen schwarzen Ritter mit goldenem Schild.", "marble_temple": "Baue einen weißen Marmortempel.",
+           "soup_cauldron": "Baue einen Kupferkessel mit roter Suppe."}
+HITS |= AUTHORS
 
 
 def pick_template(client: ChatClient, order: str, library: dict, seed: int) -> str | None:
@@ -239,6 +260,67 @@ def pick_template(client: ChatClient, order: str, library: dict, seed: int) -> s
                        response_format={"type": "json_schema", "json_schema": {"name": "pick", "strict": True, "schema": schema}})
     answer = json.loads(comp.content)["answer"]
     return None if answer == "none" else answer
+
+
+def removable(template: list[dict]) -> list[str]:
+    """Parts that carry nothing, without the first one: leaving these out cannot take the object apart."""
+    carrying = {p["on"] for p in template}
+    return [p["name"] for p in template[1:] if p["name"] not in carrying]
+
+
+def edit_schema(template: list[dict]) -> dict:
+    """The template stays: only colours, overall proportions, few small parts. With free changes (variant "edit") a 9B
+    model deleted a whole church and moved a sofa apart, while the templates it left alone were the best results."""
+    recolor = {"type": "object", "additionalProperties": False, "required": ["name", "color"],
+               "properties": {"name": {"type": "string", "enum": [p["name"] for p in template]}, "color": COMMON_FIELDS["color"]}}
+    loose = removable(template)
+    remove = {"type": "array", "maxItems": MAX_REMOVE, "items": {"type": "string", "enum": loose}} if loose else {"type": "array", "maxItems": 0}
+    return {"type": "object", "additionalProperties": False, "required": ["stretch", "remove", "recolor", "add"], "properties": {
+        "stretch": _pos, "remove": remove, "recolor": {"type": "array", "maxItems": 30, "items": recolor},
+        "add": {"type": "array", "maxItems": MAX_ADD, "items": SCHEMA["properties"]["parts"]["items"]}}}
+
+
+MAX_REMOVE, MAX_ADD = 2, 4
+EDIT = {"en": ("The list below is a finished {name}. It stays as it is, you only adapt it to the ordered object:\n"
+               "- stretch: factors for width, depth and height of the whole object, from 0.5 to 2. [1, 1, 1] keeps it.\n"
+               "- recolor: name of a part and its new color.\n"
+               "- remove: at most 2 small parts that the ordered object does not have.\n"
+               "- add: at most 4 small parts that are missing, in the same format as the list.\n"
+               "Leave lists empty if the object already fits.\n"),
+        "de": ("Die Liste unten ist fertig: {name}. Sie bleibt, wie sie ist, du passt sie nur an das bestellte Objekt an:\n"
+               "- stretch: Faktoren für Breite, Tiefe und Höhe des ganzen Objekts, von 0.5 bis 2. [1, 1, 1] lässt es gleich.\n"
+               "- recolor: Name eines Teils und seine neue Farbe.\n"
+               "- remove: höchstens 2 kleine Teile, die das bestellte Objekt nicht hat.\n"
+               "- add: höchstens 4 kleine Teile, die fehlen, im selben Format wie die Liste.\n"
+               "Lass Listen leer, wenn das Objekt schon passt.\n")}
+
+
+def apply_edit(template: list[dict], edit: dict) -> list[dict]:
+    """Template plus the model's changes. The limits hold here as well, in case a server ignores the schema."""
+    gone = set([n for n in edit["remove"] if n in removable(template)][:MAX_REMOVE])
+    parts = [dict(p) for p in template if p["name"] not in gone]
+    colors = {c["name"]: c["color"] for c in edit["recolor"]}
+    fx, fy, fz = (min(2.0, max(0.5, abs(float(v)) or 1.0)) for v in edit["stretch"])
+    for p in parts:
+        p["color"] = colors.get(p["name"], p["color"])
+        flat = (fx * fy) ** 0.5
+        # lying parts: their length runs along another axis of the object
+        along = {"left": fx, "right": fx, "front": fy, "back": fy}.get(p.get("points", "up"), fz)
+        factor = {"width": fx, "depth": fy, "height": fz, "diameter": flat if p["shape"] != "sphere" else (fx * fy * fz) ** (1 / 3),
+                  "length": along, "thickness": min(flat, fz)}
+        for k in SIZE_FIELDS[p["shape"]]:
+            p[k] = float(p[k]) * factor[k]
+        if p.get("shift"):
+            p["shift"] = [float(v) * f for v, f in zip(p["shift"], (fx, fy, fz))]
+    names = {p["name"] for p in parts}
+    limit = max(max(extents(p)) for p in parts) / 2  # an added part never outgrows the object
+    for p in edit["add"][:MAX_ADD]:
+        if p["name"] in names or p["on"] not in names:
+            continue
+        shrink = min(1.0, limit / max(0.01, *(abs(float(p[k])) for k in SIZE_FIELDS[p["shape"]])))
+        parts.append({**p, **{k: float(p[k]) * shrink for k in SIZE_FIELDS[p["shape"]]}})
+        names.add(p["name"])
+    return parts
 
 
 def check(parts: list[dict]) -> tuple[list[dict], list[str]]:
@@ -294,10 +376,13 @@ def build(b: Blender, parts: list[dict]) -> list[str]:
     for p in order:
         w, d, h = extents(p)
         rot = {"front": [90, 0, 0], "back": [-90, 0, 0], "left": [0, -90, 0], "right": [0, 90, 0]}.get(p["points"], [0, 0, 0])
-        r = tool("add_shape", kind=SHAPES[p["shape"]], name=p["name"], size=[w, d, h], rotation=rot, color=p["color"])
+        r = tool("add_shape", kind=SHAPES[p["shape"]], name=p["name"], size=[w, d, 2 * h if p["shape"] == "dome" else h], rotation=rot,
+                 color=p["color"])
         if "error" in r:
             problems.append(f"'{p['name']}': {r['error']}")
             continue
+        if p["shape"] == "dome":  # half a ball
+            b.call({"op": "exec", "code": DOME.format(name=p["name"])})
         shift = [float(v) for v in p["shift"]]
         for _ in range(8):  # beside the surface: move towards the middle until it touches
             r = tool("place", name=p["name"], target=p["on"], side=p["side"], offset=shift)
@@ -323,7 +408,8 @@ def build(b: Blender, parts: list[dict]) -> list[str]:
 
 
 def attempt(client: ChatClient, task: str, work, seed: int, think: bool = False, plan: bool = False,
-            lang: str = "de", examples: int = 1, library: dict | None = None) -> dict:
+            lang: str = "de", examples: int = 1, library: dict | None = None,
+            edit: bool = False) -> dict:
     work.mkdir(parents=True, exist_ok=True)
     example = {"plan": PLAN_EXAMPLE[lang], **EXAMPLE} if plan else EXAMPLE
     order, picked = TASKS.get(task) or SENTENCES.get(task) or HITS.get(task) or LIBRARY[task], None
@@ -342,19 +428,26 @@ def attempt(client: ChatClient, task: str, work, seed: int, think: bool = False,
                     "lass weg, was nicht dazugehört, für: ") + order)
     msgs = [{"role": "user", "content": f"{order}\n\n{COMMON_EN if lang == 'en' else COMMON}\n\n"
              f"{PLAN[lang] if plan else ''}{GUIDE[lang]}{json.dumps(example, ensure_ascii=False)}{more}"}]
+    schema = PLAN_SCHEMA if plan else SCHEMA
+    edit = edit and picked is not None
+    if edit:
+        schema = edit_schema(library[picked])
+        msgs[0]["content"] = (f"{order}\n\n{COMMON_EN if lang == 'en' else COMMON}\n\n{GUIDE[lang].rsplit(chr(10), 2)[0]}\n\n"
+                              f"{EDIT[lang].format(name=picked)}{json.dumps({'parts': library[picked]}, ensure_ascii=False)}\n\n{order}")
     trace, tokens, problems, asks, model_s = [], 0, [], 0, 0.0
     with Blender() as b:
         for asks in (1, 2):
             comp = client.chat(msgs, max_tokens=12000 if think else 4096, temperature=0.6, seed=seed + asks,
                                reasoning="on" if think else "off",
-                               response_format={"type": "json_schema", "json_schema": {"name": "parts", "strict": True, "schema": PLAN_SCHEMA if plan else SCHEMA}},
+                               response_format={"type": "json_schema", "json_schema": {"name": "parts", "strict": True, "schema": schema}},
                                deadline=time.perf_counter() + 600)
             if trace and comp.content == trace[-1]["answer"]:
                 break  # the same list again: nothing to gain
             tokens += comp.output_tokens or 0
             model_s += comp.total_s or 0
             try:
-                parts = json.loads(comp.content)["parts"]
+                answer = json.loads(comp.content)
+                parts = apply_edit(library[picked], answer) if edit else answer["parts"]
                 problems = build(b, parts)
             except (json.JSONDecodeError, KeyError) as exc:
                 problems = [f"Die Bauliste war nicht vollständig ({type(exc).__name__}). Fasse dich kürzer."]
@@ -382,13 +475,15 @@ def main() -> None:
     ap.add_argument("--plan", action="store_true", help="the model first says what makes the object recognisable")
     ap.add_argument("--lang", default="de", choices=["de", "en"], help="language of the guide")
     ap.add_argument("--examples", type=int, default=1, choices=[1, 2, 3], help="examples in the guide")
-    ap.add_argument("--library", action="store_true", help="start from the closest template in library.json")
+    ap.add_argument("--library", nargs="?", const=str(LIBRARY_FILE), help="start from the closest template (default: library.json)")
     ap.add_argument("--parallel", type=int, default=1,
                     help="orders at the same time: faster overall, but seconds per object no longer comparable")
+    ap.add_argument("--edit", action="store_true", help="with --library: the template stays, the model names a few small changes")
     ap.add_argument("--think", action="store_true", help="let the model reason before it answers")
     a = ap.parse_args()
-    library = json.loads(LIBRARY_FILE.read_text(encoding="utf-8")) if a.library else None
-    variant = "".join([a.lang if a.lang != "de" else "", "-plan" if a.plan else "", f"-ex{a.examples}" if a.examples > 1 else "", f"-lib{len(library)}n" if library else "", "-think" if a.think else ""]).strip("-")
+    library = json.loads(Path(a.library).read_text(encoding="utf-8")) if a.library else None
+    author = Path(a.library).stem.removeprefix("library") if a.library else ""
+    variant = "".join([a.lang if a.lang != "de" else "", "-plan" if a.plan else "", f"-ex{a.examples}" if a.examples > 1 else "", f"-lib{len(library)}n{author}{'-edit2' if a.edit else ''}" if library else "", "-think" if a.think else ""]).strip("-")
     out = HERE / "blueprint-results.jsonl"
     old = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()] if out.exists() else []
     done = {(r["model"], r["task"], r["seed"], r["version"], r.get("variant", "")) for r in old if not r.get("error")}
@@ -404,7 +499,7 @@ def main() -> None:
             work = HERE / "work" / f"{folder}-{task}-blueprint{VERSION}{'-' + variant if variant else ''}-{seed}"
             t0 = time.perf_counter()
             try:
-                res = attempt(client, task, work, seed, a.think, a.plan, a.lang, a.examples, library)
+                res = attempt(client, task, work, seed, a.think, a.plan, a.lang, a.examples, library, a.edit)
             except Exception as exc:  # noqa: BLE001 - record, go on
                 res = {"score": 0.0, "notes": [f"Fehler: {type(exc).__name__}: {str(exc)[:200]}"], "error": True}
             rec = {"model": name, "task": task, "bench": "blueprint", "version": VERSION, "seed": seed, "ctx": ctx,
