@@ -3,7 +3,8 @@ version = 2
 suite = "F"
 title = "Design-Auftrag: Logo für die Kaffeerösterei NOVA (SVG)"
 kind = "chat"
-quick = false
+quick = true
+level = "easy"
 max_tokens = 3000
 grader = "svg_design"
 grader_args = { pass_score = 70, max_colors = 3, jury = "ein Logo für die Kaffeerösterei NOVA: eine Kaffeebohne und der Schriftzug NOVA", requirements = [

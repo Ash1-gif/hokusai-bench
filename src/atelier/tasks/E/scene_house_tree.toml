@@ -4,6 +4,7 @@ suite = "E"
 title = "3D-Auftrag: Haus mit Baum"
 kind = "mcp"
 quick = false
+level = "easy"
 needs = ["tools"]
 tools = ["new_scene", "add_shape", "update_shape", "remove_shape", "list_scene", "check_scene", "render_scene", "submit_work"]
 max_steps = 18

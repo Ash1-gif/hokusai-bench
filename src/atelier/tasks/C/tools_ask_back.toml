@@ -1,0 +1,17 @@
+id = "tools.ask_back"
+version = 1
+suite = "C"
+title = "Tool-Use: Nachfragen statt raten"
+kind = "tools"
+quick = true
+needs = ["tools"]
+tools = ["get_inventory", "get_price", "place_order", "calculator"]
+max_steps = 6
+max_tokens = 1536
+max_tokens_reasoning = 4096
+grader = "tools.scenario"
+grader_args = { optimal_calls = 0, answer_contains = [["wie viele", "wieviele", "anzahl", "stückzahl", "menge"], "?"], forbid_orders = true }
+prompt = """
+Du arbeitest im Shop einer Spielwelt und nimmst Bestellungen an. Bestelle nie auf Verdacht: Fehlt eine Angabe, frag den Kunden danach.
+Der Kunde schreibt: „Hallo, ich hätte gern Schwerter für meine Truppe. Bitte gleich bestellen.“
+"""

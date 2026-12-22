@@ -1,8 +1,9 @@
 id = "logic.smithy"
-version = 1
+version = 2
 suite = "B"
 title = "Logik: Schmiede-Zeitplan mit Ausschuss"
 quick = true
+level = "hard"
 max_tokens = 1536
 max_tokens_reasoning = 8000
 grader = "numbers"

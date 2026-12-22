@@ -24,6 +24,7 @@ from atelier.mocktools import MockShop
 from atelier.server import ServerError, start_with_ctx_fallback
 from atelier.tasks import Task
 from atelier.tasks.builders import build_messages
+from atelier.tasks.variants import variant
 
 
 @dataclass
@@ -166,7 +167,7 @@ class Session:
             "run_id": self.run_id,
             "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "task_id": task.id, "task_version": task.version, "task_hash": task.hash,
-            "suite": task.suite, "task_title": task.title,
+            "suite": task.suite, "task_title": task.title, "level": task.level,
             "model": artist.name, "provider": artist.provider, "quant": artist.quant,
             "server_flags": " ".join(flags),
             "temperature": self.proto["temperature"], "seed": self.proto["seed"],
@@ -207,8 +208,9 @@ class Session:
             total = max(self._total, len(self._done_keys))
             self.progress(done=len(self._done_keys), total=total, model=row.get("model"),
                           task=row.get("task_title") or row.get("task_id"), status=row["status"],
-                          score=row.get("score"), passed=row.get("passed"), suite=row.get("suite"),
-                          reason=row.get("grader_details") if row["status"] == "unsupported" else None)
+                          score=row.get("score"), passed=row.get("passed"), suite=row.get("suite"), level=row.get("level"),
+                          reason=row.get("grader_details") if row["status"] == "unsupported" else None,
+                          flag="timeout" if row["status"] == "timeout" else next((k for k in ("made_up", "cut_off") if row.get(k)), None))
         status = row["status"]
         label = f"{row['model']} · {row['task_id']}"
         if row.get("case"):
@@ -425,7 +427,10 @@ class Session:
                     if not ok and not self.s.force:
                         row.update(status="unsupported", score=None, passed=None, grader_details=why)
                     else:
-                        self.execute(artist, client, task, effective, caps, row)
+                        shown = variant(task, attempt)
+                        if shown is not task:
+                            row["variant"] = attempt
+                        self.execute(artist, client, shown, effective, caps, row)
                     self.emit(row)
         if energy0 is not None:
             e1 = system.battery_energy_wh()
@@ -470,7 +475,7 @@ class Session:
                                   final_turn_calls=loop.turn_calls,
                                   mock_state={"orders": shop.orders, "stopped": loop.stopped})
                 row.update(prompt_tokens=loop.prompt_tokens, output_tokens=loop.output_tokens,
-                           ttft_s=loop.ttft_s, steps=loop.turns,
+                           ttft_s=loop.ttft_s, steps=loop.turns, finish_reason=final.finish_reason if final else None,
                            decode_tps=_mean(loop.decode_tps), prefill_tps=_mean(loop.prefill_tps),
                            tool_trace=[{k: v for k, v in c.__dict__.items()} for c in shop.calls])
             elif task.kind == "mcp":
@@ -512,7 +517,8 @@ class Session:
                                               "frames": frames})
                 calls = [t for t in trace if t["name"] != "(Erinnerung)"]
                 row.update(prompt_tokens=loop.prompt_tokens, output_tokens=loop.output_tokens,
-                           ttft_s=loop.ttft_s, steps=loop.turns, decode_tps=_mean(loop.decode_tps),
+                           ttft_s=loop.ttft_s, steps=loop.turns,
+                           finish_reason=final.finish_reason if final else None, decode_tps=_mean(loop.decode_tps),
                            prefill_tps=_mean(loop.prefill_tps), tool_trace=trace,
                            tool_calls_total=len(calls), tool_calls_valid=sum(1 for t in calls if t.get("valid")),
                            tool_errors=sum(1 for t in calls if not t.get("args_ok")),
@@ -538,6 +544,9 @@ class Session:
                        response=outcome.content, reasoning_content=outcome.reasoning[:20000],
                        reasoning_chars=len(outcome.reasoning), errors=[])
             row.update(grade.extra)
+            if row.get("finish_reason") == "length" and not grade.passed:  # unfinished is not the same as wrong
+                row["cut_off"] = True
+                row["grader_details"] = f"{grade.details} · Antwort am Längenlimit abgebrochen"
             if row.get("reasoning_tokens") is None and outcome.reasoning:
                 row["reasoning_tokens_est"] = round(len(outcome.reasoning) / 3.6)
             for name, data in grade.artifacts.items():

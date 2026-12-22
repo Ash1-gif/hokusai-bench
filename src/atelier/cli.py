@@ -543,11 +543,11 @@ def cmd_tasks(args, cfg) -> int:
         console.print(f"Vorlage angelegt: {target}\nOrdner in bench.toml eintragen: [tasks] extra_dirs = [\"{target.parent}\"]")
         return 0
     t = Table()
-    for col in ("Suite", "Auftrag", "v", "quick", "braucht", "Prüfer", "Hash"):
+    for col in ("Suite", "Auftrag", "v", "Stufe", "quick", "braucht", "Prüfer", "Hash"):
         t.add_column(col)
     for task in load_tasks(cfg["tasks"].get("extra_dirs")):
         t.add_row(f"{task.suite} · {SUITES[task.suite]}", f"{task.id}\n[dim]{task.title}[/]", str(task.version),
-                  "✓" if task.quick else "", ", ".join(task.needs) or "–", task.grader or task.kind, task.hash)
+                  {"easy": "leicht", "medium": "mittel", "hard": "schwer"}[task.level], "✓" if task.quick else "", ", ".join(task.needs) or "–", task.grader or task.kind, task.hash)
     console.print(t)
     return 0
 

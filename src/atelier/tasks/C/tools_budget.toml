@@ -1,0 +1,18 @@
+id = "tools.budget"
+version = 1
+suite = "C"
+title = "Tool-Use: Einkauf mit Budget"
+kind = "tools"
+quick = false
+needs = ["tools"]
+tools = ["get_inventory", "get_price", "place_order", "calculator"]
+max_steps = 14
+max_tokens = 1536
+max_tokens_reasoning = 4096
+grader = "tools.scenario"
+grader_args = { optimal_calls = 7, answer_contains = ["198"], expect_orders = [{ item = "schwert", quantity = 2 }, { item = "heiltrank", quantity = 6 }], no_other_orders = true, expect_calls = [{ name = "get_inventory", args = { item = "schwert" } }, { name = "get_price", args = { item = "schwert" } }, { name = "get_inventory", args = { item = "heiltrank" } }, { name = "get_price", args = { item = "heiltrank" } }] }
+prompt = """
+Du arbeitest im Shop einer Spielwelt. Ein Kunde hat 200 Gold. Er möchte 2 Schwerter und vom restlichen Gold so viele Heiltränke wie möglich.
+Prüfe für beide Artikel Lagerbestand und Stückpreis, bestelle dann genau die passenden Mengen und überschreite das Budget nicht.
+Nenne mir zum Schluss den Gesamtpreis der ganzen Bestellung in Gold.
+"""

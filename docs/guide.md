@@ -44,7 +44,7 @@ Don't use the PC while it measures. It takes a few minutes per model.
 Open **Benchmark**.
 
 1. **What to test:** leave all areas on, or pick a few (speed, quality, tool use, pixel art, 3D scenes, vector design).
-2. **Depth:** *Quick* (1 repetition, about 10 minutes per model on a fast laptop, longer on slower PCs) or *Full* (3 repetitions, all tasks; takes much longer).
+2. **Depth:** *Quick* (1 repetition, about 10 to 15 minutes per model on a fast laptop, longer on slower PCs) or *Full* (3 repetitions, all tasks; takes much longer).
 3. **Models:** tick the models you want to compare. They run one after another, never two at once.
 4. Click **Start benchmark**.
 

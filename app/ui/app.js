@@ -756,7 +756,7 @@ $("#hf-files").addEventListener("click", e => {
 });
 
 // -- Benchmark -----------------------------------------------------------------------------
-const DEPTHS = [, { id: "quick", n: "Ripple", s: "Quick look, a few tasks", p: 1, min: 10 }, { id: "standard", n: "Wave", s: "Every task once", p: 2, min: 45 },
+const DEPTHS = [, { id: "quick", n: "Ripple", s: "Quick look, a few tasks", p: 1, min: 15 }, { id: "standard", n: "Wave", s: "Every task once", p: 2, min: 25 },
   { id: "full", n: "The Great Wave", s: "Every task three times, with and without thinking", p: 4, min: 240 }];
 const runSky = window.voyage($("#run-sky")), runWave = window.detailWave(() => {}, { id: "rd", levels: DEPTHS });
 $("#rd-level").addEventListener("input", () => runSummary());
@@ -796,36 +796,48 @@ $("#run-all").addEventListener("click", () => {
 
 const AREAS = [["Thinking and code", "B"], ["Using tools", "C"], ["Making art", "DEF"]];
 const MISSING = { tools: "tools do not work with it here", vision: "it cannot see pictures", ctx: "its memory for long texts is too small" };
-/** ran: {model: {task: {suite, points, why}}}, points null = skipped because the model lacks something. One sentence that never hides skipped tasks,
+/** What a plain number hides. "It" speaks for a single model, else the name does. */
+const FLAGS = {
+  made_up: (who, n, r) => `${who} made up ${n === 1 ? "an answer" : n + " answers"} instead of looking it up (${n} of ${r.tools} tool tasks).`,
+  cut_off: (who, n) => `${who} hit the length limit in ${n} task${n === 1 ? "" : "s"}. The answer broke off unfinished, so it may not be wrong.`,
+  timeout: (who, n) => `${who} ran out of time in ${n} task${n === 1 ? "" : "s"}.`,
+};
+/** ran: {model: {task: {suite, points, why, flag, level, passed}}}, points null = skipped because the model lacks something. One sentence that never hides skipped tasks,
  *  models are compared on the tasks all of them did, and one wins only when its lead is larger than what the tasks scatter by themselves. */
 function verdict(ran) {
+  // Easy tasks tell nobody apart: they count as passed or not, their points only where nothing else was tested.
+  const scored = l => { const x = l.filter(t => t.level !== "easy"); return x.length ? x : l; };
   const mean = v => v.length ? v.reduce((a, b) => a + b, 0) / v.length : null, tasks = n => `${n} task${n === 1 ? "" : "s"}`;
   const all = Object.entries(ran).map(([model, t]) => {
     const list = Object.values(t), did = list.filter(x => x.points != null), skipped = list.filter(x => x.points == null);
-    const areas = AREAS.map(([name, suites]) => { const l = list.filter(x => suites.includes(x.suite)), d = l.filter(x => x.points != null); return { name, points: mean(d.map(x => x.points)), did: d.length, of: l.length }; }).filter(x => x.of);
+    const areas = AREAS.map(([name, suites]) => { const l = list.filter(x => suites.includes(x.suite)), d = l.filter(x => x.points != null); return { name, points: mean(scored(d).map(x => x.points)), did: d.length, of: l.length }; }).filter(x => x.of);
     const reasons = [...new Set(skipped.map(x => MISSING[(x.why || "").match(/'(\w+)/)?.[1]] || "something it needs is missing"))].join(" and ");
-    return { model, t, areas, did: did.length, of: list.length, skipped: skipped.length, own: mean(did.map(x => x.points)), reasons };
+    return { model, t, areas, did: did.length, of: list.length, skipped: skipped.length, own: mean(scored(did).map(x => x.points)), easy: did.filter(x => x.level === "easy"), reasons, tools: did.filter(x => x.suite === "C").length, list: did };
   });
   const rows = all.filter(r => r.did), none = all.filter(r => !r.did);
   if (!rows.length) return null;
-  const shared = Object.keys(rows[0].t).filter(k => rows.every(r => r.t[k]?.points != null));
+  const common = Object.keys(rows[0].t).filter(k => rows.every(r => r.t[k]?.points != null)), harder = common.filter(k => rows[0].t[k].level !== "easy");
+  const shared = harder.length ? harder : common;
   for (const r of rows) r.points = shared.length ? mean(shared.map(k => r.t[k].points)) : r.own;
   rows.sort((a, b) => b.points - a.points);
   const skips = [...rows.filter(r => r.skipped).map(r => `${rows.length > 1 ? r.model + " skipped" : "It skipped"} ${tasks(r.skipped)}: ${r.reasons}.`), ...none.map(r => `${r.model} could do none of the tasks.`)].join(" ");
   const [a, b] = rows, join = (...s) => s.filter(Boolean).join(" ");
-  if (!b) return { rows, title: a.skipped ? `${a.model} did ${a.did} of ${a.of} tasks, with ${Math.round(a.own)} points on average` : `${a.model} reached ${Math.round(a.own)} of 100 points`, why: join(skips, "Test a second model to compare.") };
-  if (!shared.length) return { rows, title: "These models cannot be compared", why: join("They have no finished task in common.", skips) };
+  const flags = Object.entries(FLAGS).flatMap(([key, say]) => rows.map(r => [r, r.list.filter(x => x.flag === key).length]).filter(([, n]) => n)
+    .map(([r, n]) => ({ key, text: say(rows.length > 1 ? r.model : "It", n, r) })));
+  for (const r of rows) if (r.easy.length) flags.push({ key: "basics", text: `${rows.length > 1 ? r.model + ": b" : "B"}asics, ${r.easy.filter(x => x.passed).length} of ${r.easy.length} passed. They do not count towards the points.` });
+  if (!b) return { rows, flags, title: a.skipped ? `${a.model} did ${a.did} of ${a.of} tasks, with ${Math.round(a.own)} points on average` : `${a.model} reached ${Math.round(a.own)} of 100 points`, why: join(skips, "Test a second model to compare.") };
+  if (!shared.length) return { rows, flags, title: "These models cannot be compared", why: join("They have no finished task in common.", skips) };
   const diff = shared.map(k => a.t[k].points - b.t[k].points), d = mean(diff), error = diff.length > 1 ? Math.sqrt(mean(diff.map(v => (v - d) ** 2)) / (diff.length - 1)) : Infinity;
-  const basis = `Compared on the ${tasks(shared.length)} ${rows.length > 2 ? "all of them" : "both"} did.`;
-  if (diff.length >= 5 && d > 2 * error) return { rows, title: `${a.model} did best${a.skipped > b.skipped ? `, but skipped ${tasks(a.skipped)}` : ""}`, why: join(basis, `Its lead over ${b.model} is clear.`, skips) };
-  return { rows, title: `${a.model} and ${b.model} are level`, why: join(basis, `The gap is too small to call a winner${diff.length < 12 ? ", a more thorough run may tell them apart" : ""}.`, skips) };
+  const basis = `Compared on the ${tasks(shared.length)}${harder.length && harder.length < common.length ? " beyond the basics" : ""} ${rows.length > 2 ? "all of them" : "both"} did.`;
+  if (diff.length >= 5 && d > 2 * error) return { rows, flags, title: `${a.model} did best${a.skipped > b.skipped ? `, but skipped ${tasks(a.skipped)}` : ""}`, why: join(basis, `Its lead over ${b.model} is clear.`, skips) };
+  return { rows, flags, title: `${a.model} and ${b.model} are level`, why: join(basis, `The gap is too small to call a winner${diff.length < 12 ? ", a more thorough run may tell them apart" : ""}.`, skips) };
 }
 function verdictHTML(v, note) {
   const cell = x => x.did ? `<i style="--p:${x.points.toFixed(1)}%"></i><span>${Math.round(x.points)}${x.did < x.of ? `<small>${x.did} of ${x.of} tasks</small>` : ""}</span>` : `<em>skipped</em>`;
   const names = v.rows.length > 1 ? AREAS.map(a => a[0]).filter(n => v.rows.some(r => r.areas.some(x => x.name === n))) : [];
   const body = v.rows.length === 1 ? `<ul style="--c:${familyColor(v.rows[0].model)}">${v.rows[0].areas.map(x => `<li><b>${x.name}</b>${cell(x)}</li>`).join("")}</ul>`
     : `<table><thead><tr><th></th>${names.map(n => `<th>${n}</th>`).join("")}</tr></thead><tbody>${v.rows.map(r => `<tr style="--c:${familyColor(r.model)}"><th title="${esc(r.model)}">${esc(r.model)}</th>${names.map(n => { const x = r.areas.find(y => y.name === n); return `<td>${x ? cell(x) : ""}</td>`; }).join("")}</tr>`).join("")}</tbody></table>`;
-  return `<h2>${esc(v.title)}</h2><p>${note}${esc(v.why)}</p>${body}<a href="#" data-goto="gallery">See every task in the gallery</a>`;
+  return `<h2>${esc(v.title)}</h2><p>${note}${esc(v.why)}</p>${v.flags.map(f => `<p class="flag ${f.key}">${esc(f.text)}</p>`).join("")}${body}<a href="#" data-goto="gallery">See every task in the gallery</a>`;
 }
 
 $("#run-start").addEventListener("click", () => {
@@ -871,7 +883,7 @@ function startRun() {
         runSky.to(json.done / json.total);
         if (json.suite !== "A" && (json.score != null || json.status === "unsupported")) {
           const nth = count[json.model + json.task] = (count[json.model + json.task] || 0) + 1;
-          (ran[json.model] ??= {})[json.task + nth] = { suite: json.suite || "", points: json.score, why: json.reason };
+          (ran[json.model] ??= {})[json.task + nth] = { suite: json.suite || "", points: json.score, why: json.reason, flag: json.flag, level: json.level, passed: json.passed };
         }
         const mark = json.status !== "ok" ? `<span class="muted">${json.status === "unsupported" ? "skipped" : esc(json.status)}</span>`
           : json.score == null ? `<span class="muted">measured</span>` : `<b class="${json.passed ? "ok" : "warn"}">${Math.round(json.score)}</b>`;
@@ -949,7 +961,7 @@ function renderGallery() {
         <div class="an" title="${esc(e.model)}">${esc(e.model)}<small>${esc(MODE_EN[e.mode])}</small></div>
         <div class="sc">${e.score == null ? "–" : Math.round(e.score)}</div>
         ${areaBars(e)}
-        <div class="meta">${e.decode_tps ? `${Math.round(e.decode_tps)} tok/s · ` : ""}${e.tasks_passed ?? 0}/${e.tasks_total ?? 0} passed${e.timeouts ? ` · ${e.timeouts} timeouts` : ""}</div>
+        <div class="meta">${e.decode_tps ? `${Math.round(e.decode_tps)} tok/s · ` : ""}${e.tasks_passed ?? 0}/${e.tasks_total ?? 0} passed${e.skipped ? ` · ${e.skipped} skipped` : ""}${e.timeouts ? ` · ${e.timeouts} timeouts` : ""}</div>
       </div>`).join("") : `<div class="muted small">No scored tasks yet.</div>`;
     const thumbs = r.works.length ? `<div class="thumbs">${r.works.map(w => `<div class="thumb" title="${esc(w.title)} · ${esc(w.model)}">
         <div class="mat"><img src="${w.img}" alt="${esc(w.title)}"></div><small>${esc(w.title)}</small></div>`).join("")}</div>` : "";

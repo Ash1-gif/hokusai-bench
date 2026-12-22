@@ -22,6 +22,7 @@ def _entry(m: dict[str, Any]) -> dict[str, Any]:
             "areas": {a: (at.get("areas") or {}).get(a) for a in AREAS},
             "tested": at.get("tested") or [], "decode_tps": m.get("decode_tps"),
             "prefill_tps": m.get("prefill_tps"), "tasks_total": m.get("tasks_total"),
+            "basics": m.get("basics"), "skipped": sum(len(v) for v in (m.get("unsupported") or {}).values()),
             "tasks_passed": m.get("tasks_passed"), "timeouts": m.get("timeouts"), "errors": m.get("errors"),
             "not_comparable": bool(m.get("not_comparable"))}
 

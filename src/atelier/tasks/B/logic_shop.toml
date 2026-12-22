@@ -1,5 +1,5 @@
 id = "logic.shop"
-version = 1
+version = 2
 suite = "B"
 title = "Logik: Händler-Rechnung"
 quick = false

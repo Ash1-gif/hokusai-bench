@@ -7,10 +7,22 @@ import json
 import math
 import statistics
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 GRADED = ("ok", "timeout")
+
+
+@lru_cache(maxsize=1)
+def _levels() -> dict[str, str]:
+    from atelier.tasks import load_tasks
+    return {t.id: t.level for t in load_tasks()}
+
+
+def level(row: dict[str, Any]) -> str:
+    """Level of the task; sessions from before the levels take it from today's task files."""
+    return row.get("level") or _levels().get(row.get("task_id"), "medium")
 
 
 def load_rows(path: Path) -> list[dict[str, Any]]:
@@ -151,20 +163,29 @@ def model_summary(rows: list[dict[str, Any]], weights: dict[str, float] | None =
             suite_scores: dict[str, Any] = {}
             unsupported: dict[str, list[str]] = {}
             graded_rows = []
+            basics: dict[str, bool] = {}
             for suite in "BCDEF":
                 rs = [r for r in grp if r["suite"] == suite and (r.get("reasoning") or "-") == mode]
                 per_task: dict[str, list[float]] = defaultdict(list)
+                easy: set[str] = set()
                 for r in rs:
                     if r["status"] in GRADED and r.get("score") is not None:
                         per_task[r["task_id"]].append(r["score"])
                         graded_rows.append(r)
+                        if level(r) == "easy":
+                            easy.add(r["task_id"])
+                            basics[r["task_id"]] = basics.get(r["task_id"], False) or bool(r.get("passed"))
                     elif r["status"] == "unsupported":
                         unsupported.setdefault(suite, []).append(r["task_id"])
+                # Easy tasks do not tell models apart: they count as passed or not. Alone in a suite they are all there is.
+                if set(per_task) - easy:
+                    per_task = {k: v for k, v in per_task.items() if k not in easy}
                 if per_task:
                     suite_scores[suite] = round(statistics.fmean(statistics.fmean(v) for v in per_task.values()), 1)
                 elif rs:
                     suite_scores[suite] = None
             entry["suite_scores"] = suite_scores
+            entry["basics"] = {"passed": sum(basics.values()), "total": len(basics)}
             entry["unsupported"] = {k: sorted(set(v)) for k, v in unsupported.items()}
             entry["speed_index"] = round(100 * entry["decode_tps"] / best_tg, 1) if entry["decode_tps"] and best_tg else None
             minutes = sum(r.get("total_s") or 0 for r in graded_rows) / 60

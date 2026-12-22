@@ -1,0 +1,19 @@
+id = "tools.stock_value"
+version = 1
+suite = "C"
+title = "Tool-Use: Lagerwerte vergleichen"
+kind = "tools"
+quick = false
+needs = ["tools"]
+tools = ["get_inventory", "get_price", "place_order", "calculator"]
+max_steps = 18
+max_tokens = 1536
+max_tokens_reasoning = 4096
+grader = "tools.scenario"
+grader_args = { optimal_calls = 10, marker = "ANTWORT:", answer_contains = ["heiltr", "252"], forbid_orders = true, expect_calls = [{ name = "get_inventory", args = { item = "heiltrank" } }, { name = "get_price", args = { item = "heiltrank" } }, { name = "get_inventory", args = { item = "manatrank" } }, { name = "get_price", args = { item = "manatrank" } }, { name = "get_inventory", args = { item = "schwert" } }, { name = "get_price", args = { item = "schwert" } }, { name = "get_inventory", args = { item = "schild" } }, { name = "get_price", args = { item = "schild" } }, { name = "get_inventory", args = { item = "phoenixfeder" } }, { name = "get_price", args = { item = "phoenixfeder" } }] }
+prompt = """
+Du arbeitest im Shop einer Spielwelt. Es gibt fünf Artikel: Heiltrank, Manatrank, Schwert, Schild und Phönixfeder.
+Der Lagerwert eines Artikels ist sein Bestand mal sein Stückpreis. Welcher Artikel hat den zweithöchsten Lagerwert, und wie hoch ist er?
+Frage alle Bestände und Preise ab und bestelle nichts. Schreibe zum Schluss genau eine Zeile im Format:
+ANTWORT: <Artikel>, <Lagerwert in Gold>
+"""

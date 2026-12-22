@@ -4,6 +4,7 @@ suite = "D"
 title = "Auftrag: 32×32-Monster (Elektro)"
 kind = "mcp"
 quick = false
+level = "easy"
 needs = ["tools"]
 tools = ["new_canvas", "build_creature", "check", "submit_work"]
 max_steps = 12

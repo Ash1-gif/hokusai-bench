@@ -3,6 +3,7 @@ version = 2
 suite = "B"
 title = "Pixel-Raster: 16×16-Wassermonster"
 quick = true
+level = "hard"
 max_tokens = 2048
 grader = "pixel_grid"
 grader_args = { width = 16, height = 16, outline = "K", symmetric = true, pass_score = 70 }

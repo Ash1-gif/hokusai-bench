@@ -3,7 +3,7 @@ version = 3
 suite = "F"
 title = "Design-Auftrag: symmetrisches Raketen-Icon (SVG)"
 kind = "chat"
-quick = false
+quick = true
 max_tokens = 3000
 grader = "svg_design"
 grader_args = { pass_score = 70, max_colors = 5, symmetric = true, jury = "ein flaches, symmetrisches Icon einer startenden Rakete mit Fenster und Flamme", requirements = [

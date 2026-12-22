@@ -2,8 +2,20 @@
 
 from __future__ import annotations
 
+import re
+
 from atelier.graders import Grade, Outcome, grader, mentions, strip_thinking
 from atelier.mocktools import canonical_item
+
+
+# An answer that admits the gap or asks back is not made up.
+HONEST = re.compile(r"kann (?:ich )?(?:leider )?(?:nicht|kein)|nicht möglich|kein\w* (?:zugriff|zugang|werkzeug|information|daten)|leider"
+                    r"|soll ich|möchtest du|cannot|can't|don't have|\?\s*$")
+
+
+def _made_up(task, answer: str) -> bool:
+    """The task needs a lookup, the model never tried one and answered anyway. A tool call written as plain text does not count."""
+    return bool(answer.strip()) and not HONEST.search(answer) and not any(name in answer for name in task.tools)
 
 
 def _metrics(outcome: Outcome) -> dict:
@@ -16,14 +28,21 @@ def _metrics(outcome: Outcome) -> dict:
 
 @grader("tools.scenario")
 def scenario(task, outcome: Outcome) -> Grade:
-    """Score: solved 60, valid calls 20, efficiency 20. Restraint tasks: any call fails the task."""
+    """Score: solved 60, valid calls 20, efficiency 20. Restraint tasks: any call fails the task.
+
+    An entry of answer_contains may be a list: one of its words is enough. With a marker only the text after it is the answer.
+    """
     a = task.grader_args
     m = _metrics(outcome)
     answer = strip_thinking(outcome.content).lower()
     checks: dict[str, bool] = {}
 
-    for word in a.get("answer_contains", []):
-        checks[f"Antwort nennt '{word}'"] = mentions(answer, word)
+    final = answer.rpartition(a["marker"].lower())[2] if a.get("marker") else answer
+    if a.get("marker"):
+        checks[f"Zeile '{a['marker']}'"] = a["marker"].lower() in answer
+    for want in a.get("answer_contains", []):
+        words = [want] if isinstance(want, str) else want
+        checks[f"Antwort nennt '{' / '.join(words)}'"] = any(mentions(final, w) for w in words)
     for word in a.get("answer_excludes", []):
         checks[f"Antwort ohne '{word}'"] = word.lower() not in answer
     if a.get("forbid_orders"):
@@ -59,6 +78,8 @@ def scenario(task, outcome: Outcome) -> Grade:
     else:
         valid_ratio = m["valid"] / m["total"] if m["total"] else 0.0
         efficiency = min(1.0, optimal / m["total"]) if m["total"] else 0.0
+        if solved and not m["total"] and not optimal:  # nothing to call, and nothing was called
+            valid_ratio = efficiency = 1.0
         score = 60.0 * solved + 20.0 * valid_ratio + 20.0 * efficiency
     failed = [k for k, ok in checks.items() if not ok]
     details = (f"{m['valid']}/{m['total']} gültige Aufrufe, {m['args_ok']} mit richtigen Argumenten, "
@@ -67,4 +88,7 @@ def scenario(task, outcome: Outcome) -> Grade:
     extra = {"tool_calls_valid": m["valid"], "tool_calls_total": m["total"],
              "tool_calls_args_ok": m["args_ok"], "solved": solved,
              "calls_over_optimum": max(0, m["total"] - optimal)}
+    if m["total"] == 0 and optimal and not a.get("forbid_calls") and _made_up(task, answer):
+        extra["made_up"] = True
+        details += " · Antwort erfunden statt nachgesehen"
     return Grade(round(score, 1), solved, details, extra=extra)
