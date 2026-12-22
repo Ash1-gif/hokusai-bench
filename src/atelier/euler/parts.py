@@ -133,7 +133,7 @@ GUIDE = (
     "- shift [x, y, z]: distance from the middle of that side in metres, x negative = left, y negative = front, z positive = higher.\n"
     "- mirror: true for pairs. Describe the right one, the left one is made for you, with everything attached to it.\n"
     "- around: number of equal parts in a circle around the part it is attached to, for petals, spokes, legs of a stool. Describe one.\n"
-    "- points: where the tip or axis points, for example front for a wheel's axis. Without points the part stands upright.\n"
+    "- points: where the tip or axis points. Without points the part stands upright. A vehicle faces front, so its wheels point right: describe one front wheel and one rear wheel on the right side with shift y negative and positive, both with mirror.\n"
     "- open_top: true makes a box or cylinder a container that is open at the top. tilt: degrees by which a lid swings open backwards.\n"
     "Name every visible part once, usually 5 to 20 parts are enough. Keep the proportions right.\n")
 
@@ -172,7 +172,10 @@ def check(parts: list[dict]) -> tuple[list[dict], list[str]]:
         if p["shape"] != "tube":  # several tubes may start at one point, like the frame of a bicycle
             places.setdefault(spot, []).append(p["name"])
     for spot, same in places.items():
-        if len(same) > 2 and spot[0] != "ground":
+        a, b = (next(p for p in todo if p["name"] == n) for n in (same[0], same[-1]))
+        near = all(abs(float(x) - float(y)) < 0.002 for x, y in zip(a.get("shift") or [0] * 3, b.get("shift") or [0] * 3))
+        twins = len(same) == 2 and near and a["shape"] == b["shape"] and all(abs(x - y) <= 0.15 * max(x, y) for x, y in zip(extents(a), extents(b)))
+        if (len(same) > 2 or twins) and spot[0] != "ground":  # twins: the front wheel inside the rear wheel
             problems.append(f"{', '.join(same[:4])} sitzen an genau derselben Stelle. Gib ihnen verschiedene shift-Werte "
                             "oder lass doppelte Teile weg.")
     order, done = [], {"ground"}

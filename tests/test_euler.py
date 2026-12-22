@@ -10,7 +10,7 @@ from atelier.euler.start import find, templates
 
 @pytest.mark.parametrize("order, want", [
     ("Build a small red cat", "cat"), ("Baue eine Katze, die auf einem Sofa sitzt.", "cat"), ("build a fishing boat with a flag", "ship"),
-    ("Bau mir ein Straßenschild", "streetsign"), ("Make me a castle please", "castle"), ("a double bed", "bed"),
+    ("Bau mir ein Straßenschild", "streetsign"), ("Make me a castle please", "castle"), ("a double bed", "bed"), ("Build a red racing car", "racing_car"), ("Baue ein rotes Auto", "car"),
     ("build a cat house", None), ("Baue einen Ritterschild", "shield"), ("Baue einen Drachen", None), ("Baue eine Achterbahn", None), ("build a scarf", None),
     ("Build an umbrella", "umbrella"), ("build a shopping cart", None), ("build a pancake", None), ("", None)])
 def test_find(order, want):
@@ -59,6 +59,14 @@ def test_memory_of_a_small_laptop(free, fits, tight, monkeypatch, tmp_path):
     s._models = [{"name": "qwen3.5-9b", "chat_template": True, "path": str(tmp_path / "m.gguf"), "file_size": 5680522464}]
     m = s.usable()[0]
     assert (m["fits"], m["tight"]) == (fits, tight)
+
+
+def test_wheels_in_the_same_place_are_a_problem():
+    wheel = {"name": "front", "shape": "cylinder", "diameter": 0.25, "length": 0.1, "color": "#111111", "on": "body", "side": "right", "points": "right"}
+    pair = [BOX, wheel, {**wheel, "name": "rear", "diameter": 0.22}]
+    assert P.check([{**P.DEFAULTS, **p} for p in pair])[1]
+    pair[2]["shift"] = [0, 0.3, 0]
+    assert not P.check([{**P.DEFAULTS, **p} for p in pair])[1]
 
 
 def test_title():

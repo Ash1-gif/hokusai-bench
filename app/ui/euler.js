@@ -5,7 +5,7 @@ window.euler = (() => {
   const { invoke } = window.__TAURI__.core, { listen } = window.__TAURI__.event;
   const el = id => document.getElementById("eu-" + id);
   const make = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-  const IDEAS = ["Build a red racing car", "Build a small robot with one eye", "Build a wizard hat", "Build a snowy pine tree"];
+  const IDEAS = ["Build a red racing car", "Build a small robot with one eye", "Build a wizard hat", "Build a hot air balloon"];
   const START = { auto: "Euler finds a start", free: "Invent from scratch" };
   const PHASE = { load: "Loading the model", think: "Planning the parts", build: "Putting it together", repair: "Fixing what did not fit" };
   const RIPPLE = `<span class="eu-ripple" aria-hidden="true"><svg viewBox="0 0 68 14"><path d="M-8.500 7c4.250 0 4.250-5 8.500-5s4.250 10 8.500 10S12.750 2 17 2s4.250 10 8.500 10S29.750 2 34 2s4.250 10 8.500 10S46.750 2 51 2s4.250 10 8.500 10S63.750 2 68 2"/></svg></span>`;

@@ -13134,5 +13134,2320 @@
     "around": 14
    }
   ]
+ },
+ "racing_car": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "red racing car",
+  "parts": [
+   {
+    "name": "chassis",
+    "shape": "box",
+    "width": 1.6,
+    "depth": 3.8,
+    "height": 0.42,
+    "color": "#d61f1f",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "nose",
+    "shape": "box",
+    "width": 1.4,
+    "depth": 0.7,
+    "height": 0.28,
+    "color": "#d61f1f",
+    "on": "chassis",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.07
+    ]
+   },
+   {
+    "name": "front_splitter",
+    "shape": "box",
+    "width": 1.7,
+    "depth": 0.25,
+    "height": 0.06,
+    "color": "#1f2428",
+    "on": "nose",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.11
+    ]
+   },
+   {
+    "name": "cabin",
+    "shape": "box",
+    "width": 1.2,
+    "depth": 1.35,
+    "height": 0.36,
+    "color": "#2b3a4a",
+    "on": "chassis",
+    "side": "top",
+    "shift": [
+     0,
+     0.25,
+     0
+    ]
+   },
+   {
+    "name": "roof",
+    "shape": "box",
+    "width": 1.08,
+    "depth": 0.85,
+    "height": 0.08,
+    "color": "#d61f1f",
+    "on": "cabin",
+    "side": "top",
+    "shift": [
+     0,
+     0.1,
+     0
+    ]
+   },
+   {
+    "name": "air_intake",
+    "shape": "box",
+    "width": 0.36,
+    "depth": 0.5,
+    "height": 0.18,
+    "color": "#1f2428",
+    "on": "roof",
+    "side": "top",
+    "shift": [
+     0,
+     0.15,
+     0
+    ]
+   },
+   {
+    "name": "racing_stripe",
+    "shape": "box",
+    "width": 0.24,
+    "depth": 1.2,
+    "height": 0.02,
+    "color": "#f5f5f5",
+    "on": "chassis",
+    "side": "top",
+    "shift": [
+     0,
+     -1.15,
+     0
+    ]
+   },
+   {
+    "name": "wing_mount",
+    "shape": "box",
+    "width": 0.18,
+    "depth": 0.28,
+    "height": 0.26,
+    "color": "#1f2428",
+    "on": "chassis",
+    "side": "top",
+    "shift": [
+     0,
+     1.65,
+     0
+    ]
+   },
+   {
+    "name": "rear_wing",
+    "shape": "box",
+    "width": 1.75,
+    "depth": 0.36,
+    "height": 0.06,
+    "color": "#d61f1f",
+    "on": "wing_mount",
+    "side": "top"
+   },
+   {
+    "name": "wing_endplate",
+    "shape": "box",
+    "width": 0.04,
+    "depth": 0.42,
+    "height": 0.22,
+    "color": "#1f2428",
+    "on": "rear_wing",
+    "side": "right",
+    "mirror": true
+   },
+   {
+    "name": "side_pod",
+    "shape": "box",
+    "width": 0.18,
+    "depth": 1.4,
+    "height": 0.26,
+    "color": "#b81818",
+    "on": "chassis",
+    "side": "right",
+    "shift": [
+     0,
+     0.05,
+     -0.04
+    ],
+    "mirror": true
+   },
+   {
+    "name": "headlight",
+    "shape": "box",
+    "width": 0.26,
+    "depth": 0.08,
+    "height": 0.1,
+    "color": "#fff3b0",
+    "on": "nose",
+    "side": "front",
+    "shift": [
+     0.46,
+     0,
+     0.04
+    ],
+    "mirror": true
+   },
+   {
+    "name": "taillight",
+    "shape": "box",
+    "width": 0.34,
+    "depth": 0.06,
+    "height": 0.1,
+    "color": "#ff3b30",
+    "on": "chassis",
+    "side": "back",
+    "shift": [
+     0.5,
+     0,
+     0.08
+    ],
+    "mirror": true
+   },
+   {
+    "name": "exhaust",
+    "shape": "cylinder",
+    "diameter": 0.1,
+    "length": 0.14,
+    "color": "#6c757d",
+    "on": "chassis",
+    "side": "back",
+    "shift": [
+     0.22,
+     0,
+     -0.1
+    ],
+    "points": "back",
+    "mirror": true
+   },
+   {
+    "name": "front_wheel",
+    "shape": "cylinder",
+    "diameter": 0.62,
+    "length": 0.26,
+    "color": "#1c1c1c",
+    "on": "chassis",
+    "side": "right",
+    "shift": [
+     0,
+     -1.25,
+     -0.06
+    ],
+    "points": "right",
+    "mirror": true
+   },
+   {
+    "name": "front_rim",
+    "shape": "cylinder",
+    "diameter": 0.38,
+    "length": 0.04,
+    "color": "#d0d5dd",
+    "on": "front_wheel",
+    "side": "right",
+    "points": "right"
+   },
+   {
+    "name": "rear_wheel",
+    "shape": "cylinder",
+    "diameter": 0.68,
+    "length": 0.32,
+    "color": "#1c1c1c",
+    "on": "chassis",
+    "side": "right",
+    "shift": [
+     0,
+     1.15,
+     -0.04
+    ],
+    "points": "right",
+    "mirror": true
+   },
+   {
+    "name": "rear_rim",
+    "shape": "cylinder",
+    "diameter": 0.42,
+    "length": 0.04,
+    "color": "#d0d5dd",
+    "on": "rear_wheel",
+    "side": "right",
+    "points": "right"
+   }
+  ]
+ },
+ "car": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "family car",
+  "parts": [
+   {
+    "name": "body",
+    "shape": "box",
+    "width": 1.7,
+    "depth": 4.2,
+    "height": 0.58,
+    "color": "#3b78b8",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "cabin",
+    "shape": "box",
+    "width": 1.52,
+    "depth": 2.15,
+    "height": 0.56,
+    "color": "#3b78b8",
+    "on": "body",
+    "side": "top",
+    "shift": [
+     0,
+     0.1,
+     0
+    ]
+   },
+   {
+    "name": "windshield",
+    "shape": "box",
+    "width": 1.38,
+    "depth": 0.06,
+    "height": 0.44,
+    "color": "#a9d6e5",
+    "on": "cabin",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     0.02
+    ]
+   },
+   {
+    "name": "rear_window",
+    "shape": "box",
+    "width": 1.38,
+    "depth": 0.06,
+    "height": 0.42,
+    "color": "#a9d6e5",
+    "on": "cabin",
+    "side": "back",
+    "shift": [
+     0,
+     0,
+     0.02
+    ]
+   },
+   {
+    "name": "side_window",
+    "shape": "box",
+    "width": 0.04,
+    "depth": 1.75,
+    "height": 0.4,
+    "color": "#a9d6e5",
+    "on": "cabin",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     0.02
+    ],
+    "mirror": true
+   },
+   {
+    "name": "roof_rack",
+    "shape": "box",
+    "width": 1.15,
+    "depth": 1.5,
+    "height": 0.07,
+    "color": "#343a40",
+    "on": "cabin",
+    "side": "top",
+    "shift": [
+     0,
+     0.05,
+     0
+    ]
+   },
+   {
+    "name": "front_bumper",
+    "shape": "box",
+    "width": 1.74,
+    "depth": 0.16,
+    "height": 0.2,
+    "color": "#495057",
+    "on": "body",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.18
+    ]
+   },
+   {
+    "name": "rear_bumper",
+    "shape": "box",
+    "width": 1.74,
+    "depth": 0.16,
+    "height": 0.2,
+    "color": "#495057",
+    "on": "body",
+    "side": "back",
+    "shift": [
+     0,
+     0,
+     -0.18
+    ]
+   },
+   {
+    "name": "grille",
+    "shape": "box",
+    "width": 0.72,
+    "depth": 0.06,
+    "height": 0.2,
+    "color": "#212529",
+    "on": "body",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     0.04
+    ]
+   },
+   {
+    "name": "headlight",
+    "shape": "box",
+    "width": 0.28,
+    "depth": 0.07,
+    "height": 0.16,
+    "color": "#fff3b0",
+    "on": "body",
+    "side": "front",
+    "shift": [
+     0.6,
+     0,
+     0.06
+    ],
+    "mirror": true
+   },
+   {
+    "name": "taillight",
+    "shape": "box",
+    "width": 0.3,
+    "depth": 0.06,
+    "height": 0.16,
+    "color": "#d93829",
+    "on": "body",
+    "side": "back",
+    "shift": [
+     0.62,
+     0,
+     0.08
+    ],
+    "mirror": true
+   },
+   {
+    "name": "side_mirror",
+    "shape": "box",
+    "width": 0.16,
+    "depth": 0.1,
+    "height": 0.1,
+    "color": "#3b78b8",
+    "on": "cabin",
+    "side": "right",
+    "shift": [
+     0,
+     -0.82,
+     -0.14
+    ],
+    "mirror": true
+   },
+   {
+    "name": "front_wheel",
+    "shape": "cylinder",
+    "diameter": 0.62,
+    "length": 0.22,
+    "color": "#1f1f1f",
+    "on": "body",
+    "side": "right",
+    "shift": [
+     0,
+     -1.28,
+     -0.14
+    ],
+    "points": "right",
+    "mirror": true
+   },
+   {
+    "name": "front_hubcap",
+    "shape": "cylinder",
+    "diameter": 0.36,
+    "length": 0.03,
+    "color": "#ced4da",
+    "on": "front_wheel",
+    "side": "right",
+    "points": "right"
+   },
+   {
+    "name": "rear_wheel",
+    "shape": "cylinder",
+    "diameter": 0.62,
+    "length": 0.22,
+    "color": "#1f1f1f",
+    "on": "body",
+    "side": "right",
+    "shift": [
+     0,
+     1.25,
+     -0.14
+    ],
+    "points": "right",
+    "mirror": true
+   },
+   {
+    "name": "rear_hubcap",
+    "shape": "cylinder",
+    "diameter": 0.36,
+    "length": 0.03,
+    "color": "#ced4da",
+    "on": "rear_wheel",
+    "side": "right",
+    "points": "right"
+   }
+  ]
+ },
+ "pickup_truck": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "pickup truck",
+  "parts": [
+   {
+    "name": "chassis",
+    "shape": "box",
+    "width": 1.85,
+    "depth": 4.8,
+    "height": 0.45,
+    "color": "#2b2f33",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "hood",
+    "shape": "box",
+    "width": 1.8,
+    "depth": 1.45,
+    "height": 0.42,
+    "color": "#2e6f56",
+    "on": "chassis",
+    "side": "top",
+    "shift": [
+     0,
+     -1.65,
+     0
+    ]
+   },
+   {
+    "name": "cab",
+    "shape": "box",
+    "width": 1.78,
+    "depth": 1.4,
+    "height": 0.98,
+    "color": "#2e6f56",
+    "on": "chassis",
+    "side": "top",
+    "shift": [
+     0,
+     -0.22,
+     0
+    ]
+   },
+   {
+    "name": "bed",
+    "shape": "box",
+    "width": 1.82,
+    "depth": 1.9,
+    "height": 0.52,
+    "open_top": true,
+    "color": "#2e6f56",
+    "on": "chassis",
+    "side": "top",
+    "shift": [
+     0,
+     1.43,
+     0
+    ]
+   },
+   {
+    "name": "windshield",
+    "shape": "box",
+    "width": 1.56,
+    "depth": 0.06,
+    "height": 0.48,
+    "color": "#a9d6e5",
+    "on": "cab",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     0.2
+    ]
+   },
+   {
+    "name": "rear_cab_window",
+    "shape": "box",
+    "width": 1.46,
+    "depth": 0.05,
+    "height": 0.42,
+    "color": "#a9d6e5",
+    "on": "cab",
+    "side": "back",
+    "shift": [
+     0,
+     0,
+     0.2
+    ]
+   },
+   {
+    "name": "cab_window",
+    "shape": "box",
+    "width": 0.04,
+    "depth": 1.05,
+    "height": 0.42,
+    "color": "#a9d6e5",
+    "on": "cab",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     0.2
+    ],
+    "mirror": true
+   },
+   {
+    "name": "front_bumper",
+    "shape": "box",
+    "width": 1.92,
+    "depth": 0.2,
+    "height": 0.24,
+    "color": "#495057",
+    "on": "chassis",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.05
+    ]
+   },
+   {
+    "name": "rear_bumper",
+    "shape": "box",
+    "width": 1.92,
+    "depth": 0.18,
+    "height": 0.22,
+    "color": "#495057",
+    "on": "chassis",
+    "side": "back",
+    "shift": [
+     0,
+     0,
+     -0.05
+    ]
+   },
+   {
+    "name": "grille",
+    "shape": "box",
+    "width": 0.92,
+    "depth": 0.06,
+    "height": 0.28,
+    "color": "#adb5bd",
+    "on": "hood",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.02
+    ]
+   },
+   {
+    "name": "headlight",
+    "shape": "box",
+    "width": 0.28,
+    "depth": 0.07,
+    "height": 0.2,
+    "color": "#fff3b0",
+    "on": "hood",
+    "side": "front",
+    "shift": [
+     0.68,
+     0,
+     0.02
+    ],
+    "mirror": true
+   },
+   {
+    "name": "taillight",
+    "shape": "box",
+    "width": 0.16,
+    "depth": 0.06,
+    "height": 0.34,
+    "color": "#d93829",
+    "on": "bed",
+    "side": "back",
+    "shift": [
+     0.78,
+     0,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "side_mirror",
+    "shape": "box",
+    "width": 0.18,
+    "depth": 0.1,
+    "height": 0.18,
+    "color": "#212529",
+    "on": "cab",
+    "side": "right",
+    "shift": [
+     0,
+     -0.48,
+     0.04
+    ],
+    "mirror": true
+   },
+   {
+    "name": "front_wheel",
+    "shape": "cylinder",
+    "diameter": 0.78,
+    "length": 0.28,
+    "color": "#1a1a1a",
+    "on": "chassis",
+    "side": "right",
+    "shift": [
+     0,
+     -1.5,
+     -0.08
+    ],
+    "points": "right",
+    "mirror": true
+   },
+   {
+    "name": "front_rim",
+    "shape": "cylinder",
+    "diameter": 0.42,
+    "length": 0.04,
+    "color": "#ced4da",
+    "on": "front_wheel",
+    "side": "right",
+    "points": "right"
+   },
+   {
+    "name": "rear_wheel",
+    "shape": "cylinder",
+    "diameter": 0.78,
+    "length": 0.28,
+    "color": "#1a1a1a",
+    "on": "chassis",
+    "side": "right",
+    "shift": [
+     0,
+     1.45,
+     -0.08
+    ],
+    "points": "right",
+    "mirror": true
+   },
+   {
+    "name": "rear_rim",
+    "shape": "cylinder",
+    "diameter": 0.42,
+    "length": 0.04,
+    "color": "#ced4da",
+    "on": "rear_wheel",
+    "side": "right",
+    "points": "right"
+   }
+  ]
+ },
+ "robot": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "small robot with one eye",
+  "parts": [
+   {
+    "name": "body",
+    "shape": "box",
+    "width": 0.36,
+    "depth": 0.24,
+    "height": 0.42,
+    "color": "#5d6d7e",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "chest_panel",
+    "shape": "box",
+    "width": 0.22,
+    "depth": 0.03,
+    "height": 0.16,
+    "color": "#34495e",
+    "on": "body",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     0.02
+    ]
+   },
+   {
+    "name": "chest_button",
+    "shape": "sphere",
+    "diameter": 0.04,
+    "color": "#e74c3c",
+    "on": "chest_panel",
+    "side": "front",
+    "shift": [
+     0.05,
+     0,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "leg",
+    "shape": "cylinder",
+    "diameter": 0.09,
+    "length": 0.28,
+    "color": "#2c3e50",
+    "on": "body",
+    "side": "bottom",
+    "shift": [
+     0.1,
+     0,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "foot",
+    "shape": "box",
+    "width": 0.12,
+    "depth": 0.18,
+    "height": 0.06,
+    "color": "#1f2d3d",
+    "on": "leg",
+    "side": "bottom",
+    "shift": [
+     0,
+     -0.03,
+     0
+    ]
+   },
+   {
+    "name": "shoulder",
+    "shape": "sphere",
+    "diameter": 0.1,
+    "color": "#34495e",
+    "on": "body",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     0.13
+    ],
+    "mirror": true
+   },
+   {
+    "name": "arm",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.1,
+      0,
+      -0.05
+     ],
+     [
+      0.1,
+      -0.08,
+      -0.22
+     ]
+    ],
+    "thickness": 0.065,
+    "color": "#2c3e50",
+    "on": "shoulder",
+    "side": "right"
+   },
+   {
+    "name": "hand",
+    "shape": "torus",
+    "diameter": 0.09,
+    "thickness": 0.025,
+    "color": "#e67e22",
+    "on": "arm",
+    "side": "end",
+    "points": "front"
+   },
+   {
+    "name": "neck",
+    "shape": "cylinder",
+    "diameter": 0.1,
+    "length": 0.06,
+    "color": "#2c3e50",
+    "on": "body",
+    "side": "top"
+   },
+   {
+    "name": "head",
+    "shape": "box",
+    "width": 0.3,
+    "depth": 0.24,
+    "height": 0.24,
+    "color": "#95a5a6",
+    "on": "neck",
+    "side": "top"
+   },
+   {
+    "name": "eye_ring",
+    "shape": "torus",
+    "diameter": 0.14,
+    "thickness": 0.025,
+    "color": "#2c3e50",
+    "on": "head",
+    "side": "front",
+    "points": "front"
+   },
+   {
+    "name": "eye_lens",
+    "shape": "sphere",
+    "diameter": 0.11,
+    "color": "#3498db",
+    "on": "head",
+    "side": "front"
+   },
+   {
+    "name": "eye_pupil",
+    "shape": "sphere",
+    "diameter": 0.05,
+    "color": "#1b2631",
+    "on": "eye_lens",
+    "side": "front"
+   },
+   {
+    "name": "ear_bolt",
+    "shape": "cylinder",
+    "diameter": 0.07,
+    "length": 0.04,
+    "color": "#e67e22",
+    "on": "head",
+    "side": "right",
+    "points": "right",
+    "mirror": true
+   },
+   {
+    "name": "antenna_stem",
+    "shape": "cylinder",
+    "diameter": 0.02,
+    "length": 0.14,
+    "color": "#7f8c8d",
+    "on": "head",
+    "side": "top"
+   },
+   {
+    "name": "antenna_tip",
+    "shape": "sphere",
+    "diameter": 0.05,
+    "color": "#e74c3c",
+    "on": "antenna_stem",
+    "side": "top"
+   }
+  ]
+ },
+ "wizard_hat": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "wizard hat",
+  "parts": [
+   {
+    "name": "brim",
+    "shape": "turned",
+    "profile": [
+     [
+      0.11,
+      0
+     ],
+     [
+      0.22,
+      0.02
+     ],
+     [
+      0.28,
+      0.0
+     ],
+     [
+      0.27,
+      0.02
+     ],
+     [
+      0.18,
+      0.04
+     ],
+     [
+      0.11,
+      0.03
+     ]
+    ],
+    "round": true,
+    "color": "#2c1e5b",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "crown_base",
+    "shape": "turned",
+    "profile": [
+     [
+      0.12,
+      0
+     ],
+     [
+      0.11,
+      0.08
+     ],
+     [
+      0.09,
+      0.18
+     ],
+     [
+      0.06,
+      0.28
+     ]
+    ],
+    "round": true,
+    "color": "#3b2878",
+    "on": "brim",
+    "side": "top"
+   },
+   {
+    "name": "crown_tip",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.01,
+      0.02,
+      0.1
+     ],
+     [
+      0.07,
+      0.06,
+      0.17
+     ],
+     [
+      0.14,
+      0.08,
+      0.13
+     ]
+    ],
+    "thickness": 0.12,
+    "end_thickness": 0.015,
+    "color": "#3b2878",
+    "on": "crown_base",
+    "side": "top"
+   },
+   {
+    "name": "band",
+    "shape": "torus",
+    "diameter": 0.24,
+    "thickness": 0.035,
+    "color": "#c0392b",
+    "on": "crown_base",
+    "side": "middle",
+    "shift": [
+     0,
+     0,
+     -0.1
+    ]
+   },
+   {
+    "name": "buckle",
+    "shape": "box",
+    "width": 0.06,
+    "depth": 0.025,
+    "height": 0.055,
+    "color": "#f1c40f",
+    "on": "band",
+    "side": "front"
+   },
+   {
+    "name": "buckle_center",
+    "shape": "box",
+    "width": 0.03,
+    "depth": 0.03,
+    "height": 0.03,
+    "color": "#c0392b",
+    "on": "buckle",
+    "side": "front"
+   },
+   {
+    "name": "star_front",
+    "shape": "plate",
+    "outline": [
+     [
+      0,
+      0.035
+     ],
+     [
+      0.01,
+      0.01
+     ],
+     [
+      0.035,
+      0.01
+     ],
+     [
+      0.015,
+      -0.008
+     ],
+     [
+      0.022,
+      -0.032
+     ],
+     [
+      0,
+      -0.016
+     ],
+     [
+      -0.022,
+      -0.032
+     ],
+     [
+      -0.015,
+      -0.008
+     ],
+     [
+      -0.035,
+      0.01
+     ],
+     [
+      -0.01,
+      0.01
+     ]
+    ],
+    "depth": 0.01,
+    "color": "#f1c40f",
+    "on": "crown_base",
+    "side": "front",
+    "shift": [
+     0.03,
+     0,
+     0.04
+    ]
+   },
+   {
+    "name": "star_side",
+    "shape": "plate",
+    "outline": [
+     [
+      0,
+      0.028
+     ],
+     [
+      0.008,
+      0.008
+     ],
+     [
+      0.028,
+      0.008
+     ],
+     [
+      0.012,
+      -0.006
+     ],
+     [
+      0.018,
+      -0.025
+     ],
+     [
+      0,
+      -0.013
+     ],
+     [
+      -0.018,
+      -0.025
+     ],
+     [
+      -0.012,
+      -0.006
+     ],
+     [
+      -0.028,
+      0.008
+     ],
+     [
+      -0.008,
+      0.008
+     ]
+    ],
+    "depth": 0.01,
+    "color": "#f1c40f",
+    "on": "crown_base",
+    "side": "right",
+    "shift": [
+     0,
+     -0.02,
+     0.02
+    ]
+   },
+   {
+    "name": "moon_charm",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0.03
+     ],
+     [
+      0.02,
+      0,
+      0.015
+     ],
+     [
+      0.02,
+      0,
+      -0.015
+     ],
+     [
+      0,
+      0,
+      -0.03
+     ]
+    ],
+    "thickness": 0.012,
+    "color": "#f1c40f",
+    "on": "crown_base",
+    "side": "front",
+    "shift": [
+     -0.04,
+     0,
+     0.08
+    ]
+   },
+   {
+    "name": "tip_pom",
+    "shape": "sphere",
+    "diameter": 0.035,
+    "color": "#f1c40f",
+    "on": "crown_tip",
+    "side": "end"
+   }
+  ]
+ },
+ "treasure_chest": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "treasure chest",
+  "parts": [
+   {
+    "name": "base",
+    "shape": "box",
+    "width": 0.7,
+    "depth": 0.45,
+    "height": 0.34,
+    "open_top": true,
+    "color": "#6e4226",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "foot",
+    "shape": "box",
+    "width": 0.08,
+    "depth": 0.08,
+    "height": 0.04,
+    "color": "#3b2314",
+    "on": "base",
+    "side": "bottom",
+    "shift": [
+     0.3,
+     -0.18,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "foot_back",
+    "shape": "box",
+    "width": 0.08,
+    "depth": 0.08,
+    "height": 0.04,
+    "color": "#3b2314",
+    "on": "base",
+    "side": "bottom",
+    "shift": [
+     0.3,
+     0.18,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "base_strap_front",
+    "shape": "box",
+    "width": 0.06,
+    "depth": 0.02,
+    "height": 0.34,
+    "color": "#c9a227",
+    "on": "base",
+    "side": "front",
+    "shift": [
+     0.22,
+     0,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "base_strap_back",
+    "shape": "box",
+    "width": 0.06,
+    "depth": 0.02,
+    "height": 0.34,
+    "color": "#c9a227",
+    "on": "base",
+    "side": "back",
+    "shift": [
+     0.22,
+     0,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "base_rim",
+    "shape": "box",
+    "width": 0.73,
+    "depth": 0.48,
+    "height": 0.04,
+    "color": "#c9a227",
+    "on": "base",
+    "side": "top"
+   },
+   {
+    "name": "gold_pile",
+    "shape": "sphere",
+    "diameter": 0.36,
+    "color": "#f1c40f",
+    "on": "base",
+    "side": "middle",
+    "shift": [
+     0,
+     0,
+     0.06
+    ]
+   },
+   {
+    "name": "gold_coin",
+    "shape": "cylinder",
+    "diameter": 0.08,
+    "length": 0.02,
+    "color": "#f39c12",
+    "on": "gold_pile",
+    "side": "top",
+    "shift": [
+     0.12,
+     -0.05,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "lid",
+    "shape": "cylinder",
+    "diameter": 0.45,
+    "length": 0.7,
+    "color": "#7d4c2c",
+    "on": "base_rim",
+    "side": "top",
+    "points": "right",
+    "tilt": 35
+   },
+   {
+    "name": "lid_strap",
+    "shape": "torus",
+    "diameter": 0.46,
+    "thickness": 0.035,
+    "color": "#c9a227",
+    "on": "lid",
+    "side": "middle",
+    "shift": [
+     0.22,
+     0,
+     0
+    ],
+    "points": "right",
+    "mirror": true
+   },
+   {
+    "name": "lock_plate",
+    "shape": "box",
+    "width": 0.12,
+    "depth": 0.025,
+    "height": 0.12,
+    "color": "#d4af37",
+    "on": "base",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     0.1
+    ]
+   },
+   {
+    "name": "keyhole",
+    "shape": "box",
+    "width": 0.025,
+    "depth": 0.03,
+    "height": 0.05,
+    "color": "#1a1a1a",
+    "on": "lock_plate",
+    "side": "front"
+   },
+   {
+    "name": "side_handle",
+    "shape": "torus",
+    "diameter": 0.12,
+    "thickness": 0.022,
+    "color": "#d4af37",
+    "on": "base",
+    "side": "right",
+    "points": "right",
+    "mirror": true
+   }
+  ],
+  "hold": "lid is a full cylinder above a closed box"
+ },
+ "police_car": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "police car",
+  "parts": [
+   {
+    "name": "body",
+    "shape": "box",
+    "width": 1.8,
+    "depth": 4.5,
+    "height": 0.55,
+    "color": "#1c1c1e",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "door_panel",
+    "shape": "box",
+    "width": 0.04,
+    "depth": 1.8,
+    "height": 0.48,
+    "color": "#f5f5f5",
+    "on": "body",
+    "side": "right",
+    "shift": [
+     0,
+     0.1,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "cabin",
+    "shape": "box",
+    "width": 1.6,
+    "depth": 2.1,
+    "height": 0.52,
+    "color": "#f5f5f5",
+    "on": "body",
+    "side": "top",
+    "shift": [
+     0,
+     0.2,
+     0
+    ]
+   },
+   {
+    "name": "windshield",
+    "shape": "box",
+    "width": 1.48,
+    "depth": 0.06,
+    "height": 0.42,
+    "color": "#4a6b82",
+    "on": "cabin",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     0.02
+    ]
+   },
+   {
+    "name": "rear_window",
+    "shape": "box",
+    "width": 1.48,
+    "depth": 0.06,
+    "height": 0.42,
+    "color": "#4a6b82",
+    "on": "cabin",
+    "side": "back",
+    "shift": [
+     0,
+     0,
+     0.02
+    ]
+   },
+   {
+    "name": "side_window",
+    "shape": "box",
+    "width": 0.04,
+    "depth": 1.75,
+    "height": 0.36,
+    "color": "#4a6b82",
+    "on": "cabin",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     0.02
+    ],
+    "mirror": true
+   },
+   {
+    "name": "lightbar_base",
+    "shape": "box",
+    "width": 1.1,
+    "depth": 0.24,
+    "height": 0.06,
+    "color": "#2b2b2b",
+    "on": "cabin",
+    "side": "top",
+    "shift": [
+     0,
+     -0.15,
+     0
+    ]
+   },
+   {
+    "name": "light_red",
+    "shape": "box",
+    "width": 0.42,
+    "depth": 0.2,
+    "height": 0.1,
+    "color": "#e62e2e",
+    "on": "lightbar_base",
+    "side": "top",
+    "shift": [
+     -0.32,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "light_blue",
+    "shape": "box",
+    "width": 0.42,
+    "depth": 0.2,
+    "height": 0.1,
+    "color": "#1e6bff",
+    "on": "lightbar_base",
+    "side": "top",
+    "shift": [
+     0.32,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "light_center",
+    "shape": "box",
+    "width": 0.22,
+    "depth": 0.2,
+    "height": 0.1,
+    "color": "#ffffff",
+    "on": "lightbar_base",
+    "side": "top"
+   },
+   {
+    "name": "push_bumper",
+    "shape": "box",
+    "width": 1.1,
+    "depth": 0.18,
+    "height": 0.42,
+    "color": "#222222",
+    "on": "body",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.02
+    ]
+   },
+   {
+    "name": "grille",
+    "shape": "box",
+    "width": 0.85,
+    "depth": 0.04,
+    "height": 0.22,
+    "color": "#3a3a3c",
+    "on": "body",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     0.06
+    ]
+   },
+   {
+    "name": "headlight",
+    "shape": "box",
+    "width": 0.3,
+    "depth": 0.06,
+    "height": 0.16,
+    "color": "#fff3b0",
+    "on": "body",
+    "side": "front",
+    "shift": [
+     0.65,
+     0,
+     0.08
+    ],
+    "mirror": true
+   },
+   {
+    "name": "taillight",
+    "shape": "box",
+    "width": 0.34,
+    "depth": 0.06,
+    "height": 0.16,
+    "color": "#cc2222",
+    "on": "body",
+    "side": "back",
+    "shift": [
+     0.65,
+     0,
+     0.08
+    ],
+    "mirror": true
+   },
+   {
+    "name": "side_mirror",
+    "shape": "box",
+    "width": 0.16,
+    "depth": 0.12,
+    "height": 0.1,
+    "color": "#1c1c1e",
+    "on": "cabin",
+    "side": "right",
+    "shift": [
+     0,
+     -0.85,
+     -0.15
+    ],
+    "mirror": true
+   },
+   {
+    "name": "front_wheel",
+    "shape": "cylinder",
+    "diameter": 0.66,
+    "length": 0.24,
+    "points": "right",
+    "color": "#1f1f1f",
+    "on": "body",
+    "side": "right",
+    "shift": [
+     0,
+     -1.35,
+     -0.18
+    ],
+    "mirror": true
+   },
+   {
+    "name": "front_hub",
+    "shape": "cylinder",
+    "diameter": 0.36,
+    "length": 0.04,
+    "points": "right",
+    "color": "#c0c5ce",
+    "on": "front_wheel",
+    "side": "right"
+   },
+   {
+    "name": "rear_wheel",
+    "shape": "cylinder",
+    "diameter": 0.66,
+    "length": 0.24,
+    "points": "right",
+    "color": "#1f1f1f",
+    "on": "body",
+    "side": "right",
+    "shift": [
+     0,
+     1.35,
+     -0.18
+    ],
+    "mirror": true
+   },
+   {
+    "name": "rear_hub",
+    "shape": "cylinder",
+    "diameter": 0.36,
+    "length": 0.04,
+    "points": "right",
+    "color": "#c0c5ce",
+    "on": "rear_wheel",
+    "side": "right"
+   }
+  ]
+ },
+ "fire_engine": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "fire engine",
+  "parts": [
+   {
+    "name": "chassis",
+    "shape": "box",
+    "width": 2.2,
+    "depth": 7.4,
+    "height": 0.5,
+    "color": "#2b2b2b",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "cab",
+    "shape": "box",
+    "width": 2.3,
+    "depth": 2.1,
+    "height": 1.65,
+    "color": "#c91f1f",
+    "on": "chassis",
+    "side": "top",
+    "shift": [
+     0,
+     -2.55,
+     0
+    ]
+   },
+   {
+    "name": "body",
+    "shape": "box",
+    "width": 2.3,
+    "depth": 5.0,
+    "height": 1.55,
+    "color": "#c91f1f",
+    "on": "chassis",
+    "side": "top",
+    "shift": [
+     0,
+     1.15,
+     0
+    ]
+   },
+   {
+    "name": "stripe",
+    "shape": "box",
+    "width": 0.03,
+    "depth": 4.8,
+    "height": 0.18,
+    "color": "#f5f5f5",
+    "on": "body",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     0.1
+    ],
+    "mirror": true
+   },
+   {
+    "name": "compartment",
+    "shape": "box",
+    "width": 0.04,
+    "depth": 1.3,
+    "height": 0.95,
+    "color": "#b8bec6",
+    "on": "body",
+    "side": "right",
+    "shift": [
+     0,
+     -0.5,
+     -0.15
+    ],
+    "mirror": true
+   },
+   {
+    "name": "compartment_rear",
+    "shape": "box",
+    "width": 0.04,
+    "depth": 1.3,
+    "height": 0.95,
+    "color": "#b8bec6",
+    "on": "body",
+    "side": "right",
+    "shift": [
+     0,
+     1.4,
+     -0.15
+    ],
+    "mirror": true
+   },
+   {
+    "name": "windshield",
+    "shape": "box",
+    "width": 2.05,
+    "depth": 0.06,
+    "height": 0.72,
+    "color": "#4a6b82",
+    "on": "cab",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     0.28
+    ]
+   },
+   {
+    "name": "cab_window",
+    "shape": "box",
+    "width": 0.04,
+    "depth": 1.2,
+    "height": 0.65,
+    "color": "#4a6b82",
+    "on": "cab",
+    "side": "right",
+    "shift": [
+     0,
+     -0.1,
+     0.25
+    ],
+    "mirror": true
+   },
+   {
+    "name": "grille",
+    "shape": "box",
+    "width": 1.2,
+    "depth": 0.06,
+    "height": 0.48,
+    "color": "#d0d5dd",
+    "on": "cab",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.35
+    ]
+   },
+   {
+    "name": "bumper",
+    "shape": "box",
+    "width": 2.35,
+    "depth": 0.35,
+    "height": 0.28,
+    "color": "#d0d5dd",
+    "on": "chassis",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.05
+    ]
+   },
+   {
+    "name": "headlight",
+    "shape": "box",
+    "width": 0.28,
+    "depth": 0.06,
+    "height": 0.18,
+    "color": "#fff3b0",
+    "on": "cab",
+    "side": "front",
+    "shift": [
+     0.85,
+     0,
+     -0.45
+    ],
+    "mirror": true
+   },
+   {
+    "name": "beacon",
+    "shape": "cylinder",
+    "diameter": 0.22,
+    "length": 0.2,
+    "color": "#ff2a2a",
+    "on": "cab",
+    "side": "top",
+    "shift": [
+     0.75,
+     -0.4,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "ladder_mount",
+    "shape": "box",
+    "width": 0.9,
+    "depth": 0.9,
+    "height": 0.35,
+    "color": "#8a929a",
+    "on": "body",
+    "side": "top",
+    "shift": [
+     0,
+     1.5,
+     0
+    ]
+   },
+   {
+    "name": "ladder_rail",
+    "shape": "box",
+    "width": 0.1,
+    "depth": 5.4,
+    "height": 0.22,
+    "color": "#d9dfe6",
+    "on": "ladder_mount",
+    "side": "top",
+    "shift": [
+     0.35,
+     -1.8,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "ladder_rungs",
+    "shape": "box",
+    "width": 0.62,
+    "depth": 5.0,
+    "height": 0.06,
+    "color": "#b0b7c0",
+    "on": "ladder_mount",
+    "side": "top",
+    "shift": [
+     0,
+     -1.8,
+     0
+    ]
+   },
+   {
+    "name": "hose_reel",
+    "shape": "cylinder",
+    "diameter": 0.65,
+    "length": 0.8,
+    "points": "right",
+    "color": "#e0c878",
+    "on": "body",
+    "side": "back",
+    "shift": [
+     0,
+     0,
+     -0.15
+    ]
+   },
+   {
+    "name": "front_wheel",
+    "shape": "cylinder",
+    "diameter": 1.05,
+    "length": 0.34,
+    "points": "right",
+    "color": "#1f1f1f",
+    "on": "chassis",
+    "side": "right",
+    "shift": [
+     0,
+     -2.3,
+     -0.2
+    ],
+    "mirror": true
+   },
+   {
+    "name": "front_hub",
+    "shape": "cylinder",
+    "diameter": 0.55,
+    "length": 0.05,
+    "points": "right",
+    "color": "#d0d5dd",
+    "on": "front_wheel",
+    "side": "right"
+   },
+   {
+    "name": "rear_wheel",
+    "shape": "cylinder",
+    "diameter": 1.05,
+    "length": 0.38,
+    "points": "right",
+    "color": "#1f1f1f",
+    "on": "chassis",
+    "side": "right",
+    "shift": [
+     0,
+     2.0,
+     -0.2
+    ],
+    "mirror": true
+   },
+   {
+    "name": "rear_hub",
+    "shape": "cylinder",
+    "diameter": 0.55,
+    "length": 0.05,
+    "points": "right",
+    "color": "#d0d5dd",
+    "on": "rear_wheel",
+    "side": "right"
+   }
+  ]
+ },
+ "monster_truck": {
+  "author": "Gemini 4 Neon (Low)",
+  "de": "",
+  "en": "monster truck",
+  "parts": [
+   {
+    "name": "frame",
+    "shape": "box",
+    "width": 1.1,
+    "depth": 3.4,
+    "height": 0.35,
+    "color": "#2b2b2b",
+    "on": "ground",
+    "side": "top"
+   },
+   {
+    "name": "front_axle",
+    "shape": "cylinder",
+    "diameter": 0.22,
+    "length": 2.2,
+    "points": "right",
+    "color": "#444444",
+    "on": "frame",
+    "side": "bottom",
+    "shift": [
+     0,
+     -1.35,
+     0
+    ]
+   },
+   {
+    "name": "rear_axle",
+    "shape": "cylinder",
+    "diameter": 0.22,
+    "length": 2.2,
+    "points": "right",
+    "color": "#444444",
+    "on": "frame",
+    "side": "bottom",
+    "shift": [
+     0,
+     1.35,
+     0
+    ]
+   },
+   {
+    "name": "front_wheel",
+    "shape": "cylinder",
+    "diameter": 1.65,
+    "length": 0.9,
+    "points": "right",
+    "color": "#1c1c1c",
+    "on": "front_axle",
+    "side": "right",
+    "mirror": true
+   },
+   {
+    "name": "front_rim",
+    "shape": "cylinder",
+    "diameter": 0.72,
+    "length": 0.08,
+    "points": "right",
+    "color": "#e6b800",
+    "on": "front_wheel",
+    "side": "right"
+   },
+   {
+    "name": "rear_wheel",
+    "shape": "cylinder",
+    "diameter": 1.65,
+    "length": 0.9,
+    "points": "right",
+    "color": "#1c1c1c",
+    "on": "rear_axle",
+    "side": "right",
+    "mirror": true
+   },
+   {
+    "name": "rear_rim",
+    "shape": "cylinder",
+    "diameter": 0.72,
+    "length": 0.08,
+    "points": "right",
+    "color": "#e6b800",
+    "on": "rear_wheel",
+    "side": "right"
+   },
+   {
+    "name": "front_shock",
+    "shape": "cylinder",
+    "diameter": 0.14,
+    "length": 0.65,
+    "color": "#e63946",
+    "on": "frame",
+    "side": "right",
+    "shift": [
+     0,
+     -1.25,
+     -0.25
+    ],
+    "mirror": true
+   },
+   {
+    "name": "rear_shock",
+    "shape": "cylinder",
+    "diameter": 0.14,
+    "length": 0.65,
+    "color": "#e63946",
+    "on": "frame",
+    "side": "right",
+    "shift": [
+     0,
+     1.25,
+     -0.25
+    ],
+    "mirror": true
+   },
+   {
+    "name": "truck_body",
+    "shape": "box",
+    "width": 1.95,
+    "depth": 4.4,
+    "height": 0.72,
+    "color": "#1f5fd6",
+    "on": "frame",
+    "side": "top"
+   },
+   {
+    "name": "cab",
+    "shape": "box",
+    "width": 1.85,
+    "depth": 1.65,
+    "height": 0.72,
+    "color": "#1f5fd6",
+    "on": "truck_body",
+    "side": "top",
+    "shift": [
+     0,
+     -0.2,
+     0
+    ]
+   },
+   {
+    "name": "windshield",
+    "shape": "box",
+    "width": 1.68,
+    "depth": 0.06,
+    "height": 0.54,
+    "color": "#4a6b82",
+    "on": "cab",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     0.03
+    ]
+   },
+   {
+    "name": "side_window",
+    "shape": "box",
+    "width": 0.04,
+    "depth": 1.25,
+    "height": 0.5,
+    "color": "#4a6b82",
+    "on": "cab",
+    "side": "right",
+    "shift": [
+     0,
+     0,
+     0.03
+    ],
+    "mirror": true
+   },
+   {
+    "name": "bed_liner",
+    "shape": "box",
+    "width": 1.65,
+    "depth": 1.5,
+    "height": 0.12,
+    "color": "#222222",
+    "on": "truck_body",
+    "side": "top",
+    "shift": [
+     0,
+     1.38,
+     0
+    ]
+   },
+   {
+    "name": "roll_bar",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0.78
+     ],
+     [
+      -1.5,
+      0,
+      0.78
+     ],
+     [
+      -1.5,
+      0,
+      0
+     ]
+    ],
+    "thickness": 0.1,
+    "color": "#d0d5dd",
+    "on": "truck_body",
+    "side": "top",
+    "shift": [
+     0.75,
+     0.72,
+     0
+    ]
+   },
+   {
+    "name": "roof_light",
+    "shape": "cylinder",
+    "diameter": 0.22,
+    "length": 0.14,
+    "points": "front",
+    "color": "#fff3b0",
+    "on": "cab",
+    "side": "top",
+    "shift": [
+     0.45,
+     -0.5,
+     0
+    ],
+    "mirror": true
+   },
+   {
+    "name": "grille",
+    "shape": "box",
+    "width": 1.25,
+    "depth": 0.06,
+    "height": 0.42,
+    "color": "#d0d5dd",
+    "on": "truck_body",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     0.04
+    ]
+   },
+   {
+    "name": "headlight",
+    "shape": "box",
+    "width": 0.28,
+    "depth": 0.06,
+    "height": 0.22,
+    "color": "#fff3b0",
+    "on": "truck_body",
+    "side": "front",
+    "shift": [
+     0.78,
+     0,
+     0.08
+    ],
+    "mirror": true
+   },
+   {
+    "name": "front_bumper",
+    "shape": "box",
+    "width": 2.05,
+    "depth": 0.26,
+    "height": 0.24,
+    "color": "#c8cdd4",
+    "on": "truck_body",
+    "side": "front",
+    "shift": [
+     0,
+     0,
+     -0.26
+    ]
+   },
+   {
+    "name": "exhaust",
+    "shape": "tube",
+    "path": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.18,
+      0,
+      0.1
+     ],
+     [
+      0.18,
+      0,
+      1.2
+     ]
+    ],
+    "thickness": 0.1,
+    "color": "#b8bec6",
+    "on": "truck_body",
+    "side": "right",
+    "shift": [
+     0,
+     0.72,
+     0.1
+    ],
+    "mirror": true
+   }
+  ]
  }
 }
