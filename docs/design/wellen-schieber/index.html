@@ -16,7 +16,7 @@ header{display:flex;align-items:baseline;gap:10px;padding:14px 20px;border-botto
 #gl{display:block;width:100%;height:clamp(200px,38vh,380px);touch-action:pan-y;cursor:grab}#gl:active{cursor:grabbing}
 #facts{display:flex;flex-wrap:wrap;gap:2px 16px;padding:10px 16px 12px;font-size:14px;color:var(--mid);font-variant-numeric:tabular-nums}#facts b{color:var(--ink);font-weight:600}
 #base{display:flex;justify-content:space-between;gap:8px;padding:0 8px 6px;margin-top:-6px}#base button{height:44px;padding:0 8px;font-size:14px;color:var(--mid);border-radius:10px}#base b{color:var(--ink);font-weight:600}#pick{display:flex;align-items:center;gap:5px}#pick svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}#pick[aria-expanded=true] svg{transform:rotate(180deg)}#why{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
-#kinds,#next{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}#kinds[hidden],#tip[hidden]{display:none}#kinds button,#next button{min-height:44px;padding:0 15px;border-radius:22px;background:var(--bg);border:1px solid var(--line);font-size:15px}#kinds button[aria-pressed=true],#next button[aria-pressed=true]{border-color:var(--w);color:var(--w);font-weight:600}
+#kinds,#next,.offer{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}#kinds[hidden],#tip[hidden]{display:none}#kinds button,#next button,.offer button{min-height:44px;padding:0 15px;border-radius:22px;background:var(--bg);border:1px solid var(--line);font-size:15px}#kinds button[aria-pressed=true],#next button[aria-pressed=true]{border-color:var(--w);color:var(--w);font-weight:600}
 #tip{background:var(--fill);border-radius:16px;padding:13px 16px 6px;font-size:15px;line-height:1.45;animation:tip .35s cubic-bezier(.2,.9,.3,1)}#tip div{display:flex;gap:4px;margin:2px 0 0 -10px}#tip button{height:44px;padding:0 10px;font-weight:600;color:var(--w);border-radius:10px}#tip #ok{color:var(--mid);font-weight:500}@keyframes tip{from{opacity:0;transform:translateY(8px)}}
 footer{padding:4px 12px max(12px,env(safe-area-inset-bottom))}
 #box{position:relative;max-width:704px;margin:auto;background:var(--raise);border:1px solid var(--line);border-radius:22px;padding:12px 12px 10px 16px;box-shadow:0 6px 24px -10px light-dark(#0f192338,#000)}
@@ -175,10 +175,12 @@ const find=t=>{const head=t.toLowerCase().replace(/[.!?]+$/,'').split(/,|\b(?:wi
 const choose=k=>{next=k;$('sn').textContent=k!==AUTO?k:innerWidth<440?'Auto':'Euler finds it';$('how').textContent=k===AUTO?'Picks the closest match for you':'Used for your next order';for(const b of $('next').children)b.setAttribute('aria-pressed',b.dataset.k===k)};
 const line=(c,t)=>{const p=document.createElement('p');p.className=c;p.textContent=t;$('chat').append(p)};
 const start=k=>{kind=k;yaw=.72;pitch=.42;spin=0;swap();set(level);mark()};
+const build=(k,own)=>{const old=$('say').cloneNode(true);old.removeAttribute('id');$('say').replaceWith(old);const p=document.createElement('p');p.id='say';p.textContent=(own?'Starting from your choice: ':'Euler found a starting point: ')+k+'. In the app, the model now adapts it to your order.';$('chat').append(p,$('stage'),$('tip'));openKinds(false);start(k);choose(AUTO);$('chat').scrollTo({top:1e6,behavior:calm.matches?'auto':'smooth'})};
 $('box').onsubmit=e=>{e.preventDefault();const v=$('msg').value.trim();if(!v)return;line('me',v);$('msg').value='';
  const k=next===AUTO?find(v):next;
- if(k){const old=$('say').cloneNode(true);old.removeAttribute('id');$('say').replaceWith(old);const p=document.createElement('p');p.id='say';p.textContent=(next===AUTO?'Euler found a starting point: ':'Starting from your choice: ')+k+'. In the app, the model now adapts it to your order.';$('chat').append(p,$('stage'),$('tip'));openKinds(false);start(k);choose(AUTO)}
- else line('','No match in this preview. It knows seven objects, for example a robot or a barrel. The app would now ask its small decision model.');
+ document.querySelector('.offer')?.remove();
+ if(k)build(k,next!==AUTO);
+ else{line('','I don’t have a close match in this preview. Pick a starting point, or try other words.');const d=document.createElement('div');d.className='offer';d.innerHTML=Object.keys(SETS).map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('');d.onclick=e=>{const k=e.target.dataset.k;if(!k)return;d.remove();build(k,true)};$('chat').append(d)}
  $('chat').scrollTo({top:1e6,behavior:calm.matches?'auto':'smooth'})};
 $('msg').oninput=()=>{if(!$('pop').hidden)panel('pop');if(!$('from').hidden)panel('from')};
 $('msg').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('box').requestSubmit()}};
