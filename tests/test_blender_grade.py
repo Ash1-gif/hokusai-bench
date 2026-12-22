@@ -130,3 +130,9 @@ def test_wheelbarrow_faults():
 def test_dev_and_test_tasks_do_not_overlap():
     assert not set(grade.DEV_TASKS) & set(grade.TEST_TASKS)
     assert set(grade.DEV_TASKS) | set(grade.TEST_TASKS) == set(grade.GRADERS)
+
+
+def test_cream_is_white():
+    from grade import _hue
+
+    assert _hue([0.87, 0.84, 0.74]) == "white" and _hue([0.9, 0.8, 0.2]) == "yellow"

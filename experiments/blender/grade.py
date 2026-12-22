@@ -37,7 +37,7 @@ def _hue(rgb: list[float] | None) -> str:
     mx, mn = max(rgb), min(rgb)
     if mx < 0.12:
         return "black"
-    if mn > 0.75:
+    if mn > 0.75 or (mn > 0.6 and mx - mn < 0.2):  # cream is white, not yellow
         return "white"
     if mx - mn < 0.08:
         return "grey"
