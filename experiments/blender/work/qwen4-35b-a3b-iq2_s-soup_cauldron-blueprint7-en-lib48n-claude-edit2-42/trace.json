@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"stretch\": [1, 1, 1], \"remove\": [\"bubble_0\", \"bubble_1\"], \"recolor\": [{\"name\": \"belly\", \"color\": \"#b87333\"}, {\"name\": \"neck\", \"color\": \"#b87333\"}, {\"name\": \"rim\", \"color\": \"#cd853f\"}, {\"name\": \"handle_left\", \"color\": \"#cd853f\"}, {\"name\": \"handle_right\", \"color\": \"#cd853f\"}, {\"name\": \"brew\", \"color\": \"#cc2200\"}, {\"name\": \"bubble_2\", \"color\": \"#ff6644\"}, {\"name\": \"leg_0\", \"color\": \"#b87333\"}, {\"name\": \"leg_1\", \"color\": \"#b87333\"}, {\"name\": \"leg_2\", \"color\": \"#b87333\"}], \"add\": []}",
+  "problems": []
+ }
+]

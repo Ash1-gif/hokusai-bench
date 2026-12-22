@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"stretch\": [1, 1, 1], \"remove\": [\"door\"], \"recolor\": [{\"name\": \"step_1\", \"color\": \"#f2efe8\"}, {\"name\": \"step_2\", \"color\": \"#f2efe8\"}, {\"name\": \"step_3\", \"color\": \"#f2efe8\"}, {\"name\": \"hall\", \"color\": \"#f2efe8\"}, {\"name\": \"column_front_0\", \"color\": \"#ffffff\"}, {\"name\": \"column_front_1\", \"color\": \"#ffffff\"}, {\"name\": \"column_front_2\", \"color\": \"#ffffff\"}, {\"name\": \"column_front_3\", \"color\": \"#ffffff\"}, {\"name\": \"column_back_0\", \"color\": \"#ffffff\"}, {\"name\": \"column_back_1\", \"color\": \"#ffffff\"}, {\"name\": \"column_back_2\", \"color\": \"#ffffff\"}, {\"name\": \"column_back_3\", \"color\": \"#ffffff\"}, {\"name\": \"column_left\", \"color\": \"#ffffff\"}, {\"name\": \"column_right\", \"color\": \"#ffffff\"}, {\"name\": \"beam\", \"color\": \"#ffffff\"}, {\"name\": \"roof_0\", \"color\": \"#ffffff\"}, {\"name\": \"roof_1\", \"color\": \"#ffffff\"}, {\"name\": \"roof_2\", \"color\": \"#ffffff\"}, {\"name\": \"roof_3\", \"color\": \"#ffffff\"}, {\"name\": \"roof_4\", \"color\": \"#ffffff\"}, {\"name\": \"roof_5\", \"color\": \"#ffffff\"}], \"add\": []}",
+  "problems": []
+ }
+]

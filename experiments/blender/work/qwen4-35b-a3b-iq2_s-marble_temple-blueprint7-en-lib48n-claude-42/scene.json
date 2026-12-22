@@ -1,0 +1,837 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "stylobate",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -4.5,
+    -3.0,
+    1.82
+   ],
+   "bbox_max": [
+    4.5,
+    3.0,
+    2.12
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.97
+   ],
+   "size": [
+    9.0,
+    6.0,
+    0.3
+   ],
+   "color": [
+    0.949,
+    0.937,
+    0.902
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "cella_floor",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.5,
+    -1.25,
+    2.1125
+   ],
+   "bbox_max": [
+    2.5,
+    2.25,
+    2.2625
+   ],
+   "center": [
+    0.0,
+    0.5,
+    2.1875
+   ],
+   "size": [
+    5.0,
+    3.5,
+    0.15
+   ],
+   "color": [
+    0.918,
+    0.902,
+    0.863
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "column_fl_0",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -3.725,
+    -2.425,
+    2.1
+   ],
+   "bbox_max": [
+    -3.275,
+    -1.975,
+    6.3
+   ],
+   "center": [
+    -3.5,
+    -2.2,
+    4.2
+   ],
+   "size": [
+    0.45,
+    0.45,
+    4.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "column_fl_1",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.425,
+    -2.425,
+    2.1
+   ],
+   "bbox_max": [
+    -0.975,
+    -1.975,
+    6.3
+   ],
+   "center": [
+    -1.2,
+    -2.2,
+    4.2
+   ],
+   "size": [
+    0.45,
+    0.45,
+    4.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "column_fl_2",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.975,
+    -2.425,
+    2.1
+   ],
+   "bbox_max": [
+    1.425,
+    -1.975,
+    6.3
+   ],
+   "center": [
+    1.2,
+    -2.2,
+    4.2
+   ],
+   "size": [
+    0.45,
+    0.45,
+    4.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "column_fl_3",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    3.275,
+    -2.425,
+    2.1
+   ],
+   "bbox_max": [
+    3.725,
+    -1.975,
+    6.3
+   ],
+   "center": [
+    3.5,
+    -2.2,
+    4.2
+   ],
+   "size": [
+    0.45,
+    0.45,
+    4.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "column_fr_0",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -3.725,
+    1.975,
+    2.1
+   ],
+   "bbox_max": [
+    -3.275,
+    2.425,
+    6.3
+   ],
+   "center": [
+    -3.5,
+    2.2,
+    4.2
+   ],
+   "size": [
+    0.45,
+    0.45,
+    4.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "column_fr_1",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.425,
+    1.975,
+    2.1
+   ],
+   "bbox_max": [
+    -0.975,
+    2.425,
+    6.3
+   ],
+   "center": [
+    -1.2,
+    2.2,
+    4.2
+   ],
+   "size": [
+    0.45,
+    0.45,
+    4.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "column_fr_2",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.975,
+    1.975,
+    2.1
+   ],
+   "bbox_max": [
+    1.425,
+    2.425,
+    6.3
+   ],
+   "center": [
+    1.2,
+    2.2,
+    4.2
+   ],
+   "size": [
+    0.45,
+    0.45,
+    4.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "column_fr_3",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    3.275,
+    1.975,
+    2.1
+   ],
+   "bbox_max": [
+    3.725,
+    2.425,
+    6.3
+   ],
+   "center": [
+    3.5,
+    2.2,
+    4.2
+   ],
+   "size": [
+    0.45,
+    0.45,
+    4.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "column_left_0",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -3.725,
+    -0.225,
+    2.1
+   ],
+   "bbox_max": [
+    -3.275,
+    0.225,
+    6.3
+   ],
+   "center": [
+    -3.5,
+    0.0,
+    4.2
+   ],
+   "size": [
+    0.45,
+    0.45,
+    4.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "column_left_1",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -3.725,
+    0.225,
+    -0.0
+   ],
+   "bbox_max": [
+    -3.275,
+    4.0873,
+    2.4897
+   ],
+   "center": [
+    -3.5,
+    2.1561,
+    1.2449
+   ],
+   "size": [
+    0.45,
+    3.8623,
+    2.4897
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "column_right_0",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    3.275,
+    -0.225,
+    2.1
+   ],
+   "bbox_max": [
+    3.725,
+    0.225,
+    6.3
+   ],
+   "center": [
+    3.5,
+    0.0,
+    4.2
+   ],
+   "size": [
+    0.45,
+    0.45,
+    4.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "column_right_1",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    3.275,
+    0.225,
+    -0.0
+   ],
+   "bbox_max": [
+    3.725,
+    4.0873,
+    2.4897
+   ],
+   "center": [
+    3.5,
+    2.1561,
+    1.2449
+   ],
+   "size": [
+    0.45,
+    3.8623,
+    2.4897
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "cella_front_wall",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.5,
+    -1.535,
+    0.5875
+   ],
+   "bbox_max": [
+    2.5,
+    -1.235,
+    3.7875
+   ],
+   "center": [
+    0.0,
+    -1.385,
+    2.1875
+   ],
+   "size": [
+    5.0,
+    0.3,
+    3.2
+   ],
+   "color": [
+    0.941,
+    0.925,
+    0.886
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "cella_back_wall",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.5,
+    2.235,
+    0.5875
+   ],
+   "bbox_max": [
+    2.5,
+    2.535,
+    3.7875
+   ],
+   "center": [
+    0.0,
+    2.385,
+    2.1875
+   ],
+   "size": [
+    5.0,
+    0.3,
+    3.2
+   ],
+   "color": [
+    0.941,
+    0.925,
+    0.886
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "cella_left_wall",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.785,
+    -0.95,
+    0.5875
+   ],
+   "bbox_max": [
+    -2.485,
+    1.95,
+    3.7875
+   ],
+   "center": [
+    -2.635,
+    0.5,
+    2.1875
+   ],
+   "size": [
+    0.3,
+    2.9,
+    3.2
+   ],
+   "color": [
+    0.941,
+    0.925,
+    0.886
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "cella_right_wall",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    2.485,
+    -0.95,
+    0.5875
+   ],
+   "bbox_max": [
+    2.785,
+    1.95,
+    3.7875
+   ],
+   "center": [
+    2.635,
+    0.5,
+    2.1875
+   ],
+   "size": [
+    0.3,
+    2.9,
+    3.2
+   ],
+   "color": [
+    0.941,
+    0.925,
+    0.886
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "cella_roof",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.8,
+    -3.385,
+    3.775
+   ],
+   "bbox_max": [
+    2.8,
+    0.615,
+    4.025
+   ],
+   "center": [
+    0.0,
+    -1.385,
+    3.9
+   ],
+   "size": [
+    5.6,
+    4.0,
+    0.25
+   ],
+   "color": [
+    0.961,
+    0.949,
+    0.918
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "architrave",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -4.25,
+    -4.135,
+    4.0075
+   ],
+   "bbox_max": [
+    4.25,
+    1.365,
+    4.3575
+   ],
+   "center": [
+    0.0,
+    -1.385,
+    4.1825
+   ],
+   "size": [
+    8.5,
+    5.5,
+    0.35
+   ],
+   "color": [
+    0.961,
+    0.949,
+    0.918
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "cornice",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -4.5,
+    -4.385,
+    4.3475
+   ],
+   "bbox_max": [
+    4.5,
+    1.615,
+    4.5475
+   ],
+   "center": [
+    0.0,
+    -1.385,
+    4.4475
+   ],
+   "size": [
+    9.0,
+    6.0,
+    0.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "pediment_front",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -4.5,
+    -4.385,
+    4.5275
+   ],
+   "bbox_max": [
+    4.5,
+    -4.085,
+    6.3275
+   ],
+   "center": [
+    0.0,
+    -4.235,
+    5.4275
+   ],
+   "size": [
+    9.0,
+    0.3,
+    1.8
+   ],
+   "color": [
+    0.941,
+    0.925,
+    0.886
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "pediment_back",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -4.5,
+    1.315,
+    4.5275
+   ],
+   "bbox_max": [
+    4.5,
+    1.615,
+    6.3275
+   ],
+   "center": [
+    0.0,
+    1.465,
+    5.4275
+   ],
+   "size": [
+    9.0,
+    0.3,
+    1.8
+   ],
+   "color": [
+    0.941,
+    0.925,
+    0.886
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "roof_left",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.175,
+    -4.085,
+    4.5275
+   ],
+   "bbox_max": [
+    -2.025,
+    1.315,
+    9.7275
+   ],
+   "center": [
+    -2.1,
+    -1.385,
+    7.1275
+   ],
+   "size": [
+    0.15,
+    5.4,
+    5.2
+   ],
+   "color": [
+    0.918,
+    0.902,
+    0.863
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "roof_right",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    2.025,
+    -4.085,
+    4.5275
+   ],
+   "bbox_max": [
+    2.175,
+    1.315,
+    9.7275
+   ],
+   "center": [
+    2.1,
+    -1.385,
+    7.1275
+   ],
+   "size": [
+    0.15,
+    5.4,
+    5.2
+   ],
+   "color": [
+    0.918,
+    0.902,
+    0.863
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "acrotarium",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -2.4,
+    -1.685,
+    9.7075
+   ],
+   "bbox_max": [
+    -1.8,
+    -1.085,
+    10.9075
+   ],
+   "center": [
+    -2.1,
+    -1.385,
+    10.3075
+   ],
+   "size": [
+    0.6,
+    0.6,
+    1.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 33
+  }
+ ]
+}

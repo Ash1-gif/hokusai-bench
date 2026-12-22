@@ -132,6 +132,60 @@ T["turtle"] = [
     *[P(f"leg_{i}", "cylinder", (.24, .2), C, "belly", "bottom", [x, y, 0]) for i, (x, y) in enumerate(((-.32, -.28), (.32, -.28), (-.32, .28), (.32, .28)))],
     P("tail", "cone", (.12, .2), C, "belly", "back", points="back")]
 
+OAK, IRON = "#9a6435", "#4b5157"
+T["barrel"] = [
+    P("belly", "cylinder", (.8, .5), OAK), P("top", "cylinder", (.7, .25), OAK, "belly"), P("bottom", "cylinder", (.7, .25), OAK, "belly", "bottom"),
+    P("hoop_top", "cylinder", (.84, .06), IRON, "belly", "top", level=2), P("hoop_low", "cylinder", (.84, .06), IRON, "belly", "bottom", level=2),
+    P("lid", "cylinder", (.6, .03), "#7b4c25", "top", level=2), P("tap", "cylinder", (.07, .16), "#c9a227", "bottom", "front", points="front", level=2),
+    *[P(f"stave_{i}", "box", (.012, .02, .46), "#6e4322", "belly", "front", [x, 0, 0], level=3) for i, x in enumerate((-.27, -.16, -.05, .06, .17, .28))],
+    P("tap_handle", "box", (.12, .03, .03), "#c9a227", "tap", "top", level=3), P("cork", "cylinder", (.09, .05), "#c79a63", "lid", "top", [.14, 0, 0], level=3),
+    *[P(f"plank_{i}", "box", (.012, .5, .01), "#5b3819", "lid", "top", [x, 0, 0], level=4) for i, x in enumerate((-.15, -.05, .05))],
+    *[P(f"rivet_{i}", "sphere", (.035,), "#8b9298", "belly", "front", [x, 0, -.22], level=4) for i, x in enumerate((-.25, 0, .25))]]
+T["campfire"] = [
+    P("ash", "cylinder", (1.0, .05), "#4a4644"),
+    *[P(f"stone_{i}", "sphere", (.26,), c, "ground", "top", [x, y, 0]) for i, (x, y, c) in enumerate(((.55, 0, "#8d8f92"), (.39, .39, "#77797c"), (0, .55, "#8d8f92"), (-.39, .39, "#6d6f72"), (-.55, 0, "#8d8f92"), (-.39, -.39, "#77797c"), (0, -.55, "#6d6f72"), (.39, -.39, "#8d8f92")))],
+    P("log_1", "cylinder", (.13, .8), "#6b4423", "ash", "top", [0, -.1, 0], points="right"), P("log_2", "cylinder", (.13, .8), "#7d5230", "log_1", "top", points="front"),
+    P("flame", "cone", (.42, .75), "#f0641e", "log_2"), P("flame_left", "cone", (.24, .42), "#f58a1f", "ash", "top", [-.2, .16, 0]), P("flame_right", "cone", (.24, .46), "#f58a1f", "ash", "top", [.22, .14, 0]),
+    P("flame_front", "cone", (.26, .5), "#ffc62b", "ash", "top", [.03, -.22, 0], level=2), P("log_3", "cylinder", (.12, .7), "#5b3819", "ash", "top", [0, .22, 0], points="right", level=2),
+    *[P(f"log_end_{i}", "cylinder", (.1, .02), "#d9ae76", f"log_{n}", d, points=d, level=2) for i, (n, d) in enumerate(((1, "right"), (1, "left"), (2, "front")))],
+    *[P(f"ember_{i}", "sphere", (.07,), "#ff7a2a", "ash", "top", [x, y, 0], level=3) for i, (x, y) in enumerate(((.3, -.2), (-.3, -.18), (-.14, .3), (.34, .02)))],
+    *[P(f"pebble_{i}", "sphere", (.1,), "#9a9c9f", "ground", "top", [x, y, 0], level=4) for i, (x, y) in enumerate(((.62, -.24), (-.22, -.64), (-.64, .22), (.24, .64)))]]
+T["mushroom"] = [
+    P("stem", "cylinder", (.3, .5), "#f1e6d0"), P("cap", "dome", (.95, .42), "#cf2b2b", "stem"),
+    P("gills", "cylinder", (.86, .04), "#e7d6b5", "stem", "top", [0, 0, -.02], level=2),
+    *[P(f"dot_{i}", "dome", (d, .04), WHITE, "cap", "top", [x, y, 0], level=2) for i, (x, y, d) in enumerate(((0, 0, .2), (.24, -.1, .15), (-.22, -.14, .16), (.05, -.29, .13), (-.1, .26, .15), (.2, .22, .12)))],
+    P("collar", "cylinder", (.36, .03), "#dcc9a4", "gills", "bottom", level=3),
+    P("soil", "cylinder", (.8, .05), "#5b3d25", "stem", "bottom", level=3),
+    *[P(f"grass_{i}", "cone", (.05, .2), "#5aa63a", "soil", "top", [x, y, 0], level=3) for i, (x, y) in enumerate(((.26, -.12), (.3, .06), (-.27, -.1), (-.24, .14), (.05, -.3)))],
+    P("small_stem", "cylinder", (.1, .16), "#f1e6d0", "soil", "top", [-.2, -.2, 0], level=4), P("small_cap", "dome", (.26, .13), "#cf2b2b", "small_stem", level=4)]
+T["crystal"] = [
+    P("rock", "dome", (1.2, .22), "#5a5d66"), P("main", "cylinder", (.32, .8), "#8a4fe0", "rock"), P("main_tip", "cone", (.32, .34), "#a878f0", "main"),
+    P("left", "cylinder", (.22, .42), "#7a3fd0", "rock", "top", [-.3, .02, 0]), P("left_tip", "cone", (.22, .24), "#a878f0", "left"),
+    P("right", "cylinder", (.24, .55), "#9a63ea", "rock", "top", [.3, .05, 0]), P("right_tip", "cone", (.24, .26), "#bd97f7", "right"),
+    P("front", "cylinder", (.17, .26), "#9a63ea", "rock", "top", [.1, -.32, 0], level=2), P("front_tip", "cone", (.17, .19), "#cdb0fb", "front", level=2),
+    P("back", "cylinder", (.2, .5), "#6b34bd", "rock", "top", [-.08, .32, 0], level=2), P("back_tip", "cone", (.2, .22), "#8a4fe0", "back", level=2),
+    *[P(f"shard_{i}", "cone", (.09, h), "#cdb0fb", "rock", "top", [x, y, 0], level=3) for i, (x, y, h) in enumerate(((-.2, -.3, .2), (.4, -.2, .22), (-.44, -.14, .16), (.42, .24, .18)))],
+    *[P(f"stone_{i}", "sphere", (d,), "#6e727c", "ground", "top", [x, y, 0], level=4) for i, (x, y, d) in enumerate(((.62, -.2, .14), (-.56, -.32, .17), (.1, -.64, .1), (-.62, .22, .12)))]]
+B1, B2 = "#8fa3b0", "#4d6170"
+T["robot"] = [
+    P("torso", "box", (.6, .4, .6), B1), P("head", "box", (.48, .38, .36), "#b7c6cf", "torso"),
+    *[P(f"arm_{n}", "cylinder", (.13, .5), B2, "torso", n, [0, 0, -.02]) for n in ("left", "right")], *[P(f"leg_{i}", "cylinder", (.16, .36), B2, "torso", "bottom", [x, 0, 0]) for i, x in enumerate((-.16, .16))],
+    *[P(f"foot_{i}", "box", (.24, .36, .1), B1, f"leg_{i}", "bottom", [0, -.04, 0]) for i in range(2)],
+    *[P(f"eye_{i}", "cylinder", (.13, .05), "#35e0d0", "head", "front", [x, 0, .04], points="front", level=2) for i, x in enumerate((-.11, .11))],
+    P("mouth", "box", (.22, .03, .05), B2, "head", "front", [0, 0, -.1], level=2), P("antenna", "cylinder", (.03, .18), B2, "head", level=2), P("bulb", "sphere", (.09,), "#ff5a4a", "antenna", level=2),
+    P("panel", "box", (.38, .03, .28), "#dfe7eb", "torso", "front", [0, 0, .06], level=2), *[P(f"hand_{n}", "sphere", (.17,), B1, f"arm_{n}", "bottom", level=2) for n in ("left", "right")],
+    *[P(f"button_{i}", "cylinder", (.06, .03), c, "panel", "front", [x, 0, -.06], points="front", level=3) for i, (x, c) in enumerate(((-.11, "#ff5a4a"), (0, "#ffc62b"), (.11, "#4cc46a")))],
+    P("gauge", "box", (.28, .02, .07), "#23323c", "panel", "front", [0, 0, .06], level=3), *[P(f"ear_{n}", "cylinder", (.15, .06), B2, "head", n, points=n, level=3) for n in ("left", "right")],
+    P("neck", "torus", (.3, .05), B2, "torso", level=3), P("backpack", "box", (.36, .14, .4), B2, "torso", "back", level=3),
+    *[P(f"bar_{i}", "box", (.03, .015, .04), "#35e0d0", "gauge", "front", [-.1 + .05 * i, 0, 0], level=4) for i in range(4)],
+    *[P(f"screw_{i}", "sphere", (.035,), "#dfe7eb", "torso", "front", [x, 0, z], level=4) for i, (x, z) in enumerate(((-.25, .25), (.25, .25), (-.25, -.25), (.25, -.25)))],
+    *[P(f"tooth_{i}", "box", (.02, .01, .05), "#dfe7eb", "mouth", "front", [-.06 + .06 * i, 0, 0], level=4) for i in range(3)]]
+T["pickaxe"] = [
+    P("handle", "cylinder", (.07, 1.1), OAK), P("head", "box", (.18, .13, .13), IRON, "handle"),
+    *[P(f"arm_{n}", "cylinder", (.1, .22), "#7b848b", "head", n, points=n) for n in ("left", "right")], *[P(f"tip_{n}", "cone", (.1, .3), "#a9b2b8", f"arm_{n}", n, points=n) for n in ("left", "right")],
+    P("grip", "cylinder", (.085, .26), "#5b3819", "handle", "bottom", level=2), P("knob", "sphere", (.12,), OAK, "grip", "bottom", level=2),
+    P("wedge", "box", (.05, .05, .04), "#d9ae76", "head", level=3), P("rivet", "sphere", (.05,), "#c9ced3", "head", "front", level=3), *[P(f"band_{n}", "cylinder", (.12, .04), IRON, f"arm_{n}", n, points=n, level=3) for n in ("left", "right")]]
+
 
 def main() -> None:
     out = Path(sys.argv[1])
