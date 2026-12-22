@@ -5,7 +5,6 @@ Taken over from experiments/blender/blueprint.py (edit) and revise.py (version 3
 
 from __future__ import annotations
 
-import colorsys
 import json
 
 from atelier.euler.parts import _num, _pos, COMMON_EN, COMMON_FIELDS, FREE, GUIDE, SCHEMA, SIZE_FIELDS, extents, family, resized
@@ -110,15 +109,15 @@ Either the whole object changes its proportions:
 - stretch: factors for width, depth and height of the whole object, for example [1.3, 1, 1] for wider.
 Or the whole object is wrong:
 - rebuild: true. Only if the user says that the object as a whole is bad or cannot be recognised, or asks for a new try, and names nothing particular to change. It is then built again from the start.
-Or single parts change:
+Or single parts change. Write only the lists you need: a wish for something new needs only add, a wish to take something away only remove.
+- remove: names of parts that go away.
 - change: name of a part and only the fields that become different:
   shape: box, sphere, cylinder, cone, torus or dome (half a ball, for rounded tips and roofs). color: hex.
   bigger: factor for the whole part. longer: factor only for its longest side. taller: factor only for its height. thicker: factor only across its longest side. 1.5 = half as much again, 0.7 = smaller.
   move [x, y, z]: metres, x negative = left, y negative = to the front, z positive = up.
   tilt: degrees by which the part swings open backwards.
-- remove: names of parts that go away.
 - add: new parts in the same format as the list.
-If the user means several parts, for example all wheels, name each of them. Leave lists empty if nothing is needed."""
+If the user means several parts, for example all wheels, name each of them. Never list a part the user did not mean."""
 
 
 def change_schema(parts: list[dict]) -> dict:
@@ -126,13 +125,16 @@ def change_schema(parts: list[dict]) -> dict:
     change = {"type": "object", "additionalProperties": False, "required": ["name"], "properties": {
         "name": name, "shape": {"type": "string", "enum": [*SIZE_FIELDS, *FREE]}, "color": COMMON_FIELDS["color"],
         "bigger": _num, "longer": _num, "taller": _num, "thicker": _num, "move": _pos, "tilt": _num}}
+    lists = {"change": {"type": "array", "minItems": 1, "maxItems": 20, "items": change},
+             "remove": {"type": "array", "minItems": 1, "maxItems": 20, "items": name},
+             "add": {"type": "array", "minItems": 1, "maxItems": 8, "items": SCHEMA["properties"]["parts"]["items"]}}
     return {"anyOf": [
         {"type": "object", "additionalProperties": False, "required": ["stretch"], "properties": {"stretch": FACTORS}},
         {"type": "object", "additionalProperties": False, "required": ["rebuild"], "properties": {"rebuild": {"type": "boolean", "enum": [True]}}},
-        {"type": "object", "additionalProperties": False, "required": ["change", "remove", "add"], "properties": {
-            "change": {"type": "array", "maxItems": 20, "items": change},
-            "remove": {"type": "array", "maxItems": 20, "items": name},
-            "add": {"type": "array", "maxItems": 8, "items": SCHEMA["properties"]["parts"]["items"]}}}]}
+        # Every list is optional. When "change" always came first, small models filled it for every wish: asked for flames, one
+        # moved the whole rocket and took two minutes for it.
+        *({"type": "object", "additionalProperties": False, "required": need, "properties": {k: lists[k] for k in need}} for need in
+          (["add"], ["remove"], ["change"], ["change", "add"], ["remove", "change"], ["remove", "add"], ["remove", "change", "add"]))]}
 
 
 def resize(p: dict, factors: list[float], shape: str | None = None) -> dict:
@@ -171,6 +173,7 @@ def revise(parts: list[dict], edit: dict) -> list[dict]:
     if "stretch" in edit:
         return stretch(parts, edit["stretch"])
     base = {p["name"]: dict(p) for p in parts}
+    edit = {"change": [], "remove": [], "add": [], **edit}
     new = {p["name"]: p for p in edit["add"]}
     for c in edit["change"]:
         p = base.get(c["name"])
@@ -203,61 +206,3 @@ def revise(parts: list[dict], edit: dict) -> list[dict]:
         return p
 
     return [anchor(p) for n, p in base.items() if n not in gone] + [anchor(p) for n, p in new.items() if n not in base]
-
-
-# -- was the wish fulfilled? ----------------------------------------------------------------
-def color_word(value: str) -> str:
-    """The everyday name of a hex colour: small models do not read #3a5f9d as blue."""
-    h, l, s = colorsys.rgb_to_hls(*(int(value[i:i + 2], 16) / 255 for i in (1, 3, 5)))
-    h *= 360
-    if l < 0.12:
-        return "black"
-    if l > 0.93 or (l > 0.85 and s < 0.35):
-        return "white"
-    if s < 0.13:
-        return "grey"
-    if 12 <= h < 48 and (l < 0.36 or s < 0.45):
-        return "brown"
-    if (h >= 320 or h < 12) and l > 0.68:
-        return "pink"
-    for end, name in ((14, "red"), (40, "orange"), (68, "yellow"), (165, "green"), (195, "turquoise"), (255, "blue"), (292, "purple"), (338, "pink")):
-        if h < end:
-            return name
-    return "red"
-
-
-def facts(parts: list[dict], before: list[dict] | None = None) -> str:
-    """The object as short lines, with what is new or different if there was one before."""
-    old, lines = {p["name"]: p for p in before or []}, []
-    for p in parts:
-        size, was = extents(p), old.get(p["name"])
-        line = f"{p['name']}: {color_word(p['color'])} {p['shape']}, {' x '.join(f'{v:.2g}' for v in size)} m, on {p['on']}"
-        if p.get("mirror") or p.get("around", 1) > 1:
-            line += f", {2 if p.get('mirror') else p['around']} pieces"
-        if before is not None:
-            diff = ["NEW"] if was is None else [f"was {color_word(was['color'])}"] if color_word(was["color"]) != color_word(p["color"]) else []
-            if was is not None and any(abs(a - b) > 0.02 * max(a, b) for a, b in zip(size, extents(was))):
-                diff.append(f"was {' x '.join(f'{v:.2g}' for v in extents(was))} m")
-            line += f" ({', '.join(diff)})" if diff else ""
-        lines.append(line)
-    lines += [f"{n}: REMOVED" for n in old if n not in {p["name"] for p in parts}]
-    return "\n".join(lines)
-
-
-MISSING = {"type": "object", "additionalProperties": False, "required": ["wishes"], "properties": {"wishes": {
-    "type": "array", "minItems": 1, "maxItems": 4, "items": {"type": "object", "additionalProperties": False, "required": ["wish", "part", "done"], "properties": {
-        "wish": {"type": "string", "maxLength": 80}, "part": {"type": "string", "maxLength": 40}, "done": {"type": "string", "enum": ["yes", "no"]}}}}}}
-
-
-def missing_prompt(text: str, parts: list[dict], before: list[dict] | None = None) -> str:
-    """One question for every kind of wish: split it up and look each piece up in the list."""
-    return (f"A user said: {text}\n\nThis 3D object is there now, width x depth x height per part:\n{facts(parts, before)}\n\n"
-            "Split what the user said into its single wishes, only what was really said: each color, each extra thing, each size. "
-            "For each wish name the part of the list that fulfils it, or none. "
-            "done: yes only if that part is in the list and has the color or size the user wants, otherwise no.")
-
-
-def missing(answer: dict, parts: list[dict]) -> list[str]:
-    """Wishes still open. A thing whose part is not in the list is open, whatever the model says about it."""
-    names = {p["name"] for p in parts}
-    return [w["wish"] for w in answer["wishes"] if w["done"] == "no" or w["part"] not in names]

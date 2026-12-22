@@ -7,6 +7,7 @@ after the second look, so the comparison is paired. again: is a complaint about 
 Orders, sentences and checks were written before the first result. Results: wishes-results.jsonl.
 """
 
+import colorsys
 import json
 import re
 import sys
@@ -22,17 +23,92 @@ from atelier.euler.start import find, templates
 OUT = Path(__file__).parent / "wishes-results.jsonl"
 
 
+# The second look was measured here and not taken into the app: 32 of 32 wishes before and after for new orders, one good change
+# spoiled, 10 seconds more for each order.
+def color_word(value: str) -> str:
+    """The everyday name of a hex colour: small models do not read #3a5f9d as blue."""
+    h, l, s = colorsys.rgb_to_hls(*(int(value[i:i + 2], 16) / 255 for i in (1, 3, 5)))
+    h *= 360
+    if l < 0.12:
+        return "black"
+    if l > 0.93 or (l > 0.85 and s < 0.35):
+        return "white"
+    if s < 0.13:
+        return "grey"
+    if 12 <= h < 48 and (l < 0.36 or s < 0.45):
+        return "brown"
+    if (h >= 320 or h < 12) and l > 0.68:
+        return "pink"
+    for end, name in ((14, "red"), (40, "orange"), (68, "yellow"), (165, "green"), (195, "turquoise"), (255, "blue"), (292, "purple"), (338, "pink")):
+        if h < end:
+            return name
+    return "red"
+
+
+def facts(parts: list[dict], before: list[dict] | None = None) -> str:
+    """The object as short lines, with what is new or different if there was one before."""
+    old, lines = {p["name"]: p for p in before or []}, []
+    for p in parts:
+        size, was = extents(p), old.get(p["name"])
+        line = f"{p['name']}: {color_word(p['color'])} {p['shape']}, {' x '.join(f'{v:.2g}' for v in size)} m, on {p['on']}"
+        if p.get("mirror") or p.get("around", 1) > 1:
+            line += f", {2 if p.get('mirror') else p['around']} pieces"
+        if before is not None:
+            diff = ["NEW"] if was is None else [f"was {color_word(was['color'])}"] if color_word(was["color"]) != color_word(p["color"]) else []
+            if was is not None and any(abs(a - b) > 0.02 * max(a, b) for a, b in zip(size, extents(was))):
+                diff.append(f"was {' x '.join(f'{v:.2g}' for v in extents(was))} m")
+            line += f" ({', '.join(diff)})" if diff else ""
+        lines.append(line)
+    lines += [f"{n}: REMOVED" for n in old if n not in {p["name"] for p in parts}]
+    return "\n".join(lines)
+
+
+MISSING = {"type": "object", "additionalProperties": False, "required": ["wishes"], "properties": {"wishes": {
+    "type": "array", "minItems": 1, "maxItems": 4, "items": {"type": "object", "additionalProperties": False, "required": ["wish", "part", "done"], "properties": {
+        "wish": {"type": "string", "maxLength": 80}, "part": {"type": "string", "maxLength": 40}, "done": {"type": "string", "enum": ["yes", "no"]}}}}}}
+
+
+def missing_prompt(text: str, parts: list[dict], before: list[dict] | None = None) -> str:
+    """One question for every kind of wish: split it up and look each piece up in the list."""
+    return (f"A user said: {text}\n\nThis 3D object is there now, width x depth x height per part:\n{facts(parts, before)}\n\n"
+            "Split what the user said into its single wishes, only what was really said: each color, each extra thing, each size. "
+            "For each wish name the part of the list that fulfils it, or none. "
+            "done: yes only if that part is in the list and has the color or size the user wants, otherwise no.")
+
+
+def missing(answer: dict, parts: list[dict]) -> list[str]:
+    """Wishes still open. A thing whose part is not in the list is open, whatever the model says about it."""
+    names = {p["name"] for p in parts}
+    return [w["wish"] for w in answer["wishes"] if w["done"] == "no" or w["part"] not in names]
+
+
+def adapt(s, text: str, base: str) -> list[dict]:
+    """A template adapted to the sentence, without building it."""
+    template = templates()[base]["parts"]
+    return edit.apply_edit(template, s.ask([{"role": "user", "content": studio.adapt_text(text, base)}], edit.edit_schema(template), 0.6, 42)["json"])
+
+
+def second_look(s, text: str, parts: list[dict], before: list[dict] | None = None) -> tuple[list[str], list[dict]]:
+    """Which wishes are still open, and the object with one try to fulfil them. Same rule for every object and every wish."""
+    look = s.ask([{"role": "user", "content": missing_prompt(text, parts, before)}], MISSING, 0, 42)["json"]
+    if not (todo := missing(look, parts)):
+        return [], parts
+    wish = "Still missing, do exactly this and nothing else: " + "; ".join(todo)
+    answer = s.ask([{"role": "user", "content": studio.change_text(parts, wish)}], edit.change_schema(parts), 0.3, 43)["json"]
+    return todo, parts if answer.get("rebuild") else edit.revise(parts, answer)
+
+
 def named(parts, rx):
     return [p for p in parts if re.search(rx, p["name"], re.I)]
 
 
 def col(rx, *words):
-    return lambda old, new: any(edit.color_word(p["color"]) in words for p in named(new, rx))
+    return lambda old, new: any(color_word(p["color"]) in words for p in named(new, rx))
 
 
 def has(rx, *words):
     known = lambda old: {p["name"] for p in old}
-    return lambda old, new: any(p["name"] not in known(old) and (not words or edit.color_word(p["color"]) in words) for p in named(new, rx))
+    return lambda old, new: any(p["name"] not in known(old) and (not words or color_word(p["color"]) in words) for p in named(new, rx))
 
 
 def gone(rx):
@@ -89,6 +165,37 @@ CHANGES = [
     ("windmill", "make the tower twice as tall", [size("tower", 2, 1.6)]),
     ("robot", "remove the antenna and make the head round", [gone("antenna"), shape("head", "sphere", "dome", "turned")]),
 ]
+# Which old parts may differ, per sentence. Everything else that changed or went away is damage nobody asked for.
+MAY = {"make it longer": ".", "make the nose much longer": "^nose$", "bigger wheels please": "wheel|rim|hub|fork|stay", "paint the whole piano white": ".",
+       "remove the flag": "flag", "add flames at the bottom": "^$", "give it a broom": "^$", "make the stripe black": "stripe|^bar$",
+       "the eyes should be green and bigger": "eye|pupil", "make the tip taller": "tip", "add a red sign on the roof": "^$",
+       "blue body and a shorter neck": "body|top_part|neck|fingerboard|headstock|string|peg", "make the tower twice as tall": "tower|cap",
+       "remove the antenna and make the head round": "antenna|head"}
+# Written after the answer format changed, before its first result: does it hold for sentences it was not made for?
+FRESH = [
+    ("excavator", "put a small flag on the cabin", [has("flag")], "^$"),
+    ("teapot", "take the lid off", [gone("^lid$")], "lid"),
+    ("motorcycle", "add a basket at the back", [has("basket|box")], "^$"),
+    ("sofa", "make it green", [lambda old, new: sum(color_word(p["color"]) == "green" for p in new) >= 2], "."),
+    ("pig", "give it a little crown", [has("crown")], "^$"),
+    ("trophy", "remove the handles", [gone("handle")], "handle"),
+    ("clock", "die Zeiger sollen rot sein", [col("hand|pointer|minute|hour", "red")], "hand|pointer|minute|hour"),
+    ("helicopter", "longer rotor blades", [lambda old, new: any(size(p["name"], None, 1.1)(old, new) for p in named(old, "blade|rotor"))], "blade|rotor"),
+    ("tractor", "add a chimney", [has("chimney|exhaust|pipe|stack")], "^$"),
+    ("mailbox", "a yellow box, and put a bird on top", [col("box|body", "yellow"), has("bird|body|head")], "box|body|door|roof|top|front|back|arch"),
+    ("burger", "one more slice of cheese please", [has("cheese")], "^$"),
+    ("violin", "ohne Saiten bitte", [gone("string")], "string|bridge"),
+]
+
+
+def damage(old, new, may):
+    now = {p["name"]: p for p in new}
+    same = lambda p, q: q and p["color"] == q["color"] and p["shape"] == q["shape"] and p["on"] == q["on"] and all(
+        abs(a - b) < 0.02 * max(a, b, 0.01) for a, b in zip(extents(p), extents(q))) and [round(float(v), 3) for v in p.get("shift") or [0, 0, 0]] == [
+        round(float(v), 3) for v in q.get("shift") or [0, 0, 0]]
+    return [p["name"] for p in old if not re.search(may, p["name"], re.I) and not same(p, now.get(p["name"]))]
+
+
 AGAIN = [("car", t) for t in ("this does not look like a car", "das sieht nicht wie ein Auto aus", "looks terrible, try again", "nobody would recognise this",
                               "I don't like it at all, do it again", "this is not what I wanted", "completely wrong", "looks more like a toaster")]
 KEEP = [("car", t) for t in ("the wheels look strange, make them smaller", "the color is ugly, make it green", "it is too long", "the windows are wrong, they should be black",
@@ -114,18 +221,30 @@ def run(kind, wanted):
                     print("ok " if bool(a.get("rebuild")) == want else "BAD", text, json.dumps(a)[:110], flush=True)
                     save({"kind": kind, "model": model, "text": text, "want": want, "got": bool(a.get("rebuild"))})
                 return
+            if kind in ("change2", "fresh"):  # the new answer format, without the second look
+                for name, text, checks, may in ([(*c, MAY[c[1]]) for c in CHANGES] if kind == "change2" else FRESH):
+                    old, t0 = templates()[name]["parts"], time.perf_counter()
+                    try:
+                        a = s.ask([{"role": "user", "content": studio.change_text(old, text)}], edit.change_schema(old), 0.3, 42)["json"]
+                        new = old if a.get("rebuild") else edit.revise(old, a)
+                    except (ValueError, KeyError) as exc:
+                        a, new = {"error": str(exc)[:100]}, old
+                    ok, hurt, t = [bool(c(old, new)) for c in checks], damage(old, new, may), round(time.perf_counter() - t0, 1)
+                    print(f"{sum(ok)} of {len(ok)}  {t:4.0f} s  {text}  | damage {hurt}  | {json.dumps(a)[:150]}", flush=True)
+                    save({"kind": kind, "model": model, "text": text, "first": ok, "damage": hurt, "seconds": [t], "parts": [new], "answer": a})
+                return
             for row in (ORDERS if kind == "make" else [(t, n, c) for n, t, c in CHANGES]):
                 text, name, checks = row
                 old, t0 = templates()[name]["parts"], time.perf_counter()
                 assert kind == "change" or find(text) == name, (text, find(text))
                 try:
                     if kind == "make":
-                        first = s.adapt(text, name)
+                        first = adapt(s, text, name)
                     else:
                         a = s.ask([{"role": "user", "content": studio.change_text(old, text)}], edit.change_schema(old), 0.3, 42)["json"]
                         first = old if a.get("rebuild") else edit.revise(old, a)
                     t1 = time.perf_counter()
-                    open_, second = s.second_look(text, first, None if kind == "make" else old)
+                    open_, second = second_look(s, text, first, None if kind == "make" else old)
                 except (ValueError, KeyError) as exc:
                     print("failed", text, exc)
                     save({"kind": "failed", "of": kind, "model": model, "text": text, "error": str(exc)[:200]})
@@ -147,6 +266,13 @@ def report():
                 false = sum(bool(x["open"]) and all(x["first"]) for x in r)
                 print(f"{model} {kind}: {sum(sum(x['first']) for x in r)} -> {sum(sum(x['second']) for x in r)} of {sum(len(x['first']) for x in r)} wishes, "
                       f"worse {sum(sum(x['second']) < sum(x['first']) for x in r)}, false alarms {false}, {sum(x['seconds'][1] for x in r) / len(r):.0f} s more")
+        for kind in ("change", "change2", "fresh"):
+            r = [x for x in rows if x["kind"] == kind and x["model"] == model]
+            if r:
+                name = {t: n for n, t, _ in CHANGES}
+                hurt = [x["damage"] if "damage" in x else damage(templates()[name[x["text"]]]["parts"], x["parts"][0], MAY[x["text"]]) for x in r]
+                print(f"{model} {kind}: {sum(sum(x['first']) for x in r)} of {sum(len(x['first']) for x in r)} wishes, damage in {sum(map(bool, hurt))} of {len(r)}, "
+                      f"clean {sum(all(x['first']) and not h for x, h in zip(r, hurt))}, {sum(x['seconds'][0] for x in r) / len(r):.0f} s, longest {max(x['seconds'][0] for x in r):.0f} s")
         r = [x for x in rows if x["kind"] == "again" and x["model"] == model]
         if r:
             print(f"{model} again: {sum(x['want'] == x['got'] for x in r)} of {len(r)}, needless rebuilds {sum(x['got'] and not x['want'] for x in r)}")

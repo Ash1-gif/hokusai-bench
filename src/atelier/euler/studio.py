@@ -336,20 +336,6 @@ class Studio:
             raise Refused(tr("Die Antwort des Modells war nicht vollständig. Versuch es noch einmal.", "The model did not finish its answer. Please try again."))
         return parts, meshes
 
-    def adapt(self, text: str, base: str) -> list[dict]:
-        """A template adapted to the sentence, without building it."""
-        template = templates()[base]["parts"]
-        return edit.apply_edit(template, self.ask([{"role": "user", "content": adapt_text(text, base)}], edit.edit_schema(template), 0.6, 42)["json"])
-
-    def second_look(self, text: str, parts: list[dict], before: list[dict] | None = None) -> tuple[list[str], list[dict]]:
-        """Which wishes are still open, and the object with one try to fulfil them. Same rule for every object and every wish."""
-        look = self.ask([{"role": "user", "content": edit.missing_prompt(text, parts, before)}], edit.MISSING, 0, 42)["json"]
-        if not (todo := edit.missing(look, parts)):
-            return [], parts
-        wish = "Still missing, do exactly this and nothing else: " + "; ".join(todo)
-        answer = self.ask([{"role": "user", "content": change_text(parts, wish)}], edit.change_schema(parts), 0.3, 43)["json"]
-        return todo, parts if answer.get("rebuild") else edit.revise(parts, answer)
-
     def again(self, complaint: str, model: str) -> None:
         """The object as a whole was wrong: a new try from the first sentence, as a new version, so undo brings the old one back."""
         first = self.object["versions"][0]

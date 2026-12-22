@@ -161,12 +161,12 @@ def test_complaint_about_the_whole_object_builds_again(st, monkeypatch):
     assert len(st.object["versions"]) == 2
 
 
-def test_open_wishes():
-    box = {**BOX, "name": "body", "color": "#c0392b"}
-    text = edit.facts([box, {**BOX, "name": "hat", "on": "body"}], [{**box, "color": "#1e66ff", "width": 2}, {**BOX, "name": "tail"}])
-    assert "body: red box" in text and "was blue" in text and "was 2 x 1 x 1 m" in text and "hat: " in text and "(NEW)" in text and "tail: REMOVED" in text
-    ask = {"wishes": [{"wish": "red body", "part": "body", "done": "yes"}, {"wish": "a hat", "part": "none", "done": "yes"}, {"wish": "wider", "part": "body", "done": "no"}]}
-    assert edit.missing(ask, [box]) == ["a hat", "wider"]
+def test_a_wish_for_something_new_touches_nothing_else():
+    hat = {**BOX, "name": "hat", "on": "body"}
+    assert edit.revise([BOX], {"add": [hat]}) == [BOX, hat]
+    assert edit.revise([BOX, hat], {"remove": ["hat"]}) == [BOX]
+    forms = [f["required"] for f in edit.change_schema([BOX])["anyOf"]]
+    assert ["add"] in forms and ["remove"] in forms and ["rebuild"] in forms
 
 
 def test_loose_parts_are_set_in_contact():
