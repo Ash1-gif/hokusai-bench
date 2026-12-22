@@ -207,7 +207,8 @@ class Session:
             total = max(self._total, len(self._done_keys))
             self.progress(done=len(self._done_keys), total=total, model=row.get("model"),
                           task=row.get("task_title") or row.get("task_id"), status=row["status"],
-                          score=row.get("score"), passed=row.get("passed"))
+                          score=row.get("score"), passed=row.get("passed"), suite=row.get("suite"),
+                          reason=row.get("grader_details") if row["status"] == "unsupported" else None)
         status = row["status"]
         label = f"{row['model']} · {row['task_id']}"
         if row.get("case"):

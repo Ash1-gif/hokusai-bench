@@ -794,17 +794,38 @@ $("#run-all").addEventListener("click", () => {
   runSummary();
 });
 
-/** scores: {model: {task: points}}. One sentence, and a winner only when the lead is larger than what the tasks scatter by themselves. */
-function verdict(scores) {
-  const mean = v => v.reduce((a, b) => a + b, 0) / v.length;
-  const rows = Object.entries(scores).map(([model, t]) => ({ model, t, n: Object.keys(t).length, points: mean(Object.values(t)) })).filter(r => r.n).sort((a, b) => b.points - a.points);
+const AREAS = [["Thinking and code", "B"], ["Using tools", "C"], ["Making art", "DEF"]];
+const MISSING = { tools: "tools do not work with it here", vision: "it cannot see pictures", ctx: "its memory for long texts is too small" };
+/** ran: {model: {task: {suite, points, why}}}, points null = skipped because the model lacks something. One sentence that never hides skipped tasks,
+ *  models are compared on the tasks all of them did, and one wins only when its lead is larger than what the tasks scatter by themselves. */
+function verdict(ran) {
+  const mean = v => v.length ? v.reduce((a, b) => a + b, 0) / v.length : null, tasks = n => `${n} task${n === 1 ? "" : "s"}`;
+  const all = Object.entries(ran).map(([model, t]) => {
+    const list = Object.values(t), did = list.filter(x => x.points != null), skipped = list.filter(x => x.points == null);
+    const areas = AREAS.map(([name, suites]) => { const l = list.filter(x => suites.includes(x.suite)), d = l.filter(x => x.points != null); return { name, points: mean(d.map(x => x.points)), did: d.length, of: l.length }; }).filter(x => x.of);
+    const reasons = [...new Set(skipped.map(x => MISSING[(x.why || "").match(/'(\w+)/)?.[1]] || "something it needs is missing"))].join(" and ");
+    return { model, t, areas, did: did.length, of: list.length, skipped: skipped.length, own: mean(did.map(x => x.points)), reasons };
+  });
+  const rows = all.filter(r => r.did), none = all.filter(r => !r.did);
   if (!rows.length) return null;
-  const [a, b] = rows, why = `Average points over ${a.n} task${a.n === 1 ? "" : "s"}.`;
-  if (!b) return { rows, title: `${a.model} reached ${Math.round(a.points)} of 100 points`, why: why + " Test a second model to compare." };
-  const diff = Object.keys(a.t).filter(k => k in b.t).map(k => a.t[k] - b.t[k]), d = diff.length ? mean(diff) : 0;
-  const error = diff.length > 1 ? Math.sqrt(mean(diff.map(v => (v - d) ** 2)) / (diff.length - 1)) : Infinity;
-  if (diff.length >= 5 && d > 2 * error) return { rows, title: `${a.model} did best`, why: `${why} Its lead over ${b.model} is clear.` };
-  return { rows, title: `${a.model} and ${b.model} are level`, why: `${why} The gap between them is too small to call a winner${diff.length < 12 ? ", a more thorough run may tell them apart" : ""}.` };
+  const shared = Object.keys(rows[0].t).filter(k => rows.every(r => r.t[k]?.points != null));
+  for (const r of rows) r.points = shared.length ? mean(shared.map(k => r.t[k].points)) : r.own;
+  rows.sort((a, b) => b.points - a.points);
+  const skips = [...rows.filter(r => r.skipped).map(r => `${rows.length > 1 ? r.model + " skipped" : "It skipped"} ${tasks(r.skipped)}: ${r.reasons}.`), ...none.map(r => `${r.model} could do none of the tasks.`)].join(" ");
+  const [a, b] = rows, join = (...s) => s.filter(Boolean).join(" ");
+  if (!b) return { rows, title: a.skipped ? `${a.model} did ${a.did} of ${a.of} tasks, with ${Math.round(a.own)} points on average` : `${a.model} reached ${Math.round(a.own)} of 100 points`, why: join(skips, "Test a second model to compare.") };
+  if (!shared.length) return { rows, title: "These models cannot be compared", why: join("They have no finished task in common.", skips) };
+  const diff = shared.map(k => a.t[k].points - b.t[k].points), d = mean(diff), error = diff.length > 1 ? Math.sqrt(mean(diff.map(v => (v - d) ** 2)) / (diff.length - 1)) : Infinity;
+  const basis = `Compared on the ${tasks(shared.length)} ${rows.length > 2 ? "all of them" : "both"} did.`;
+  if (diff.length >= 5 && d > 2 * error) return { rows, title: `${a.model} did best${a.skipped > b.skipped ? `, but skipped ${tasks(a.skipped)}` : ""}`, why: join(basis, `Its lead over ${b.model} is clear.`, skips) };
+  return { rows, title: `${a.model} and ${b.model} are level`, why: join(basis, `The gap is too small to call a winner${diff.length < 12 ? ", a more thorough run may tell them apart" : ""}.`, skips) };
+}
+function verdictHTML(v, note) {
+  const cell = x => x.did ? `<i style="--p:${x.points.toFixed(1)}%"></i><span>${Math.round(x.points)}${x.did < x.of ? `<small>${x.did} of ${x.of} tasks</small>` : ""}</span>` : `<em>skipped</em>`;
+  const names = v.rows.length > 1 ? AREAS.map(a => a[0]).filter(n => v.rows.some(r => r.areas.some(x => x.name === n))) : [];
+  const body = v.rows.length === 1 ? `<ul style="--c:${familyColor(v.rows[0].model)}">${v.rows[0].areas.map(x => `<li><b>${x.name}</b>${cell(x)}</li>`).join("")}</ul>`
+    : `<table><thead><tr><th></th>${names.map(n => `<th>${n}</th>`).join("")}</tr></thead><tbody>${v.rows.map(r => `<tr style="--c:${familyColor(r.model)}"><th title="${esc(r.model)}">${esc(r.model)}</th>${names.map(n => { const x = r.areas.find(y => y.name === n); return `<td>${x ? cell(x) : ""}</td>`; }).join("")}</tr>`).join("")}</tbody></table>`;
+  return `<h2>${esc(v.title)}</h2><p>${note}${esc(v.why)}</p>${body}<a href="#" data-goto="gallery">See every task in the gallery</a>`;
 }
 
 $("#run-start").addEventListener("click", () => {
@@ -817,7 +838,7 @@ function startRun() {
   if (busy("pull:")) return toast("Wait for downloads to finish first: they skew the results.", true);
   const args = ["run", "--suite", depth === "full" ? (all ? "full" : suites.join(",")) : (all ? depth : depth + ":" + suites.join(",")), "--models", models.join(","), "-y", "--no-open"];
   if (!$("#run-jury").checked) args.push("--no-jury");
-  const log = $("#run-log"), t0 = Date.now(), scores = {}, count = {};
+  const log = $("#run-log"), t0 = Date.now(), ran = {}, count = {};
   let done = 0;
   log.textContent = `$ bench ${args.join(" ")}\n`;
   const running = on => {
@@ -848,11 +869,11 @@ function startRun() {
         done = json.done;
         runTitle(json.model, `${json.done} of ${json.total} tasks${left}`);
         runSky.to(json.done / json.total);
-        if (json.score != null) {
+        if (json.suite !== "A" && (json.score != null || json.status === "unsupported")) {
           const nth = count[json.model + json.task] = (count[json.model + json.task] || 0) + 1;
-          (scores[json.model] ??= {})[json.task + nth] = json.score;
+          (ran[json.model] ??= {})[json.task + nth] = { suite: json.suite || "", points: json.score, why: json.reason };
         }
-        const mark = json.status !== "ok" ? `<span class="muted">${json.status === "unsupported" ? "not supported" : esc(json.status)}</span>`
+        const mark = json.status !== "ok" ? `<span class="muted">${json.status === "unsupported" ? "skipped" : esc(json.status)}</span>`
           : json.score == null ? `<span class="muted">measured</span>` : `<b class="${json.passed ? "ok" : "warn"}">${Math.round(json.score)}</b>`;
         $("#run-recent").insertAdjacentHTML("afterbegin", `<li><span>${esc(json.task)}</span>${mark}</li>`);
         $("#run-recent").children[6]?.remove();
@@ -865,14 +886,12 @@ function startRun() {
     if (atEnd) log.scrollTop = log.scrollHeight;
   }, ({ code, cancelled }) => {
     running(false);
-    const v = verdict(scores), good = code === 0 && !cancelled;
+    const v = verdict(ran), good = code === 0 && !cancelled;
     if (good) runSky.to(1);
-    if (v) $("#run-verdict").innerHTML = `<h2>${esc(v.title)}</h2><p>${good ? "" : "Stopped early, so this is only part of the picture. "}${esc(v.why)}</p>
-      <ol>${v.rows.map(r => `<li><b title="${esc(r.model)}">${esc(r.model)}</b><i style="--p:${r.points.toFixed(1)}%;--c:${familyColor(r.model)}"></i><span>${Math.round(r.points)}</span></li>`).join("")}</ol>
-      <p style="margin-top:14px"><a href="#" data-goto="gallery">See every task in the gallery</a></p>`;
+    if (v) $("#run-verdict").innerHTML = verdictHTML(v, good ? "" : "Stopped early, so this is only part of the picture. ");
     $("#run-verdict").hidden = !v;
     runTitle(good ? "All done" : cancelled ? "Stopped" : "Something went wrong", good ? "The sun has set." : cancelled ? `${done} finished tasks are saved.` : `Exit code ${code}. The technical log below says more.`);
-    if (!v && !good) $("#run-verdict").innerHTML = " ";
+    if (!v) $("#run-verdict").innerHTML = " ";  // keeps the closing line above
     setTimeout(runSummary);
     if (code === 0) loadGallery();
   }).then(() => { if (!state.jobs.run && !$("#run-now").hidden) { running(false); runSummary(); } });  // it never started: Euler is still building

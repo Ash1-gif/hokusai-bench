@@ -288,14 +288,22 @@ tr.group .muted { font-weight: 400; }
 .startbar strong { flex: 1; font-weight: 500; font-variant-numeric: tabular-nums; }
 .run-now { display: flex; flex-wrap: wrap; gap: 28px; align-items: start; margin-bottom: 24px; }
 .run-now ol { flex: 1; min-width: 280px; }
-.run-now ol, .verdict ol { list-style: none; margin: 0; padding: 0; }
+.run-now ol { list-style: none; margin: 0; padding: 0; }
 .run-now li { display: flex; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); animation: fadein .4s; }
 .run-now li span:first-child { flex: 1; min-width: 0; }
 .verdict { margin: 0 0 32px; } .verdict h2 { font-size: 22px; font-weight: 600; letter-spacing: -.015em; margin: 0 0 6px; } .verdict p { margin: 0 0 14px; color: var(--muted); }
-.verdict li { display: grid; grid-template-columns: minmax(120px, 240px) 1fr 40px; gap: 14px; align-items: center; padding: 6px 0; }
-.verdict li b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.verdict li i { height: 10px; border-radius: 5px; background: linear-gradient(var(--c), var(--c)) 0 / var(--p) 100% no-repeat var(--sunken); }
-.verdict li span { text-align: right; font-variant-numeric: tabular-nums; }
+.verdict p { max-width: 68ch; }
+.verdict ul { list-style: none; margin: 0 0 14px; padding: 0; }
+.verdict li { display: grid; grid-template-columns: 150px 1fr 130px; gap: 14px; align-items: center; min-height: 34px; }
+.verdict b, .verdict tbody th { font-weight: 500; }
+.verdict i { display: block; height: 10px; border-radius: 5px; background: linear-gradient(var(--c), var(--c)) 0 / var(--p) 100% no-repeat var(--sunken); }
+.verdict span { font-variant-numeric: tabular-nums; } .verdict small { margin-left: 8px; color: var(--muted); font-size: 12.5px; }
+.verdict em { font-style: normal; color: var(--muted); }
+.verdict table { width: 100%; border-collapse: collapse; margin-bottom: 14px; table-layout: fixed; }
+.verdict th, .verdict td { text-align: left; padding: 8px 20px 8px 0; border: 0; background: none; vertical-align: middle; }
+.verdict thead th { color: var(--muted); font-size: 12.5px; font-weight: 500; text-transform: none; letter-spacing: 0; }
+.verdict tbody th { font-size: 14px; color: var(--ink); text-transform: none; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.verdict td span { display: block; margin-top: 4px; }
 @media (max-width: 760px) { .voyage > div { max-width: 80%; } }
 
 .wait-panel { margin-bottom: 16px; }
