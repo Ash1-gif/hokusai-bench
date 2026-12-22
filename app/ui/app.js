@@ -756,90 +756,106 @@ $("#hf-files").addEventListener("click", e => {
 });
 
 // -- Benchmark -----------------------------------------------------------------------------
+const DEPTHS = [, { id: "quick", n: "Ripple", s: "Quick look, a few tasks", p: 1, min: 10 }, { id: "standard", n: "Wave", s: "Every task once", p: 2, min: 45 },
+  { id: "full", n: "The Great Wave", s: "Every task three times, with and without thinking", p: 4, min: 240 }];
+const runSky = window.voyage($("#run-sky")), runWave = window.detailWave(() => {}, { id: "rd", levels: DEPTHS });
+$("#rd-level").addEventListener("input", () => runSummary());
+$("#rd-level").addEventListener("change", () => runSummary());
+$("#rd-level").addEventListener("keydown", () => setTimeout(runSummary));
+
 function renderRunModels() {
-  const models = state.profile?.models || [];
-  const box = $("#run-models");
+  const models = state.profile?.models || [], box = $("#run-models");
   const chosen = new Set($$("input:checked", box).map(i => i.value));
-  box.innerHTML = models.length ? models.map(m => `<label class="${chosen.has(m.name) ? "on" : ""}">
-    <input type="checkbox" value="${esc(m.name)}" ${chosen.has(m.name) ? "checked" : ""}>
-    <span class="nm" title="${esc(m.name)}">${esc(m.name)}</span><span class="sz">${gb(m.file_size)}</span></label>`).join("")
-    : `<div class="empty"><b>No models found</b>Download one under <a href="#" data-goto="models">Models</a>.</div>`;
+  box.innerHTML = !state.profile ? skeleton(6) : models.length ? models.map(m => `<label><input type="checkbox" value="${esc(m.name)}" ${chosen.has(m.name) ? "checked" : ""}>${modelCard(localCard(m))}</label>`).join("")
+    : `<div class="empty"><b>No models yet</b>Download one under <a href="#" data-goto="models">Models</a>.</div>`;
   runSummary();
 }
-
-const DEPTH_MIN = { quick: 10, standard: 45, full: 240 };
-function runDepth() { return $("#run-depth input:checked")?.value || "standard"; }
-function runSummary() {
-  const n = $$("#run-models input:checked").length, k = $$("#run-suites input:checked").length;
-  const min = n * DEPTH_MIN[runDepth()] * (k / 6 * .8 + .2);
-  $("#run-summary").textContent = !n ? "Pick at least one model"
-    : !k ? "Pick at least one test"
-    : `${n} model${n === 1 ? "" : "s"} · ${k} of 6 tests · ${runDepth()} · about ${min < 90 ? Math.round(min / 5) * 5 + " min" : (min / 60).toFixed(1) + " h"}`;
+const runModels = () => $$("#run-models input:checked").map(i => i.value);
+function runSuites() {
+  const areas = $$("#run-areas input:checked").map(i => i.value);
+  return [...areas.filter(a => a !== "art"), ...(areas.includes("art") ? $$("#run-art input[value]:checked").map(i => i.value).filter(v => v.length === 1) : [])].sort();
 }
-$("#run-models").addEventListener("change", e => { e.target.closest("label")?.classList.toggle("on", e.target.checked); runSummary(); });
-$("#run-suites").addEventListener("change", e => { e.target.closest(".tile")?.classList.toggle("on", e.target.checked); runSummary(); });
-$("#run-depth").addEventListener("change", () => { $$("#run-depth .opt").forEach(o => o.classList.toggle("on", $("input", o).checked)); runSummary(); });
+const runDepth = () => DEPTHS[runWave.level];
+function runTitle(title, line) { $("#run-title").textContent = title; $("#run-line").textContent = line; }
+function runSummary() {
+  if (busy("run")) return;
+  const n = runModels().length, k = runSuites().length, min = n * runDepth().min * (k / 6 * .8 + .2);
+  $("#run-summary").textContent = !n ? "Pick at least one model" : !k ? "Pick something to test"
+    : `${n} model${n === 1 ? "" : "s"}, about ${min < 90 ? Math.max(5, Math.round(min / 5) * 5) + " minutes" : (min / 60).toFixed(min < 600 ? 1 : 0).replace(".0", "") + " hours"}`;
+  $("#run-start").disabled = !n || !k;
+  if (!$("#run-verdict").innerHTML) runTitle("Which model is best on this PC?", "Same tasks for all of them. The sun shows how far they are.");
+  const boxes = $$("#run-models input");
+  $("#run-all").textContent = boxes.length && boxes.every(b => b.checked) ? "Select none" : "Select all";
+}
+for (const id of ["#run-models", "#run-areas", "#run-art"]) $(id).addEventListener("change", runSummary);
 $("#run-all").addEventListener("click", () => {
   const boxes = $$("#run-models input"), all = boxes.every(b => b.checked);
-  boxes.forEach(b => { b.checked = !all; b.closest("label").classList.toggle("on", !all); });
-  $("#run-all").textContent = all ? "Select all" : "Select none";
+  boxes.forEach(b => { b.checked = !all; });
   runSummary();
 });
 
+/** scores: {model: {task: points}}. One sentence, and a winner only when the lead is larger than what the tasks scatter by themselves. */
+function verdict(scores) {
+  const mean = v => v.reduce((a, b) => a + b, 0) / v.length;
+  const rows = Object.entries(scores).map(([model, t]) => ({ model, t, n: Object.keys(t).length, points: mean(Object.values(t)) })).filter(r => r.n).sort((a, b) => b.points - a.points);
+  if (!rows.length) return null;
+  const [a, b] = rows, why = `Average points over ${a.n} task${a.n === 1 ? "" : "s"}.`;
+  if (!b) return { rows, title: `${a.model} reached ${Math.round(a.points)} of 100 points`, why: why + " Test a second model to compare." };
+  const diff = Object.keys(a.t).filter(k => k in b.t).map(k => a.t[k] - b.t[k]), d = diff.length ? mean(diff) : 0;
+  const error = diff.length > 1 ? Math.sqrt(mean(diff.map(v => (v - d) ** 2)) / (diff.length - 1)) : Infinity;
+  if (diff.length >= 5 && d > 2 * error) return { rows, title: `${a.model} did best`, why: `${why} Its lead over ${b.model} is clear.` };
+  return { rows, title: `${a.model} and ${b.model} are level`, why: `${why} The gap between them is too small to call a winner${diff.length < 12 ? ", a more thorough run may tell them apart" : ""}.` };
+}
+
 $("#run-start").addEventListener("click", () => {
-  if (!$$("#run-models input:checked").length) return toast("Pick at least one model.", true);
-  if (!$$("#run-suites input:checked").length) return toast("Pick at least one test.", true);
   if (busy("pull:")) return toast("Wait for downloads to finish first: they skew the results.", true);
   preflight("Benchmark", startRun);
 });
 function startRun() {
-  const models = $$("#run-models input:checked").map(i => i.value);
-  if (!models.length) return toast("Pick at least one model.", true);
+  const models = runModels(), suites = runSuites(), depth = runDepth().id, all = suites.length === 6;
+  if (!models.length || !suites.length) return;
   if (busy("pull:")) return toast("Wait for downloads to finish first: they skew the results.", true);
-  const suites = $$("#run-suites input:checked").map(i => i.value);
-  if (!suites.length) return toast("Pick at least one test.", true);
-  const depth = runDepth();
-  const all = suites.length === 6;
-  const suiteArg = depth === "full" ? (all ? "full" : suites.join(","))
-    : (all ? depth : depth + ":" + suites.join(","));
-  const args = ["run", "--suite", suiteArg, "--models", models.join(","), "-y", "--no-open"];
+  const args = ["run", "--suite", depth === "full" ? (all ? "full" : suites.join(",")) : (all ? depth : depth + ":" + suites.join(",")), "--models", models.join(","), "-y", "--no-open"];
   if (!$("#run-jury").checked) args.push("--no-jury");
-  const log = $("#run-log");
+  const log = $("#run-log"), t0 = Date.now(), scores = {}, count = {};
+  let done = 0;
   log.textContent = `$ bench ${args.join(" ")}\n`;
-  $("#run-start").hidden = true;
-  $("#run-stop").hidden = false;
-  $("#run-state").textContent = "running …";
-  $$("#run-setup > .panel:not(#run-live)").forEach(x => x.hidden = true);
-  const wait = $("#run-wait");
-  $("#run-live").hidden = false;
-  runEasel.start();
-  const t0 = Date.now();
-  const last = [];
-  wait.hidden = false;
-  wait.innerHTML = waitHTML("Getting ready", null, "Checking models and memory …");
-  const showRun = (j, title, detail) => {
-    const pct = j.total ? 100 * j.done / j.total : null;
-    const left = j.done && j.total > j.done ? ` · about ${fmtTime((Date.now() - t0) / 1000 / j.done * (j.total - j.done))} left` : "";
-    const list = last.length ? `<ul class="recent">${last.map(r => `<li>${r}</li>`).join("")}</ul>` : "";
-    wait.innerHTML = waitHTML(title, pct, detail + left, list);
+  const running = on => {
+    $("#run-setup").hidden = $("#run-start").hidden = on;
+    $("#run-now").hidden = $("#run-stop").hidden = !on;
+    on ? runEasel.start() : runEasel.stop();
   };
+  running(true);
+  $("#run-verdict").hidden = true;
+  $("#run-verdict").innerHTML = $("#run-recent").innerHTML = "";
+  $("#run-summary").textContent = "Only one model is loaded at a time. Best leave the PC alone.";
+  runTitle("Getting ready", "Checking models and memory");
+  runSky.to(0);
   startJob("run", "Benchmark", args, ({ text, json }) => {
     const j = state.jobs.run;
     if (json?.event === "run_progress" && j) {
+      j.done = json.done; j.total = json.total;
+      const left = json.done && json.total > json.done ? `, about ${fmtTime((Date.now() - t0) / 1000 / json.done * (json.total - json.done))} left` : "";
       if (json.phase === "jury") {
-        j.text = "picture jury"; j.done = json.done; j.total = json.total;
-        showRun(j, "Picture jury", `A vision model looks at picture ${json.done + 1} of ${json.total} …`);
+        j.text = "second opinion";
+        runTitle("Looking at the pictures", `Picture ${json.done + 1} of ${json.total}`);
       } else if (json.phase === "model") {
-        j.done = json.done; j.total = json.total; j.text = json.model;
-        showRun(j, `Artist ${json.index + 1} of ${json.count}: ${esc(json.model)}`, "Loading the model …");
+        j.text = json.model;
+        runTitle(json.model, `Model ${json.index + 1} of ${json.count} is loading`);
+        runSky.to(json.total ? json.done / json.total : 0);
       } else {
-        j.done = json.done; j.total = json.total; j.text = `${json.done}/${json.total} tasks`;
+        j.text = `${json.done}/${json.total} tasks`;
+        done = json.done;
+        runTitle(json.model, `${json.done} of ${json.total} tasks${left}`);
+        runSky.to(json.done / json.total);
+        if (json.score != null) {
+          const nth = count[json.model + json.task] = (count[json.model + json.task] || 0) + 1;
+          (scores[json.model] ??= {})[json.task + nth] = json.score;
+        }
         const mark = json.status !== "ok" ? `<span class="muted">${json.status === "unsupported" ? "not supported" : esc(json.status)}</span>`
-          : json.score == null ? `<span class="muted">measured</span>`
-          : `<b class="${json.passed ? "ok" : "warn"}">${Math.round(json.score)} pts</b>`;
-        last.unshift(`${esc(json.task)} ${mark}`);
-        last.splice(4);
-        showRun(j, esc(json.model), `${json.done} of ${json.total} tasks done`);
+          : json.score == null ? `<span class="muted">measured</span>` : `<b class="${json.passed ? "ok" : "warn"}">${Math.round(json.score)}</b>`;
+        $("#run-recent").insertAdjacentHTML("afterbegin", `<li><span>${esc(json.task)}</span>${mark}</li>`);
+        $("#run-recent").children[6]?.remove();
       }
       renderJobs();
       return;
@@ -848,15 +864,18 @@ function startRun() {
     log.textContent += text + "\n";
     if (atEnd) log.scrollTop = log.scrollHeight;
   }, ({ code, cancelled }) => {
-    wait.hidden = true;
-    runEasel.stop();
-    $("#run-live").hidden = true;
-    $$("#run-setup > .panel:not(#run-live)").forEach(x => x.hidden = false);
-    $("#run-start").hidden = false;
-    $("#run-stop").hidden = true;
-    $("#run-state").textContent = cancelled ? "stopped (finished attempts are saved)" : code === 0 ? "done" : `exited with code ${code}`;
-    if (code === 0) { toast("Benchmark done. See it in the gallery."); loadGallery(); }
-  });
+    running(false);
+    const v = verdict(scores), good = code === 0 && !cancelled;
+    if (good) runSky.to(1);
+    if (v) $("#run-verdict").innerHTML = `<h2>${esc(v.title)}</h2><p>${good ? "" : "Stopped early, so this is only part of the picture. "}${esc(v.why)}</p>
+      <ol>${v.rows.map(r => `<li><b title="${esc(r.model)}">${esc(r.model)}</b><i style="--p:${r.points.toFixed(1)}%;--c:${familyColor(r.model)}"></i><span>${Math.round(r.points)}</span></li>`).join("")}</ol>
+      <p style="margin-top:14px"><a href="#" data-goto="gallery">See every task in the gallery</a></p>`;
+    $("#run-verdict").hidden = !v;
+    runTitle(good ? "All done" : cancelled ? "Stopped" : "Something went wrong", good ? "The sun has set." : cancelled ? `${done} finished tasks are saved.` : `Exit code ${code}. The technical log below says more.`);
+    if (!v && !good) $("#run-verdict").innerHTML = " ";
+    setTimeout(runSummary);
+    if (code === 0) loadGallery();
+  }).then(() => { if (!state.jobs.run && !$("#run-now").hidden) { running(false); runSummary(); } });  // it never started: Euler is still building
 }
 $("#run-stop").addEventListener("click", () => invoke("bench_cancel", { job: "run" }));
 
@@ -1096,7 +1115,7 @@ function liveEasel(root) {
     stop() { clearTimeout(timer); timer = null; },
   };
 }
-const runEasel = liveEasel($("#run-live .live-easel"));
+const runEasel = liveEasel($("#run-now .live-easel"));
 const bstEasel = liveEasel($("#bst-live .live-easel"));
 
 // -- Bestiary ------------------------------------------------------------------------------

@@ -67,9 +67,9 @@
           <div id="eu-empty"></div>
           <div class="eu-foot">
             <div id="eu-say" class="eu-say" role="status"></div>
-            <form id="eu-box" class="eu-box"><canvas id="eu-wave" aria-hidden="true"></canvas>
+            <form id="eu-box" class="eu-box"><canvas id="eu-wave" class="w-wave" aria-hidden="true"></canvas>
               <div id="eu-pop" class="eu-pop" hidden><div><section><div class="eu-lv" aria-live="polite"><b id="eu-name"></b><span id="eu-sub"></span></div>
-                <div id="eu-track"><input id="eu-level" type="range" min="1" max="4" step="0.01" value="2" aria-label="Level of detail"></div></section></div></div>
+                <div id="eu-track" class="w-track"><input id="eu-level" class="w-level" type="range" min="1" max="4" step="0.01" value="2" aria-label="Level of detail"></div></section></div></div>
               <textarea id="eu-text" rows="1" maxlength="500" aria-label="Describe an object or a change"></textarea>
               <div id="eu-menu" hidden></div>
               <div class="eu-row">
@@ -138,65 +138,47 @@
 
     <!-- Benchmark -->
     <section id="page-run" class="page">
-      <header class="head">
-        <div>
-          <h1>Benchmark</h1>
-          <p class="lead">Give your models the same tasks and compare speed, quality and art.</p>
-        </div>
-      </header>
+      <div class="voyage"><canvas id="run-sky" aria-hidden="true"></canvas>
+        <div role="status"><h1 id="run-title"></h1><p id="run-line"></p></div></div>
+
+      <div id="run-now" class="run-now" hidden>
+        <div class="live-easel"><canvas width="256" height="256" aria-label="Live canvas"></canvas><div class="live-cap muted small"></div></div>
+        <ol id="run-recent"></ol>
+      </div>
+      <div id="run-verdict" class="verdict" hidden></div>
 
       <div id="run-setup">
-        <div class="panel">
-          <div class="step"><span class="num">1</span><h2>What to test</h2></div>
-          <div id="run-suites" class="tiles">
-            <label class="tile on"><input type="checkbox" value="A" checked>
-              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg><b>Speed</b><small>Reading and answering speed, long context</small></label>
-            <label class="tile on"><input type="checkbox" value="B" checked>
-              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3Z"/></svg><b>Quality</b><small>Logic, JSON, code with hidden tests</small></label>
-            <label class="tile on"><input type="checkbox" value="C" checked>
-              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5Z"/></svg><b>Tool use</b><small>Single calls, chains, errors, injection</small></label>
-            <label class="tile on"><input type="checkbox" value="D" checked>
-              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v8H4zM8 4v4M16 4v4M7 16v4M17 16v4"/><path d="M9 11h.01M15 11h.01"/></svg><b>Pixel art</b><small>Monsters and animations on a canvas</small></label>
-            <label class="tile on"><input type="checkbox" value="E" checked>
-              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg><b>3D scenes</b><small>Scenes built from basic shapes</small></label>
-            <label class="tile on"><input type="checkbox" value="F" checked>
-              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19 7-7 3 3-7 7-3-3Z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5ZM2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg><b>Vector design</b><small>Icons and logos as SVG</small></label>
+        <div class="ask">
+          <header><h2>What should it be good at?</h2></header>
+          <div id="run-areas" class="pills">
+            <label title="Logic, code with hidden tests, following instructions, long texts"><input type="checkbox" value="B" checked>Thinking and code</label>
+            <label title="Single calls, chains, errors, hidden instructions"><input type="checkbox" value="C" checked>Using tools</label>
+            <label title="Pixel art, 3D scenes and icons"><input type="checkbox" value="art" checked>Making art</label>
+            <label title="Reading and answering speed on this PC"><input type="checkbox" value="A" checked>Being fast</label>
           </div>
+          <details class="more"><summary>Customize art</summary>
+            <div id="run-art" class="pills small">
+              <label><input type="checkbox" value="D" checked>Pixel art</label>
+              <label><input type="checkbox" value="E" checked>3D scenes</label>
+              <label><input type="checkbox" value="F" checked>Icons and logos</label>
+              <label title="After all tests a vision model looks at every picture. Its opinion is shown apart from the points."><input type="checkbox" id="run-jury" checked>Second opinion on pictures</label>
+            </div></details>
         </div>
-
-        <div class="panel">
-          <div class="step"><span class="num">2</span><h2>How deep</h2></div>
-          <div id="run-depth" class="depth">
-            <label class="opt"><input type="radio" name="depth" value="quick">
-              <b>Quick</b><small>Short task list, once each</small><span class="eta">~10 min per model</span></label>
-            <label class="opt on"><input type="radio" name="depth" value="standard" checked>
-              <b>Standard</b><small>All tasks, once each, thinking off</small><span class="eta">~45 min per model</span></label>
-            <label class="opt"><input type="radio" name="depth" value="full">
-              <b>Full</b><small>All tasks, 3 repetitions, thinking on and off</small><span class="eta">several hours per model</span></label>
-          </div>
-          <label class="check" title="After all models are done and unloaded, a local vision model looks at each picture and rates whether it shows what was asked. Shown apart from the points, as an estimate.">
-            <input type="checkbox" id="run-jury" checked> Rate pictures with a local vision model afterwards</label>
+        <div class="ask">
+          <header><h2>How thorough?</h2></header>
+          <div id="rd-box"><canvas id="rd-wave" class="w-wave" aria-hidden="true"></canvas>
+            <div class="eu-lv" aria-live="polite"><b id="rd-name"></b><span id="rd-sub"></span></div>
+            <div id="rd-track" class="w-track"><input id="rd-level" class="w-level" type="range" min="1" max="3" step="0.01" value="2" aria-label="How thorough"></div></div>
         </div>
-
-        <div class="panel">
-          <div class="step"><span class="num">3</span><h2>Which models</h2>
-            <button id="run-all" class="link small" type="button">Select all</button></div>
-          <div id="run-models" class="pick"></div>
+        <div class="ask">
+          <header><h2>Which models?</h2><button id="run-all" class="link small" type="button">Select all</button></header>
+          <div id="run-models" class="cards pick"></div>
         </div>
-
-        <div id="run-live" class="panel run-live" hidden>
-          <div class="live-easel"><canvas width="256" height="256" aria-label="Live canvas"></canvas><div class="live-cap muted small"></div></div>
-          <div id="run-wait" class="wait-panel" hidden></div>
-        </div>
-        <div class="startbar">
-          <div>
-            <strong id="run-summary">Pick at least one model</strong>
-            <div class="muted small">Plug in your charger. Only one model is loaded at a time; downloads pause benchmarks.</div>
-          </div>
-          <span id="run-state" class="muted small"></span>
-          <button id="run-stop" class="danger" hidden>Stop</button>
-          <button id="run-start" class="primary big">Start benchmark</button>
-        </div>
+      </div>
+      <div class="startbar">
+        <strong id="run-summary"></strong>
+        <button id="run-stop" class="danger" hidden>Stop</button>
+        <button id="run-start" class="primary big">Start</button>
       </div>
       <details class="logbox"><summary>Technical log</summary><pre id="run-log" class="log"></pre></details>
     </section>

@@ -1,4 +1,4 @@
-// Two drawings of the app: the sea (water level = memory in use, on My PC and while a model loads) and the scaffold Euler shows while it plans.
+// Drawings of the app: the sea (water level = memory in use), the voyage of the sun over Mt Fuji (share of finished tasks) and the scaffold Euler shows while it plans.
 "use strict";
 (() => {
   const TAU = Math.PI * 2, calm = matchMedia("(prefers-reduced-motion: reduce)"), night = matchMedia("(prefers-color-scheme: dark)");
@@ -9,6 +9,31 @@
     x.clearRect(0, 0, w, h);
     return [x, w, h];
   };
+
+  const fuji = (x, w, h, d, mx, mw, my, tone = d ? "#2c5169" : "#8ba9b9") => {
+    const mountain = fill => { x.beginPath(); for (let i = -40; i <= 40; i++) { const u = i / 40; x.lineTo(mx + u * mw, Math.min(h, my + (h * .8 - my) * Math.abs(u) ** 1.35 * (1 - .14 * (1 - Math.abs(u))))); } x.closePath(); x.fillStyle = fill; x.fill(); };
+    mountain(tone);
+    x.save(); x.beginPath(); x.moveTo(0, 0); x.lineTo(w, 0); x.lineTo(w, my + h * .1);
+    for (let i = 12; i >= 0; i--) x.lineTo(mx - mw * .5 + i / 12 * mw, my + h * (i % 2 ? .07 : .15));
+    x.lineTo(0, my + h * .1); x.closePath(); x.clip(); mountain(d ? "#dbe8ee" : "#fbfaf4"); x.restore();
+  };
+  // sharp crests: points run in circles
+  const water = (x, w, h, d, level, clock) => [["#8fb4c8", "#4b7f9d", 11, 118, .5, 9], ["#3f7ba1", "#2b678d", 15, 150, .8, 2], ["#24618c", "#1a527a", 14, 128, .95, -22], ["#174f7b", "#124468", 12, 168, .7, -50], ["#0f3f66", "#0c3454", 9, 210, .5, -84]].forEach(([light, dark, amp, len, speed, lift], k) => {
+    const P = [], K = TAU / len;
+    for (let u = -len; u <= w + len; u += 4) {
+      const f = u * K - clock * speed + k * 2.1, g = .7 + .3 * Math.sin(u * K * .37 + clock * .6 + k);
+      P.push([u - Math.sin(f) * Math.min(.9 / K, amp * 1.25), level - lift - Math.cos(f) * amp * g, Math.cos(f)]);
+    }
+    x.beginPath(); x.moveTo(P[0][0], h + 9);
+    for (const q of P) x.lineTo(q[0], q[1]);
+    x.lineTo(P.at(-1)[0], h + 9); x.closePath(); x.fillStyle = d ? dark : light; x.fill();
+    x.lineJoin = "round"; x.strokeStyle = x.fillStyle = d ? "#e3eff5" : "#fff"; x.lineWidth = [1.6, 2.3, 2.8, 1.8, 1.2][k]; x.globalAlpha = [1, 1, 1, .5, .3][k];
+    x.beginPath(); P.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke();
+    if (k < 3) P.forEach((q, i) => { if (q[2] > .82 && i % 2) { x.beginPath(); x.arc(q[0] + 2, q[1] + 1, 2.2 + i * 7 % 3, 0, TAU); x.fill(); } });
+    x.globalAlpha = .3; x.lineWidth = 1.2;
+    for (const o of [9, 17, 25]) { x.beginPath(); let on = false; for (const q of P) { if (q[2] > -.3) { on ? x.lineTo(q[0] - o * .4, q[1] + o) : x.moveTo(q[0] - o * .4, q[1] + o); on = true; } else on = false; } x.stroke(); }
+    x.globalAlpha = 1;
+  });
 
   /** used: 0 to 1. The water moves for a few seconds, then it settles and drawing stops.
    *  bare: only the water, no sky and no mountain, and it starts at its level instead of rising to it. */
@@ -29,31 +54,9 @@
       x.fillStyle = sky; x.fillRect(0, 0, w, h);
       x.fillStyle = d ? "#c9543c" : "#d4573a";
       x.beginPath(); x.arc(w * .84, h * .2, h * .09, 0, TAU); x.fill();
-      // the mountain, far away
-      const mx = w * .4, my = h * .1, mw = w * .46;
-      const mountain = (from, to) => { x.beginPath(); for (let i = -40; i <= 40; i++) { const u = i / 40, y = my + (h * .8 - my) * Math.abs(u) ** 1.35 * (1 - .14 * (1 - Math.abs(u))); x.lineTo(mx + u * mw, Math.min(to, y)); } x.closePath(); x.fillStyle = from; x.fill(); };
-      mountain(d ? "#2c5169" : "#8ba9b9", h);
-      x.save(); x.beginPath(); x.moveTo(0, 0); x.lineTo(w, 0); x.lineTo(w, my + h * .1);
-      for (let i = 12; i >= 0; i--) x.lineTo(mx - mw * .5 + i / 12 * mw, my + h * (i % 2 ? .07 : .15));
-      x.lineTo(0, my + h * .1); x.closePath(); x.clip(); mountain(d ? "#dbe8ee" : "#fbfaf4", h); x.restore();
+      fuji(x, w, h, d, w * .4, w * .46, h * .1);
       }
-      // sharp crests: points run in circles
-      [["#8fb4c8", "#4b7f9d", 11, 118, .5, 9], ["#3f7ba1", "#2b678d", 15, 150, .8, 2], ["#24618c", "#1a527a", 14, 128, .95, -22], ["#174f7b", "#124468", 12, 168, .7, -50], ["#0f3f66", "#0c3454", 9, 210, .5, -84]].forEach(([light, dark, amp, len, speed, lift], k) => {
-        const P = [], K = TAU / len;
-        for (let u = -len; u <= w + len; u += 4) {
-          const f = u * K - clock * speed + k * 2.1, g = .7 + .3 * Math.sin(u * K * .37 + clock * .6 + k);
-          P.push([u - Math.sin(f) * Math.min(.9 / K, amp * 1.25), level - lift - Math.cos(f) * amp * g, Math.cos(f)]);
-        }
-        x.beginPath(); x.moveTo(P[0][0], h + 9);
-        for (const q of P) x.lineTo(q[0], q[1]);
-        x.lineTo(P.at(-1)[0], h + 9); x.closePath(); x.fillStyle = d ? dark : light; x.fill();
-        x.lineJoin = "round"; x.strokeStyle = x.fillStyle = d ? "#e3eff5" : "#fff"; x.lineWidth = [1.6, 2.3, 2.8, 1.8, 1.2][k]; x.globalAlpha = [1, 1, 1, .5, .3][k];
-        x.beginPath(); P.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke();
-        if (k < 3) P.forEach((q, i) => { if (q[2] > .82 && i % 2) { x.beginPath(); x.arc(q[0] + 2, q[1] + 1, 2.2 + i * 7 % 3, 0, TAU); x.fill(); } });
-        x.globalAlpha = .3; x.lineWidth = 1.2;
-        for (const o of [9, 17, 25]) { x.beginPath(); let on = false; for (const q of P) { if (q[2] > -.3) { on ? x.lineTo(q[0] - o * .4, q[1] + o) : x.moveTo(q[0] - o * .4, q[1] + o); on = true; } else on = false; } x.stroke(); }
-        x.globalAlpha = 1;
-      });
+      water(x, w, h, d, level, clock);
       if (live > 0 || shown !== used) frame ||= requestAnimationFrame(draw);
     };
     draw(start);
@@ -63,6 +66,33 @@
       to(v) { used = v; start = performance.now(); frame ||= requestAnimationFrame(draw); },
       stop() { on = false; again.disconnect(); },
     };
+  };
+
+  /** The sun rises left of Mt Fuji, stands over it at half time and sets on the right. It only moves when to() reports a finished
+   *  task, for less than a second: whatever is being measured must not share the PC with an animation. */
+  window.voyage = cv => {
+    const mix = (a, b, k) => { const f = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), p = f(a), q = f(b); return `rgb(${p.map((v, i) => Math.round(v + (q[i] - v) * k))})`; };
+    // top and bottom of the sky, the mountain: dawn, noon, dusk
+    const DAY = [["#cfdde4", "#f6e3cf", "#8ba9b9"], ["#bcd9e8", "#eef3ee", "#7fa3b7"], ["#c9c3d6", "#f3b48e", "#77809c"]], NIGHT = [["#10273a", "#3a4252", "#2c4a61"], ["#17405c", "#3d7390", "#1f4a66"], ["#1a1f3a", "#6b3b3f", "#2f3552"]];
+    let share = 0, shown = 0, from = 0, began = 0, frame = 0;
+    const draw = now => {
+      frame = 0;
+      if (!cv.isConnected || !cv.clientWidth) return;
+      const k = calm.matches ? 1 : Math.min(1, (now - began) / 800);
+      shown = from + (share - from) * (1 - (1 - k) ** 3);
+      const [x, w, h] = fit(cv), d = night.matches, T = d ? NIGHT : DAY, part = shown < .5 ? 0 : 1, t = shown * 2 - part, tone = i => mix(T[part][i], T[part + 1][i], t);
+      const sky = x.createLinearGradient(0, 0, 0, h * .85);
+      sky.addColorStop(0, tone(0)); sky.addColorStop(1, tone(1));
+      x.fillStyle = sky; x.fillRect(0, 0, w, h);
+      const mx = w * .68, a = Math.PI * (1 - shown), sx = mx + Math.cos(a) * w * .27, sy = h * .74 - Math.sin(a) * h * .6;
+      x.fillStyle = d ? "#c9543c" : "#d4573a"; x.beginPath(); x.arc(sx, sy, h * .085, 0, TAU); x.fill();
+      fuji(x, w, h, d, mx, w * .3, h * .3, tone(2));
+      water(x, w, h, d, h * .8, 2 + shown * 9);
+      if (k < 1) frame = requestAnimationFrame(draw);
+    };
+    new ResizeObserver(() => { frame ||= requestAnimationFrame(draw); }).observe(cv);
+    night.addEventListener("change", () => { frame ||= requestAnimationFrame(draw); });
+    return { to(v) { from = shown; share = Math.min(1, Math.max(0, v)); began = performance.now(); frame ||= requestAnimationFrame(draw); } };
   };
 
   /** A scaffold that grows by one box per part the model names. It stands for "in the making", not for the object. */
