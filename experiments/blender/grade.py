@@ -150,7 +150,9 @@ def chest(objs: list[Obj]) -> tuple[float, list[str]]:
     boxes = sorted([o for o in objs if max(o["size"]) > 0.3], key=lambda o: -o["size"][0] * o["size"][1] * o["size"][2])
     if not boxes:
         return 0.0, ["keine Truhe gefunden"]
-    body = boxes[0]
+    # A lid that stands open has a larger bounding box than the body, so size alone picks the wrong one.
+    ground = [o for o in boxes if o["bbox_min"][2] <= 0.05]
+    body = next((o for o in ground if (o["verts"] or 0) > 8), (ground or boxes)[0])
     bx, by, bz = body["size"]
     if bx >= bz * 1.1 and bx >= by:
         pts += 15
@@ -169,7 +171,7 @@ def chest(objs: list[Obj]) -> tuple[float, list[str]]:
     else:
         notes.append("Körper nicht holzfarben (braun)")
     # Lid: touches the top edge of the body; open = taller than it is deep or reaching behind the body.
-    lids = [o for o in boxes[1:] if o["bbox_max"][2] > body["bbox_max"][2] and _touch(o, body, 0.06)
+    lids = [o for o in boxes if o is not body and o["bbox_max"][2] > body["bbox_max"][2] and _touch(o, body, 0.06)
             and o["size"][0] > bx * 0.7]
     if lids:
         pts += 15

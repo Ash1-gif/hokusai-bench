@@ -22,7 +22,7 @@ from atelier.server import LlamaServer
 
 JUDGE = "qwen3-vl-8b"
 JUDGE_VERSION = 2  # 1 picked from a fixed list and called trees snowmen; 2 names the object freely, code compares
-WORDS = {"snowman": "schneemann|snowman", "chest": "truhe|kiste|schatzkiste", "lamp": "lampe|leuchte|laterne", "tree": "baum",
+WORDS = {"snowman": "schneemann|snowman", "chest": "truhe|kiste|schatzkiste", "lamp": "lampe|leuchte|laterne", "tree": "baum|bäum",
          "house": "haus|hütte|gebäude|scheune", "car": "auto|wagen|fahrzeug|pkw|lkw|jeep", "mug": "tasse|becher|krug|mug",
          "well": "brunnen", "table": "tisch", "lighthouse": "leuchtturm", "wheelbarrow": "schubkarre|karre"}
 PROMPT = ("Zwei Ansichten desselben einfachen 3D-Modells aus Grundformen. Was soll es darstellen? Beschreibe kurz, was du siehst, "

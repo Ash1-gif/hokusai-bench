@@ -19,7 +19,7 @@ def main() -> None:
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     for r in rows:
         scene = HERE / r["work"] / "scene.json"
-        if r.get("error") or not scene.exists():
+        if r.get("error") or r["task"] not in GRADERS or not scene.exists():
             continue
         score, notes = GRADERS[r["task"]](json.loads(scene.read_text(encoding="utf-8"))["objects"])
         if score != r["score"]:

@@ -87,6 +87,14 @@ def test_snowman_may_have_a_long_nose_but_a_scarf_is_none():
     assert "keine orange Nase vorn am Kopf" in grade.snowman(scene + [scarf])[1]
 
 
+def test_open_lid_is_not_taken_for_the_chest():
+    brown = [0.5, 0.25, 0.1]
+    body = o("truhe", "cube", (0, 0, 0.15), (0.4, 0.2, 0.3), brown, verts=16)
+    lid = o("deckel", "cube", (0, 0.2, 0.43), (0.4, 0.35, 0.29), brown)  # tilted: larger bounding box than the body
+    lock = o("schloss", "sphere", (0, -0.12, 0.15), (0.05, 0.05, 0.05), [1, 0.84, 0])
+    assert grade.chest([body, lid, lock]) == (100.0, [])
+
+
 def test_table_faults():
     assert grade.table(table_scene(back=-1))[0] == 85  # backrests between seat and table
     three = grade.table(table_scene(sides=((1, 0), (-1, 0), (0, 1))))
