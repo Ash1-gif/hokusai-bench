@@ -232,7 +232,7 @@ def render(path, size=512, view="iso"):
         if node:
             mat.diffuse_color = node.inputs["Base Color"].default_value
     center = Vector([(a + b) / 2 for a, b in zip(lo, hi)])
-    radius = max(0.5, (Vector(hi) - Vector(lo)).length / 2)
+    radius = max(0.02, (Vector(hi) - Vector(lo)).length / 2)
     dirs = {"front": Vector((0, -1, 0.15)), "side": Vector((1, 0, 0.15)), "top": Vector((0, -0.01, 1)),
             "iso": Vector((1, -1.2, 0.8))}
     d = dirs.get(view, dirs["iso"]).normalized()

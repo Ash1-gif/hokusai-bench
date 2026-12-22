@@ -42,16 +42,17 @@ def rank(task: str, guesses: list[str]) -> int | None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", type=int, default=4)
+    ap.add_argument("--judge", default=JUDGE, help="second judge, for pictures of the first one's own model")
     a = ap.parse_args()
     out = HERE / "blind-results.jsonl"
     old = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()] if out.exists() else []
-    done = {r["work"] for r in old if r.get("judge_version") == JUDGE_VERSION}
+    done = {r["work"] for r in old if r.get("judge_version") == JUDGE_VERSION and r["judge"] == a.judge}
     rows = [json.loads(line) for line in (HERE / "blueprint-results.jsonl").read_text(encoding="utf-8").splitlines()]
-    todo = [r for r in rows if r["version"] == a.version and r["work"] not in done and (HERE / r["work"] / "final-iso.png").exists()]
+    todo = [r for r in rows if r["version"] == a.version and not r.get("error") and r["work"] not in done and (HERE / r["work"] / "final-iso.png").exists()]
     if not todo:
         print("nichts zu prüfen")
         return
-    m = MODELS[JUDGE]
+    m = MODELS[a.judge]
     srv = ["-m", str(m["path"]), "--mmproj", str(m["mmproj"]), "-ngl", "999", "-fa", "on", "-c", "8192", "-np", "1",
            "--no-webui", "--jinja", "--cache-ram", "0"]
     with LlamaServer(str(LLAMA), srv, HERE / "server-blind.log") as server:
@@ -68,7 +69,7 @@ def main() -> None:
             except json.JSONDecodeError:
                 continue
             rec = {"work": r["work"], "model": r["model"], "task": r["task"], "seed": r["seed"], "version": r["version"],
-                   "variant": r.get("variant", ""), "judge_version": JUDGE_VERSION, "score": r["score"], "judge": JUDGE, "self_judged": r["model"] == JUDGE,
+                   "variant": r.get("variant", ""), "judge_version": JUDGE_VERSION, "score": r["score"], "judge": a.judge, "self_judged": r["model"] == a.judge,
                    "rank": rank(r["task"], v["vermutungen"]), **v, "seconds": round(time.perf_counter() - t0, 1)}
             with open(out, "a", encoding="utf-8") as f:
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")

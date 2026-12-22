@@ -54,3 +54,9 @@ def test_blind_check_compares_words():
     assert blind.rank("tree", ["Lutscher", "Laubbaum", "Pilz"]) == 2
     assert blind.rank("car", ["Schrank", "Koffer", "Box"]) is None
     assert set(blind.WORDS) >= {*blueprint.SENTENCES, "snowman", "chest"}
+
+
+def test_examples_can_be_built_as_written():
+    for ex in [blueprint.EXAMPLE, *(e for _, _, e in blueprint.MORE_EXAMPLES)]:
+        order, problems = blueprint.check(ex["parts"])
+        assert not problems and len(order) == len(ex["parts"])

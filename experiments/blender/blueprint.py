@@ -32,7 +32,9 @@ from atelier.server import LlamaServer, server_args
 # 5: the example also shows a pair on the front (a 4B model copies the example's sides), two parts in one place are
 #    built without asking again, and the second question is only asked if it can change something.
 # 6: a tilted part takes the parts attached to it along (lamps fell apart), and --plan and --lang en as variants.
-VERSION = 6
+# 7: the hinge edge of a tilted part stays on its target (open lids hung in the air), the guide says that a part
+#    stands upright unless points is set, small objects fill the picture, and --examples 3 as a variant.
+VERSION = 7
 CTX = 8192  # one short answer: far less memory than the tool loop
 SHAPES = {"box": "cube", "sphere": "sphere", "cylinder": "cylinder", "cone": "cone", "torus": "torus"}
 SIDES = ["top", "bottom", "front", "back", "left", "right"]
@@ -76,6 +78,39 @@ EXAMPLE = {"parts": [
      "side": "front", "shift": [0, 0, -0.05], "points": "front"}]}
 
 
+# Two more examples, also outside the development and test tasks. They show other sides, shapes and proportions, so
+# that a small model does not copy the watering can.
+MORE_EXAMPLES = [
+    ("Roboter", "robot", {"parts": [
+        {"name": "rumpf", "shape": "box", "width": 0.4, "depth": 0.25, "height": 0.5, "color": "#7f8c8d",
+         "on": "ground", "side": "top"},
+        {"name": "bein_links", "shape": "box", "width": 0.12, "depth": 0.15, "height": 0.4, "color": "#2c3e50",
+         "on": "rumpf", "side": "bottom", "shift": [-0.1, 0, 0]},
+        {"name": "bein_rechts", "shape": "box", "width": 0.12, "depth": 0.15, "height": 0.4, "color": "#2c3e50",
+         "on": "rumpf", "side": "bottom", "shift": [0.1, 0, 0]},
+        {"name": "arm_links", "shape": "cylinder", "diameter": 0.09, "length": 0.45, "color": "#2c3e50",
+         "on": "rumpf", "side": "left"},
+        {"name": "arm_rechts", "shape": "cylinder", "diameter": 0.09, "length": 0.45, "color": "#2c3e50",
+         "on": "rumpf", "side": "right"},
+        {"name": "kopf", "shape": "box", "width": 0.28, "depth": 0.22, "height": 0.22, "color": "#bdc3c7",
+         "on": "rumpf", "side": "top"},
+        {"name": "auge_links", "shape": "sphere", "diameter": 0.05, "color": "#e74c3c", "on": "kopf", "side": "front",
+         "shift": [-0.06, 0, 0.03]},
+        {"name": "auge_rechts", "shape": "sphere", "diameter": 0.05, "color": "#e74c3c", "on": "kopf", "side": "front",
+         "shift": [0.06, 0, 0.03]},
+        {"name": "antenne", "shape": "cone", "diameter": 0.04, "length": 0.15, "color": "#e74c3c", "on": "kopf",
+         "side": "top"}]}),
+    ("Segelboot", "sailing boat", {"parts": [
+        {"name": "rumpf", "shape": "box", "width": 1.4, "depth": 0.5, "height": 0.25, "color": "#8e4b23",
+         "on": "ground", "side": "top"},
+        {"name": "bug", "shape": "cone", "diameter": 0.25, "length": 0.35, "color": "#8e4b23", "on": "rumpf",
+         "side": "right", "points": "right"},
+        {"name": "mast", "shape": "cylinder", "diameter": 0.05, "length": 1.5, "color": "#d2a679", "on": "rumpf",
+         "side": "top"},
+        {"name": "segel", "shape": "box", "width": 0.6, "depth": 0.02, "height": 1.0, "color": "#f5f5f0", "on": "mast",
+         "side": "left", "shift": [0, 0, 0.1]},
+        {"name": "wimpel", "shape": "box", "width": 0.2, "depth": 0.02, "height": 0.1, "color": "#c0392b", "on": "mast",
+         "side": "right", "shift": [0, 0, 0.68]}]})]
 PLAN_EXAMPLE = {"de": "Erkennbar an: offener Behälter, langes Rohr mit Brause, Griff gegenüber. Größe: Behälter 0,3 m breit und "
                       "0,3 m hoch, Rohr so lang wie der Behälter hoch, Griff fast so hoch wie der Behälter.",
                 "en": "Recognisable by: open container, long spout with a rose, handle on the opposite side. Size: container "
@@ -99,7 +134,7 @@ GUIDE = {"de": (
     "- on: Name des Teils, an dem es sitzt, oder ground für den Boden. side: an welche Seite von on es kommt, "
     "front = Vorderseite.\n"
     "Nur wenn nötig:\n- shift [x, y, z]: Abstand von der Mitte dieser Seite in Metern, x negativ = links, z positiv = höher.\n"
-    "- points: wohin die Spitze oder Achse zeigt, zum Beispiel front.\n"
+    "- points: wohin die Spitze oder Achse zeigt, zum Beispiel front. Ohne points steht das Teil aufrecht.\n"
     "- open_top: true macht aus diesem Teil einen oben offenen Behälter. Kein eigenes Teil für den Hohlraum.\n"
     "- tilt: Grad, um die das Teil an seiner hinteren Unterkante nach hinten aufklappt, für offene Klappen und Deckel zum Beispiel 70.\n"
     "Nenne jedes sichtbare Teil einmal, meist reichen 5 bis 20 Teile. Achte auf stimmige Proportionen. Beispiel für eine Gießkanne:\n"), "en": (
@@ -111,7 +146,7 @@ GUIDE = {"de": (
     "- on: name of the part it is attached to, or ground. side: the side of that part it touches, front = the front.\n"
     "Only if needed:\n"
     "- shift [x, y, z]: distance from the middle of that side in metres, x negative = left, z positive = higher.\n"
-    "- points: where the tip or axis points, for example front.\n"
+    "- points: where the tip or axis points, for example front. Without points the part stands upright.\n"
     "- open_top: true makes this part a container that is open at the top. No separate part for the hole.\n"
     "- tilt: degrees by which the part swings open backwards at its lower back edge, for open lids for example 70.\n"
     "Name every visible part once, usually 5 to 20 parts are enough. Keep the proportions right. Example for a watering can:\n")}
@@ -125,10 +160,17 @@ HINGE = """
 import math
 from mathutils import Matrix, Vector
 names = {names!r}
-o = bpy.data.objects[names[0]]
-pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
+o, on = bpy.data.objects[names[0]], bpy.data.objects.get({on!r})
+box = lambda x: [x.matrix_world @ Vector(c) for c in x.bound_box]
+pts = box(o)
 p = Vector((0, max(v.y for v in pts), min(v.z for v in pts)))
-turn = Matrix.Translation(p) @ Matrix.Rotation(math.radians(-{deg}), 4, 'X') @ Matrix.Translation(-p)
+to = p.copy()
+if on:  # the hinge edge stays on the part it belongs to, otherwise an open lid hangs in the air
+    t = box(on)
+    to.y = min(max(p.y, min(v.y for v in t)), max(v.y for v in t))
+    top = max(v.z for v in t)
+    to.z = top if {side!r} == 'back' else min(max(p.z, min(v.z for v in t)), top)
+turn = Matrix.Translation(to) @ Matrix.Rotation(math.radians(-{deg}), 4, 'X') @ Matrix.Translation(-p)
 for n in names:
     x = bpy.data.objects.get(n)
     if x: x.matrix_world = turn @ x.matrix_world
@@ -223,18 +265,21 @@ def build(b: Blender, parts: list[dict]) -> list[str]:
             tool("boolean", target=p["name"], cutter="__cut")
     for p, *_ in built:
         if abs(p["tilt"]) >= 1:
-            b.call({"op": "exec", "code": HINGE.format(names=family(p["name"], order), deg=min(120.0, abs(float(p["tilt"]))))})
+            b.call({"op": "exec", "code": HINGE.format(names=family(p["name"], order), on=p["on"], side=p["side"], deg=min(120.0, abs(float(p["tilt"]))))})
     if built:
         b.call({"op": "exec", "code": GROUND})
     return problems
 
 
 def attempt(client: ChatClient, task: str, work, seed: int, think: bool = False, plan: bool = False,
-            lang: str = "de") -> dict:
+            lang: str = "de", examples: int = 1) -> dict:
     work.mkdir(parents=True, exist_ok=True)
     example = {"plan": PLAN_EXAMPLE[lang], **EXAMPLE} if plan else EXAMPLE
+    label = "Example" if lang == "en" else "Beispiel"
+    more = "".join(f"\n{label} {en if lang == 'en' else de}:\n{json.dumps(ex, ensure_ascii=False)}"
+                   for de, en, ex in MORE_EXAMPLES[:examples - 1])
     msgs = [{"role": "user", "content": f"{TASKS.get(task) or SENTENCES[task]}\n\n{COMMON_EN if lang == 'en' else COMMON}\n\n"
-             f"{PLAN[lang] if plan else ''}{GUIDE[lang]}{json.dumps(example, ensure_ascii=False)}"}]
+             f"{PLAN[lang] if plan else ''}{GUIDE[lang]}{json.dumps(example, ensure_ascii=False)}{more}"}]
     trace, tokens, problems, asks, model_s = [], 0, [], 0, 0.0
     with Blender() as b:
         for asks in (1, 2):
@@ -274,12 +319,13 @@ def main() -> None:
     ap.add_argument("--server", help="use a running OpenAI-compatible server, e.g. LM Studio: http://127.0.0.1:1234")
     ap.add_argument("--plan", action="store_true", help="the model first says what makes the object recognisable")
     ap.add_argument("--lang", default="de", choices=["de", "en"], help="language of the guide")
+    ap.add_argument("--examples", type=int, default=1, choices=[1, 2, 3], help="examples in the guide")
     ap.add_argument("--think", action="store_true", help="let the model reason before it answers")
     a = ap.parse_args()
-    variant = "".join([a.lang if a.lang != "de" else "", "-plan" if a.plan else "", "-think" if a.think else ""]).strip("-")
+    variant = "".join([a.lang if a.lang != "de" else "", "-plan" if a.plan else "", f"-ex{a.examples}" if a.examples > 1 else "", "-think" if a.think else ""]).strip("-")
     out = HERE / "blueprint-results.jsonl"
     old = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()] if out.exists() else []
-    done = {(r["model"], r["task"], r["seed"], r["version"], r.get("variant", "")) for r in old}
+    done = {(r["model"], r["task"], r["seed"], r["version"], r.get("variant", "")) for r in old if not r.get("error")}
     cfg = load_config()
     cfg["server"]["cache_ram_mb"] = 0
 
@@ -292,7 +338,7 @@ def main() -> None:
                 work = HERE / "work" / f"{folder}-{task}-blueprint{VERSION}{'-' + variant if variant else ''}-{seed}"
                 t0 = time.perf_counter()
                 try:
-                    res = attempt(client, task, work, seed, a.think, a.plan, a.lang)
+                    res = attempt(client, task, work, seed, a.think, a.plan, a.lang, a.examples)
                 except Exception as exc:  # noqa: BLE001 - record, go on
                     res = {"score": 0.0, "notes": [f"Fehler: {type(exc).__name__}: {str(exc)[:200]}"], "error": True}
                 rec = {"model": name, "task": task, "bench": "blueprint", "version": VERSION, "seed": seed, "ctx": ctx,
