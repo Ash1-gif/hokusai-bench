@@ -1,0 +1,293 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "pfosten_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.0
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    1.8
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.9
+   ],
+   "size": [
+    0.1,
+    0.1,
+    1.8
+   ],
+   "color": [
+    0.545,
+    0.412,
+    0.078
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "pfosten_mitte",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.0
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    1.8
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.9
+   ],
+   "size": [
+    0.1,
+    0.1,
+    1.8
+   ],
+   "color": [
+    0.545,
+    0.412,
+    0.078
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "pfosten_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.0
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    1.8
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.9
+   ],
+   "size": [
+    0.1,
+    0.1,
+    1.8
+   ],
+   "color": [
+    0.545,
+    0.412,
+    0.078
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "latte_oben_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.03,
+    -0.02,
+    1.14
+   ],
+   "bbox_max": [
+    1.23,
+    0.02,
+    1.26
+   ],
+   "center": [
+    0.63,
+    0.0,
+    1.2
+   ],
+   "size": [
+    1.2,
+    0.04,
+    0.12
+   ],
+   "color": [
+    0.627,
+    0.471,
+    0.188
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "latte_oben_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.03,
+    -0.02,
+    1.14
+   ],
+   "bbox_max": [
+    1.23,
+    0.02,
+    1.26
+   ],
+   "center": [
+    0.63,
+    0.0,
+    1.2
+   ],
+   "size": [
+    1.2,
+    0.04,
+    0.12
+   ],
+   "color": [
+    0.627,
+    0.471,
+    0.188
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "latte_unten_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.03,
+    -0.02,
+    0.54
+   ],
+   "bbox_max": [
+    1.23,
+    0.02,
+    0.66
+   ],
+   "center": [
+    0.63,
+    0.0,
+    0.6
+   ],
+   "size": [
+    1.2,
+    0.04,
+    0.12
+   ],
+   "color": [
+    0.627,
+    0.471,
+    0.188
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "latte_unten_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.03,
+    -0.02,
+    0.54
+   ],
+   "bbox_max": [
+    1.23,
+    0.02,
+    0.66
+   ],
+   "center": [
+    0.63,
+    0.0,
+    0.6
+   ],
+   "size": [
+    1.2,
+    0.04,
+    0.12
+   ],
+   "color": [
+    0.627,
+    0.471,
+    0.188
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "latte_mitte_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.03,
+    -0.02,
+    0.84
+   ],
+   "bbox_max": [
+    1.23,
+    0.02,
+    0.96
+   ],
+   "center": [
+    0.63,
+    0.0,
+    0.9
+   ],
+   "size": [
+    1.2,
+    0.04,
+    0.12
+   ],
+   "color": [
+    0.627,
+    0.471,
+    0.188
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "latte_mitte_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.03,
+    -0.02,
+    0.84
+   ],
+   "bbox_max": [
+    1.23,
+    0.02,
+    0.96
+   ],
+   "center": [
+    0.63,
+    0.0,
+    0.9
+   ],
+   "size": [
+    1.2,
+    0.04,
+    0.12
+   ],
+   "color": [
+    0.627,
+    0.471,
+    0.188
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

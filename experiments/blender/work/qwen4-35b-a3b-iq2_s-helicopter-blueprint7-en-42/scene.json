@@ -1,0 +1,549 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "landeskif",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.5,
+    -0.1,
+    0.0
+   ],
+   "bbox_max": [
+    1.5,
+    0.1,
+    0.12
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.06
+   ],
+   "size": [
+    3.0,
+    0.2,
+    0.12
+   ],
+   "color": [
+    0.227,
+    0.227,
+    0.227
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "landeski_gelenk_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.96,
+    -0.06,
+    0.105
+   ],
+   "bbox_max": [
+    -0.84,
+    0.06,
+    0.405
+   ],
+   "center": [
+    -0.9,
+    0.0,
+    0.255
+   ],
+   "size": [
+    0.12,
+    0.12,
+    0.3
+   ],
+   "color": [
+    0.29,
+    0.29,
+    0.29
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "landeski_gelenk_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.84,
+    -0.06,
+    0.105
+   ],
+   "bbox_max": [
+    0.96,
+    0.06,
+    0.405
+   ],
+   "center": [
+    0.9,
+    0.0,
+    0.255
+   ],
+   "size": [
+    0.12,
+    0.12,
+    0.3
+   ],
+   "color": [
+    0.29,
+    0.29,
+    0.29
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrgestell_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.96,
+    -1.1,
+    0.399
+   ],
+   "bbox_max": [
+    -0.84,
+    1.1,
+    0.519
+   ],
+   "center": [
+    -0.9,
+    0.0,
+    0.459
+   ],
+   "size": [
+    0.12,
+    2.2,
+    0.12
+   ],
+   "color": [
+    0.169,
+    0.169,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrgestell_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.84,
+    -1.1,
+    0.399
+   ],
+   "bbox_max": [
+    0.96,
+    1.1,
+    0.519
+   ],
+   "center": [
+    0.9,
+    0.0,
+    0.459
+   ],
+   "size": [
+    0.12,
+    2.2,
+    0.12
+   ],
+   "color": [
+    0.169,
+    0.169,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rumpf",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.7,
+    -1.75,
+    0.499
+   ],
+   "bbox_max": [
+    -0.1,
+    1.75,
+    1.999
+   ],
+   "center": [
+    -0.9,
+    0.0,
+    1.249
+   ],
+   "size": [
+    1.6,
+    3.5,
+    1.5
+   ],
+   "color": [
+    0.69,
+    0.69,
+    0.722
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "cockpit",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.6,
+    -2.93,
+    0.749
+   ],
+   "bbox_max": [
+    -0.2,
+    -1.73,
+    1.749
+   ],
+   "center": [
+    -0.9,
+    -2.33,
+    1.249
+   ],
+   "size": [
+    1.4,
+    1.2,
+    1.0
+   ],
+   "color": [
+    0.102,
+    0.227,
+    0.361
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "heckausleger",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.0,
+    1.73,
+    1.449
+   ],
+   "bbox_max": [
+    -0.8,
+    4.53,
+    1.649
+   ],
+   "center": [
+    -0.9,
+    3.13,
+    1.549
+   ],
+   "size": [
+    0.2,
+    2.8,
+    0.2
+   ],
+   "color": [
+    0.69,
+    0.69,
+    0.722
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "hauptrotor_mast",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.975,
+    -0.075,
+    1.979
+   ],
+   "bbox_max": [
+    -0.825,
+    0.075,
+    2.979
+   ],
+   "center": [
+    -0.9,
+    0.0,
+    2.479
+   ],
+   "size": [
+    0.15,
+    0.15,
+    1.0
+   ],
+   "color": [
+    0.227,
+    0.227,
+    0.227
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": " Heckrotorgehaeuse",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -1.075,
+    4.5125,
+    1.374
+   ],
+   "bbox_max": [
+    -0.725,
+    4.8625,
+    1.724
+   ],
+   "center": [
+    -0.9,
+    4.6875,
+    1.549
+   ],
+   "size": [
+    0.35,
+    0.35,
+    0.35
+   ],
+   "color": [
+    0.169,
+    0.169,
+    0.169
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "heckflosse",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.93,
+    2.53,
+    1.629
+   ],
+   "bbox_max": [
+    -0.87,
+    3.13,
+    2.129
+   ],
+   "center": [
+    -0.9,
+    2.83,
+    1.879
+   ],
+   "size": [
+    0.06,
+    0.6,
+    0.5
+   ],
+   "color": [
+    0.69,
+    0.69,
+    0.722
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hauptrotor_nabe",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -1.025,
+    -0.125,
+    2.9665
+   ],
+   "bbox_max": [
+    -0.775,
+    0.125,
+    3.2165
+   ],
+   "center": [
+    -0.9,
+    0.0,
+    3.0915
+   ],
+   "size": [
+    0.25,
+    0.25,
+    0.25
+   ],
+   "color": [
+    0.169,
+    0.169,
+    0.169
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "heckrotor",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.731,
+    4.1875,
+    1.519
+   ],
+   "bbox_max": [
+    -0.611,
+    5.1875,
+    1.579
+   ],
+   "center": [
+    -0.671,
+    4.6875,
+    1.549
+   ],
+   "size": [
+    0.12,
+    1.0,
+    0.06
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hauptrotor_blatt_1",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.778,
+    -0.175,
+    0.3415
+   ],
+   "bbox_max": [
+    -0.718,
+    0.175,
+    5.8415
+   ],
+   "center": [
+    -0.748,
+    0.0,
+    3.0915
+   ],
+   "size": [
+    0.06,
+    0.35,
+    5.5
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hauptrotor_blatt_2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.082,
+    -0.175,
+    0.3415
+   ],
+   "bbox_max": [
+    -1.022,
+    0.175,
+    5.8415
+   ],
+   "center": [
+    -1.052,
+    0.0,
+    3.0915
+   ],
+   "size": [
+    0.06,
+    0.35,
+    5.5
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hauptrotor_blatt_3",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.65,
+    -0.182,
+    2.9165
+   ],
+   "bbox_max": [
+    1.85,
+    -0.122,
+    3.2665
+   ],
+   "center": [
+    -0.9,
+    -0.152,
+    3.0915
+   ],
+   "size": [
+    5.5,
+    0.06,
+    0.35
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hauptrotor_blatt_4",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.65,
+    0.122,
+    2.9165
+   ],
+   "bbox_max": [
+    1.85,
+    0.182,
+    3.2665
+   ],
+   "center": [
+    -0.9,
+    0.152,
+    3.0915
+   ],
+   "size": [
+    5.5,
+    0.06,
+    0.35
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

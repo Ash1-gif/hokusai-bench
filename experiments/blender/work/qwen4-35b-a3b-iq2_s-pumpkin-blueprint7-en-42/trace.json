@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"koerper\", \"shape\": \"sphere\", \"diameter\": 0.35, \"color\": \"#e87620\", \"on\": \"ground\", \"side\": \"bottom\"}, {\"name\": \"stiel\", \"shape\": \"cylinder\", \"diameter\": 0.03, \"length\": 0.07, \"color\": \"#5c7a2a\", \"on\": \"koerper\", \"side\": \"top\", \"shift\": [0, 0, 0.16]}, {\"name\": \"stiel_kappe\", \"shape\": \"sphere\", \"diameter\": 0.035, \"color\": \"#3d5c1a\", \"on\": \"stiel\", \"side\": \"top\"}, {\"name\": \"rippe_vorn\", \"shape\": \"torus\", \"diameter\": 0.34, \"thickness\": 0.018, \"color\": \"#d46a18\", \"on\": \"koerper\", \"side\": \"front\"}, {\"name\": \"rippe_hinten\", \"shape\": \"torus\", \"diameter\": 0.34, \"thickness\": 0.018, \"color\": \"#d46a18\", \"on\": \"koerper\", \"side\": \"back\"}, {\"name\": \"rippe_links\", \"shape\": \"torus\", \"diameter\": 0.34, \"thickness\": 0.018, \"color\": \"#d46a18\", \"on\": \"koerper\", \"side\": \"left\"}, {\"name\": \"rippe_rechts\", \"shape\": \"torus\", \"diameter\": 0.34, \"thickness\": 0.018, \"color\": \"#d46a18\", \"on\": \"koerper\", \"side\": \"right\"}]}",
+  "problems": []
+ }
+]

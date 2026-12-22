@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"base\", \"shape\": \"box\", \"width\": 0.34, \"depth\": 0.24, \"height\": 0.016, \"color\": \"#2c2c2c\", \"on\": \"ground\", \"side\": \"top\"}, {\"name\": \"scharnier\", \"shape\": \"box\", \"width\": 0.2, \"depth\": 0.012, \"height\": 0.008, \"color\": \"#1a1a1a\", \"on\": \"base\", \"side\": \"back\"}, {\"name\": \"display\", \"shape\": \"box\", \"width\": 0.34, \"depth\": 0.008, \"height\": 0.22, \"color\": \"#2c2c2c\", \"on\": \"scharnier\", \"side\": \"bottom\", \"tilt\": 70}, {\"name\": \"bildschirm\", \"shape\": \"box\", \"width\": 0.31, \"depth\": 0.002, \"height\": 0.19, \"color\": \"#0a1628\", \"on\": \"display\", \"side\": \"front\", \"shift\": [0, 0, 0]}, {\"name\": \"webcam\", \"shape\": \"sphere\", \"diameter\": 0.005, \"color\": \"#1a1a1a\", \"on\": \"display\", \"side\": \"front\", \"shift\": [0, 0, 0.1]}, {\"name\": \"tastatur\", \"shape\": \"box\", \"width\": 0.3, \"depth\": 0.12, \"height\": 0.002, \"color\": \"#1e1e1e\", \"on\": \"base\", \"side\": \"top\", \"shift\": [0, -0.03, 0], \"open_top\": true}, {\"name\": \"trackpad\", \"shape\": \"box\", \"width\": 0.11, \"depth\": 0.07, \"height\": 0.001, \"color\": \"#3a3a3a\", \"on\": \"base\", \"side\": \"top\", \"shift\": [0, 0.07, 0]}]}",
+  "problems": []
+ }
+]

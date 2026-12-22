@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"unterer_broetchen\", \"shape\": \"cylinder\", \"diameter\": 0.12, \"length\": 0.025, \"color\": \"#c4943d\", \"on\": \"ground\", \"side\": \"top\"}, {\"name\": \"soße\", \"shape\": \"cylinder\", \"diameter\": 0.10, \"length\": 0.003, \"color\": \"#8b1a1a\", \"on\": \"unterer_broetchen\", \"side\": \"top\"}, {\"name\": \"salat\", \"shape\": \"cylinder\", \"diameter\": 0.13, \"length\": 0.005, \"color\": \"#4caf50\", \"on\": \"soße\", \"side\": \"top\"}, {\"name\": \"tomate\", \"shape\": \"cylinder\", \"diameter\": 0.11, \"length\": 0.006, \"color\": \"#d32f2f\", \"on\": \"salat\", \"side\": \"top\"}, {\"name\": \"kaese\", \"shape\": \"cylinder\", \"diameter\": 0.12, \"length\": 0.002, \"color\": \"#ffc107\", \"on\": \"tomate\", \"side\": \"top\"}, {\"name\": \"fleisch\", \"shape\": \"cylinder\", \"diameter\": 0.115, \"length\": 0.015, \"color\": \"#5d3a1a\", \"on\": \"kaese\", \"side\": \"top\"}, {\"name\": \"obere_speise\", \"shape\": \"cylinder\", \"diameter\": 0.11, \"length\": 0.001, \"color\": \"#ffffff\", \"on\": \"fleisch\", \"side\": \"top\"}, {\"name\": \"oberes_broetchen\", \"shape\": \"cylinder\", \"diameter\": 0.12, \"length\": 0.035, \"color\": \"#d4a843\", \"on\": \"obere_speise\", \"side\": \"top\"}]}",
+  "problems": []
+ }
+]

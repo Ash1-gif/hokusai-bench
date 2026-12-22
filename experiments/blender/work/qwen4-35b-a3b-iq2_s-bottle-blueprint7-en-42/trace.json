@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"koerper\", \"shape\": \"cylinder\", \"diameter\": 0.07, \"length\": 0.17, \"color\": \"#2d6a3f\", \"on\": \"ground\", \"side\": \"top\", \"open_top\": true}, {\"name\": \"schulter\", \"shape\": \"cone\", \"diameter\": 0.07, \"length\": 0.06, \"color\": \"#2d6a3f\", \"on\": \"koerper\", \"side\": \"top\"}, {\"name\": \"hals\", \"shape\": \"cylinder\", \"diameter\": 0.028, \"length\": 0.05, \"color\": \"#2d6a3f\", \"on\": \"schulter\", \"side\": \"top\"}, {\"name\": \"kappe\", \"shape\": \"cylinder\", \"diameter\": 0.034, \"length\": 0.015, \"color\": \"#c9a227\", \"on\": \"hals\", \"side\": \"top\"}]}",
+  "problems": []
+ }
+]

@@ -1,0 +1,453 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "stativ_kopf",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.07,
+    -0.07,
+    0.0209
+   ],
+   "bbox_max": [
+    0.07,
+    0.07,
+    0.0709
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.0459
+   ],
+   "size": [
+    0.14,
+    0.14,
+    0.05
+   ],
+   "color": [
+    0.165,
+    0.165,
+    0.165
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "bein_vorne_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.051,
+    -0.525,
+    0.0
+   ],
+   "bbox_max": [
+    -0.029,
+    0.445,
+    0.022
+   ],
+   "center": [
+    -0.04,
+    -0.04,
+    0.011
+   ],
+   "size": [
+    0.022,
+    0.97,
+    0.022
+   ],
+   "color": [
+    0.227,
+    0.227,
+    0.227
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "bein_vorne_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.029,
+    -0.525,
+    0.0
+   ],
+   "bbox_max": [
+    0.051,
+    0.445,
+    0.022
+   ],
+   "center": [
+    0.04,
+    -0.04,
+    0.011
+   ],
+   "size": [
+    0.022,
+    0.97,
+    0.022
+   ],
+   "color": [
+    0.227,
+    0.227,
+    0.227
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "bein_hinten",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.011,
+    -0.425,
+    0.0
+   ],
+   "bbox_max": [
+    0.011,
+    0.545,
+    0.022
+   ],
+   "center": [
+    0.0,
+    0.06,
+    0.011
+   ],
+   "size": [
+    0.022,
+    0.97,
+    0.022
+   ],
+   "color": [
+    0.227,
+    0.227,
+    0.227
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "montageplateau",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.06,
+    -0.06,
+    0.0699
+   ],
+   "bbox_max": [
+    0.06,
+    0.06,
+    0.0899
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.0799
+   ],
+   "size": [
+    0.12,
+    0.12,
+    0.02
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "montagebock",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.0879
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.1279
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1079
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.04
+   ],
+   "color": [
+    0.165,
+    0.165,
+    0.165
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "azimut_arm",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.0175,
+    -0.06,
+    0.1262
+   ],
+   "bbox_max": [
+    0.0175,
+    0.06,
+    0.1612
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1437
+   ],
+   "size": [
+    0.035,
+    0.12,
+    0.035
+   ],
+   "color": [
+    0.267,
+    0.267,
+    0.267
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "hoehewinkel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.03,
+    -0.098,
+    0.1136
+   ],
+   "bbox_max": [
+    0.03,
+    -0.058,
+    0.1736
+   ],
+   "center": [
+    0.0,
+    -0.078,
+    0.1436
+   ],
+   "size": [
+    0.06,
+    0.04,
+    0.06
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "tubus",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.035,
+    -0.628,
+    0.1286
+   ],
+   "bbox_max": [
+    0.035,
+    -0.078,
+    0.1986
+   ],
+   "center": [
+    0.0,
+    -0.353,
+    0.1636
+   ],
+   "size": [
+    0.07,
+    0.55,
+    0.07
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "objectiv",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.04,
+    -0.704,
+    0.1436
+   ],
+   "bbox_max": [
+    0.04,
+    -0.624,
+    0.1836
+   ],
+   "center": [
+    0.0,
+    -0.664,
+    0.1636
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.04
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "okular",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.0175,
+    -0.0797,
+    0.1336
+   ],
+   "bbox_max": [
+    0.0175,
+    -0.0447,
+    0.1936
+   ],
+   "center": [
+    0.0,
+    -0.0622,
+    0.1636
+   ],
+   "size": [
+    0.035,
+    0.035,
+    0.06
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "fokussierer",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.033,
+    -0.523,
+    0.1511
+   ],
+   "bbox_max": [
+    0.073,
+    -0.483,
+    0.1761
+   ],
+   "center": [
+    0.053,
+    -0.503,
+    0.1636
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.025
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "sucher_halter",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.0476,
+    -0.483,
+    0.1736
+   ],
+   "bbox_max": [
+    -0.0276,
+    -0.463,
+    0.1936
+   ],
+   "center": [
+    -0.0376,
+    -0.473,
+    0.1836
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "sucher",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.0742,
+    -0.533,
+    0.1771
+   ],
+   "bbox_max": [
+    -0.0462,
+    -0.413,
+    0.2051
+   ],
+   "center": [
+    -0.0602,
+    -0.473,
+    0.1911
+   ],
+   "size": [
+    0.028,
+    0.12,
+    0.028
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

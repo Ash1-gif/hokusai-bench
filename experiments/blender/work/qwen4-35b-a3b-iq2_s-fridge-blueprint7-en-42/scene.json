@@ -1,0 +1,357 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "korpus",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.325,
+    0.0
+   ],
+   "bbox_max": [
+    0.3,
+    0.325,
+    1.85
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.925
+   ],
+   "size": [
+    0.6,
+    0.65,
+    1.85
+   ],
+   "color": [
+    0.847,
+    0.847,
+    0.847
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fusszeile",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.28,
+    -0.29,
+    0.0
+   ],
+   "bbox_max": [
+    0.28,
+    0.29,
+    0.1
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.05
+   ],
+   "size": [
+    0.56,
+    0.58,
+    0.1
+   ],
+   "color": [
+    0.227,
+    0.227,
+    0.227
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "tuer_oben",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.363,
+    0.7
+   ],
+   "bbox_max": [
+    0.3,
+    -0.323,
+    1.85
+   ],
+   "center": [
+    0.0,
+    -0.343,
+    1.275
+   ],
+   "size": [
+    0.6,
+    0.04,
+    1.15
+   ],
+   "color": [
+    0.91,
+    0.91,
+    0.91
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "tuer_unten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.363,
+    0.1
+   ],
+   "bbox_max": [
+    0.3,
+    -0.323,
+    0.65
+   ],
+   "center": [
+    0.0,
+    -0.343,
+    0.375
+   ],
+   "size": [
+    0.6,
+    0.04,
+    0.55
+   ],
+   "color": [
+    0.91,
+    0.91,
+    0.91
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "scharnier_oben_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.2675,
+    -0.401,
+    1.4125
+   ],
+   "bbox_max": [
+    0.2925,
+    -0.321,
+    1.4375
+   ],
+   "center": [
+    0.28,
+    -0.361,
+    1.425
+   ],
+   "size": [
+    0.025,
+    0.08,
+    0.025
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "scharnier_oben_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2925,
+    -0.401,
+    1.4125
+   ],
+   "bbox_max": [
+    -0.2675,
+    -0.321,
+    1.4375
+   ],
+   "center": [
+    -0.28,
+    -0.361,
+    1.425
+   ],
+   "size": [
+    0.025,
+    0.08,
+    0.025
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "scharnier_unten_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.2675,
+    -0.401,
+    0.3125
+   ],
+   "bbox_max": [
+    0.2925,
+    -0.321,
+    0.3375
+   ],
+   "center": [
+    0.28,
+    -0.361,
+    0.325
+   ],
+   "size": [
+    0.025,
+    0.08,
+    0.025
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "scharnier_unten_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2925,
+    -0.401,
+    0.3125
+   ],
+   "bbox_max": [
+    -0.2675,
+    -0.321,
+    0.3375
+   ],
+   "center": [
+    -0.28,
+    -0.361,
+    0.325
+   ],
+   "size": [
+    0.025,
+    0.08,
+    0.025
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "griff_oben",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.21,
+    -0.893,
+    1.265
+   ],
+   "bbox_max": [
+    0.23,
+    -0.343,
+    1.285
+   ],
+   "center": [
+    0.22,
+    -0.618,
+    1.275
+   ],
+   "size": [
+    0.02,
+    0.55,
+    0.02
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "griff_unten",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.21,
+    -0.6955,
+    0.365
+   ],
+   "bbox_max": [
+    0.23,
+    -0.3455,
+    0.385
+   ],
+   "center": [
+    0.22,
+    -0.5205,
+    0.375
+   ],
+   "size": [
+    0.02,
+    0.35,
+    0.02
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "logo",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.075,
+    -0.3725,
+    1.705
+   ],
+   "bbox_max": [
+    0.075,
+    -0.3625,
+    1.745
+   ],
+   "center": [
+    0.0,
+    -0.3675,
+    1.725
+   ],
+   "size": [
+    0.15,
+    0.01,
+    0.04
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

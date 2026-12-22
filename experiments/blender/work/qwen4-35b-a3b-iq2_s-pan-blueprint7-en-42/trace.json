@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"pfanne\", \"shape\": \"cylinder\", \"diameter\": 0.28, \"length\": 0.05, \"color\": \"#2b2b2b\", \"on\": \"ground\", \"side\": \"top\", \"open_top\": true}, {\"name\": \"griff\", \"shape\": \"cylinder\", \"diameter\": 0.025, \"length\": 0.2, \"color\": \"#2b2b2b\", \"on\": \"pfanne\", \"side\": \"front\", \"shift\": [0, 0, 0.01], \"points\": \"front\"}, {\"name\": \"griffansatz\", \"shape\": \"cylinder\", \"diameter\": 0.04, \"length\": 0.03, \"color\": \"#2b2b2b\", \"on\": \"pfanne\", \"side\": \"front\", \"shift\": [0, 0, 0.01], \"points\": \"front\"}, {\"name\": \"griffkappe\", \"shape\": \"sphere\", \"diameter\": 0.035, \"color\": \"#1a1a1a\", \"on\": \"griff\", \"side\": \"front\"}]}",
+  "problems": []
+ }
+]

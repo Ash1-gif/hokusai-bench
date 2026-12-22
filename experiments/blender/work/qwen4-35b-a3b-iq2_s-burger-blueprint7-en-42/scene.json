@@ -1,0 +1,261 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "unterer_broetchen",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.06,
+    -0.06,
+    0.0
+   ],
+   "bbox_max": [
+    0.06,
+    0.06,
+    0.025
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.0125
+   ],
+   "size": [
+    0.12,
+    0.12,
+    0.025
+   ],
+   "color": [
+    0.769,
+    0.58,
+    0.239
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "soße",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.0245
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    0.0345
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.0295
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.01
+   ],
+   "color": [
+    0.545,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "salat",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.065,
+    -0.065,
+    0.034
+   ],
+   "bbox_max": [
+    0.065,
+    0.065,
+    0.044
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.039
+   ],
+   "size": [
+    0.13,
+    0.13,
+    0.01
+   ],
+   "color": [
+    0.298,
+    0.686,
+    0.314
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "tomate",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.055,
+    -0.055,
+    0.0435
+   ],
+   "bbox_max": [
+    0.055,
+    0.055,
+    0.0535
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.0485
+   ],
+   "size": [
+    0.11,
+    0.11,
+    0.01
+   ],
+   "color": [
+    0.827,
+    0.184,
+    0.184
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kaese",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.06,
+    -0.06,
+    0.053
+   ],
+   "bbox_max": [
+    0.06,
+    0.06,
+    0.063
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.058
+   ],
+   "size": [
+    0.12,
+    0.12,
+    0.01
+   ],
+   "color": [
+    1.0,
+    0.757,
+    0.027
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "fleisch",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.0575,
+    -0.0575,
+    0.0623
+   ],
+   "bbox_max": [
+    0.0575,
+    0.0575,
+    0.0773
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.0698
+   ],
+   "size": [
+    0.115,
+    0.115,
+    0.015
+   ],
+   "color": [
+    0.365,
+    0.227,
+    0.102
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "obere_speise",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.055,
+    -0.055,
+    0.0768
+   ],
+   "bbox_max": [
+    0.055,
+    0.055,
+    0.0868
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.0818
+   ],
+   "size": [
+    0.11,
+    0.11,
+    0.01
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "oberes_broetchen",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.06,
+    -0.06,
+    0.085
+   ],
+   "bbox_max": [
+    0.06,
+    0.06,
+    0.12
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1025
+   ],
+   "size": [
+    0.12,
+    0.12,
+    0.035
+   ],
+   "color": [
+    0.831,
+    0.659,
+    0.263
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

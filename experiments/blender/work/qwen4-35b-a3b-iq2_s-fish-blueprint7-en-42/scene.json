@@ -1,0 +1,389 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "koerper",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.075,
+    -0.25,
+    0.04
+   ],
+   "bbox_max": [
+    0.075,
+    0.25,
+    0.22
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.13
+   ],
+   "size": [
+    0.15,
+    0.5,
+    0.18
+   ],
+   "color": [
+    0.29,
+    0.565,
+    0.851
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "ruecken_flosse",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.07,
+    -0.02,
+    0.214
+   ],
+   "bbox_max": [
+    0.07,
+    0.12,
+    0.334
+   ],
+   "center": [
+    0.0,
+    0.05,
+    0.274
+   ],
+   "size": [
+    0.14,
+    0.14,
+    0.12
+   ],
+   "color": [
+    0.227,
+    0.482,
+    0.784
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "schwanz",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.09,
+    0.2425,
+    0.04
+   ],
+   "bbox_max": [
+    0.09,
+    0.3925,
+    0.22
+   ],
+   "center": [
+    0.0,
+    0.3175,
+    0.13
+   ],
+   "size": [
+    0.18,
+    0.15,
+    0.18
+   ],
+   "color": [
+    0.18,
+    0.427,
+    0.71
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "flosse_links",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.17,
+    0.01,
+    0.06
+   ],
+   "bbox_max": [
+    -0.07,
+    0.09,
+    0.14
+   ],
+   "center": [
+    -0.12,
+    0.05,
+    0.1
+   ],
+   "size": [
+    0.1,
+    0.08,
+    0.08
+   ],
+   "color": [
+    0.18,
+    0.427,
+    0.71
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "flosse_rechts",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    0.07,
+    0.01,
+    0.06
+   ],
+   "bbox_max": [
+    0.17,
+    0.09,
+    0.14
+   ],
+   "center": [
+    0.12,
+    0.05,
+    0.1
+   ],
+   "size": [
+    0.1,
+    0.08,
+    0.08
+   ],
+   "color": [
+    0.18,
+    0.427,
+    0.71
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "auge_links",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.07,
+    -0.288,
+    0.15
+   ],
+   "bbox_max": [
+    -0.03,
+    -0.248,
+    0.19
+   ],
+   "center": [
+    -0.05,
+    -0.268,
+    0.17
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.04
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "auge_rechts",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.03,
+    -0.288,
+    0.15
+   ],
+   "bbox_max": [
+    0.07,
+    -0.248,
+    0.19
+   ],
+   "center": [
+    0.05,
+    -0.268,
+    0.17
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.04
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "mund",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.03,
+    -0.269,
+    0.06
+   ],
+   "bbox_max": [
+    0.03,
+    -0.249,
+    0.08
+   ],
+   "center": [
+    0.0,
+    -0.259,
+    0.07
+   ],
+   "size": [
+    0.06,
+    0.02,
+    0.02
+   ],
+   "color": [
+    0.8,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schwanzflosse_oben",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.08,
+    0.3012,
+    0.13
+   ],
+   "bbox_max": [
+    0.08,
+    0.4612,
+    0.23
+   ],
+   "center": [
+    0.0,
+    0.3812,
+    0.18
+   ],
+   "size": [
+    0.16,
+    0.16,
+    0.1
+   ],
+   "color": [
+    0.18,
+    0.427,
+    0.71
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "schwanzflosse_unten",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.08,
+    0.3042,
+    -0.0
+   ],
+   "bbox_max": [
+    0.08,
+    0.4042,
+    0.16
+   ],
+   "center": [
+    0.0,
+    0.3542,
+    0.08
+   ],
+   "size": [
+    0.16,
+    0.1,
+    0.16
+   ],
+   "color": [
+    0.18,
+    0.427,
+    0.71
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": " pupille_links",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.06,
+    -0.307,
+    0.16
+   ],
+   "bbox_max": [
+    -0.04,
+    -0.287,
+    0.18
+   ],
+   "center": [
+    -0.05,
+    -0.297,
+    0.17
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "pupille_rechts",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.04,
+    -0.307,
+    0.16
+   ],
+   "bbox_max": [
+    0.06,
+    -0.287,
+    0.18
+   ],
+   "center": [
+    0.05,
+    -0.297,
+    0.17
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

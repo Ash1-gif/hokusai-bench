@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"stiel\", \"shape\": \"cylinder\", \"diameter\": 0.03, \"length\": 0.32, \"color\": \"#8b6914\", \"on\": \"ground\", \"side\": \"front\"}, {\"name\": \"kopf\", \"shape\": \"box\", \"width\": 0.05, \"depth\": 0.14, \"height\": 0.05, \"color\": \"#4a4a4a\", \"on\": \"stiel\", \"side\": \"top\"}, {\"name\": \"klemmstueck\", \"shape\": \"box\", \"width\": 0.04, \"depth\": 0.04, \"height\": 0.04, \"color\": \"#333333\", \"on\": \"stiel\", \"side\": \"top\"}, {\"name\": \"keil_vorne\", \"shape\": \"box\", \"width\": 0.03, \"depth\": 0.02, \"height\": 0.025, \"color\": \"#333333\", \"on\": \"klemmstueck\", \"side\": \"front\"}, {\"name\": \"keil_hinten\", \"shape\": \"box\", \"width\": 0.03, \"depth\": 0.02, \"height\": 0.025, \"color\": \"#333333\", \"on\": \"klemmstueck\", \"side\": \"back\"}]}",
+  "problems": []
+ }
+]

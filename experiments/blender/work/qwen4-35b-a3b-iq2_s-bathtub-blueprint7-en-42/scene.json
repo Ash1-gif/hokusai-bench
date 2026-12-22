@@ -1,0 +1,453 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "wanne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.85,
+    -0.375,
+    0.076
+   ],
+   "bbox_max": [
+    0.85,
+    0.375,
+    0.626
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.351
+   ],
+   "size": [
+    1.7,
+    0.75,
+    0.55
+   ],
+   "color": [
+    0.961,
+    0.961,
+    0.941
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "rand_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.87,
+    -0.432,
+    0.336
+   ],
+   "bbox_max": [
+    0.87,
+    -0.372,
+    0.366
+   ],
+   "center": [
+    0.0,
+    -0.402,
+    0.351
+   ],
+   "size": [
+    1.74,
+    0.06,
+    0.03
+   ],
+   "color": [
+    0.91,
+    0.91,
+    0.878
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rand_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.87,
+    0.372,
+    0.336
+   ],
+   "bbox_max": [
+    0.87,
+    0.432,
+    0.366
+   ],
+   "center": [
+    0.0,
+    0.402,
+    0.351
+   ],
+   "size": [
+    1.74,
+    0.06,
+    0.03
+   ],
+   "color": [
+    0.91,
+    0.91,
+    0.878
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rand_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.907,
+    -0.375,
+    0.336
+   ],
+   "bbox_max": [
+    -0.847,
+    0.375,
+    0.366
+   ],
+   "center": [
+    -0.877,
+    0.0,
+    0.351
+   ],
+   "size": [
+    0.06,
+    0.75,
+    0.03
+   ],
+   "color": [
+    0.91,
+    0.91,
+    0.878
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rand_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.847,
+    -0.375,
+    0.336
+   ],
+   "bbox_max": [
+    0.907,
+    0.375,
+    0.366
+   ],
+   "center": [
+    0.877,
+    0.0,
+    0.351
+   ],
+   "size": [
+    0.06,
+    0.75,
+    0.03
+   ],
+   "color": [
+    0.91,
+    0.91,
+    0.878
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "abfluss",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.03,
+    0.07,
+    0.0665
+   ],
+   "bbox_max": [
+    0.03,
+    0.13,
+    0.0765
+   ],
+   "center": [
+    0.0,
+    0.1,
+    0.0715
+   ],
+   "size": [
+    0.06,
+    0.06,
+    0.01
+   ],
+   "color": [
+    0.69,
+    0.69,
+    0.69
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "fuss_vorne_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.74,
+    -0.32,
+    0.0
+   ],
+   "bbox_max": [
+    -0.66,
+    -0.24,
+    0.08
+   ],
+   "center": [
+    -0.7,
+    -0.28,
+    0.04
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "color": [
+    0.69,
+    0.69,
+    0.69
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "fuss_vorne_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.66,
+    -0.32,
+    0.0
+   ],
+   "bbox_max": [
+    0.74,
+    -0.24,
+    0.08
+   ],
+   "center": [
+    0.7,
+    -0.28,
+    0.04
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "color": [
+    0.69,
+    0.69,
+    0.69
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "fuss_hinten_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.74,
+    0.24,
+    0.0
+   ],
+   "bbox_max": [
+    -0.66,
+    0.32,
+    0.08
+   ],
+   "center": [
+    -0.7,
+    0.28,
+    0.04
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "color": [
+    0.69,
+    0.69,
+    0.69
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "fuss_hinten_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.66,
+    0.24,
+    0.0
+   ],
+   "bbox_max": [
+    0.74,
+    0.32,
+    0.08
+   ],
+   "center": [
+    0.7,
+    0.28,
+    0.04
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "color": [
+    0.69,
+    0.69,
+    0.69
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "hahn",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.48,
+    0.327,
+    0.364
+   ],
+   "bbox_max": [
+    0.52,
+    0.477,
+    0.404
+   ],
+   "center": [
+    0.5,
+    0.402,
+    0.384
+   ],
+   "size": [
+    0.04,
+    0.15,
+    0.04
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "hahnauslauf",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.485,
+    0.302,
+    0.4025
+   ],
+   "bbox_max": [
+    0.515,
+    0.502,
+    0.4325
+   ],
+   "center": [
+    0.5,
+    0.402,
+    0.4175
+   ],
+   "size": [
+    0.03,
+    0.2,
+    0.03
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "hebel_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.4655,
+    0.387,
+    0.353
+   ],
+   "bbox_max": [
+    0.4955,
+    0.417,
+    0.453
+   ],
+   "center": [
+    0.4805,
+    0.402,
+    0.403
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.1
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hebel_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.5045,
+    0.387,
+    0.353
+   ],
+   "bbox_max": [
+    0.5345,
+    0.417,
+    0.453
+   ],
+   "center": [
+    0.5195,
+    0.402,
+    0.403
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.1
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

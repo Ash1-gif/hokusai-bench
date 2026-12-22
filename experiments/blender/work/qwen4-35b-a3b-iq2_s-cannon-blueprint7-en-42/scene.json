@@ -1,0 +1,453 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "unterbau",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.9,
+    0.24
+   ],
+   "bbox_max": [
+    0.3,
+    0.9,
+    0.36
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.3
+   ],
+   "size": [
+    0.6,
+    1.8,
+    0.12
+   ],
+   "color": [
+    0.361,
+    0.227,
+    0.118
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rad_links_vorne",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.376,
+    -0.3,
+    -0.0
+   ],
+   "bbox_max": [
+    -0.296,
+    0.3,
+    0.6
+   ],
+   "center": [
+    -0.336,
+    0.0,
+    0.3
+   ],
+   "size": [
+    0.08,
+    0.6,
+    0.6
+   ],
+   "color": [
+    0.29,
+    0.173,
+    0.039
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_links_hinten",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.376,
+    -0.25,
+    0.05
+   ],
+   "bbox_max": [
+    -0.296,
+    0.25,
+    0.55
+   ],
+   "center": [
+    -0.336,
+    0.0,
+    0.3
+   ],
+   "size": [
+    0.08,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.29,
+    0.173,
+    0.039
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_rechts_vorne",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.296,
+    -0.3,
+    -0.0
+   ],
+   "bbox_max": [
+    0.376,
+    0.3,
+    0.6
+   ],
+   "center": [
+    0.336,
+    0.0,
+    0.3
+   ],
+   "size": [
+    0.08,
+    0.6,
+    0.6
+   ],
+   "color": [
+    0.29,
+    0.173,
+    0.039
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_rechts_hinten",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.296,
+    -0.25,
+    0.05
+   ],
+   "bbox_max": [
+    0.376,
+    0.25,
+    0.55
+   ],
+   "center": [
+    0.336,
+    0.0,
+    0.3
+   ],
+   "size": [
+    0.08,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.29,
+    0.173,
+    0.039
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "bock_links_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.31,
+    -0.56,
+    0.3475
+   ],
+   "bbox_max": [
+    -0.19,
+    -0.44,
+    0.5975
+   ],
+   "center": [
+    -0.25,
+    -0.5,
+    0.4725
+   ],
+   "size": [
+    0.12,
+    0.12,
+    0.25
+   ],
+   "color": [
+    0.361,
+    0.227,
+    0.118
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bock_links_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.31,
+    0.44,
+    0.3475
+   ],
+   "bbox_max": [
+    -0.19,
+    0.56,
+    0.5975
+   ],
+   "center": [
+    -0.25,
+    0.5,
+    0.4725
+   ],
+   "size": [
+    0.12,
+    0.12,
+    0.25
+   ],
+   "color": [
+    0.361,
+    0.227,
+    0.118
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bock_rechts_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.19,
+    -0.56,
+    0.3475
+   ],
+   "bbox_max": [
+    0.31,
+    -0.44,
+    0.5975
+   ],
+   "center": [
+    0.25,
+    -0.5,
+    0.4725
+   ],
+   "size": [
+    0.12,
+    0.12,
+    0.25
+   ],
+   "color": [
+    0.361,
+    0.227,
+    0.118
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bock_rechts_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.19,
+    0.44,
+    0.3475
+   ],
+   "bbox_max": [
+    0.31,
+    0.56,
+    0.5975
+   ],
+   "center": [
+    0.25,
+    0.5,
+    0.4725
+   ],
+   "size": [
+    0.12,
+    0.12,
+    0.25
+   ],
+   "color": [
+    0.361,
+    0.227,
+    0.118
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kanone",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.34,
+    -1.6,
+    0.5885
+   ],
+   "bbox_max": [
+    -0.16,
+    0.6,
+    0.7685
+   ],
+   "center": [
+    -0.25,
+    -0.5,
+    0.6785
+   ],
+   "size": [
+    0.18,
+    2.2,
+    0.18
+   ],
+   "color": [
+    0.165,
+    0.165,
+    0.165
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "muelung",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.32,
+    -1.733,
+    0.6285
+   ],
+   "bbox_max": [
+    -0.18,
+    -1.593,
+    0.7285
+   ],
+   "center": [
+    -0.25,
+    -1.663,
+    0.6785
+   ],
+   "size": [
+    0.14,
+    0.14,
+    0.1
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "bande_vorne",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.35,
+    -1.4,
+    0.7673
+   ],
+   "bbox_max": [
+    -0.15,
+    -1.2,
+    0.7923
+   ],
+   "center": [
+    -0.25,
+    -1.3,
+    0.7798
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.025
+   ],
+   "color": [
+    0.239,
+    0.239,
+    0.239
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "bande_mitte",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.35,
+    -0.6,
+    0.7673
+   ],
+   "bbox_max": [
+    -0.15,
+    -0.4,
+    0.7923
+   ],
+   "center": [
+    -0.25,
+    -0.5,
+    0.7798
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.025
+   ],
+   "color": [
+    0.239,
+    0.239,
+    0.239
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "bande_hinten",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.35,
+    0.2,
+    0.7673
+   ],
+   "bbox_max": [
+    -0.15,
+    0.4,
+    0.7922
+   ],
+   "center": [
+    -0.25,
+    0.3,
+    0.7797
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.0249
+   ],
+   "color": [
+    0.239,
+    0.239,
+    0.239
+   ],
+   "parent": null,
+   "verts": 576
+  }
+ ]
+}
