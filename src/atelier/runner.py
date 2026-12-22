@@ -41,7 +41,10 @@ class Artist:
     @property
     def cache_key(self) -> str:
         if self.gguf:
-            return f"gguf|{self.gguf['path']}|{self.gguf['file_size']}"
+            key = f"gguf|{self.gguf['path']}|{self.gguf['file_size']}"
+            if fix := self.gguf.get("template_fix"):  # another template can give the model other skills
+                key += f"|{hashlib.sha256((Path(__file__).parent / 'templates' / fix).read_bytes()).hexdigest()[:12]}"
+            return key
         return f"server|{self.base_url}|{self.model_id}"
 
 
@@ -210,7 +213,7 @@ class Session:
                           task=row.get("task_title") or row.get("task_id"), status=row["status"],
                           score=row.get("score"), passed=row.get("passed"), suite=row.get("suite"), level=row.get("level"),
                           reason=row.get("grader_details") if row["status"] == "unsupported" else None,
-                          flag="timeout" if row["status"] == "timeout" else next((k for k in ("made_up", "cut_off") if row.get(k)), None))
+                          flag=row["status"] if row["status"] in ("timeout", "error") else next((k for k in ("made_up", "cut_off") if row.get(k)), None))
         status = row["status"]
         label = f"{row['model']} · {row['task_id']}"
         if row.get("case"):

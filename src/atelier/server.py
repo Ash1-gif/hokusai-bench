@@ -146,6 +146,8 @@ def server_args(model: GGUFInfo | dict, cfg: dict, tuned: dict | None, ctx: int,
             "-c", str(ctx), "-np", "1", "--no-webui", "--jinja"]
     if scfg.get("cache_ram_mb") is not None:
         args += ["--cache-ram", str(int(scfg["cache_ram_mb"]))]
+    if info.get("template_fix"):
+        args += ["--chat-template-file", str(Path(__file__).parent / "templates" / info["template_fix"])]
     if vision and info.get("mmproj"):
         args += ["--mmproj", info["mmproj"]]
     extra = list((tuned or {}).get("server_args", []))
@@ -187,10 +189,10 @@ class LlamaServer:
             if skip:
                 skip = False
                 continue
-            if a in ("-m", "--mmproj"):
+            if a in ("-m", "--mmproj", "--chat-template-file"):
                 skip = True
-                if a == "--mmproj":
-                    out.append("--mmproj")
+                if a != "-m":
+                    out.append(a)
                 continue
             out.append(a)
         return out

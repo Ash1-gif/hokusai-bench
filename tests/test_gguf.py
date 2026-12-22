@@ -136,3 +136,23 @@ def test_ollama_cli_fallback(monkeypatch, tmp_path):
     assert [m.name for m in models] == ["llama3.2-3b"] and not problems
     monkeypatch.setattr("shutil.which", lambda name: None)
     assert gguf.find_models([], None, ollama_cli=True)[0] == []
+
+
+def test_template_that_hides_tools_is_replaced():
+    from pathlib import Path
+
+    import atelier
+    from atelier import server
+    from atelier.detect import gguf
+    phi = "{% for message in messages %}{% if 'tools' in message %}<|tool|>{{ message['tools'] }}{% endif %}{% endfor %}"
+    name = gguf.template_fix(phi)
+    assert name and (Path(atelier.__file__).parent / "templates" / name).exists()
+    assert gguf.template_fix("{% if tools %}{{ tools }}{% endif %}") is None and gguf.template_fix(None) is None
+    srv = server.LlamaServer("x", ["-m", "/home/me/a.gguf", "--chat-template-file", f"/home/me/{name}", "-c", "1"], Path("log"))
+    assert srv.public_args == ["--chat-template-file", "-c", "1"]  # the report shows no paths
+
+
+def test_replaced_template_probes_the_model_again():
+    from atelier.runner import Artist
+    key = lambda **kw: Artist(name="p", kind="gguf", provider="llama.cpp", quant=None, gguf={"path": "a.gguf", "file_size": 1, **kw}).cache_key
+    assert key() == "gguf|a.gguf|1" and key(template_fix="phi-4-mini.jinja").startswith("gguf|a.gguf|1|")

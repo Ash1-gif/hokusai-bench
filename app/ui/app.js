@@ -800,6 +800,7 @@ const MISSING = { tools: "tools do not work with it here", vision: "it cannot se
 const FLAGS = {
   made_up: (who, n, r) => `${who} made up ${n === 1 ? "an answer" : n + " answers"} instead of looking ${n === 1 ? "it" : "them"} up (${n} of ${r.tools} tool tasks).`,
   cut_off: (who, n) => `${who} hit the length limit in ${n} task${n === 1 ? "" : "s"}. ${n === 1 ? "The answer broke off unfinished, so it" : "The answers broke off unfinished, so they"} may not be wrong.`,
+  error: (who, n) => `${who} broke off with an error in ${n} task${n === 1 ? "" : "s"}. ${n === 1 ? "It is" : "They are"} not part of the points.`,
   timeout: (who, n) => `${who} ran out of time in ${n} task${n === 1 ? "" : "s"}.`,
 };
 /** Is a lead larger than what the tasks scatter by themselves? diffs: points of one model minus the other's, task by task. Few tasks need a larger lead (t distribution, 95 %). */
@@ -816,10 +817,10 @@ function verdict(ran) {
   const scored = l => { const x = l.filter(t => t.level !== "easy"); return x.length ? x : l; };
   const mean = v => v.length ? v.reduce((a, b) => a + b, 0) / v.length : null, tasks = n => `${n} task${n === 1 ? "" : "s"}`;
   const all = Object.entries(ran).map(([model, t]) => {
-    const list = Object.values(t), did = list.filter(x => x.points != null), skipped = list.filter(x => x.points == null);
+    const list = Object.values(t), did = list.filter(x => x.points != null), skipped = list.filter(x => x.points == null && x.flag !== "error");
     const areas = AREAS.map(([name, suites]) => { const l = list.filter(x => suites.includes(x.suite)), d = l.filter(x => x.points != null); return { name, points: mean(scored(d).map(x => x.points)), did: d.length, of: l.length }; }).filter(x => x.of);
     const reasons = [...new Set(skipped.map(x => MISSING[(x.why || "").match(/'(\w+)/)?.[1]] || "something it needs is missing"))].join(" and ");
-    return { model, t, areas, did: did.length, of: list.length, skipped: skipped.length, own: mean(scored(did).map(x => x.points)), easy: did.filter(x => x.level === "easy"), reasons, tools: did.filter(x => x.suite === "C").length, list: did };
+    return { model, t, areas, did: did.length, of: list.length, skipped: skipped.length, own: mean(scored(did).map(x => x.points)), easy: did.filter(x => x.level === "easy"), reasons, tools: did.filter(x => x.suite === "C").length, list };
   });
   const rows = all.filter(r => r.did), none = all.filter(r => !r.did);
   if (!rows.length) return null;
@@ -832,7 +833,7 @@ function verdict(ran) {
   const flags = Object.entries(FLAGS).flatMap(([key, say]) => rows.map(r => [r, r.list.filter(x => x.flag === key).length]).filter(([, n]) => n)
     .map(([r, n]) => ({ key, text: say(rows.length > 1 ? r.model : "It", n, r) })));
   for (const r of rows) if (r.easy.length) flags.push({ key: "basics", text: `${rows.length > 1 ? r.model + ": b" : "B"}asics, ${r.easy.filter(x => x.passed).length} of ${r.easy.length} passed. ${r.easy.length < r.did ? "They do not count towards the points" : "Nothing harder was tested, so the points say little"}.` });
-  if (!b) return { rows, flags, title: a.skipped ? `${a.model} did ${a.did} of ${a.of} tasks, with ${Math.round(a.own)} points on average` : `${a.model} reached ${Math.round(a.own)} of 100 points`, why: join(skips, "Test a second model to compare.") };
+  if (!b) return { rows, flags, title: a.did < a.of ? `${a.model} did ${a.did} of ${a.of} tasks, with ${Math.round(a.own)} points on average` : `${a.model} reached ${Math.round(a.own)} of 100 points`, why: join(skips, "Test a second model to compare.") };
   if (!shared.length) return { rows, flags, title: "These models cannot be compared", why: join("They have no finished task in common.", skips) };
   const diff = shared.map(k => a.t[k].points - b.t[k].points);
   const basis = `Compared on the ${tasks(shared.length)}${harder.length && harder.length < common.length ? " beyond the basics" : ""} ${rows.length > 2 ? "all of them" : "both"} did.`;
@@ -840,7 +841,7 @@ function verdict(ran) {
   return { rows, flags, title: `${a.model} and ${b.model} are level`, why: join(basis, `The gap is too small to call a winner${diff.length < 12 ? ", a more thorough run may tell them apart" : ""}.`, skips) };
 }
 function verdictHTML(v, note) {
-  const cell = x => x.did ? `<i style="--p:${x.points.toFixed(1)}%"></i><span>${Math.round(x.points)}${x.did < x.of ? `<small>${x.did} of ${x.of} tasks</small>` : ""}</span>` : `<em>skipped</em>`;
+  const cell = x => x.did ? `<i style="--p:${x.points.toFixed(1)}%"></i><span>${Math.round(x.points)}${x.did < x.of ? `<small>${x.did} of ${x.of} tasks</small>` : ""}</span>` : `<em>no result</em>`;
   const names = v.rows.length > 1 ? AREAS.map(a => a[0]).filter(n => v.rows.some(r => r.areas.some(x => x.name === n))) : [];
   const body = v.rows.length === 1 ? `<ul style="--c:${familyColor(v.rows[0].model)}">${v.rows[0].areas.map(x => `<li><b>${x.name}</b>${cell(x)}</li>`).join("")}</ul>`
     : `<table><thead><tr><th></th>${names.map(n => `<th>${n}</th>`).join("")}</tr></thead><tbody>${v.rows.map(r => `<tr style="--c:${familyColor(r.model)}"><th title="${esc(r.model)}">${esc(r.model)}</th>${names.map(n => { const x = r.areas.find(y => y.name === n); return `<td>${x ? cell(x) : ""}</td>`; }).join("")}</tr>`).join("")}</tbody></table>`;
@@ -888,7 +889,7 @@ function startRun() {
         done = json.done;
         runTitle(json.model, `${json.done} of ${json.total} tasks${left}`);
         runSky.to(json.done / json.total);
-        if (json.suite !== "A" && (json.score != null || json.status === "unsupported")) {
+        if (json.suite !== "A" && (json.score != null || json.status === "unsupported" || json.status === "error")) {
           const nth = count[json.model + json.task] = (count[json.model + json.task] || 0) + 1;
           (ran[json.model] ??= {})[json.task + nth] = { suite: json.suite || "", points: json.score, why: json.reason, flag: json.flag, level: json.level, passed: json.passed };
         }

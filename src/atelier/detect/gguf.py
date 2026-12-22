@@ -56,6 +56,7 @@ class GGUFInfo:
     split_files: list[str] = field(default_factory=list)
     mmproj: str | None = None
     chat_template: bool = False
+    template_fix: str | None = None   # file in atelier/templates that replaces a template unable to show tools
     cpu_tensor_bytes: int = 0   # bytes of CPU_TENSORS, they stay off the GPU (server_args: -ot)
 
     @property
@@ -175,6 +176,14 @@ def _base_name(meta: dict[str, Any]) -> str | None:
     return name if isinstance(name, str) and name else None
 
 
+def template_fix(template: str | None) -> str | None:
+    """Phi-4-mini's template reads tools only from the system message. llama.cpp passes them separately, so the model
+    never sees them. Recognised by the template itself, so other quants and fine-tunes with it are covered too."""
+    if template and "message['tools']" in template and "<|tool|>" in template and "if tools" not in template:
+        return "phi-4-mini.jinja"
+    return None
+
+
 def inspect(path: Path) -> GGUFInfo:
     path = Path(path)
     sizes: dict[str, int] = {}
@@ -232,6 +241,7 @@ def inspect(path: Path) -> GGUFInfo:
         split_files=[str(p) for p in parts] if len(parts) > 1 else [],
         mmproj=mmproj,
         chat_template="tokenizer.chat_template" in meta,
+        template_fix=template_fix(meta.get("tokenizer.chat_template")),
         cpu_tensor_bytes=sum(n for name, n in sizes.items()
                              if any(name.startswith(c + ".") for c in CPU_TENSORS)),
     )
