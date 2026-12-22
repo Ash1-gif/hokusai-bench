@@ -129,6 +129,11 @@ def place(obj, target, side, offset, nearest=False):
             bpy.context.view_layer.update()
             return {"ok": True}
         side = "top"
+    if side == "middle":  # around it or inside it: hoops, belts, a pearl in a shell
+        tlo, thi = (Vector(v) for v in world_bbox(get(target)))
+        obj.matrix_world.translation += (tlo + thi) / 2 + Vector(off) - mid
+        bpy.context.view_layer.update()
+        return {"ok": True}
     if side not in SIDES:
         raise ValueError(f"side muss einer von {list(SIDES)} sein")
     tgt = get(target)

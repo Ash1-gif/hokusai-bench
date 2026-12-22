@@ -10,7 +10,7 @@ import json
 from atelier.euler.blender import Blender
 
 SHAPES = {"box": "cube", "sphere": "sphere", "cylinder": "cylinder", "cone": "cone", "torus": "torus", "dome": "sphere"}
-SIDES = ["top", "bottom", "front", "back", "left", "right", "end"]
+SIDES = ["top", "bottom", "front", "back", "left", "right", "end", "middle"]
 _num = {"type": "number"}
 _pos = {"type": "array", "items": _num, "minItems": 3, "maxItems": 3}
 COMMON_FIELDS = {
@@ -123,7 +123,7 @@ bpy.context.view_layer.update()
 """
 GUIDE = (
     "Describe the object as a parts list in JSON. A program builds it and sets the parts in contact, you do not calculate positions. Think first which shape fits each part best.\n"
-    "Fields per part: name (unique), shape, color (hex), sizes in metres, on (name of the part it is attached to, or ground), side (the side of that part it touches: top, bottom, left, right, front, back, or end for the tip of a tube).\n"
+    "Fields per part: name (unique), shape, color (hex), sizes in metres, on (name of the part it is attached to, or ground), side (the side of that part it touches: top, bottom, left, right, front, back, end for the tip of a tube, or middle to sit around it or inside it like a belt, a hoop or a ring).\n"
     "Shapes:\n"
     "- box: width (x), depth (y), height (z). sphere: diameter. cylinder, cone: diameter, length. torus: diameter, thickness.\n"
     "- turned: anything round like on a potter's wheel or lathe: bowls, bottles, cups, hats, lampshades, wheels. profile: [radius, height] from the bottom outside up, and back down inside if it is hollow. round: true for soft curves.\n"
