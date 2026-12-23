@@ -6,6 +6,7 @@
   python lens.py check                   after changes to the code: which things look different now, and which change did it? (no AI)
   python lens.py fix "Das stimmt nicht"  find the cause, try out repairs, show the best one; asks before changing your code
   python lens.py undo                    take the last repair back
+  python lens.py mcp                     MCP server: other agents can use the map and try out changes
 Options: --project FOLDER (default: here), --thing NAME, --model NAME, --yes
 """
 import argparse
@@ -141,7 +142,11 @@ def main() -> None:
     f.add_argument("--model", default="qwen3.5-9b")
     f.add_argument("--yes", action="store_true")
     s.add_parser("undo")
+    s.add_parser("mcp")
     a = p.parse_args()
+    if a.do == "mcp":
+        import serve
+        return serve.build(Path(a.project).resolve()).run()
     e = Engine(Path(a.project))
     if a.do == "run":
         r = e.run(a.command, b"" if sys.stdin.isatty() else sys.stdin.buffer.read())

@@ -30,7 +30,7 @@ Wärme- und NPU-Experimente ruhen. Blender läuft weiter und hat Vorrang: Es ist
 
 ## Warum Hokusai statt Ollama oder LM Studio
 
-Das große Ziel, ein ganzes Spiel aus einem Satz und alles lokal, steht in [vision.md](vision.md).
+Das große Ziel steht in [vision.md](vision.md): kleine lokale Modelle reparieren auf dem eigenen Laptop die eigene App. Der Prototyp dazu mit Messwerten: [lens.md](lens.md).
 
 Was beide nicht bieten und was wir schon zur Hälfte haben:
 

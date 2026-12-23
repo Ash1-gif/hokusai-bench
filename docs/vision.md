@@ -1,6 +1,30 @@
-# Vision: Vibe-Coding, komplett lokal
+# Vision: kleine lokale Modelle, die auf gewöhnlichen PCs etwas zustande bringen
 
-Stand: 22. Dezember 2026, vom Nutzer beschrieben. Noch nichts davon gebaut, Grundlage für die Arbeit an Volta.
+Stand: 23. Dezember 2026. Die Richtung kommt vom Nutzer. Volta selbst ist noch nicht gebaut, zum Kern gibt es einen Prototyp: [lens.md](lens.md).
+
+## Das Ziel
+
+Hokusai wird ein allgemeiner Harness mit MCP-Unterstützung, nicht eine Werkstatt für eine bestimmte Art von Projekt. Der Prüfstein: ohne Internet, auf dem eigenen Laptop, die eigene App reparieren. Man sagt in einem Satz, was nicht stimmt, und bekommt eine geprüfte Reparatur.
+
+Ein kleines Modell kann ein großes Projekt nicht überblicken. Darum bekommt es keine freie Hand und viele Werkzeuge, sondern kleine Fragen mit den passenden Belegen. Die Arbeit davor macht Code.
+
+## Die Grundsätze
+
+- **Alles hängt zusammen (Ontologie).** Ergebnisse, Eingaben, Läufe, Funktionen, Beschwerden und Reparaturen sind Objekte mit Verbindungen. Von einem falschen Ergebnis führt ein Weg zurück zur Ursache.
+- **Code weiß nicht, was ein Fehler ist.** Er kann aber nachweisen, was woran beteiligt war und was eine Änderung bewirkt. Ob das Ergebnis gewünscht ist, sagt die Beschwerde des Nutzers.
+- **Erst ausprobieren, dann vorschlagen.** Jede Reparatur läuft in der Sandbox, bevor der Nutzer sie sieht. Geändert wird nur nach Zustimmung, und es lässt sich zurücknehmen.
+- **Keine Arbeit im Leerlauf.** Der PC ist aus oder beschäftigt. Gerechnet wird, wenn eine Aufgabe kommt.
+- **Keine Mühe für den Nutzer.** Er muss den Fehler nicht vorführen und nichts mitschreiben.
+- **Schwache Laptops zählen.** Ein Modell zur Zeit, wenig Speicher.
+
+## Offen
+
+- MCP-Werkzeuge in dieselbe Karte aufnehmen: Jeder Aufruf eines Werkzeugs wäre ein Objekt mit Eingabe und Ergebnis.
+- Andere Sprachen als Python, Programme mit Fenster und Spiele.
+
+# Beispiel: Vibe-Coding eines Spiels
+
+Stand 22. Dezember 2026. Nur ein Beispiel für das, was mit dem Harness möglich sein soll. Nichts davon ist gebaut.
 
 ## Der Satz, an dem wir uns messen
 

@@ -100,3 +100,28 @@ def test_map_page_shows_what_happened(kasse):
     kasse.run(["app.py"])
     html = page.build(kasse)
     assert "read_amount" in html and "ausgaben.csv" in html and str(Path.home()) not in html
+
+
+def test_mcp_server_traces_and_tries_out_without_changing_the_project(kasse):
+    """A real client over standard input and output, as other programs connect."""
+    import asyncio
+
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+    edit(kasse, "money.py", '(cents + "00")[:2]', '(cents + "00")[:1]')
+    kasse.run(["app.py"])
+    before = (kasse.project / "money.py").read_bytes()
+
+    async def talk():
+        how = StdioServerParameters(command=sys.executable, args=[str(ROOT / "lens.py"), "--project", str(kasse.project), "mcp"])
+        async with stdio_client(how) as (r, w), ClientSession(r, w) as s:
+            await s.initialize()
+
+            async def use(name, **a):
+                return (await s.call_tool(name, a)).content[0].text
+            return [await use("things"), await use("trace", thing="abrechnung.txt"), await use("look", thing="abrechnung.txt", function="read_amount"),
+                    await use("try_change", thing="abrechnung.txt", file="money.py", old='"00")[:1]', new='"00")[:2]')]
+    things, trace, look, tried = asyncio.run(talk())
+    assert "abrechnung.txt" in things and "money.py, read_amount" in trace and "'12,50'" in look
+    assert "became" in tried and "12,50" in tried
+    assert (kasse.project / "money.py").read_bytes() == before
