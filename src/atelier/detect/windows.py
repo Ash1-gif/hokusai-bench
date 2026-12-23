@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import ctypes
 import os
+import re
+import subprocess
 import time
 from typing import Any
 
@@ -114,7 +116,28 @@ def mem_total_mb() -> int | None:
     return st.ullTotalPhys // 2**20 if st else None
 
 
+def _power_profile() -> str | None:
+    """Read the active power scheme without changing any Windows settings."""
+    try:
+        result = subprocess.run(
+            ["powercfg.exe", "/getactivescheme"], capture_output=True, text=True,
+            encoding="oem", errors="replace", timeout=5,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    except (OSError, subprocess.SubprocessError, LookupError):
+        return None
+    if result.returncode != 0:
+        return None
+    # The label before the GUID is localised; only the GUID's shape is fixed.
+    match = re.search(
+        r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\s+\((.+)\)\s*$",
+        result.stdout.strip(),
+    )
+    return (match.group(1).strip() or None) if match else None
+
+
 def power() -> dict[str, Any]:
+    profile = _power_profile() if os.name == "nt" else None
     try:
         st = _PowerStatus()
         if ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(st)):  # type: ignore[attr-defined]
@@ -122,10 +145,10 @@ def power() -> dict[str, Any]:
             battery = None
             if st.BatteryFlag != 128 and st.BatteryLifePercent != 255:  # 128 = no battery
                 battery = {"capacity_percent": str(st.BatteryLifePercent), "status": None}
-            return {"on_ac_power": on_ac, "battery": battery, "power_profile": None}
+            return {"on_ac_power": on_ac, "battery": battery, "power_profile": profile}
     except (AttributeError, OSError):
         pass
-    return {"on_ac_power": None, "battery": None, "power_profile": None}
+    return {"on_ac_power": None, "battery": None, "power_profile": profile}
 
 
 def _cpu_times() -> tuple[int, int] | None:

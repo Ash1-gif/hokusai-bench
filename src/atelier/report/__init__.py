@@ -654,7 +654,7 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
                    f"{fmt(dev.get('memory_total_mb'), 0)} MB)</dd>"
                    f"<dt>llama.cpp</dt><dd>{escape(str(llama.get('version')))} · Commit {escape(str(llama.get('commit')))}</dd>"
                    f"<dt>{t('Strom')}</dt><dd>{t('Netzteil') if p['power'].get('on_ac_power') else t('Akku') if p['power'].get('on_ac_power') is False else '?'}"
-                   f", {t('Energieprofil')} {escape(str(p['power'].get('power_profile')))}</dd>"
+                   f", {t('Energieprofil')} {escape(str(p['power'].get('power_profile') or '–'))}</dd>"
                    f"<dt>{t('Protokoll')}</dt><dd>{escape(json.dumps(pl.get('protocol', {}), ensure_ascii=False))}</dd>"
                    f"<dt>Offline</dt><dd>{t('ja') + ' – ' + escape(json.dumps(pl.get('offline_proof'), ensure_ascii=False)) if pl.get('offline') else t('nein')}</dd>"
                    "</dl>")

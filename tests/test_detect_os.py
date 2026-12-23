@@ -1,5 +1,9 @@
 """OS modules: parsers run on every system, Windows/macOS calls must fail soft elsewhere."""
 
+import subprocess
+
+import pytest
+
 from atelier.detect import macos, windows
 
 VM_STAT = """Mach Virtual Memory Statistics: (page size of 16384 bytes)
@@ -58,3 +62,35 @@ def test_linux_gpu_pool_counts_unlisted_memory():
     # Everything listed: no pool, never negative.
     assert linux.gpu_pool_mb("MemTotal: 1000 kB\nMemFree: 1000 kB\n") == 0
     assert linux.gpu_pool_mb("") == 0
+
+
+@pytest.mark.parametrize(("stdout", "expected"), [
+    ("Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)\n", "Balanced"),
+    ("Energieschema-GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (Höchstleistung)\r\n", "Höchstleistung"),
+    ("GUID: 12345678-1234-1234-1234-123456789abc  (Test (AC))", "Test (AC)"),
+    ("GUID: 12345678-1234-1234-1234-123456789abc", None),
+    ("Unexpected (not a power scheme)", None),
+    ("", None),
+])
+def test_windows_power_profile_localized(monkeypatch, stdout, expected):
+    def run(cmd, **kwargs):
+        assert cmd == ["powercfg.exe", "/getactivescheme"]
+        assert kwargs["timeout"] == 5
+        return subprocess.CompletedProcess(cmd, 0, stdout=stdout)
+    monkeypatch.setattr(windows.subprocess, "run", run)
+    assert windows._power_profile() == expected
+
+
+def test_windows_power_profile_nonzero(monkeypatch):
+    def run(cmd, **kwargs):
+        return subprocess.CompletedProcess(cmd, 1, stdout="GUID: 12345678-1234-1234-1234-123456789abc (Balanced)")
+    monkeypatch.setattr(windows.subprocess, "run", run)
+    assert windows._power_profile() is None
+
+
+@pytest.mark.parametrize("error", [OSError(), subprocess.TimeoutExpired(["powercfg.exe"], 5)])
+def test_windows_power_profile_command_failure(monkeypatch, error):
+    def run(*args, **kwargs):
+        raise error
+    monkeypatch.setattr(windows.subprocess, "run", run)
+    assert windows._power_profile() is None
