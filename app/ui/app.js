@@ -780,7 +780,7 @@ function runTitle(title, line) { $("#run-title").textContent = title; $("#run-li
 function runSummary() {
   if (busy("run")) return;
   const n = runModels().length, k = runSuites().length, min = n * runDepth().min * (k / 6 * .8 + .2);
-  $("#run-summary").textContent = !n ? "Pick at least one model" : !k ? "Pick something to test"
+  $("#run-summary").textContent = !n ? "Pick at least one model above" : !k ? "Pick something to test"
     : `${n} model${n === 1 ? "" : "s"}, about ${min < 90 ? Math.max(5, Math.round(min / 5) * 5) + " minutes" : (min / 60).toFixed(min < 600 ? 1 : 0).replace(".0", "") + " hours"}`;
   $("#run-start").disabled = !n || !k;
   if (!$("#run-verdict").innerHTML) runTitle("Which model is best on this PC?", "Same tasks for all of them. The sun shows how far they are.");
