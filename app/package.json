@@ -2,7 +2,7 @@
   "name": "hokusai-bench-app",
   "private": true,
   "license": "MIT",
-  "version": "0.2.12",
+  "version": "0.3.0",
   "scripts": {
     "tauri": "tauri",
     "dev": "tauri dev",
