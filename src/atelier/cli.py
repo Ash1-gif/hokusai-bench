@@ -1088,6 +1088,14 @@ def cmd_euler(args, cfg) -> int:
     return studio.serve(cfg)
 
 
+def cmd_volta(args, cfg) -> int:
+    from atelier.volta import studio
+
+    if args.json:
+        return studio.serve(cfg)
+    return studio.terminal(cfg, args.project, args.text, args.model, args.mode)
+
+
 def cmd_later(name: str, milestone: str):
     def run(args, cfg) -> int:
         console.print(f"[yellow]`bench {name}` folgt in Meilenstein {milestone}.[/]")
@@ -1266,6 +1274,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     eu = sub.add_parser("euler", help="3D-Studio für die App: Befehle als JSON-Zeilen auf stdin, Ereignisse auf stdout")
     eu.set_defaults(fn=cmd_euler, json=True)
+
+    vo = sub.add_parser("volta", help="Agent: arbeitet in einem Projektordner mit einem lokalen Modell")
+    vo.add_argument("project", nargs="?", default=".", help="Projektordner (Standard: dieser Ordner)")
+    vo.add_argument("text", nargs="?", help="Auftrag; ohne Angabe fragt Volta danach")
+    vo.add_argument("--model", help="Name des Modells (Standard: das beste, das in den Speicher passt)")
+    vo.add_argument("--mode", choices=["ask", "edit"], default="ask", help="ask: vor jeder Änderung fragen · edit: Dateien ohne Nachfrage ändern")
+    vo.add_argument("--json", action="store_true", help="für die App: Befehle als JSON-Zeilen auf stdin, Ereignisse auf stdout")
+    vo.set_defaults(fn=cmd_volta)
 
     sub.add_parser("export", help="Lauf als .benchpack teilen (M3)").set_defaults(fn=cmd_later("export", "3"))
     sub.add_parser("merge", help="Ergebnisse zusammenführen (M3)").set_defaults(fn=cmd_later("merge", "3"))

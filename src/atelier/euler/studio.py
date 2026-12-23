@@ -132,11 +132,14 @@ def adapt_text(text: str, base: str) -> str:
 
 
 class Studio:
+    ctx = CTX
+    space = "euler"  # folder below the data folder
+
     def __init__(self, cfg: dict):
         self.cfg = cfg
-        self.root = data_dir() / "euler"
+        self.root = data_dir() / self.space
         self.stop = threading.Event()
-        self.server = self.client = self.blender = self.model = None
+        self.server = self.client = self.blender = self.model = self.loading = None
         self.object: dict | None = None  # {id, title, versions: [{wish, parts or fields, level, start, model, at}]}
         self.level = 2
         self.problems: list[str] = []
@@ -157,14 +160,14 @@ class Studio:
         from atelier.runner import ram_need_mb
         free, out, reserve = system.mem_available_mb() or 0, [], float(self.cfg["tuning"].get("ram_reserve_mb", 1536))
         if current := next((m for m in self.models() if m["name"] == self.model), None):  # leaves before another one loads
-            free += ram_need_mb(current, False, self.cfg, CTX) - reserve
+            free += ram_need_mb(current, False, self.cfg, self.ctx) - reserve
         for m in self.models():
             if not m.get("chat_template") or "embed" in m["name"].lower():
                 continue
             rank = next((i for i, r in enumerate(RANKED) if m["name"].lower().startswith(r)), len(RANKED))
             loaded = self.model == m["name"]
-            need = ram_need_mb(m, False, self.cfg, CTX) - reserve
-            if not m.get("cpu_tensor_bytes") and memstore.measured_mb(m, max(CTX, self.cfg["server"]["ctx_size"])) is None:
+            need = ram_need_mb(m, False, self.cfg, self.ctx) - reserve
+            if not m.get("cpu_tensor_bytes") and memstore.measured_mb(m, max(self.ctx, self.cfg["server"]["ctx_size"])) is None:
                 need -= max(0.0, float(self.cfg["server"].get("overhead_mb", 2048)) - OVERHEAD)
             # The reserve for the desktop decides between comfortable and tight, only the model itself decides whether it runs.
             out.append({"name": m["name"], "need_mb": round(need), "fits": loaded or need <= free, "tight": not loaded and need <= free < need + reserve, "rank": rank, "tested": rank < len(RANKED)})
@@ -187,6 +190,10 @@ class Studio:
                 continue
         return out
 
+    def tuned(self, model: dict) -> dict | None:
+        """Measured start options. Euler uses the defaults."""
+        return None
+
     # -- model and Blender ------------------------------------------------------------------
     def load(self, name: str) -> None:
         if self.model == name and self.server and self.server.proc and self.server.proc.poll() is None:
@@ -208,12 +215,37 @@ class Studio:
         if not binary:
             raise Refused(tr("llama.cpp fehlt: bench llama install", "The AI engine is not installed yet. Install it under My PC."))
         emit("status", phase="load", model=name)
-        server = LlamaServer(binary, server_args(model, self.cfg, None, CTX, False), self.root / "server.log")
-        with tide():
-            server.start()
+        server = self.started(name, lambda: LlamaServer(binary, server_args(model, self.cfg, self.tuned(model), self.ctx, False), self.root / "server.log",
+                                                        env=(self.tuned(model) or {}).get("env")))
         self.server, self.model = server, name
-        memstore.record(model, CTX, server.memory_report())
+        memstore.record(model, self.ctx, server.memory_report())
         self.client = ChatClient(server.base_url, server.api_key, timeout_s=600)
+
+    def started(self, name: str, new: Callable[[], Any]) -> Any:
+        """A running server. When the load gets stuck: make room and try once more (loading.py)."""
+        from atelier import loading
+        from atelier.server import ServerError
+        for again in (False, True):
+            if again:
+                emit("status", phase="load", model=name, again=True)
+                loading.make_room(self.stop.is_set)
+                if self.stop.is_set():
+                    raise Stopped
+            self.loading = server = new()  # Volta stops it when the user does not want to wait
+            watch, t0, ready = loading.Watch(server, may_stop=not again), time.monotonic(), False
+            try:
+                with watch, tide():
+                    server.start()
+                ready = True
+            except ServerError:
+                if again or not watch.stuck or self.stop.is_set():
+                    raise
+            finally:
+                self.loading = None
+                watch.record(self.root / "loads.jsonl", name, time.monotonic() - t0, ready)
+            if ready and server.proc.poll() is None:
+                return server
+        raise ServerError("llama-server ended right after its start")
 
     def unload(self) -> None:
         if self.client:
@@ -521,11 +553,16 @@ def serve(cfg: dict) -> int:
         studio.stop.set()
         todo.put(None)  # the app is gone
     threading.Thread(target=read, daemon=True).start()
+    from atelier.keeper import Keeper
+    keeper = Keeper(studio, todo, emit, cfg).start()
     try:
         while (cmd := todo.get()) is not None:
+            if keeper.skip(cmd):
+                continue
             studio.stop.clear()
             try:
-                studio.run(cmd)
+                with keeper.order(cmd.get("op")):
+                    studio.run(cmd)
             except Stopped:
                 emit("stopped")
             except Refused as exc:
@@ -534,7 +571,8 @@ def serve(cfg: dict) -> int:
                 emit("error", message=tr("Das hat zu lange gedauert.", "That took too long. Try a shorter order or a faster model."))
             except Exception as exc:  # noqa: BLE001 - one failed order must not end the studio
                 emit("error", message=f"{type(exc).__name__}: {str(exc)[:200]}")
-            emit("done", op=cmd.get("op"))
+            emit("done", op=cmd.get("op"), **({"why": cmd["why"]} if cmd.get("why") else {}))
     finally:
+        keeper.stop()
         studio.close()
     return 0

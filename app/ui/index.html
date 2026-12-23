@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hokusai</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="volta.css">
 </head>
 <body>
   <nav class="side">
     <div class="brand"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.300"/><path d="M1.800 9.500c3.500 0 4.200-4.500 7.700-4.500 2.500 0 3 3 .8 3.200M3 11.900c4 .3 7-1.900 11.100-.6"/></svg>Hokusai</div>
     <button class="part" type="button" data-why="volta" title="Why Volta?">Volta</button>
+    <button class="nav" data-page="volta"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.500" cy="8" r="1.700"/><circle cx="12.500" cy="3.800" r="1.700"/><circle cx="12.500" cy="12.200" r="1.700"/><path d="M5.200 7.300l5.700-2.800M5.200 8.700l5.700 2.800"/></svg>Workspace</button>
+    <div id="vo-side"></div>
     <button class="nav active" data-page="pc"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1.200"/><path d="M5.500 13.500h5M8 11v2.500"/></svg>My PC</button>
     <button class="nav" data-page="models"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 5L8 2.200 13.500 5 8 7.800zM2.500 8L8 10.800 13.500 8M2.500 11L8 13.800 13.500 11"/></svg>Models</button>
     <button class="part" type="button" data-why="euler" title="Why Euler?">Euler</button>
@@ -53,6 +56,9 @@
         <div id="score-body"></div>
       </div>
     </section>
+
+    <!-- Volta: an agent for a project folder, drawn by volta.js -->
+    <section id="page-volta" class="page"></section>
 
     <!-- Euler: one sentence to a 3D object -->
     <section id="page-euler" class="page">
@@ -345,6 +351,8 @@
   <script src="scene.js"></script>
 <script src="wave.js"></script>
   <script src="euler.js"></script>
+  <script src="volta.js"></script>
+  <script src="volta-app.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

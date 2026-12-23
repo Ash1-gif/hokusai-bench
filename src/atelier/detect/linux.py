@@ -100,6 +100,15 @@ def mem_available_mb() -> int | None:
     return avail + gpu_pool_mb() if avail is not None else None
 
 
+def memory_parts() -> dict[str, int] | None:
+    """MB per kind, for watching a model load (loading.py). None without a driver pool the kernel reports."""
+    v = {k: int(n) // 1024 for k, n in re.findall(r"^(\w+):\s*(\d+)", _read("/proc/meminfo") or "", re.M)}
+    if "GPUReclaim" not in v:
+        return None
+    return {"free": v["MemFree"], "available": v["MemAvailable"], "shared": v["Shmem"], "swap_free": v["SwapFree"],
+            "gpu": v["GPUActive"], "pool": v["GPUReclaim"]}
+
+
 def mem_total_mb() -> int | None:
     return _meminfo_mb("MemTotal")
 

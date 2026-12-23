@@ -73,6 +73,12 @@ DEFAULTS: dict[str, Any] = {
         # Local vision model that rates sprites against the asked motif (estimate, shown apart).
         "model": "jury-qwen3-vl-8b",
     },
+    "memory": {
+        # Volta and Euler (keeper.py): an unused model leaves the memory after this time. 0 = never.
+        "idle_minutes": 10,
+        # Below this much free memory it leaves after 30 seconds without an order.
+        "low_mb": 1500,
+    },
     "tuning": {
         # auto: tune untuned GGUF models at the start of `bench run`.
         "mode": "auto",

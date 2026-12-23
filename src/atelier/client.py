@@ -80,8 +80,10 @@ class ChatClient:
              reasoning: str = "default", response_format: dict | None = None,
              deadline: float | None = None, extra: dict[str, Any] | None = None,
              record_token_times: bool = False,
-             on_text: Callable[[str], None] | None = None) -> Completion:
-        """on_text gets the whole answer so far after every piece; an exception it raises ends the request."""
+             on_text: Callable[[str], None] | None = None,
+             on_piece: Callable[[Completion], None] | None = None) -> Completion:
+        """on_text gets the whole answer so far after every piece of text, on_piece everything so far after every
+        piece of any kind (also reasoning and tool calls). An exception they raise ends the request."""
         body: dict[str, Any] = {
             "messages": messages,
             "max_tokens": max_tokens,
@@ -107,17 +109,18 @@ class ChatClient:
         if extra:
             body.update(extra)
         try:
-            return self._stream(body, deadline, record_token_times, on_text)
+            return self._stream(body, deadline, record_token_times, on_text, on_piece)
         except ChatError as exc:
             # Qwen4's template rejects the pair as conflicting. Off is what we want, so send only that.
             if "reasoning_effort" not in body or "Conflicting thinking settings" not in str(exc):
                 raise
             self._effort_ok = False
             del body["reasoning_effort"]
-            return self._stream(body, deadline, record_token_times, on_text)
+            return self._stream(body, deadline, record_token_times, on_text, on_piece)
 
     def _stream(self, body: dict, deadline: float | None, record: bool,
-                on_text: Callable[[str], None] | None = None) -> Completion:
+                on_text: Callable[[str], None] | None = None,
+                on_piece: Callable[[Completion], None] | None = None) -> Completion:
         out = Completion()
         calls: dict[int, dict[str, Any]] = {}
         t0 = time.perf_counter()
@@ -166,6 +169,8 @@ class ChatClient:
                             slot["function"]["name"] += fn.get("name") or ""
                             slot["function"]["arguments"] += fn.get("arguments") or ""
                         if got:
+                            if on_piece:
+                                on_piece(out)
                             now = time.perf_counter() - t0
                             if out.ttft_s is None:
                                 out.ttft_s = now

@@ -1,0 +1,319 @@
+"""Volta as a running process for the app (JSON lines), and in the terminal.
+
+Commands: hello · attach (at once, also during an order: the page was loaded again) · browse {path} · open {project, new, chat} · create {name, path} · task {text, model, mode: ask | edit} · answer {id, value: yes | always | no} · undo {id} · unload · stop
+Events:   hello · folder {path, parent, folders} · project {path, name, boxed, empty, chat, chats, working} · error · done (ends every command) · and those of agent.py
+
+A conversation lies in <data_dir>/volta/<project>/<time>/: events.jsonl, messages.json and one file per change for undo.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import queue
+import re
+import sys
+import threading
+import time
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Callable
+
+from atelier.euler.studio import Refused, Studio, emit
+from atelier.hub import tr
+from atelier.euler.studio import Stopped
+from atelier.server import ServerError
+from atelier.volta import tools as T
+from atelier.volta.agent import Agent
+
+
+def HOME() -> Path:  # noqa: N802 - new projects start here
+    return Path.home() / "Hokusai"
+
+
+class Volta(Studio):
+    """Finds, checks and loads models like Euler; at any time one model."""
+    ctx = 32768
+    space = "volta"
+
+    def __init__(self, cfg: dict, say: Callable[..., None] = emit):
+        super().__init__(cfg)
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.say, self.agent, self.answers = say, None, queue.Queue()
+        self.working, self.asked = False, None
+
+    def tuned(self, model: dict) -> dict | None:
+        """The newest settings measured for this file with this llama.cpp."""
+        from atelier.detect import llama_cpp
+        from atelier.tuning import TuningStore
+        commit = (llama_cpp(self.cfg) or {}).get("commit")
+        fits = [v for k, v in TuningStore().data.items() if f"|{model['name']}|{model['file_size']}|" in k and f"|{commit}|" in k and v.get("server_args") is not None]
+        return max(fits, key=lambda v: v.get("created") or "", default=None)
+
+    def best(self) -> str | None:
+        ok = [m for m in self.usable() if m["fits"]]
+        return next((m["name"] for m in sorted(ok, key=lambda m: m["tight"]) if m["tested"]), ok[0]["name"] if ok else None)
+
+    def folder(self, root: Path) -> Path:
+        name = re.sub(r"[^\w-]+", "-", root.name)[:40] or "project"
+        return self.root / f"{name}-{hashlib.sha256(str(root).encode()).hexdigest()[:8]}"
+
+    def create(self, name: str, path: str = "") -> None:
+        """A new folder, by default below ~/Hokusai, and open it."""
+        name = name.strip()
+        if not re.fullmatch(r"[^\\/:*?\"<>|\x00-\x1f]{1,60}", name) or name.strip(". ") != name:
+            raise Refused(tr("Dieser Name geht nicht als Ordnername.", "This name does not work as a folder name."))
+        root = (Path(path).expanduser() if path else HOME()) / name
+        if root.exists():
+            raise Refused(tr(f"{root} gibt es schon. Öffne den Ordner oder nimm einen anderen Namen.", f"{root} is already there. Open it, or choose another name."))
+        try:
+            root.mkdir(parents=True)
+        except OSError as exc:
+            raise Refused(tr(f"Der Ordner ließ sich nicht anlegen: {exc.strerror}", f"The folder could not be created: {exc.strerror}")) from None
+        self.open_project(str(root), new=True)
+
+    def chats(self, root: Path) -> list[dict[str, Any]]:
+        """Conversations in this project, newest first, named after their first order."""
+        out = []
+        for f in sorted(self.folder(root).glob("*/events.jsonl"), key=lambda f: f.stat().st_mtime, reverse=True)[:30]:
+            with f.open(encoding="utf-8", errors="replace") as lines:
+                for line in lines:
+                    try:
+                        e = json.loads(line)
+                    except ValueError:
+                        continue
+                    if e.get("event") == "task":
+                        out.append({"id": f.parent.name, "title": e["text"], "at": f.stat().st_mtime})
+                        break
+        return out
+
+    def open_project(self, path: str, new: bool = False, chat: str = "") -> None:
+        root = Path(path).expanduser().resolve()
+        if not root.is_dir():
+            raise Refused(tr(f"Den Ordner {path} gibt es nicht.", f"There is no folder {path}."))
+        if root == Path.home() or root == Path(root.anchor):
+            raise Refused(tr("Bitte einen Projektordner wählen, nicht den ganzen Rechner.", "Choose a project folder, not your whole PC."))
+        chats = self.chats(root)
+        old = next((c["id"] for c in chats if c["id"] == chat or not chat), None) if not new else None
+        home = self.folder(root) / old if old else self.folder(root) / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        (self.folder(root) / "project.json").parent.mkdir(parents=True, exist_ok=True)
+        (self.folder(root) / "project.json").write_text(json.dumps({"path": str(root), "name": root.name, "at": time.time()}), encoding="utf-8")
+        self.agent = Agent(root, home, self.say, self.ask, self.stop.is_set)
+        self.show()
+
+    def show(self) -> None:
+        """The whole conversation again, for a page that knows nothing yet."""
+        root, chats = self.agent.root, self.chats(self.agent.root)
+        old = self.agent.home.name
+        self.say("project", path=str(root), name=root.name, boxed=T.boxed(), empty=not T.files(root),
+                 chat=old if any(c["id"] == old for c in chats) else "", chats=chats, working=self.working)
+        for e in self.agent.events():
+            self.say(e.pop("event"), **{k: v for k, v in e.items() if k != "at"})
+        if not self.working:
+            self.say("idle")  # also when the last order ended with a crash
+        elif self.loading:
+            self.say("status", phase="load", model=Path(self.loading.args[1]).parent.name)
+        elif self.asked:
+            self.say("ask", **self.asked)
+
+    def where(self) -> dict[str, Any] | None:
+        """The open project and chat, for the sidebar."""
+        return {"path": str(self.agent.root), "chat": self.agent.home.name, "chats": self.chats(self.agent.root)} if self.agent else None
+
+    def recent(self) -> list[dict[str, Any]]:
+        out = []
+        for f in self.root.glob("*/project.json"):
+            try:
+                p = json.loads(f.read_text(encoding="utf-8"))
+                if Path(p["path"]).is_dir():
+                    out.append({**p, "last": next((c["title"] for c in self.chats(Path(p["path"]))), "")})
+            except (OSError, ValueError, KeyError):
+                continue
+        return sorted(out, key=lambda p: -p["at"])[:8]
+
+    def browse(self, path: str) -> None:
+        """Folders to choose from. The app has no file dialog of the system."""
+        here = Path(path).expanduser().resolve() if path else Path.home()
+        try:
+            names = sorted((p for p in here.iterdir() if p.is_dir() and not p.name.startswith((".", "$"))), key=lambda p: p.name.lower())
+        except OSError:
+            raise Refused(tr(f"{here} lässt sich nicht lesen.", f"{here} cannot be read.")) from None
+        drives = [Path(f"{c}:/") for c in "CDEFGHIJKLMNOPQRSTUVWXYZ" if Path(f"{c}:/").exists()] if sys.platform == "win32" and here == Path(here.anchor) else []
+        self.say("folder", path=str(here), parent="" if here == Path(here.anchor) else str(here.parent),
+                 folders=[{"name": str(p), "path": str(p)} for p in drives if p != here] + [{"name": p.name, "path": str(p)} for p in names[:400]])
+
+    def ask(self, id: str, text: str, diff: str = "") -> str:
+        while not self.answers.empty():
+            self.answers.get()
+        self.asked = {"id": id, "text": text, "diff": diff}
+        self.say("ask", **self.asked)
+        while not self.stop.is_set():
+            try:
+                a = self.answers.get(timeout=0.2)
+            except queue.Empty:
+                continue
+            if a.get("id") == id:
+                self.asked = None
+                return str(a.get("value"))
+        self.asked = None
+        return "no"
+
+    def task(self, text: str, model: str | None, mode: str) -> None:
+        if not self.agent:
+            raise Refused(tr("Zuerst einen Projektordner öffnen.", "Open a project folder first."))
+        name = model or self.model or self.best()
+        if not name:
+            raise Refused(tr("Kein Modell passt in den freien Speicher.", "No model fits into the free memory."))
+        self.agent.free["change"] = mode == "edit" or self.agent.free["change"]
+        self.working = True
+        try:
+            self.agent.begin(text)
+            if not self.ready(name):
+                self.agent.emit("say", text="Stopped before the model was ready.")
+                return self.agent.emit("idle")
+            self.agent.work(None, self.client.chat, self.ctx)
+        except Exception:
+            self.agent.emit("idle")
+            raise
+        finally:
+            self.working = False
+
+    def ready(self, name: str) -> bool:
+        """Load the model. False when the user stops it, which works at once and not after the load."""
+        over = threading.Event()
+
+        def watch() -> None:
+            while not over.wait(0.2):
+                if self.stop.is_set() and (server := self.loading):
+                    return server.stop()
+        threading.Thread(target=watch, daemon=True).start()
+        try:
+            self.load(name)
+        except (ServerError, Stopped):
+            if not self.stop.is_set():
+                raise
+        finally:
+            over.set()
+        return not self.stop.is_set()
+
+    def do(self, cmd: dict[str, Any]) -> None:
+        op = cmd.get("op")
+        if op == "hello":
+            models = self.usable()
+            from atelier.detect import system
+            self.say("hello", loaded=self.model, free_mb=system.mem_available_mb(), models=models, best=self.best(), recent=self.recent(), home=str(HOME()), now=self.where())
+        elif op == "create":
+            self.create(str(cmd.get("name") or ""), str(cmd.get("path") or ""))
+        elif op == "browse":
+            self.browse(str(cmd.get("path") or ""))
+        elif op == "open":
+            self.open_project(str(cmd.get("project") or "."), bool(cmd.get("new")), str(cmd.get("chat") or ""))
+        elif op == "task" and str(cmd.get("text") or "").strip():
+            self.task(str(cmd["text"]).strip(), cmd.get("model"), str(cmd.get("mode") or "ask"))
+        elif op == "undo" and self.agent:
+            if problem := self.agent.undo(str(cmd.get("id"))):
+                raise Refused(problem)
+        elif op == "unload":
+            self.unload()
+
+
+def serve(cfg: dict) -> int:
+    volta, todo = Volta(cfg), queue.Queue()
+
+    def read() -> None:
+        for line in sys.stdin:
+            try:
+                cmd = json.loads(line)
+            except ValueError:
+                continue
+            if cmd.get("op") == "stop":
+                volta.stop.set()
+            elif cmd.get("op") == "answer":
+                volta.answers.put(cmd)
+            elif cmd.get("op") == "attach":
+                try:
+                    volta.do({"op": "hello"})
+                    if volta.agent:
+                        volta.show()
+                except Exception as exc:  # noqa: BLE001 - this thread must go on reading
+                    emit("error", message=f"{type(exc).__name__}: {str(exc)[:200]}")
+            else:
+                todo.put(cmd)
+        volta.stop.set()
+        todo.put(None)
+    threading.Thread(target=read, daemon=True).start()
+    from atelier.keeper import Keeper
+    keeper = Keeper(volta, todo, emit, cfg).start()
+    try:
+        while (cmd := todo.get()) is not None:
+            if keeper.skip(cmd):
+                continue
+            volta.stop.clear()
+            try:
+                with keeper.order(cmd.get("op")):
+                    volta.do(cmd)
+            except Refused as exc:
+                emit("error", message=str(exc))
+            except Exception as exc:  # noqa: BLE001 - one failed order must not end Volta
+                emit("error", message=f"{type(exc).__name__}: {str(exc)[:300]}")
+            emit("done", op=cmd.get("op"), **({"why": cmd["why"]} if cmd.get("why") else {}))
+    finally:
+        keeper.stop()
+        volta.close()
+    return 0
+
+
+def terminal(cfg: dict, project: str, text: str | None, model: str | None, mode: str) -> int:
+    from rich.console import Console
+    from rich.text import Text
+    out = Console(highlight=False)
+    word = {"look": "Gelesen", "change": "Geändert", "check": "Ausgeführt"}
+    volta: Volta
+
+    def colored(diff: str) -> None:
+        for line in diff.split("\n"):
+            out.print(Text("  " + line, style={"+": "green", "-": "red"}.get(line[:1], "dim")))
+
+    last = [""]
+
+    def say(event: str, **e: Any) -> None:
+        if event == "say":
+            last[0] = e["text"]
+        elif last[0]:  # the finished text, not every piece of it
+            out.print(Text(last[0] + "\n"))
+            last[0] = ""
+        if event == "step" and e["state"] != "run":
+            out.print(Text(f"{'×' if e['state'] == 'bad' else '•'} {word[e['kind']]} {e['title']}", style="red" if e["state"] == "bad" else "bold"), Text(e.get("sub", ""), style="dim"))
+        elif event == "status" and e["phase"] == "load":
+            out.print(Text(f"Lade {e['model']} …", style="dim"))
+        elif event == "ask":
+            out.print(Text(e["text"], style="bold"))
+            colored(e["diff"])
+            try:
+                a = input("[j]a, [i]mmer in dieser Sitzung, [n]ein: ").strip().lower()[:1]
+            except EOFError:
+                a = "n"
+            volta.answers.put({"id": e["id"], "value": {"j": "yes", "y": "yes", "i": "always"}.get(a, "no")})
+
+    from atelier.euler import studio as base
+    base.emit = say  # loading reports through the same function as in the app
+    volta = Volta(cfg, say)
+    try:
+        volta.open_project(project, new=True)
+        out.print(Text(f"Volta in {volta.agent.root}. Ende mit Strg+D.", style="dim"))
+        while True:
+            order = text or input("\n> ").strip()
+            if order in ("/undo", "/zurück"):
+                c = next((s["id"] for s in reversed(volta.agent.steps.values()) if s["kind"] == "change" and s["state"] == "ok"), "")
+                out.print(volta.agent.undo(c) or "Letzte Änderung zurückgenommen.")
+            elif order:
+                volta.task(order, model, mode)
+            if text:
+                return 0
+    except Refused as exc:
+        out.print(Text(str(exc), style="red"))
+        return 1
+    except (EOFError, KeyboardInterrupt):
+        return 0
+    finally:
+        volta.close()

@@ -46,6 +46,11 @@ function toast(msg, err = false) {
   toastTimer = setTimeout(() => (t.hidden = true), err ? 7000 : 3500);
 }
 
+window.toast = toast;
+window.show = show;
+// What the memory keeper of the core (keeper.py) has to say, for Volta and Euler.
+window.lowMemory = e => `Memory is nearly full (${(e.free_mb / 1024).toFixed(1)} GB free), so everything gets slow.` + (e.apps?.length ? ` Largest programs: ${e.apps.map(a => `${a.name} ${(a.mb / 1024).toFixed(1)} GB`).join(", ")}.` : "");
+window.leftMemory = why => (why === "low" ? "Other programs needed the memory, so the model was unloaded." : "The model was not used for a while and was unloaded.") + " Your next order loads it again.";
 const bench = args => invoke("bench_json", { args });
 
 // -- Navigation ----------------------------------------------------------------------------
@@ -57,6 +62,7 @@ function show(page) {
   if (page === "run") renderRunModels();
   if (page === "bestiary") loadBestiary();
   if (page === "euler") window.euler.enter();
+  if (page === "volta") window.volta.enter();
 }
 $$(".nav").forEach(b => b.addEventListener("click", () => show(b.dataset.page)));
 document.addEventListener("click", e => {
@@ -383,8 +389,9 @@ const handlers = {};
 
 async function startJob(job, label, args, onLine, onExit) {
   if (state.jobs[job]) return toast(`${label} is already running`);
-  // Only one model at a time: Euler gives its memory back before anything is measured.
+  // Only one model at a time: Euler and Volta give their memory back before anything is measured.
   if (!job.startsWith("pull:") && !(await window.euler.release())) return toast("Euler is still building. Stop it first.", true);
+  if (!job.startsWith("pull:") && !(await window.volta.release())) return toast("Volta is still working. Stop it first.", true);
   state.jobs[job] = { label, done: 0, total: 0, text: "starting …" };
   handlers[job] = { onLine, onExit };
   renderJobs();
@@ -1362,12 +1369,15 @@ const bstTypeEn = t => BST_TYPES[t] || t;
 // -- Start ---------------------------------------------------------------------------------
 invoke("app_info").then(i => {
   const el = $("#core-info");
-  window.showStat = (model, free) => {
+  const held = {}; // which part has a model in the memory
+  window.showStat = (mine, free, who = "euler") => {
+    held[who] = mine;
+    const model = held.volta || held.euler;
     el.replaceChildren();
     if (model) el.append(Object.assign(document.createElement("b"), { textContent: model }));
     el.append(model && free ? `${(free / 1024).toFixed(1)} GB free` : `Version ${i.version}`);
     if (model) el.append(Object.assign(document.createElement("button"), { type: "button", className: "link small unload", textContent: "Unload",
-      title: "Take the model out of the memory. The next order loads it again.", onclick: () => window.euler.unload() }));
+      title: "Take the model out of the memory. The next order loads it again.", onclick: () => (held.volta ? window.volta : window.euler).unload() }));
   };
   window.showStat(null);
   el.title = `Core: ${i.bench}\nWorking folder: ${i.workdir}`;

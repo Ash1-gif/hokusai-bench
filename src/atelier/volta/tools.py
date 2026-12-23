@@ -1,0 +1,299 @@
+"""What Volta can do in a project folder: list, search, read, change files and run commands.
+
+Nothing here asks the user; agent.py does that before it calls a changing tool. Every path stays inside the project.
+"""
+
+from __future__ import annotations
+
+import difflib
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+from typing import Any, Callable
+
+SKIP = {".git", ".lens", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "dist", "build", "target", ".idea"}
+MAX_FILE = 2_000_000
+LINES = 250
+TIMEOUT = 120
+# Tool chains in the home folder. The rest of it (keys, mail, browser) stays invisible to commands.
+CHAINS = (".local/bin", ".local/share/uv", ".cargo/bin", ".rustup", ".nvm", ".pyenv", ".bun/bin", ".deno/bin", "go/bin")
+
+
+class ToolError(Exception):
+    """A mistake in the call. The text goes back to the model."""
+
+
+def _tool(name: str, about: str, need: tuple[str, ...] = (), **props: Any) -> dict[str, Any]:
+    return {"type": "function", "function": {"name": name, "description": about, "parameters": {
+        "type": "object", "properties": {k: {"type": t, "description": d} for k, (t, d) in props.items()}, "required": list(need)}}}
+
+
+TOOLS = [
+    _tool("list_files", "List the files of a folder and its subfolders.", path=("string", "Folder inside the project, empty for all")),
+    _tool("search", "Search all text files with a regular expression. Returns file:line: text.", ("pattern",),
+          pattern=("string", "Regular expression"), path=("string", "Only this file or folder")),
+    _tool("read_file", f"Read a file, at most {LINES} lines at once. The number before each line is not part of the file.", ("path",),
+          path=("string", "File"), first=("integer", "First line, default 1"), last=("integer", "Last line")),
+    _tool("edit_file", "Replace a text that occurs exactly once in a file.", ("path", "old", "new"),
+          path=("string", "File"), old=("string", "Exact text to replace, with its indentation"), new=("string", "New text")),
+    _tool("write_file", "Create a new file, or replace a whole file.", ("path", "content"),
+          path=("string", "File"), content=("string", "Whole content")),
+    _tool("run", "Run a command in the project folder, for example the tests or the program. No network. Must end by itself.", ("command",),
+          command=("string", "Command line")),
+]
+NAMES = {t["function"]["name"] for t in TOOLS}
+
+
+def inside(root: Path, path: str) -> Path:
+    p = (root / (path or ".")).resolve()
+    if not p.is_relative_to(root):
+        raise ToolError(f"{path} is outside the project folder")
+    return p
+
+
+def files(root: Path, below: Path | None = None) -> list[Path]:
+    below = below or root
+    if below.is_file():
+        return [below]
+    out = []
+    for d, sub, names in os.walk(below):
+        sub[:] = sorted(s for s in sub if s not in SKIP)
+        out += [Path(d, n) for n in sorted(names)]
+        if len(out) > 20_000:
+            break
+    return out
+
+
+def rel(root: Path, p: Path) -> str:
+    return p.relative_to(root).as_posix()
+
+
+def text_of(p: Path) -> str | None:
+    """Text with its own line ends, or None for binary, large and unreadable files."""
+    try:
+        if p.stat().st_size > MAX_FILE:
+            return None
+        data = p.read_bytes()
+        return None if b"\0" in data else data.decode("utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def list_files(root: Path, path: str = "", limit: int = 200) -> str:
+    base = inside(root, path)
+    if not base.exists():
+        raise ToolError(f"there is no folder {path}")
+    all_files = [rel(root, f) for f in files(root, base)]
+    return "\n".join(all_files[:limit]) + (f"\n… {len(all_files) - limit} more" if len(all_files) > limit else "") or "empty"
+
+
+def search(root: Path, pattern: str, path: str = "") -> str:
+    try:
+        rx = re.compile(pattern, re.I)
+    except re.error as exc:
+        raise ToolError(f"bad pattern: {exc}") from None
+    hits, more, base = [], 0, inside(root, path)
+    if not base.exists():
+        raise ToolError(f"there is no file or folder {path}")
+    for f in files(root, base):
+        if f.is_symlink() and not f.resolve().is_relative_to(root):
+            continue
+        for i, line in enumerate((text_of(f) or "").splitlines(), 1):
+            if rx.search(line[:2000]):
+                if len(hits) < 60:
+                    hits.append(f"{rel(root, f)}:{i}: {line.strip()[:200]}")
+                else:
+                    more += 1
+    return "\n".join(hits) + (f"\n… {more} more, use a narrower pattern" if more else "") or "nothing found"
+
+
+def existing(root: Path, path: str) -> tuple[Path, str]:
+    p = inside(root, path)
+    if not p.is_file():
+        near = difflib.get_close_matches(p.name, [f.name for f in files(root)], 1)
+        found = next((rel(root, f) for f in files(root) if near and f.name == near[0]), None)
+        raise ToolError(f"there is no file {path}" + (f". Did you mean {found}?" if found else ""))
+    text = text_of(p)
+    if text is None:
+        raise ToolError(f"{path} is not a text file, or too large")
+    return p, text
+
+
+def read_file(root: Path, path: str, first: int = 1, last: int | None = None) -> tuple[str, str]:
+    """Numbered lines for the model, and which part it was."""
+    lines = existing(root, path)[1].splitlines()
+    first = max(1, int(first or 1))
+    end = min(len(lines), int(last or first + LINES - 1), first + LINES - 1)
+    if not lines:
+        return "(empty file)", "Empty file"
+    if first > len(lines):
+        raise ToolError(f"{path} has only {len(lines)} lines")
+    body = "\n".join(f"{i}: {lines[i - 1][:500]}" for i in range(first, end + 1))
+    part = f"Lines {first} to {end} of {len(lines)}" if (first, end) != (1, len(lines)) else f"All {end} lines"
+    return body + (f"\n… {len(lines) - end} more lines" if end < len(lines) else ""), part
+
+
+def edited(root: Path, path: str, old: str, new: str) -> tuple[Path, str, str]:
+    """(file, text before, text after). Nothing is written yet."""
+    p, before = existing(root, path)
+    if not old:
+        raise ToolError("old is empty")
+    if "\r\n" in before:
+        old, new = (x.replace("\r\n", "\n").replace("\n", "\r\n") for x in (old, new))
+    if before.count(old) == 0 and all(re.match(r"\s*\d+: ?", x) for x in old.splitlines() if x):
+        # The model copied the line numbers of read_file.
+        old, new = (re.sub(r"(?m)^\s*\d+: ?", "", x) for x in (old, new))
+    n = before.count(old) if old else 0
+    if n != 1:
+        hint = ""
+        if n == 0:
+            head = next((x.strip() for x in old.splitlines() if x.strip()), "")
+            lines = before.splitlines()
+            near = difflib.get_close_matches(head, [x.strip() for x in lines], 1, 0.5)
+            i = next((i for i, x in enumerate(lines) if near and x.strip() == near[0]), None)
+            if i is not None:
+                hint = ". The closest place is:\n" + "\n".join(f"{k + 1}: {lines[k]}" for k in range(max(0, i - 2), min(len(lines), i + 5)))
+        else:
+            hint = ". Add more lines around it"
+        raise ToolError(f"old occurs {n} times in {path}, it must occur exactly once{hint}")
+    if old == new:
+        raise ToolError("old and new are the same")
+    return p, before, before.replace(old, new)
+
+
+def written(root: Path, path: str, content: str) -> tuple[Path, str | None, str]:
+    p = inside(root, path)
+    if p.is_dir() or p == root:
+        raise ToolError(f"{path} is a folder")
+    before = existing(root, path)[1] if p.exists() else None
+    if before == content:
+        raise ToolError("the file already has this content")
+    return p, before, content
+
+
+def protected(root: Path, p: Path) -> bool:
+    return any(part in (".git", ".venv", "node_modules") for part in p.relative_to(root).parts)
+
+
+def diff(before: str | None, after: str | None) -> str:
+    lines = list(difflib.unified_diff((before or "").splitlines(), (after or "").splitlines(), lineterm="", n=2))[2:]
+    return "\n".join("…" if x.startswith("@@") else x for x in lines if x)
+
+
+def count(d: str) -> str:
+    plus, minus = (sum(x.startswith(c) for x in d.split("\n")) for c in "+-")
+    return f"{plus} line{'s' * (plus != 1)} added, {minus} removed"
+
+
+def syntax(p: Path, text: str) -> str:
+    """A mistake that makes the file unusable, found without running it."""
+    try:
+        if p.suffix == ".py":
+            compile(text, p.name, "exec", dont_inherit=True)
+        elif p.suffix == ".json":
+            json.loads(text)
+    except (SyntaxError, ValueError) as exc:
+        return f"{type(exc).__name__}: {exc}"
+    return ""
+
+
+def save(p: Path, text: str | None) -> None:
+    """Whole file or nothing. None removes the file (undo of a new one)."""
+    if text is None:
+        p.unlink(missing_ok=True)
+        return
+    p.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".volta-", dir=p.parent)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(text.encode("utf-8"))
+        if p.exists():
+            shutil.copymode(p, tmp)
+        else:
+            os.chmod(tmp, 0o644)
+        os.replace(tmp, p)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
+_boxed: bool | None = None
+
+
+def boxed() -> bool:
+    """Can commands be locked in: no network, only the project folder writable? Linux with bubblewrap."""
+    global _boxed
+    if _boxed is None:
+        try:
+            _boxed = sys.platform.startswith("linux") and bool(shutil.which("bwrap")) and subprocess.run(
+                ["bwrap", "--ro-bind", "/", "/", "--unshare-all", "true"], capture_output=True, timeout=5).returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            _boxed = False
+    return _boxed
+
+
+def box(root: Path, command: str) -> list[str]:
+    home = Path.home()
+    cmd = ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp", "--tmpfs", "/run", "--tmpfs", str(home)]
+    for c in CHAINS:
+        if (home / c).exists():
+            cmd += ["--ro-bind", str(home / c), str(home / c)]
+    cmd += ["--bind", str(root), str(root)]
+    if (root / ".git").exists():
+        cmd += ["--ro-bind", str(root / ".git"), str(root / ".git")]  # history stays as it is
+    return cmd + ["--unshare-all", "--die-with-parent", "--new-session", "--clearenv", "--setenv", "HOME", str(home), "--setenv", "PATH", os.environ.get("PATH", "/usr/bin:/bin"),
+                  "--setenv", "LANG", "C.UTF-8", "--setenv", "PYTHONDONTWRITEBYTECODE", "1", "--chdir", str(root), "/bin/sh", "-c", command]
+
+
+def run(root: Path, command: str, stopped: Callable[[], bool] = lambda: False, timeout: float = TIMEOUT) -> tuple[int | None, str]:
+    """(exit code or None, output). None: stopped or out of time."""
+    # Keys in the environment are nothing a project command needs.
+    env = {**{k: v for k, v in os.environ.items() if not re.search("TOKEN|SECRET|PASSWORD|API_?KEY", k, re.I)}, "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+    how: dict[str, Any] = {"start_new_session": True} if sys.platform != "win32" else {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | 0x0800_0000}  # no console window
+    with tempfile.TemporaryFile() as out:
+        args: Any = box(root, command) if boxed() else command
+        p = subprocess.Popen(args, shell=not boxed(), cwd=root, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, **how)
+        t0, why = time.monotonic(), ""
+        while p.poll() is None:
+            if stopped():
+                why = "stopped by the user"
+            elif time.monotonic() - t0 > timeout:
+                why = f"not finished after {timeout:.0f} s, stopped"
+            elif out.seek(0, 2) > 50_000_000:
+                why = "too much output, stopped"
+            if why:
+                if sys.platform == "win32":
+                    subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
+                else:
+                    os.killpg(p.pid, signal.SIGKILL)
+                p.wait()
+                break
+            time.sleep(0.05)
+        size = out.seek(0, 2)
+        out.seek(0)
+        if size > 8000:
+            text = out.read(3000).decode("utf-8", "replace")
+            out.seek(size - 5000)
+            text += "\n… (middle left out)\n" + out.read().decode("utf-8", "replace")
+        else:
+            text = out.read().decode("utf-8", "replace")
+    return (None if why else p.returncode), text.strip() + (f"\n({why})" if why else "")
+
+
+def stamps(root: Path) -> dict[str, tuple[int, int]]:
+    """To see which files a command changed."""
+    out = {}
+    for f in files(root):
+        try:
+            s = f.stat()
+            out[rel(root, f)] = (s.st_mtime_ns, s.st_size)
+        except OSError:
+            continue
+    return out

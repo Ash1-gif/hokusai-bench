@@ -165,9 +165,10 @@ window.euler = (() => {
   async function send(message) {
     if (message.op !== "hello") { working = message.op; controls(); panel(); }
     try {
+      if (["make", "change", "detail"].includes(message.op) && !(await window.volta?.release())) throw "Volta is still working. Stop it first.";
       if (!running) {
         running = true;
-        await invoke("bench_start", { job: "euler", args: ["euler"], talk: true });
+        await invoke("bench_start", { job: "euler", args: ["euler"], talk: true }).catch(e => { if (!/already running/.test(e)) throw e; }); // this page was loaded again
       }
       await invoke("bench_send", { job: "euler", message });
     } catch (e) {
@@ -220,12 +221,13 @@ window.euler = (() => {
       say({ undo: "Back to the version before.", level: "Same object, new level of detail.", paint: "Painted.", detail: "More detail added. You can go deeper on the new parts too.", set: "Done. Move another slider, or say what to change.", change: restarted ? "I built it again from the start. Undo brings the old one back." : "Changed. What next?", open: "Welcome back. What should be different?" }[working]
         ?? (e.start === "animal" ? "An animal, built from rules. Try Walk at the top, or the sliders on the right." : e.start ? `I started from a finished ${nice(e.start).toLowerCase()} and adapted it. Wrong idea? Choose “Invent from scratch” for a new object.` : "Drag to look around, or tell me what to change."));
     },
+    memory(e) { if (info?.loaded) window.showStat?.(info.loaded, e.free_mb); if (e.low) window.toast?.(window.lowMemory(e)); },
     saved(e) { say(`Saved as ${e.file} in ${e.folder}.`); },
     stopped() { ebb(); say("Stopped."); },
     error(e) { ebb(); say(e.message, "err"); },
     done(e) {
       if (e.op === "hello") return;
-      if (e.op === "unload") say("Unloaded. The memory is free again.");
+      if (e.op === "unload") say(e.why ? window.leftMemory(e.why) : "Unloaded. The memory is free again.");
       working = restarted = false;
       controls();
       panel();

@@ -1,0 +1,136 @@
+// Volta in the app: starts the core process, lets the user choose a folder, and hands events to the workspace (volta.js).
+"use strict";
+window.volta = (() => {
+  const { invoke } = window.__TAURI__.core, { listen } = window.__TAURI__.event;
+  const root = document.getElementById("page-volta");
+  const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+  const FRESH = ["Build a small quiz game for the browser", "Make a simple website about me", "Write a tool that sorts my photos by date"];
+  const KNOWN = ["Explain this project to me", "Run the tests and repair what fails", "Find one real bug and show me why it is one"];
+  let running = false, working = false, info = null, view = null, loaded = null, gone = null, dirs = null, entered = false;
+
+  let send = async message => {
+    try {
+      if (!running) {
+        running = true;
+        await invoke("bench_start", { job: "volta", args: ["volta", "--json"], talk: true }).catch(e => { if (!/already running/.test(e)) throw e; }); // this page was loaded again
+      }
+      await invoke("bench_send", { job: "volta", message });
+    } catch (e) { running = working = false; fail(String(e)); }
+  };
+  // Projects are always in the sidebar, with the chats of the open one below it.
+  const side = document.getElementById("vo-side");
+  let now = null;
+  const go = m => { window.show?.("volta"); if (working) return window.toast?.("Volta is still working. Stop it first, or wait.", true); send(m); };
+  function sidebar() {
+    const row = (cls, text, title, onclick) => make("button", { type: "button", className: cls, textContent: text, title, onclick });
+    side.replaceChildren(...(info?.recent ?? []).flatMap(p => {
+      const open = view && now?.path === p.path;
+      return [row("vo-proj" + (open ? " on" : ""), p.name, p.path, () => (open ? window.show?.("volta") : go({ op: "open", project: p.path }))),
+        ...(open ? now.chats.slice(0, 5).map(c => row("vo-chat" + (c.id === now.chat ? " on" : ""), c.title, `${c.title}\n${ago(c.at)}`, () => (c.id === now.chat ? window.show?.("volta") : go({ op: "open", project: p.path, chat: c.id })))) : [])];
+    }), row("vo-proj add", "+ New project", "New project, or a folder you already have", () => { if (working) return go(); window.show?.("volta"); choose(); sidebar(); }));
+  }
+  let next = null, free = 0; // the model that is loading, free memory in MB
+  const unloadB = make("button", { type: "button", textContent: "Unload", hidden: true, title: "Take the model out of the memory. The next order loads it again.", onclick: () => window.volta.unload() });
+  const stat = () => { unloadB.hidden = !loaded; window.showStat?.(loaded, free, "volta"); };
+  const fail = message => { if (view) { view.on({ event: "error", message }); view.on({ event: "idle" }); } else window.toast?.(message, true); };
+
+  // -- start page: new project, recent ones, any folder ----------------------------------------
+  const ago = at => { const m = (Date.now() / 1000 - at) / 60; return m < 2 ? "just now" : m < 60 ? `${Math.round(m)} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : m < 2880 ? "yesterday" : `${Math.round(m / 1440)} days ago`; };
+  let browsing = false, typed = "";
+  function choose() {
+    view = null;
+    const open = path => send({ op: "open", project: path });
+    const row = (name, note, go, side = "") => make("button", { type: "button", className: "vo-dir", onclick: go }, make("b", { textContent: name }), make("span", { textContent: note }), ...(side ? [make("small", { textContent: side })] : []));
+    const name = make("input", { type: "text", placeholder: "Name, for example quiz-game", maxLength: 60, value: typed, spellcheck: false, oninput: e => (typed = e.target.value) });
+    name.setAttribute("aria-label", "Name of the new project");
+    const form = make("form", { className: "vo-new", onsubmit: e => { e.preventDefault(); if (typed.trim()) send({ op: "create", name: typed.trim(), path: browsing ? dirs?.path : "" }); else name.focus(); } },
+      name, make("button", { type: "submit", className: "primary", textContent: "Create" }));
+    const recent = info?.recent ?? [], had = document.activeElement?.closest?.(".vo-new");
+    root.replaceChildren(make("header", { className: "eu-top" }, make("h1", { textContent: "Volta" }), make("span", { textContent: "Works on your files, on your PC" })),
+      make("div", { className: "vo-open" }, make("div", {}, make("h2", { textContent: "What are we working on?" }),
+        make("h3", { textContent: "New project" }), form,
+        make("p", { textContent: `Creates a folder in ${browsing && dirs ? dirs.path : info?.home ?? "your projects"}.` }),
+        ...(recent.length ? [make("h3", { textContent: "Go on with" }), ...recent.map(r => row(r.name, r.last || r.path, () => open(r.path), ago(r.at)))] : []),
+        make("h3", { textContent: "A folder you already have" }),
+        ...(!browsing ? [make("button", { type: "button", textContent: "Choose a folder", onclick: () => { browsing = true; choose(); send({ op: "browse", path: dirs?.path ?? "" }); } })] : [
+          make("div", { className: "vo-here" }, make("button", { type: "button", className: "small", textContent: "Up", disabled: !dirs?.parent, onclick: () => send({ op: "browse", path: dirs.parent }) }),
+            make("code", { textContent: dirs?.path ?? "" }), make("button", { type: "button", className: "primary small", textContent: "Open this folder", disabled: !dirs, onclick: () => open(dirs.path) })),
+          make("div", { className: "vo-dirs" }, ...(dirs?.folders ?? []).map(n => row(n.name, "", () => send({ op: "browse", path: n.path }))),
+            ...(dirs && !dirs.folders.length ? [make("p", { textContent: "No folders in here." })] : []))]))));
+    if (had) { name.focus(); name.setSelectionRange(typed.length, typed.length); }
+  }
+  const setModels = () => view?.setModels((info?.models ?? []).map(m => ({ value: m.name, name: m.name, short: m.name.replace(/-(ud-)?i?q\d.*$/i, ""), off: !m.fits,
+    note: m.fits ? (m.tight ? "Fits, but close other programs first" : "Fits into your memory") : `Needs ${Math.ceil(m.need_mb / 1024)} GB of free memory` })), info?.best);
+
+  // -- events ---------------------------------------------------------------------------------
+  const on = {
+    hello(e) { info = e; loaded = e.loaded; free = e.free_mb; stat(); if (e.now) now = e.now; if (view) setModels(); else if (entered) choose(); sidebar(); },
+    folder(e) { dirs = e; if (!view) choose(); },
+    status(e) {
+      if (e.phase === "load") { if (!e.again) next = { model: e.model, at: Date.now() }; e = { ...e, last: +localStorage.getItem("load " + e.model) || 0 }; }
+      else if (next) { loaded = next.model; localStorage.setItem("load " + loaded, Math.round((Date.now() - next.at) / 1000)); next = null; stat(); }
+      view?.on(e);
+    },
+    tide(e) { free = e.free_mb; },
+    memory(e) { free = e.free_mb; if (loaded) stat(); if (e.low) window.toast?.(window.lowMemory(e)); },
+    project(e) {
+      working = !!e.working;
+      typed = "";
+      now = e;
+      view = window.voltaView(root, { project: e.name, send, start: allowed, ask: e.empty ? "What should we build?" : undefined, hints: e.chat ? [] : e.empty ? FRESH : KNOWN,
+        actions: [unloadB, make("button", { type: "button", textContent: "New chat", onclick: () => go({ op: "open", project: e.path, new: true }) })] });
+      setModels();
+      sidebar();
+      view.focus();
+    },
+    error(e) { fail(e.message); },
+    done(e) {
+      if (e.op === "task") { working = false; view?.on({ event: "idle" }); send({ op: "hello" }); }
+      if (e.op === "unload") { loaded = null; stat(); gone?.(); if (e.why) window.toast?.(window.leftMemory(e.why)); }
+    },
+  };
+  /** Only one model at a time, in the whole app. */
+  function allowed() {
+    const other = Object.values(window.eulerBlockers?.() ?? {})[0];
+    if (other) { fail(`Wait until this is done: ${other}. Only one model runs at a time.`); return false; }
+    if (!info?.models?.length) { fail("There is no model on this PC yet. Get one on the Models page."); return false; }
+    return true;
+  }
+  const plain = send;
+  send = async m => { // a model is needed: Euler gives its memory back first
+    if (m.op === "task") {
+      working = true;
+      if (!(await window.euler.release())) { working = false; return fail("Euler is still building. Stop it first."); }
+    }
+    return plain(m);
+  };
+  listen("bench://line", ({ payload }) => { if (payload.job !== "volta" || !payload.json) return; const e = payload.json; if (on[e.event]) on[e.event](e); else view?.on(e); });
+  listen("bench://exit", ({ payload }) => {
+    if (payload.job !== "volta") return;
+    if (working) fail("Volta stopped unexpectedly. The conversation is saved, open the folder again.");
+    running = working = false; loaded = null; info = null;
+    stat();
+    gone?.();
+  });
+  sidebar();
+  send({ op: "attach" }); // projects are there from the start, and a running order comes back
+  return {
+    enter() {
+      if (!entered) { entered = true; if (!view) choose(); }
+      if (!working) { send({ op: "hello" }); }
+    },
+    get working() { return working; },
+    holds: () => !!loaded,
+    unload() { if (working) return fail("Volta is still working. Stop it first, then unload."); if (running) send({ op: "unload" }); },
+    /** Give the memory back. False while Volta works. */
+    async release() {
+      if (working) return false;
+      if (!running || !loaded) return true;
+      const end = new Promise(done => (gone = done));
+      send({ op: "unload" });
+      await end;
+      gone = null;
+      return true;
+    },
+  };
+})();
