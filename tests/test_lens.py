@@ -5,13 +5,14 @@ from pathlib import Path
 
 import pytest
 
+if sys.platform != "linux":  # before the imports: the sandbox needs Linux
+    pytest.skip("Lens is an experiment for Linux only", allow_module_level=True)
+
 ROOT = Path(__file__).resolve().parents[1] / "experiments/lens"
 sys.path.insert(0, str(ROOT))
 from engine import Engine, smallest  # noqa: E402
 import fix  # noqa: E402
 import page  # noqa: E402
-
-pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="not tried on Windows yet")
 
 
 @pytest.fixture
