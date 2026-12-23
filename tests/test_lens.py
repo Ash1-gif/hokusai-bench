@@ -84,12 +84,12 @@ def test_repair_is_tried_out_before_it_is_offered(kasse):
 
     class Model:
         def choose(self, prompt, options):
-            yes = "This function took part, money.py, read_amount" in prompt or "12,50 €" in prompt.partition("After the repair:")[2]
+            yes = "This function took part, money.py, read_amount" in prompt or "[12,50]" in prompt.partition("What the repair changed:")[2]
             return {options[0]: 0.9 if yes else 0.1, options[1]: 0.1 if yes else 0.9}
 
         def ask(self, prompt, n, temperature=0.0, seed=1):
             line = 'return int(euros or 0) * 100 + int((cents + "00")[:1])'
-            return f"WHY: test\nOLD: {line}\nNEW: {line.replace('[:1]', '[:2]') if seed else line.replace('100', '10')}"
+            return f"WHY: test\nOLD: {line}\nNEW: {line.replace('[:1]', '[:2]') if temperature else line.replace('100', '10')}"
     got = fix.repair(kasse, Model(), "abrechnung.txt", "Ada hat 12,50 € bezahlt, nicht 12,05 €.")
     assert got["suspects"][0]["name"] == "read_amount" and len(got["tried"]) == 2
     assert got["tried"][0]["new"].endswith("[:2])") and "12,50 €" in got["tried"][0]["now"]

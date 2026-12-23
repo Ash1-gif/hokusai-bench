@@ -23,7 +23,9 @@ with models.serve(NAME, 16384, OUT) as m:
         tried = got["tried"]
         r = {"seconds": round(time.time() - t0), "place": next((i + 1 for i, f in enumerate(got["suspects"]) if hit(f)), 99), "proposed": got["proposed"], "tried": len(tried),
              "thing": bool(tried) and tried[0]["now"] == right[b["thing"]], "all": bool(tried) and tried[0]["all"] == right,
-             "one of them right": any(x["all"] == right for x in tried), "chosen": f"{tried[0]['name']}: {tried[0]['old']}  =>  {tried[0]['new']}"[:160] if tried else "", "changed": bool(tried)}
+             "one of them right": any(x["all"] == right for x in tried), "right was": next((i + 1 for i, x in enumerate(tried) if x["all"] == right), None), "chosen": f"{tried[0]['name']}: {tried[0]['old']}  =>  {tried[0]['new']}"[:160] if tried else "", "changed": bool(tried)}
+        with open(OUT / f"tried-{NAME}-{HALF}.jsonl", "a") as f:  # to try other ways of choosing without asking for repairs again
+            f.write(json.dumps({"id": b["id"], "before": before[b["thing"]], "tried": [{**{k: x[k] for k in ("file", "name", "line", "old", "new", "now", "others", "good")}, "right": x["all"] == right} for x in tried]}, ensure_ascii=False) + "\n")
         shutil.rmtree(d)
         rows[str(b["id"])] = r
         f_out.write_text(json.dumps(rows, ensure_ascii=False, indent=1))

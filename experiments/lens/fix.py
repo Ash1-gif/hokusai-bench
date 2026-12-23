@@ -8,6 +8,7 @@ everything else is done by running the program.
      each repair is tried out in the sandbox                    (no model)
   5. which result settles the complaint?                        (one-word answers)
 """
+import difflib
 import re
 
 from engine import Engine, functions, sources
@@ -74,20 +75,43 @@ def suspects(m, c: Case, say=lambda s: None) -> list[dict]:
     return sorted(fs, key=lambda f: -f["yes"])
 
 
-def proposals(m, c: Case, f: dict, n: int = 3) -> list[dict]:
-    """Small repairs: one line of the function, written again."""
+FORM = "OLD: the wrong line exactly as in the code\nNEW: the corrected line"
+
+
+def parse(c: Case, f: dict, answer: str) -> list[dict]:
+    """Repairs from an answer. The model often copies the old line slightly wrong: then the closest line counts. And sometimes it copies the line
+    as it should be, which is an idea of its own."""
     code, out = c.code[f["file"]], []
-    q = (c.head() + f"The mistake is in {f['name']}. After # you see real values from this run.\n```python\n{c.view(f)}\n```\nReal calls:\n{c.samples(f)}\n"
-         "Find the one wrong line and correct it. Reply in exactly this form, without the values after #:\nWHY: one short sentence\nOLD: the wrong line exactly as in the code\nNEW: the corrected line")
-    for i in range(n):
-        r = m.ask(q, 260, 0.0 if i == 0 else 0.9, seed=i)
-        got = {k: re.search(k + r":[ \t]*(.+)", r) for k in ("WHY", "OLD", "NEW")}
-        if not got["OLD"] or not got["NEW"]:
-            continue
-        old, new = (re.sub(r"\s{3}# .*$", "", got[k][1].strip().strip("`")).strip() for k in ("OLD", "NEW"))
-        for k in [k for k in f["lines"] if code[k - 1].strip() == old][:2]:
-            if new and old != new and not any((x["line"], x["new"]) == (k, new) for x in out):
-                out.append({"file": f["file"], "name": f["name"], "line": k, "old": old, "new": new, "why": (got["WHY"] or [0, ""])[1].strip()[:200]})
+    clean = lambda s: re.sub(r"\s{2,}# .*$", "", s.strip().strip("`")).strip()
+    for o, w in re.findall(r"OLD:[ \t]*(.+?)\s*\n+\s*\W*NEW:[ \t]*(.+)", answer):
+        o, w = clean(o), clean(w)
+        hits = [k for k in f["lines"] if code[k - 1].strip() == o][:2]
+        ideas = [w]
+        if not hits and o:
+            k = max(f["lines"], key=lambda k: difflib.SequenceMatcher(None, code[k - 1].strip(), o).ratio())
+            if difflib.SequenceMatcher(None, code[k - 1].strip(), o).ratio() > 0.8:
+                hits, ideas = [k], [w, o]
+        for k in hits:
+            for new in ideas:
+                old = code[k - 1].strip()
+                if new and new != old and not any((x["line"], x["new"]) == (k, new) for x in out):
+                    out.append({"file": f["file"], "name": f["name"], "line": k, "old": old, "new": new, "why": ""})
+    return out
+
+
+def proposals(m, c: Case, f: dict, deep: bool = False) -> list[dict]:
+    """Small repairs: one line of the function, written again. Two ways of asking find more than one way asked twice."""
+    start = (c.head() + f"The mistake is in {f['name']}. After # you see real values from this run.\n```python\n{c.view(f)}\n```\nReal calls:\n{c.samples(f)}\n")
+    one = start + "Find the one wrong line and correct it. Reply in exactly this form, without comments or values:\nWHY: one short sentence\n" + FORM
+    many = (start + "Exactly one line is wrong, by a small slip: a swapped sign or comparison, a wrong number, a missing or extra not, min instead of max, a missing step. "
+            "Give the five most likely repairs, each for a different line or a different slip, most likely first. No explanations, no values after #. Form for each:\n" + FORM)
+    think = (start + "Exactly one line is wrong, by a small slip. First go through the lines that matter: say in a few words what each should do and what it really does. "
+             "Then give up to three repairs, most likely first, each in this form without the values after #:\n" + FORM)
+    answers = [m.ask(think, 1100)] if deep else [m.ask(one, 260), m.ask(one, 260, 0.9, seed=1), m.ask(many, 600)]
+    out = []
+    for x in (x for r in answers for x in parse(c, f, r)):
+        if not any((x["line"], x["new"]) == (y["line"], y["new"]) for y in out):
+            out.append(x)
     return out
 
 
@@ -112,12 +136,38 @@ def outcome(e: Engine, run: dict, thing: str, code: dict[str, bytes], others: li
     return {"now": made[thing].decode(errors="replace"), "others": side}
 
 
+def difference(a: str, b: str) -> str:
+    """Only what changed, word by word, with a little around it. Small models overlook one number in a long line."""
+    x, y = re.findall(r"\S+|\n", a), re.findall(r"\S+|\n", b)
+    out = []
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, x, y, autojunk=False).get_opcodes():
+        if tag != "equal":
+            left, right = " ".join(x[max(0, i1 - 4):i1]), " ".join(x[i2:i2 + 3])
+            out.append(f"… {left} [{' '.join(x[i1:i2])}] {right} …   became   … {left} [{' '.join(y[j1:j2])}] {right} …".replace("\n", " "))
+    return "\n".join(out[:12])
+
+
 def pick(m, c: Case, tried: list[dict]) -> list[dict]:
+    """Which result settles the complaint? Each alone, then side by side. Best first."""
+    head = f"A user complained: \"{c.complaint}\"\nThe thing: {c.about}\n" + (f"Input:\n{short(c.given, 500)}\n" if c.given else "") + f"\nBefore the repair:\n{short(c.now, 1100)}\n\n"
     for x in tried:
-        x["good"] = m.choose(f"A user complained: \"{c.complaint}\"\nThe thing: {c.about}\n" + (f"Input:\n{short(c.given, 500)}\n" if c.given else "")
-                             + f"\nBefore the repair:\n{short(c.now, 1300)}\n\nAfter the repair:\n{short(x['now'], 1300)}\n\nThe repair: {x['old']}  became  {x['new']}\n\n"
-                             "Is the complaint settled now, in a sensible way? Answer with one word: yes or no.", ["yes", "no"])["yes"]
-    return sorted(tried, key=lambda x: -x["good"])
+        x["good"] = m.choose(head + f"What the repair changed:\n{difference(c.now, x['now'])[:1500]}\n\nThe repair in {x['name']}: {x['old']}  became  {x['new']}\n\n"
+                             "Is the complaint settled now, in a sensible way and not by a trick? Answer with one word: yes or no.", ["yes", "no"])["yes"]
+    tried = sorted(tried, key=lambda x: -x["good"])
+    top = tried[:5]
+    if len(top) > 1:
+        votes = dict.fromkeys(range(len(top)), 0.0)
+        for order in (list(range(len(top))), list(range(len(top)))[::-1]):  # both orders: models like the first answer
+            q = head + "Possible repairs and what each one changes:\n\n"
+            for letter, i in zip(LETTERS, order):
+                q += f"{letter}: in {top[i]['name']}: {top[i]['old'][:160]}  becomes  {top[i]['new'][:160]}\n{difference(c.now, top[i]['now'])[:900]}\n\n"
+            got = m.choose(q + "Which repair removes the real mistake and gives the user exactly what they expected? Answer with one letter.", list(LETTERS[:len(top)]))
+            for letter, i in zip(LETTERS, order):
+                votes[i] += got[letter] / 2
+        for i, x in enumerate(top):
+            x["vote"] = votes[i]
+        tried = sorted(top, key=lambda x: -(x["vote"] + x["good"])) + tried[5:]
+    return tried
 
 
 def earlier(e: Engine, thing: str, run: dict) -> dict | None:
@@ -133,8 +183,9 @@ def earlier(e: Engine, thing: str, run: dict) -> dict | None:
     return None
 
 
-def repair(e: Engine, m, thing: str, complaint: str, say=lambda s: None, functions_tried: int = 5, tries: int = 3) -> dict:
-    """Steps 1 to 5. Returns the suspects and the tested repairs, best first. Changes nothing in the project."""
+def repair(e: Engine, m, thing: str, complaint: str, say=lambda s: None) -> dict:
+    """Steps 1 to 5. Looks at three functions, then two more, then thinks longer about the first two; stops as soon as a result convinces.
+    Returns the suspects and the tested repairs, best first. Changes nothing in the project."""
     v = e.db.versions(thing)[-1]
     run, code = v["run"], sources(e.project)
     made, r = e.remake(run, code, trace=True)
@@ -144,14 +195,17 @@ def repair(e: Engine, m, thing: str, complaint: str, say=lambda s: None, functio
     fs = suspects(m, c, say)
     others = [w for w in e.latest() if w["thing"] != thing or w["run"]["key"] != run["key"]][:8]
     tried, looks = [], set()
-    for f in fs[:functions_tried]:
-        say(f"Reparaturen für {f['name']} ausprobieren")
-        for fix in proposals(m, c, f, tries):
-            try:
+    for some, deep, enough in ((fs[:3], False, 0.6), (fs[3:5], False, 0.3), (fs[:2], True, 0)):  # the limits come from experiments/bugmap
+        new = len(tried)
+        for f in some:
+            say(f"Reparaturen für {f['name']} ausprobieren")
+            for fix in proposals(m, c, f, deep):
                 x = outcome(e, run, thing, changed(code, fix), others)
-            except SyntaxError:
-                x = None
-            if x and x["now"] != c.now and (x["now"], x["others"]) not in looks:
-                looks.add((x["now"], x["others"]))
-                tried.append({**fix, **x})
-    return {"case": c, "suspects": fs, "tried": pick(m, c, tried)}
+                if x and x["now"] != c.now and (x["now"], x["others"]) not in looks:
+                    looks.add((x["now"], x["others"]))
+                    tried.append({**fix, **x})
+        if len(tried) > new:
+            tried = pick(m, c, tried)
+        if tried and tried[0]["good"] > enough:
+            break
+    return {"case": c, "suspects": fs, "tried": tried}

@@ -11,6 +11,7 @@ Steps:
 """
 import ast
 import concurrent.futures as cf
+import difflib
 import re
 import shutil
 from pathlib import Path
@@ -119,26 +120,43 @@ def side_by_side(m, p: Project, complaint: str, now: dict, fs: list[dict], value
     return fs
 
 
-def proposals(m, p: Project, complaint: str, now: dict, f: dict, n: int) -> list[dict]:
-    """Step 4a. Small repairs: one line of the function, written again."""
-    a, z = f["span"]
-    code = p.lines(f["file"])
-    q = (head(p, complaint, now) + f"The mistake is in {f['name']}. After # you see real values from this run.\n```python\n{view(p, f, True)}\n```\nReal calls:\n{samples(f)}\n"
-         "Find the one wrong line and correct it. Reply in exactly this form, without comments or values:\nWHY: one short sentence\nOLD: the wrong line exactly as in the code\nNEW: the corrected line")
+FORM = "OLD: the wrong line exactly as in the code\nNEW: the corrected line"
+
+
+def parse(p: Project, f: dict, answer: str) -> list[dict]:
+    """Repairs from an answer. The model often copies the old line slightly wrong: then the closest line counts. And sometimes it copies the line
+    as it should be, which is an idea of its own."""
+    (a, z), code, out = f["span"], p.lines(f["file"]), []
+    clean = lambda s: re.sub(r"\s{2,}# .*$", "", s.strip().strip("`")).strip()
+    for o, w in re.findall(r"OLD:[ \t]*(.+?)\s*\n+\s*\W*NEW:[ \t]*(.+)", answer):
+        o, w = clean(o), clean(w)
+        hits = [k for k in range(a, z + 1) if code[k - 1].strip() == o][:2]
+        ideas = [w]
+        if not hits and o:
+            k = max(range(a, z + 1), key=lambda k: difflib.SequenceMatcher(None, code[k - 1].strip(), o).ratio())
+            if difflib.SequenceMatcher(None, code[k - 1].strip(), o).ratio() > 0.8:
+                hits, ideas = [k], [w, o]
+        for k in hits:
+            for new in ideas:
+                old = code[k - 1].strip()
+                if new and new != old and not any((x["line"], x["new"]) == (k, new) for x in out):
+                    out.append({"file": f["file"], "name": f["name"], "line": k, "old": old, "new": new, "why": ""})
+    return out
+
+
+def proposals(m, p: Project, complaint: str, now: dict, f: dict, deep: bool = False) -> list[dict]:
+    """Step 4a. Small repairs: one line of the function, written again. Two ways of asking find more than one way asked twice."""
+    start = (head(p, complaint, now) + f"The mistake is in {f['name']}. After # you see real values from this run.\n```python\n{view(p, f, True)}\n```\nReal calls:\n{samples(f)}\n")
+    one = start + "Find the one wrong line and correct it. Reply in exactly this form, without comments or values:\nWHY: one short sentence\n" + FORM
+    many = (start + "Exactly one line is wrong, by a small slip: a swapped sign or comparison, a wrong number, a missing or extra not, min instead of max, a missing step. "
+            "Give the five most likely repairs, each for a different line or a different slip, most likely first. No explanations, no values after #. Form for each:\n" + FORM)
+    think = (start + "Exactly one line is wrong, by a small slip. First go through the lines that matter: say in a few words what each should do and what it really does. "
+             "Then give up to three repairs, most likely first, each in this form without the values after #:\n" + FORM)
+    answers = [m.ask(think, 1100)] if deep else [m.ask(one, 260), m.ask(one, 260, 0.9, seed=1), m.ask(many, 600)]
     out = []
-    for i in range(n):
-        r = m.ask(q, 260, 0.0 if i == 0 else 0.9, seed=i)
-        old, new = re.search(r"OLD:[ \t]*(.+)", r), re.search(r"NEW:[ \t]*(.+)", r)
-        if not old or not new:
-            continue
-        clean = lambda s: re.sub(r"\s{3}# .*$", "", s.strip().strip("`")).strip()
-        o, w = clean(old[1]), clean(new[1])
-        hits = [k for k in range(a, z + 1) if code[k - 1].strip() == o]
-        if len(hits) >= 1 and o != w and w:
-            for k in hits[:2]:
-                fix = {"file": f["file"], "line": k, "old": o, "new": w, "name": f["name"], "why": (re.search(r"WHY:[ \t]*(.+)", r) or [0, ""])[1][:200]}
-                if fix not in out and not any(x["line"] == k and x["new"] == w for x in out):
-                    out.append(fix)
+    for x in (x for r in answers for x in parse(p, f, r)):
+        if not any((x["line"], x["new"]) == (y["line"], y["new"]) for y in out):
+            out.append(x)
     return out
 
 
@@ -176,18 +194,52 @@ def try_out(p: Project, thing: str, before: dict, fixes: list[dict], tmp: Path) 
     return list(same.values())
 
 
+def difference(a: str, b: str) -> str:
+    """Only what changed, word by word, with a little around it. Small models overlook one number in a long line."""
+    x, y = re.findall(r"\S+|\n", a), re.findall(r"\S+|\n", b)
+    out = []
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, x, y, autojunk=False).get_opcodes():
+        if tag != "equal":
+            left, right = " ".join(x[max(0, i1 - 4):i1]), " ".join(x[i2:i2 + 3])
+            out.append(f"… {left} [{' '.join(x[i1:i2])}] {right} …   became   … {left} [{' '.join(y[j1:j2])}] {right} …".replace("\n", " "))
+    return "\n".join(out[:12])
+
+
 def pick(m, p: Project, complaint: str, now: dict, tried: list[dict]) -> list[dict]:
-    """Step 5. Each result alone: is the complaint settled? Best first."""
+    """Step 5. Each result alone, then side by side. Best first."""
     for x in tried:
-        q = (f"A user complained: \"{complaint}\"\nThe thing: {p.about}\nIts input: {p.given[:500]}\n\nBefore the repair:\n{text(now, 1300)}\n\nAfter the repair:\n{text(x['now'], 1300)}\n\n"
-             f"The repair: {x['old']}  became  {x['new']}\n\nIs the complaint settled now, in a sensible way? Answer with one word: yes or no.")
+        q = (f"A user complained: \"{complaint}\"\nThe thing: {p.about}\nIts input: {p.given[:500]}\n\nBefore the repair:\n{text(now, 1100)}\n\nWhat the repair changed:\n{difference(text(now, 6000), text(x['now'], 6000))[:1500]}\n\n"
+             f"The repair in {x['name']}: {x['old']}  became  {x['new']}\n\nIs the complaint settled now, in a sensible way and not by a trick? Answer with one word: yes or no.")
         x["good"] = m.choose(q, ["yes", "no"])["yes"]
-    return sorted(tried, key=lambda x: -x["good"])
+    tried = sorted(tried, key=lambda x: -x["good"])
+    top = tried[:5]
+    if len(top) > 1:
+        votes = dict.fromkeys(range(len(top)), 0.0)
+        for order in (list(range(len(top))), list(range(len(top)))[::-1]):
+            q = f"A user complained: \"{complaint}\"\nThe thing: {p.about}\nIts input: {p.given[:500]}\n\nBefore:\n{text(now, 1100)}\n\nPossible repairs and what each one changes:\n\n"
+            for letter, i in zip(LETTERS, order):
+                q += f"{letter}: in {top[i]['name']}: {top[i]['old'][:160]}  becomes  {top[i]['new'][:160]}\n{difference(text(now, 6000), text(top[i]['now'], 6000))[:900]}\n\n"
+            got = m.choose(q + "Which repair removes the real mistake and gives the user exactly what they expected? Answer with one letter.", list(LETTERS[:len(top)]))
+            for letter, i in zip(LETTERS, order):
+                votes[i] += got[letter] / 2
+        for i, x in enumerate(top):
+            x["vote"] = votes[i]
+        tried = sorted(top, key=lambda x: -(x["vote"] + x["good"])) + tried[5:]
+    return tried
 
 
-def repair(m, p: Project, thing: str, complaint: str, before: dict, tmp: Path, functions: int = 5, tries: int = 3, fs: list[dict] | None = None) -> dict:
+def repair(m, p: Project, thing: str, complaint: str, before: dict, tmp: Path) -> dict:
+    """All steps. Looks at three functions, then two more, then thinks longer about the first two; stops as soon as a result convinces."""
     now, seen = record(p, thing)
-    fs = fs if fs is not None else suspects(m, p, complaint, now, seen)
-    fixes = [x for f in fs[:functions] for x in proposals(m, p, complaint, now, f, tries)]
-    tried = pick(m, p, complaint, now, try_out(p, thing, before, fixes, tmp))
-    return {"suspects": fs, "proposed": len(fixes), "tried": tried}
+    fs = suspects(m, p, complaint, now, seen)
+    proposed, tried = 0, []
+    for functions, deep, enough in ((fs[:3], False, 0.6), (fs[3:5], False, 0.3), (fs[:2], True, 0)):  # the limits come from the development cases
+        fixes = [x for f in functions for x in proposals(m, p, complaint, now, f, deep)]
+        proposed += len(fixes)
+        known = [x["all"] for x in tried]
+        fresh = [x for x in try_out(p, thing, before, fixes, tmp) if x["all"] not in known]
+        if fresh:
+            tried = pick(m, p, complaint, now, tried + fresh)
+        if tried and tried[0]["good"] > enough:
+            break
+    return {"suspects": fs, "proposed": proposed, "tried": tried}
