@@ -552,6 +552,17 @@ def cmd_models(args, cfg) -> int:
         if action == "pull":
             return _models_pull(args, cfg)
 
+        if action == "starter":
+            found = models.starters(cfg)
+            if args.json:
+                _jsonl({"event": "starter", "models": found})
+                return 0
+            for m in found:
+                console.print(f"{m['name']} · {_gb(m['size'])} · [dim]bench models pull {' '.join(m['args'])}[/]")
+            if not found:
+                console.print("Kein Modell aus unserer Liste passt auf diesen PC (Speicher oder Platz auf der Platte).")
+            return 0
+
         if action == "logos":
             from atelier import logos
             got = logos.fetch() if args.fetch and not args.offline else logos.cached()
@@ -1073,6 +1084,7 @@ def build_parser() -> argparse.ArgumentParser:
     mp.add_argument("--revision", default="main")
     mp.add_argument("--no-mmproj", action="store_true", help="Bild-Encoder (mmproj) nicht mitladen")
     mp.add_argument("--offline", action="store_true")
+    msub.add_parser("starter", help="Das passende erste Modell für diesen PC")
     ml = msub.add_parser("logos", help="Firmenbilder für die Modell-Kacheln (von Hugging Face, einmal geladen)")
     ml.add_argument("--fetch", action="store_true", help="fehlende Bilder laden")
     ml.add_argument("--offline", action="store_true")

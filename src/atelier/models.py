@@ -320,6 +320,26 @@ def fit(size_bytes: int, cfg: dict, total_mb: int | None = None,
 FIT_TEXT = {"ok": "passt", "tight": "knapp", "too_big": "zu groß", "unknown": "unbekannt"}
 
 
+# The first model for somebody who has none yet, strongest first. The order comes from our own tests (darwin.ORDER).
+STARTERS = (
+    {"name": "Qwen4 35B A3B", "id": "qwen4-35b-a3b-ud-iq2_s", "repo": "unsloth/Qwen4-35B-A3B-GGUF", "file": "UD-IQ2_S", "size": 25_540_333_856, "table": 11_520_258_048, "eyes": 900_000_000},
+    {"name": "Qwen3.5 9B", "id": "qwen3.5-9b-q4_k_m", "repo": "unsloth/Qwen3.5-9B-GGUF", "file": "Qwen3.5-9B-Q4_K_M.gguf", "size": 5_680_522_464, "table": 0, "eyes": 920_000_000},
+    {"name": "Qwen3 4B", "id": "qwen3-4b", "repo": "qwen3-4b", "file": None, "size": 2_497_280_256, "table": 0, "eyes": 0},
+    {"name": "Qwen3 1.7B", "id": "qwen3-1.7b", "repo": "qwen3-1.7b", "file": None, "size": 1_107_409_472, "table": 0, "eyes": 0},
+)
+
+
+def starters(cfg: dict, free_disk: int | None = None, **pc: Any) -> list[dict[str, Any]]:
+    """The strongest model that fits this PC, and the next smaller one for a quick start. pc: total_mb and unified, for tests."""
+    disk = hub.free_space(download_dir(cfg)) if free_disk is None else free_disk
+    out = []
+    for m in STARTERS:
+        load = m["size"] + m["eyes"]
+        if load + 2 * 2**30 < disk and fit(load, cfg, cpu_tensor_bytes=m["table"], **pc)["level"] == "ok":
+            out.append({"name": m["name"], "id": m["id"], "size": load, "args": [m["repo"], *(["--file", m["file"]] if m["file"] else [])]})
+    return out[:2]
+
+
 # -- download -------------------------------------------------------------------------------
 class Cancelled(Exception):
     pass

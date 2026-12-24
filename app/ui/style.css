@@ -193,6 +193,15 @@ tr.group .muted { font-weight: 400; }
 .sea { width: 100%; height: 280px; border-radius: 16px; margin: 0; }
 .todo { display: flex; align-items: center; gap: 12px; padding: 12px 0; margin: -16px 0 28px; border-block: 1px solid var(--line); }
 .todo b { color: var(--warn); }
+.first .part, .first .todo { display: none; }
+@media (max-width: 900px) { .first .sea { display: none; } .first .hero-pc { min-height: 0; } }
+#pc-first { max-width: 720px; }
+#pc-first h2 { font-size: 22px; letter-spacing: -.015em; }
+#pc-first p { margin: 6px 0 18px; color: var(--muted); line-height: 1.55; }
+#pc-first .row { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+#pc-first .progress { flex: 1; }
+#pc-first .mcard { grid-template-columns: 52px minmax(0, 1fr); text-align: left; border: 1.5px solid transparent; color: inherit; font: inherit; }
+#pc-first .mcard.on { border-color: var(--accent); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
 .mcard { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px; border-radius: 14px; background: var(--side); }
 .mtile { width: 52px; height: 52px; border-radius: 11px; display: flex; align-items: baseline; justify-content: center; line-height: 52px; background: var(--c, var(--sunken)); color: #fff; font-size: 19px; font-weight: 600; letter-spacing: -.03em; }

@@ -58,3 +58,7 @@ Während der Messung zeigen zwei Anzeigen den echten RAM und die echte CPU-Last 
 - **Modelle mit Tabelle** (Qwen4): `--fit` von llama.cpp bricht ab, sobald `-ot` gesetzt ist („tensor_buft_overrides already set by user“), und legt dann alles auf die Karte. Darum rechnet `models.split_by_hand` selbst aus, für wie viele Schichten die Experten im RAM bleiben.
 - Gemessen mit Qwen4 35B IQ2_S, 32k Kontext, vorgetäuschte 11,2 GB frei (Arc B390, Vulkan): 8,6 GB auf der Karte, vorher 13,6 GB. Auf einer echten Karte mit 12 GB noch nicht geprüft.
 - **Karte trotzdem voll:** ein zweiter Versuch mit mehr Reserve.
+
+### Erster Start
+
+Ohne Modell zeigt „My PC“ statt leerer Listen zwei Vorschläge: das stärkste Modell aus `models.STARTERS`, das in Speicher und auf die Platte passt, und das nächstkleinere. Ein Knopf installiert die AI-Engine, falls sie fehlt, lädt das Modell und führt zu Volta. Im Terminal: `bench models starter`. Die Reihenfolge stammt aus unseren eigenen Tests (`darwin.ORDER`). „free for models“ zählt bei eigener Grafikkarte Karte und RAM zusammen.

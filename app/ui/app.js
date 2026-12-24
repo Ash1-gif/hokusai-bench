@@ -21,6 +21,7 @@ const state = { score: undefined, profile: null, reference: null, token: null, j
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
+const mb = bytes => Math.round(bytes / 2 ** 20);
 const gb = bytes => (bytes / 2 ** 30).toFixed(1) + " GB";
 const mbs = bytes => (bytes / 2 ** 20).toFixed(1) + " MB/s";
 const badge = (cls, text, title = "") => `<span class="badge ${esc(cls)}" ${title ? `title="${esc(title)}"` : ""}>${esc(text)}</span>`;
@@ -193,7 +194,7 @@ function renderProfile() {
   if (pw.on_ac_power === false) todo.push(`<div class="todo"><b>On battery</b><span>Plug in before you measure.</span></div>`);
   $("#pc-hero").innerHTML = `<div class="hero-pc"><div><h1>${esc(hw.device_model || plain(hw.cpu) || "My PC")}</h1>
       <p class="lead" title="${esc(ll ? `llama.cpp ${ll.version || ""} · ${ll.backend}${ll.managed ? "" : " · your own build"}` : "")}">${line.map(esc).join("<br>")}</p>
-      ${mem.free ? `<div class="free"><b>${(mem.free / 1024).toFixed(0)}<small>GB</small></b><span>free for models</span></div>` : ""}
+      ${mem.room ? `<div class="free"><b>${(mem.room / 1024).toFixed(0)}<small>GB</small></b><span${mem.own ? ` title="Graphics card and main memory together. What does not fit on the card runs from main memory, more slowly."` : ""}>free for models</span></div>` : ""}
       <button id="pc-refresh" class="link small">Scan again</button></div>
     <canvas class="sea" role="img" aria-label="${mem.free ? Math.round(100 - 100 * mem.free / mem.total) + " percent of the memory is in use" : "Sea"}" title="The water shows how much memory is in use"></canvas></div>${todo.join("")}`;
   window.sea($("#pc-hero canvas"), mem.free ? 1 - mem.free / mem.total : .3);
@@ -212,6 +213,7 @@ function renderFits() {
   const p = state.profile, box = $("#pc-models");
   if (!p) return;
   const mem = memoryOf(p), all = p.models || [], fits = m => !mem.room || m.file_size / 2 ** 20 < mem.room;
+  renderFirst();
   $("#pc-all").textContent = all.length > 6 ? `All ${all.length}` : "";
   if (!all.length) { box.innerHTML = `<div class="empty"><b>No models yet</b><button class="primary" data-goto="models">Get models</button></div>`; return; }
   const list = [...all].sort((a, b) => fits(b) - fits(a) || b.file_size - a.file_size).slice(0, 6);
@@ -236,20 +238,69 @@ function llamaButton(ll) {
 $("#pc-hero").addEventListener("click", e => {
   if (e.target.closest("#pc-refresh")) return loadProfile();
   if (!e.target.closest("#llama-install")) return;
+  installEngine();
+});
+/** done(ok): what comes after the installation. */
+function installEngine(done) {
   if (busy("run") || busy("score")) return toast("Wait until the measurement is done.", true);
   startJob("llama", "AI engine", ["llama", "--json", "install"], ({ json }) => {
     const j = state.jobs.llama;
     if (!json || !j) return;
-    if (json.event === "start") { j.total = json.size; j.text = `${gb(json.size)} · starting`; }
-    if (json.event === "progress") { j.done = json.done; j.total = json.total; j.text = `${gb(json.done)} of ${gb(json.total)}`; }
+    if (json.event === "start") { j.total = json.size; j.text = `${mb(json.size)} MB · starting`; }
+    if (json.event === "progress") { j.done = json.done; j.total = json.total; j.text = `${mb(json.done)} of ${mb(json.total)} MB`; }
     if (json.event === "unpack") j.text = "unpacking …";
     if (json.event === "error") j.error = (json.source ? json.source + ": " : "") + json.message;
     renderJobs(); renderProfile();
   }, ({ code }, j) => {
-    if (code === 0) { toast("AI engine installed."); loadProfile(); }
+    if (code === 0) { if (!done) toast("AI engine installed."); loadProfile(); }
     else { toast(j?.error || "Install failed.", true); renderProfile(); }
+    done?.(code === 0);
   });
   renderProfile();
+}
+
+// -- First start: no model on this PC yet. One button gets the engine and a model that fits, then Volta is ready.
+const first = { models: null, pick: 0, step: "", got: "" };
+async function askFirst() {
+  first.models = [];
+  try { first.models = (await bench(["models", "--json", "starter"])).find(l => l.event === "starter")?.models || []; } catch { /* the list of all models still works */ }
+  first.asked = true;
+  renderFirst();
+}
+function renderFirst() {
+  const p = state.profile, box = $("#pc-first");
+  if (!p) return;
+  const none = !(p.models || []).length, on = none || !!first.step;
+  box.hidden = !on;
+  $("#page-pc").classList.toggle("first", on);
+  if (!on) return;
+  if (!first.models) askFirst();
+  const m = first.models?.[first.pick], job = state.jobs.llama || state.jobs[pullJob("first")];
+  let html;
+  if (first.step === "done") html = `<h2>${esc(first.got)} is ready</h2><p>Give Volta a folder and say what you want to have done.</p><div class="row"><button class="primary big" data-goto="volta">Open Volta</button><button data-goto="darwin">Find the best settings</button></div>`;
+  else if (first.step) html = `<h2>Getting ${esc(m.name)}</h2><p>${first.step === "engine" ? "First the AI engine, a small download." : "This takes a while. If you stop or close Hokusai, the next try goes on from there."}</p>${job ? `<div class="row">${progressCell(job)}${first.step === "model" ? cancelBtn(pullJob("first")) : ""}</div>` : ""}`;
+  else if (!first.asked) html = `<i class="sk w40 tall"></i><i class="sk w80"></i>`;
+  else if (!m) html = `<h2>Get your first model</h2><p>None of our suggestions fits the free memory and disk space of this PC. Smaller ones are in the list.</p><div class="row"><button class="primary big" data-goto="models">See all models</button></div>`;
+  else html = `<h2>Get your first model</h2><p>These fit your PC. The model stays here and works without internet.</p>
+    <div class="cards" role="radiogroup" aria-label="Model">${first.models.map((x, i) => `<button type="button" role="radio" aria-checked="${i === first.pick}" data-first="${i}" class="mcard${i === first.pick ? " on" : ""}">${modelTile(x)}<div><b>${esc(x.name)}</b><span>${gb(x.size)} · ${i || first.models.length === 1 ? "Smaller download" : "Strongest on this PC"}</span></div></button>`).join("")}</div>
+    <div class="row"><button class="primary big" id="first-go">Download and set up</button><button class="link" data-goto="models">All models</button></div>`;
+  if (box.innerHTML !== html) box.innerHTML = html;
+}
+$("#pc-first").addEventListener("click", e => {
+  const card = e.target.closest("[data-first]");
+  if (card) { first.pick = +card.dataset.first; renderFirst(); return $(`[data-first="${first.pick}"]`).focus(); }
+  if (e.target.closest("[data-goto=volta], [data-goto=darwin]")) { first.step = ""; return renderFirst(); }
+  if (!e.target.closest("#first-go")) return;
+  const m = first.models[first.pick];
+  const model = () => {
+    first.step = "model";
+    pull("first", m.name, m.args, code => { first.step = code === 0 ? "done" : ""; first.got = m.name; renderFirst(); });
+    renderFirst();
+  };
+  if (state.profile.llama_cpp) return model();
+  first.step = "engine";
+  installEngine(ok => { if (ok) model(); else { first.step = ""; renderFirst(); } });
+  renderFirst();
 });
 
 // The core writes device warnings in German (score.json, runs.jsonl); the app shows them in English.
@@ -445,6 +496,7 @@ function progressCell(job) {
 }
 
 function rerenderModels() {
+  renderFirst();
   renderReference();
   renderHFResults();
   renderFiles();
@@ -488,7 +540,7 @@ function pull(key, label, args, onDone, queue) {
     rerenderModels();
   }, ({ code, cancelled }, j) => {
     if (cancelled) toast(`${label}: stopped. Downloading again resumes where it stopped.`);
-    else if (code === 0) { toast(`${label}: downloaded and verified.`); loadProfile(); }
+    else if (code === 0) { if (key !== "first") toast(`${label}: downloaded and verified.`); loadProfile(); }
     else toast(`${label}: ${j?.error || "download failed."}`, true);
     loadReference();
     rerenderModels();

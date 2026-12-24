@@ -343,3 +343,14 @@ def test_a_model_with_a_table_is_divided_by_hand(monkeypatch):
     layers, off = args(3000)
     assert off == 41 and int(layers) < 41
     assert args(0)[1] == 0
+
+
+def test_the_first_model_fits_the_pc():
+    from atelier.config import load_config
+    names = lambda disk=500 * 2**30, **pc: [m["id"] for m in models.starters(load_config(), free_disk=disk, **pc)]  # noqa: E731
+    assert names(total_mb=32000, unified=True) == ["qwen4-35b-a3b-ud-iq2_s", "qwen3.5-9b-q4_k_m"]
+    assert names(total_mb=44000, unified=False)[0] == "qwen4-35b-a3b-ud-iq2_s"
+    assert names(total_mb=16000, unified=True) == ["qwen3.5-9b-q4_k_m", "qwen3-4b"]
+    assert names(total_mb=8000, unified=True) == ["qwen3-1.7b"]
+    assert names(total_mb=3000, unified=True) == []
+    assert names(disk=10 * 2**30, total_mb=32000, unified=True) == ["qwen3.5-9b-q4_k_m", "qwen3-4b"]
