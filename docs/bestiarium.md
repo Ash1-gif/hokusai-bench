@@ -1,5 +1,7 @@
 # Bestiarium
 
+> Seit dem 24.12.2026 entfernt (Seite in der App, `bench bestiarium`, `bestiarium.py`). Es war ein Versuch. Die Erkenntnisse unten gelten weiter für Baukasten und Jury. Der alte Code steht im Git-Verlauf bis `70c578e`.
+
 Eigenes Monster-Lexikon. Lokale Modelle erfinden neue, eigene Monster und zeichnen sie. Die Sammlung wächst mit jedem Lauf und wiederholt sich nicht. Keine Namen oder Designs aus bestehenden Spielen: Das steht im Prompt, und Namen werden gegen die Sammlung geprüft.
 
 ## Ablauf

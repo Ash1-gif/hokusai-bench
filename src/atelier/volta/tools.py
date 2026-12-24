@@ -22,6 +22,9 @@ SKIP = {".git", ".lens", ".venv", "venv", "node_modules", "__pycache__", ".pytes
 MAX_FILE = 2_000_000
 LINES = 250
 TIMEOUT = 120
+LONGEST = 20  # minutes, for one command
+KNOWN = ("python3", "uv", "node", "npm", "cargo", "go", "java", "gcc", "cmake", "make", "git")
+OFFLINE = re.compile(r"could not resolve host|name resolution|network is unreachable|ENOTFOUND|EAI_AGAIN|failed to (download|fetch)|dns error|no such host|spurious network error", re.I)
 # Tool chains in the home folder. The rest of it (keys, mail, browser) stays invisible to commands.
 CHAINS = (".local/bin", ".local/share/uv", ".cargo/bin", ".rustup", ".nvm", ".pyenv", ".bun/bin", ".deno/bin", "go/bin", ".elan")
 BINS = (".local/bin", ".cargo/bin", ".elan/bin", ".bun/bin", ".deno/bin", "go/bin")
@@ -33,7 +36,7 @@ class ToolError(Exception):
 
 def _tool(name: str, about: str, need: tuple[str, ...] = (), **props: Any) -> dict[str, Any]:
     return {"type": "function", "function": {"name": name, "description": about, "parameters": {
-        "type": "object", "properties": {k: {"type": t, "description": d} for k, (t, d) in props.items()}, "required": list(need)}}}
+        "type": "object", "properties": {k: {"type": t, "description": d, **({"items": {"type": "string"}} if t == "array" else {})} for k, (t, d) in props.items()}, "required": list(need)}}}
 
 
 TOOLS = [
@@ -46,8 +49,14 @@ TOOLS = [
           path=("string", "File"), old=("string", "Exact text to replace, with its indentation"), new=("string", "New text")),
     _tool("write_file", "Create a new file, or replace a whole file.", ("path", "content"),
           path=("string", "File"), content=("string", "Whole content")),
-    _tool("run", "Run a command in the project folder, for example the tests or the program. No network. Must end by itself.", ("command",),
-          command=("string", "Command line")),
+    _tool("run", "Run a command in the project folder, for example a build, the tests or the program. It must end by itself.", ("command",),
+          command=("string", "Command line"), minutes=("integer", f"Time limit, default 2, at most {LONGEST}. More for large builds"),
+          network=("boolean", "Only true to download packages, for example cargo fetch or npm install. The user is asked. Default false")),
+    _tool("plan", "Show the user the parts of a long order. Call it first with all parts, and again whenever a part is finished. Not for small orders.", ("parts",),
+          parts=("array", "All parts in order, each a few words"), done=("integer", "How many of them are finished, counted from the first")),
+    _tool("git_commit", "Save the state of files as a Git commit. Only when the user asked for a commit. It is never pushed.", ("message",),
+          message=("string", "Commit message, first line at most 70 characters"),
+          files=("array", "Files to commit. Leave it out for all files you changed")),
 ]
 NAMES = {t["function"]["name"] for t in TOOLS}
 
@@ -185,7 +194,7 @@ def protected(root: Path, p: Path) -> bool:
 
 def diff(before: str | None, after: str | None) -> str:
     lines = list(difflib.unified_diff((before or "").splitlines(), (after or "").splitlines(), lineterm="", n=2))[2:]
-    return "\n".join("…" if x.startswith("@@") else x for x in lines if x)
+    return "\n".join("…" if x.startswith("@@") else x for x in lines if x).removeprefix("…\n")
 
 
 def count(d: str) -> str:
@@ -252,16 +261,62 @@ def clean_env() -> dict[str, str]:
     return {**{k: v for k, v in os.environ.items() if not re.search("TOKEN|SECRET|PASSWORD|API_?KEY", k, re.I)}, "PATH": search_path(), "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1"}
 
 
-def box(root: Path, command: str, window: bool = False) -> list[str]:
-    """window: the program may open a window. It then reaches the screen, still no network and no other files."""
+def repos(root: Path) -> list[Path]:
+    """Every .git of the project, also in subfolders (three levels)."""
+    out = []
+    for d, sub, names in os.walk(root):
+        if ".git" in sub or ".git" in names:
+            out.append(Path(d, ".git"))
+        sub[:] = [s for s in sub if s not in SKIP] if len(Path(d).relative_to(root).parts) < 3 else []
+    return out
+
+
+def installed() -> list[str]:
+    path = search_path()
+    return [t for t in KNOWN if shutil.which(t, path=path)]
+
+
+def chains(home: Path) -> list[Path]:
+    """Tool chains to show inside the box. Node has no fixed place, so it is looked up."""
+    out = [home / c for c in CHAINS if (home / c).exists()]
+    node = shutil.which("node", path=search_path())
+    if node:
+        base = Path(node).resolve().parent.parent
+        if base.is_relative_to(home) and len(base.relative_to(home).parts) >= 3 and not any(base.is_relative_to(c) for c in out):
+            out.append(base)
+    return out
+
+
+def shell(command: str) -> list[str]:
+    """With pipefail: in "cargo test | tail" the failure of cargo counts, not the success of tail."""
+    bash = shutil.which("bash")
+    return [bash, "-o", "pipefail", "-c", command] if bash else ["/bin/sh", "-c", command]
+
+
+def box(root: Path, command: str, window: bool = False, home_dir: Path | None = None, net: bool = False, git: bool = False) -> list[str]:
+    """window: the program may open a window. It then reaches the screen, still no network and no other files.
+    home_dir: an own home folder that stays, for downloaded packages. net: with internet. git: may write commits."""
     home, more = Path.home(), ["--setenv", "TERM", "xterm"]
-    cmd = ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp", "--tmpfs", "/run", "--tmpfs", str(home)]
-    for c in CHAINS:
-        if (home / c).exists():
-            cmd += ["--ro-bind", str(home / c), str(home / c)]
+    cmd = ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp", "--tmpfs", "/run"]
+    if home_dir:
+        home_dir.mkdir(parents=True, exist_ok=True)
+        cmd += ["--bind", str(home_dir), str(home)]
+    else:
+        cmd += ["--tmpfs", str(home)]
+    for c in chains(home):
+        cmd += ["--ro-bind", str(c), str(c)]
+    if net:
+        names = Path("/etc/resolv.conf").resolve()  # often a link into /run
+        if names.is_relative_to("/run") and names.exists():
+            cmd += ["--ro-bind", str(names), str(names)]
     cmd += ["--bind", str(root), str(root)]
-    if (root / ".git").exists():
-        cmd += ["--ro-bind", str(root / ".git"), str(root / ".git")]  # history stays as it is
+    for own in repos(root):
+        if own.is_symlink() or not own.exists():
+            continue
+        if git and own.parent == root:
+            (own / "hooks").mkdir(exist_ok=True)
+        for p in (own / "config", own / "hooks") if git and own.parent == root else (own,):  # history, settings and hooks stay as they are
+            cmd += ["--ro-bind", str(p), str(p)]
     if window:
         display, wayland, auth, run_dir = (os.environ.get(k, "") for k in ("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR"))
         for path in ("/dev/dri", "/tmp/.X11-unix", auth, os.path.join(run_dir, wayland) if run_dir and wayland else ""):
@@ -270,25 +325,37 @@ def box(root: Path, command: str, window: bool = False) -> list[str]:
         for k, v in (("DISPLAY", display), ("WAYLAND_DISPLAY", wayland), ("XAUTHORITY", auth), ("XDG_RUNTIME_DIR", run_dir)):
             if v:
                 more += ["--setenv", k, v]
-    return cmd + ["--unshare-all", "--die-with-parent", "--new-session", "--clearenv", "--setenv", "HOME", str(home), "--setenv", "PATH", search_path(),
-                  "--setenv", "LANG", "C.UTF-8", "--setenv", "PYTHONDONTWRITEBYTECODE", "1", *more, "--chdir", str(root), "/bin/sh", "-c", command]
+    return cmd + ["--unshare-all", *(["--share-net"] if net else []), "--die-with-parent", "--new-session", "--clearenv", "--setenv", "HOME", str(home), "--setenv", "PATH", search_path(),
+                  "--setenv", "LANG", "C.UTF-8", "--setenv", "PYTHONDONTWRITEBYTECODE", "1", *more, "--chdir", str(root), *shell(command)]
 
 
-def run(root: Path, command: str, stopped: Callable[[], bool] = lambda: False, timeout: float = TIMEOUT) -> tuple[int | None, str]:
-    """(exit code or None, output). None: stopped or out of time."""
+def _end_of(fd: int, size: int) -> str:
+    """The last output so far. Must not move the position in the file, the command writes there."""
+    try:
+        return os.pread(fd, 4000, max(0, size - 4000)).decode("utf-8", "replace")
+    except (AttributeError, OSError):  # Windows
+        return ""
+
+
+def run(root: Path, command: str, stopped: Callable[[], bool] = lambda: False, timeout: float = TIMEOUT,
+        home_dir: Path | None = None, net: bool = False, heard: Callable[[str], None] = lambda t: None) -> tuple[int | None, str]:
+    """(exit code or None, output). None: stopped or out of time. heard gets the newest output about once a second."""
     env = clean_env()
     how: dict[str, Any] = {"start_new_session": True} if sys.platform != "win32" else {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | 0x0800_0000}  # no console window
     with tempfile.TemporaryFile() as out:
-        args: Any = box(root, command) if boxed() else command
-        p = subprocess.Popen(args, shell=not boxed(), cwd=root, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, **how)
-        t0, why = time.monotonic(), ""
+        args: Any = box(root, command, home_dir=home_dir, net=net) if boxed() else command if sys.platform == "win32" else shell(command)
+        p = subprocess.Popen(args, shell=sys.platform == "win32", cwd=root, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, **how)
+        t0, why, told, size = time.monotonic(), "", time.monotonic(), 0
         while p.poll() is None:
             if stopped():
                 why = "stopped by the user"
             elif time.monotonic() - t0 > timeout:
-                why = f"not finished after {timeout:.0f} s, stopped"
-            elif out.seek(0, 2) > 50_000_000:
+                why = f"not finished after {timeout:.0f} s, stopped. If it only needs more time, set minutes"
+            elif (now := os.fstat(out.fileno()).st_size) > 50_000_000:
                 why = "too much output, stopped"
+            elif now != size and time.monotonic() - told > 1:
+                told, size = time.monotonic(), now
+                heard(_end_of(out.fileno(), now))
             if why:
                 if sys.platform == "win32":
                     subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
@@ -305,7 +372,8 @@ def run(root: Path, command: str, stopped: Callable[[], bool] = lambda: False, t
             text += "\n… (middle left out)\n" + out.read().decode("utf-8", "replace")
         else:
             text = out.read().decode("utf-8", "replace")
-    return (None if why else p.returncode), text.strip() + (f"\n({why})" if why else "")
+    code = 0 if p.returncode == 141 else p.returncode  # "… | head" closed the pipe early, that is no failure
+    return (None if why else code), text.strip() + (f"\n({why})" if why else "")
 
 
 def stamps(root: Path) -> dict[str, tuple[int, int]]:

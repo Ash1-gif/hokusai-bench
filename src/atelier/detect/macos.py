@@ -85,6 +85,10 @@ def power() -> dict[str, Any]:
     return {**info, "power_profile": profile}
 
 
+def core_times() -> list[tuple[int, int]]:
+    return []   # unknown, not 0
+
+
 def load_sample(seconds: float = 1.0) -> dict[str, Any]:
     # No cheap system-wide counter without extra tools: reported as unknown, not as 0.
     return {"cpu_busy_percent": None, "net_rx_mbit": None}

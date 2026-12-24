@@ -3,7 +3,7 @@
 //   ask {id, text, diff} · idle {}
 "use strict";
 /** A button that opens a small list above or below it. The system's own drop-downs look foreign and cut the text off.
-    items: [{value, name, short: text on the button, note, off, logo: name of a model, tag: a word on the right}] */
+    items: [{value, name, short: text on the button, note, off, logo: name of a model, tag: a word on the right, darwin: chosen by Darwin}] */
 window.voltaMenu = (label, items, { below = false, change, short } = {}) => {
   const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
   let value = items[0]?.value ?? "";
@@ -15,10 +15,11 @@ window.voltaMenu = (label, items, { below = false, change, short } = {}) => {
   const open = yes => { list.hidden = !yes; face.setAttribute("aria-expanded", yes); if (yes) (list.querySelector(".on") ?? list.firstChild)?.focus(); };
   const paint = () => {
     const now = items.find(i => i.value === value);
-    face.textContent = now ? now.short ?? now.name : short ?? label;
+    face.replaceChildren(...(now?.darwin ? [window.voltaSign("darwin")] : []), now ? now.short ?? now.name : short ?? label);
+    face.title = now?.darwin ? `${label}, chosen by Darwin for this PC` : label;
     list.replaceChildren(...items.map(i => {
       const b = make("button", { type: "button", className: "vo-item" + (i.value === value ? " on" : "") + (i.off ? " off" : ""), onclick: () => { const was = value; value = i.value; paint(); open(false); face.focus(); if (was !== value) change?.(value); } },
-        ...(i.logo ? [window.makerLogo(i.logo)] : []), make("b", { textContent: i.name }), ...(i.note ? [make("small", { textContent: i.note })] : []), ...(i.tag ? [make("em", { textContent: i.tag })] : []));
+        ...(i.logo ? [window.makerLogo(i.logo)] : []), make("b", { textContent: i.name }), ...(i.note ? [make("small", { textContent: i.note })] : []), ...(i.tag ? [make("em", { className: i.darwin ? "darwin" : "" }, ...(i.darwin ? [window.voltaSign("darwin")] : []), i.tag)] : []));
       if (i.logo) { b.classList.add("logo"); b.title = i.logo; }
       b.setAttribute("role", "option");
       b.setAttribute("aria-selected", i.value === value);
@@ -37,13 +38,24 @@ window.voltaMenu = (label, items, { below = false, change, short } = {}) => {
   return { el, get item() { return items.find(i => i.value === value); }, get value() { return value; }, set value(v) { value = v; paint(); },
     set(next, best) { items = next; if (!items.some(i => i.value === value)) value = best ?? items[0]?.value ?? ""; paint(); } };
 };
+/** Symbols for the bar above the workspace, drawn like the ones in the sidebar. */
+window.voltaSign = name => {
+  const D = { map: "M8 1.800a1.700 1.700 0 1 1 0 3.400a1.700 1.700 0 0 1 0-3.400zM3.800 10.800a1.700 1.700 0 1 1 0 3.400a1.700 1.700 0 0 1 0-3.400zM12.200 10.800a1.700 1.700 0 1 1 0 3.400a1.700 1.700 0 0 1 0-3.400zM8 5.200v1.600M3.800 10.800c0-3 4.200-1.500 4.200-4M12.200 10.800c0-3-4.200-1.500-4.200-4",
+    docs: "M8 4.200C6.500 3 4.500 2.700 2 2.800v9.400c2.500-.1 4.500.2 6 1.400M8 4.200c1.500-1.200 3.500-1.500 6-1.400v9.400c-2.500-.1-4.500.2-6 1.400M8 4.200v9.400",
+    git: "M4.500 5.200a1.600 1.600 0 1 0 0-3.200a1.600 1.600 0 0 0 0 3.200zM4.500 14a1.600 1.600 0 1 0 0-3.200a1.600 1.600 0 0 0 0 3.200zM11.500 6.600a1.600 1.600 0 1 0 0-3.200a1.600 1.600 0 0 0 0 3.200zM4.500 5.200v5.600M11.500 6.600c0 3-7 1.600-7 4.200",
+    darwin: "M1.800 6.500c2 0 2.300-2.200 4.200-2.200s2.200 2.200 4.100 2.200 2.200-2.200 4.100-2.200M1.800 11.500c2 0 2.300-2.200 4.200-2.200s2.200 2.200 4.100 2.200 2.200-2.200 4.100-2.200",
+    folder: "M2 12.500v-9h4.200l1.600 2H14v7z", unload: "M8 2.500l5 6H3zM3 12h10", chat: "M13.500 8.500v3a1 1 0 0 1-1 1H7L4 14.500v-2h-.5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h4M8 8.500l5.300-5.300" };
+  const NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path");
+  s.setAttribute("viewBox", "0 0 16 16"); s.setAttribute("class", "vo-ic"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", D[name]); s.append(p);
+  return s;
+};
 window.voltaView = (root, { send, project = "", models = [], hints = [], actions = [], ask1 = async () => [], notes = false, start, ask = "What should change?" }) => {
   const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-  const ICON = { link: "M8 1.500a1.700 1.700 0 1 1 0 3.400a1.700 1.700 0 0 1 0-3.400zM8 11.100a1.700 1.700 0 1 1 0 3.400a1.700 1.700 0 0 1 0-3.400zM8 5v6", ask: "M2.500 3.500h11v7.500H7L4 13.500V11H2.500z", look: "M4 2h5l3 3v9H4zM9 2v3h3", change: "M3 13l.6-2.700L10.800 3a1.400 1.400 0 0 1 2.200 2.200L5.700 12.400z", check: "M2.500 3.500h11v9h-11zM5 6.500l2 1.700-2 1.700M8.500 10H11" };
+  const ICON = { tool: "M5.500 1.500v3M10.500 1.500v3M3.500 4.500h9v3a4.500 4.500 0 0 1-9 0zM8 12v2.500", commit: "M8 5.200a2.800 2.800 0 1 1 0 5.600a2.800 2.800 0 0 1 0-5.600zM1.500 8h3.700M10.800 8h3.700", link: "M8 1.500a1.700 1.700 0 1 1 0 3.400a1.700 1.700 0 0 1 0-3.400zM8 11.100a1.700 1.700 0 1 1 0 3.400a1.700 1.700 0 0 1 0-3.400zM8 5v6", ask: "M2.500 3.500h11v7.500H7L4 13.500V11H2.500z", look: "M4 2h5l3 3v9H4zM9 2v3h3", change: "M3 13l.6-2.700L10.800 3a1.400 1.400 0 0 1 2.200 2.200L5.700 12.400z", check: "M2.500 3.500h11v9h-11zM5 6.500l2 1.700-2 1.700M8.500 10H11" };
   const NS = "http://www.w3.org/2000/svg";
   const icon = kind => { const s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path"); s.setAttribute("viewBox", "0 0 16 16"); s.setAttribute("class", "vo-ic"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", ICON[kind]); s.append(p); return s; };
   const diff = text => make("pre", { className: "vo-diff" }, ...text.split("\n").map(l => make("i", { className: l[0] === "+" ? "add" : l[0] === "-" ? "del" : "", textContent: l || " " })));
-  const SAID = { ask: "You asked", look: "Read", change: "Changed", check: "Ran" };
+  const SAID = { ask: "You asked", look: "Read", change: "Changed", check: "Ran", commit: "Committed", tool: "Used" };
   const said = n => n.kind === "look" && n.title[0] === "“" ? "Searched" : SAID[n.kind];
 
   // True stories of people who followed an effect back to its cause, each with what it has to do with the map.
@@ -60,7 +72,12 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
   const opened = new Set();
 
   const title = make("h1", { textContent: project });
-  const mapB = make("button", { type: "button", textContent: "Hide map" });
+  // The place on the right shows one of these. A click on the open one hides it.
+  const tab = (name, words, title, onclick) => { const b = make("button", { type: "button", title, onclick }, window.voltaSign(name), make("span", { textContent: words }), make("em", { hidden: true })); return b; };
+  const mapB = tab("map", "Map", "What led to what", () => show1("map"));
+  const under = make("i", { innerHTML: '<svg viewBox="0 0 48 6" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4c4 0 4-3 8-3s4 3 8 3 4-3 8-3 4 3 8 3 4-3 8-3 4 3 8 3"/></svg>' });
+  const tabs = make("div", { className: "vo-tabs" }, under, mapB);
+  tabs.setAttribute("role", "group"); tabs.setAttribute("aria-label", "Shown on the right");
   const log = make("div", { className: "vo-log" });
   log.setAttribute("role", "log");
   const text = make("textarea", { rows: 1, maxLength: 4000, placeholder: ask });
@@ -88,7 +105,39 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     if (!busy) wave?.set(wave.level);
   };
   const go = make("button", { type: "submit", className: "primary", textContent: "Send" });
-  const box = make("form", { className: "eu-box", id: "vo-box" }, water, wide, text, make("div", { className: "eu-row" }, chip, model.el, mode.el, go));
+  // "/" at the start offers orders, "@" offers files of the project.
+  const ORDERS = [["/review", "Look for mistakes in what changed", "Review the changes that are not committed yet. Look for mistakes, missing tests and leftovers. Do not change anything, list what you find with file and line."],
+    ["/commit", "Commit the work so far", "Commit the changes that are not committed yet, with a fitting message."],
+    ["/test", "Run the tests and repair what fails", "Run the tests of this project. If something fails, find the cause and repair it."],
+    ["/explain", "What this project does", "Explain this project: what it does, how it is built and where to start reading. Do not change anything."],
+    ["/init", "Write down the rules of this project", "Look at this project and write AGENTS.md: what it is, how to build, run and test it, how the code is organised and which style it uses. Short, only what you verified."]];
+  const offer = make("div", { className: "vo-offer", id: "vo-offer", hidden: true });
+  offer.setAttribute("role", "listbox"); offer.setAttribute("aria-label", "Suggestions");
+  text.setAttribute("aria-controls", "vo-offer"); text.setAttribute("aria-autocomplete", "list");
+  let names = [], at1 = 0, found = [];
+  const closeOffer = () => { offer.hidden = true; found = []; text.removeAttribute("aria-activedescendant"); };
+  const choose1 = f => {
+    const end = text.selectionStart, rest = text.value.slice(end);
+    const head = f.order ? f.order : text.value.slice(0, f.from) + (/\s/.test(f.name) ? `@"${f.name}" ` : `@${f.name} `);
+    text.value = head + (f.order ? "" : rest); closeOffer(); text.focus(); text.setSelectionRange(head.length, head.length); text.dispatchEvent(new Event("input"));
+  };
+  const mark1 = i => {
+    at1 = (i + found.length) % found.length;
+    [...offer.children].forEach((c, k) => { c.setAttribute("aria-selected", k === at1); if (k === at1) { c.scrollIntoView({ block: "nearest" }); text.setAttribute("aria-activedescendant", c.id); } });
+  };
+  const look1 = () => {
+    const before = text.value.slice(0, text.selectionStart), slash = /^\/(\w*)$/.exec(before), sign = /(?:^|\s)@([^\s"]*)$/.exec(before);
+    if (slash) found = ORDERS.filter(o => o[0].startsWith(before.toLowerCase())).map(([name, note, order]) => ({ name, note, order }));
+    else if (sign) {
+      const q = sign[1].toLowerCase(), base = n => n.slice(n.lastIndexOf("/") + 1).toLowerCase();
+      const rank = n => base(n).startsWith(q) ? 0 : base(n).includes(q) ? 1 : 2;
+      found = names.filter(n => n.toLowerCase().includes(q)).sort((a, b) => rank(a) - rank(b) || a.length - b.length).slice(0, 8).map(name => ({ name, from: before.length - sign[1].length - 1 }));
+    } else found = [];
+    if (!found.length) return closeOffer();
+    offer.replaceChildren(...found.map((f, i) => { const b = make("div", { id: `vo-offer-${i}`, onmousedown: e => { e.preventDefault(); choose1(f); } }, make("b", { textContent: f.name }), make("span", { textContent: f.note || "" })); b.setAttribute("role", "option"); return b; }));
+    offer.hidden = false; mark1(0);
+  };
+  const box = make("form", { className: "eu-box", id: "vo-box" }, water, wide, offer, text, make("div", { className: "eu-row" }, chip, model.el, mode.el, go));
   const flow = make("div", { className: "vo-flow" }), info = make("div", { className: "vo-info", hidden: true });
   const lines = document.createElementNS(NS, "svg");
   flow.append(lines);
@@ -108,7 +157,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
   const st = make("div", { className: "vo-st" },
     make("div", { className: "vo-talk" }, log, make("div", { className: "vo-foot" }, tip, box)),
     make("div", { className: "vo-map" }, how, make("div", { className: "vo-sea" }, none, flow), story, info));
-  root.replaceChildren(make("header", { className: "eu-top" }, title, make("div", { className: "actions" }, ...actions, mapB)), st);
+  root.replaceChildren(make("header", { className: "eu-top" }, title, make("div", { className: "actions" }, ...actions, tabs)), st);
   const warn = wide.querySelector(".vo-warn"), leveled = l => { warn.hidden = l !== 4 || busy; };
   wave = window.detailWave(l => { localStorage.setItem("volta wave", l); leveled(l); }, { id: "vo", levels: LEVELS });
   wave.set(Math.min(4, Math.max(1, +localStorage.getItem("volta wave") || 2)));
@@ -147,13 +196,14 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
   const paper = make("div", { className: "vo-paper" }), page = make("article", { className: "md" }), raw = make("pre", { className: "vo-raw", hidden: true });
   paper.tabIndex = 0;
   paper.append(page, raw);
-  const docMenu = window.voltaMenu("Documents", [], { below: true, change: v => openDoc(v) }), docsB = make("button", { type: "button", textContent: "Docs", hidden: true, title: "Read the Markdown files of this project", onclick: () => (doc.hidden ? openDoc(shownDoc || docs[0]?.name) : closeDoc()) });
+  const docMenu = window.voltaMenu("Documents", [], { below: true, change: v => openDoc(v) }), docsB = tab("docs", "Docs", "Read the documents of this project", () => show1("docs"));
+  docsB.hidden = true;
   const rawB = make("button", { type: "button", textContent: "Source", onclick: () => { raw.hidden = !raw.hidden; page.hidden = !page.hidden; rawB.textContent = raw.hidden ? "Source" : "Preview"; } });
   const copyB = make("button", { type: "button", textContent: "Copy", onclick: async () => { try { await navigator.clipboard.writeText(raw.textContent); copyB.textContent = "Copied"; } catch { copyB.textContent = "Not possible"; } setTimeout(() => (copyB.textContent = "Copy"), 1500); } });
   const doc = make("section", { className: "vo-doc", hidden: true }, make("header", {}, docMenu.el, make("div", { className: "vo-docb" }, rawB, copyB, make("button", { type: "button", className: "ghost", textContent: "Close", onclick: () => closeDoc() }))), paper);
   doc.setAttribute("aria-label", "Document");
   st.querySelector(".vo-map").append(doc);
-  others.el.after(docsB);
+  mapB.after(docsB);
   let docs = [], shownDoc = "", asked = 0;
   const waved = new Set(); // closed by the user during this order: does not open by itself again
   const closeDoc = () => { waved.add(shownDoc); doc.hidden = true; draw(); follow(); };
@@ -173,8 +223,8 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     if (!page.firstChild) page.append(make("p", { className: "vo-blank", textContent: "This file is empty." }));
     raw.textContent = e.text;
     if (!docs.some(d => d.name === e.name)) docs = [{ name: e.name }, ...docs];
-    st.classList.remove("nomap"); mapB.textContent = "Hide map";
-    doc.hidden = false;
+    st.classList.remove("nomap");
+    doc.hidden = false; git.hidden = true;
     paper.scrollTop = same ? top : 0;
     inDocs();
   }
@@ -200,10 +250,95 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     }
     setTimeout(() => { // an old conversation is played back at once, nothing opens for that
       if (!doc.hidden && shownDoc === n.title) openDoc(n.title, true);
-      else if (busy && run.hidden && n.state === "ok" && !waved.has(n.title)) openDoc(n.title, true);
+      else if (busy && run.hidden && git.hidden && n.state === "ok" && !waved.has(n.title)) openDoc(n.title, true);
       if (!cardFor.wait) cardFor.wait = setTimeout(() => { cardFor.wait = 0; listDocs(); }, 300);
     }, 400);
   }
+
+  // -- Git: what changed since the last commit, and a commit of the chosen files ------------------
+  const WORD = { new: "New", changed: "Changed", gone: "Deleted", clash: "Conflict" };
+  const gitB = tab("git", "Git", "See what changed and commit it", () => show1("git"));
+  const gitTitle = make("h2"), gitBody = make("div", { className: "vo-gitb" });
+  const git = make("section", { className: "vo-doc vo-git", hidden: true }, make("header", {}, gitTitle, make("div", { className: "vo-docb" }, make("button", { type: "button", textContent: "Refresh", onclick: () => openGit() }), make("button", { type: "button", className: "ghost", textContent: "Close", onclick: () => { git.hidden = true; draw(); follow(); } }))), gitBody);
+  git.setAttribute("aria-label", "Git");
+  st.querySelector(".vo-map").append(git);
+  docsB.after(gitB);
+  const shown1 = () => st.classList.contains("nomap") ? "" : !run.hidden ? "run" : !git.hidden ? "git" : !doc.hidden ? "docs" : "map";
+  function show1(what) {
+    if (!run.hidden && what !== "map") { run.hidden = true; st.classList.remove("running"); if (!endB.hidden) send({ op: "end" }); }
+    if (shown1() === what) { st.classList.add("nomap"); draw(); return; }
+    st.classList.remove("nomap");
+    if (what === "docs") return openDoc(shownDoc || docs[0]?.name);
+    if (what === "git") return openGit();
+    if (!doc.hidden) waved.add(shownDoc);
+    doc.hidden = git.hidden = true; draw(); follow();
+  }
+  const mark = () => {
+    const now = { map: mapB, docs: docsB, git: gitB }[shown1()];
+    for (const b of [mapB, docsB, gitB]) b.setAttribute("aria-pressed", b === now);
+    under.classList.toggle("on", !!now && !now.hidden);
+    if (now) { under.style.width = `${now.offsetWidth}px`; under.style.transform = `translateX(${now.offsetLeft}px)`; }
+  };
+  const watch = new MutationObserver(mark);
+  for (const e of [doc, git, run, docsB]) watch.observe(e, { attributes: true, attributeFilter: ["hidden"] });
+  watch.observe(st, { attributes: true, attributeFilter: ["class"] });
+  new ResizeObserver(mark).observe(tabs);
+  const badge = e => { const n = e.repo ? e.files.length + e.more : 0, m = gitB.querySelector("em"); m.hidden = !n; m.textContent = n > 99 ? "99+" : n; gitB.title = n ? `${n} file${n === 1 ? "" : "s"} not committed yet` : "See what changed and commit it"; mark(); };
+  let gitDue = 0;
+  const left = new Set(); // files the user does not want in the commit
+  let message = ""; // typed by the user, kept over a refresh
+  const gitCall = async args => { const all = await ask1(args), e = all.find(x => x.event === "git"); if (!e) throw all.find(x => x.event === "error")?.message ?? "Git gave no answer."; return e; };
+  async function openGit(args = ["--git=state"]) {
+    let e;
+    try { e = await gitCall(args); } catch (err) { problem(err); return false; }
+    st.classList.remove("nomap");
+    doc.hidden = true; git.hidden = false;
+    showGit(e);
+    return true;
+  }
+  const lastOrder = () => { const t = [...nodes.values()].filter(n => n.kind === "ask").at(-1)?.title.split("\n")[0] ?? ""; return t.length > 70 ? t.slice(0, 67).replace(/[\s,.;:]+\S*$/, "") + "…" : t; };
+  function showGit(e) {
+    badge(e);
+    gitTitle.textContent = e.repo ? `Git, branch ${e.branch}` : "Git";
+    if (!e.repo) {
+      gitBody.replaceChildren(make("div", { className: "vo-gitnone" }, make("h3", { textContent: e.why ? "Git does not work here" : "Keep every good state of this project" }),
+        make("p", { textContent: e.why || "Git saves a state whenever you commit. You can always look back at it. It all stays on this PC." }),
+        ...(e.why ? [] : [make("button", { type: "button", className: "primary", textContent: "Start Git here", disabled: busy, onclick: () => openGit(["--git=init"]) })])));
+      return;
+    }
+    const ways = [];
+    const files = e.files.map(f => {
+      const tick = make("input", { type: "checkbox", checked: !left.has(f.path) && !f.secret && f.state !== "clash", onchange: () => { tick.checked ? left.delete(f.path) : left.add(f.path); tell(); } });
+      tick.setAttribute("aria-label", `Commit ${f.path}`);
+      ways.push([f, tick]);
+      const plus = f.diff.split("\n").filter(l => l[0] === "+").length, minus = f.diff.split("\n").filter(l => l[0] === "-").length;
+      const head = make("summary", {}, make("b", { textContent: f.path }), make("span", { className: f.state, textContent: f.secret ? "May hold a password or key" : WORD[f.state] }), ...(f.diff ? [make("i", { className: "add", textContent: `+${plus}` }), make("i", { className: "del", textContent: `−${minus}` })] : []));
+      return make("div", { className: "vo-gitf" + (f.secret ? " secret" : "") }, tick, make("details", {}, head, f.diff ? diff(f.diff) : make("p", { textContent: f.secret ? "Volta does not show this file. Think twice before you commit it." : "Nothing to show, for example a picture or an empty file." })));
+    });
+    const say = make("textarea", { rows: 2, maxLength: 2000, value: message || lastOrder(), placeholder: "What did you change?", oninput: () => { message = say.value; tell(); } });
+    say.setAttribute("aria-label", "Commit message");
+    const goB = make("button", { type: "submit", className: "primary" });
+    const chosen = () => ways.filter(([, t]) => t.checked).map(([f]) => f.path);
+    const tell = () => { const n = chosen().length; goB.textContent = n === 1 ? "Commit 1 file" : `Commit ${n} files`; goB.disabled = busy || !n || !say.value.trim(); goB.title = busy ? "Volta is still working" : ""; };
+    const form = make("form", { className: "vo-gitgo", onsubmit: async ev => {
+      ev.preventDefault();
+      goB.disabled = true;
+      if (await openGit(["--commit=" + say.value.trim(), ...chosen().map(p => "--file=" + p)])) { message = ""; window.toast?.("Committed on this PC. Nothing was sent anywhere."); openGit(); } else tell();
+    } }, say, goB);
+    const when = at => { const m = Math.max(0, Math.round((Date.now() / 1000 - at) / 60)); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(at * 1000).toLocaleDateString("en-GB"); };
+    gitBody.replaceChildren(...(files.length ? [form, make("div", { className: "vo-gitl" }, ...files), ...(e.more ? [make("p", { className: "vo-blank", textContent: `${e.more} more files are not shown. A .gitignore file can keep built files out.` })] : [])]
+      : [make("div", { className: "vo-gitnone" }, make("h3", { textContent: "Everything is committed" }), make("p", { textContent: "When Volta or you change a file, it shows up here." }))]),
+      ...(e.log.length ? [make("h3", { textContent: "Last commits" }), make("ol", { className: "vo-gitlog" }, ...e.log.map(c => make("li", {}, make("b", { textContent: c.text }), make("span", { textContent: `${c.id}, ${when(+c.at)}` }))))] : []));
+    tell();
+  }
+  /** Files changed: refresh the open panel, but not under the hands of the user. Closed, only the number. */
+  const stale = () => {
+    clearTimeout(gitDue);
+    gitDue = setTimeout(async () => {
+      if (!root.isConnected || !st.isConnected) return;
+      try { const e = await gitCall(["--git=state"]); git.hidden || gitBody.contains(document.activeElement) ? badge(e) : showGit(e); } catch { /* the number stays as it was */ }
+    }, 800);
+  };
 
   const near = id => { // everything that led to a node, and everything that came from it
     const out = new Set([id]);
@@ -361,24 +496,26 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     if (!b) wave.set(wave.level);
     leveled(wave.level);
   };
+  const plans = new Map(), orders = new Map(); // by order
   const count = n => Math.round(n).toLocaleString("en-US");
   const flowing = (name, facts) => { wide.querySelector("#vo-name").textContent = name; wide.querySelector("#vo-sub").textContent = facts.filter(Boolean).join(" · "); };
 
   const on = {
+    files(e) { names = e.items; },
     starts(e) {
       const best = e.items[0];
       runB.hidden = !best;
       if (best) { runB.dataset.name = best.name; runB.textContent = best.kind === "page" ? "Open page" : "Run"; runB.title = best.name; }
       others.el.hidden = e.items.length < 2;
-      others.set(e.items.map(i => ({ value: i.name, name: i.name, note: i.kind === "page" ? "Opens in your browser" : i.kind === "window" ? "Opens its own window" : i.kind === "serves" ? "A web server, Volta cannot start it yet" : "Runs here" })));
+      others.set(e.items.map(i => ({ value: i.name, name: i.name, note: i.kind === "page" ? "Opens in your browser" : i.kind === "window" ? "Opens its own window" : i.kind === "tool" ? "Builds it, then runs it here" : i.kind === "serves" ? "A web server, Volta cannot start it yet" : "Runs here" })));
       others.value = "";
     },
     began(e) {
       ran = e.name; shown = rest = ""; write("");
-      st.classList.remove("nomap"); mapB.textContent = "Hide map"; st.classList.add("running");
+      st.classList.remove("nomap"); st.classList.add("running");
       runTitle.textContent = e.name; state.textContent = e.window ? "Running in its own window" : "Running"; state.className = "";
       run.title = e.boxed ? "Runs without network and can only write to this project." : "Runs with your own rights, this PC has no sandbox.";
-      doc.hidden = true;
+      doc.hidden = git.hidden = true;
       run.hidden = typeForm.hidden = endB.hidden = false; againB.hidden = fixB.hidden = true;
       line.value = ""; line.focus();
     },
@@ -414,6 +551,22 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
       status(e.seconds > 2 ? `${what}, ${e.seconds} s` + (e.phase === "think" && e.seconds > 45 ? ". That is long for one step, it may be overthinking." : "") : what);
       if (e.phase === "think" && e.seconds > 8) live.append(make("button", { type: "button", className: "small", textContent: "Answer now", title: "Ends the thinking for this order", onclick: () => { status("Answering"); send({ op: "hurry" }); } }));
     },
+    plan(e) {
+      const old = plans.get(e.id), box = old ?? make("ol", { className: "vo-plan" });
+      box.setAttribute("aria-label", "Parts of this order");
+      box.replaceChildren(...e.parts.map((p, i) => make("li", { className: i < e.done ? "done" : i === e.done && busy ? "now" : "" }, p)));
+      if (!old) { plans.set(e.id, box); add(box); words = steps = null; }
+    },
+    changed(e) {
+      const n = e.count ?? e.files.length;
+      const b = make("button", { type: "button", className: "link", textContent: "Undo this order", title: "Puts these files back as they were before the order, also those a command changed", onclick: () => {
+        if (busy) return window.toast?.("Volta is still working.");
+        if (b.dataset.sure) return send({ op: "undo_order", id: e.id });
+        b.dataset.sure = 1; b.textContent = `Really put ${n === 1 ? "it" : "them"} back?`; setTimeout(() => { delete b.dataset.sure; b.textContent = "Undo this order"; }, 4000); } });
+      const p = make("p", { className: "vo-changed" }, make("span", { textContent: `${n} file${n === 1 ? "" : "s"} changed`, title: e.files.join("\n") }), b);
+      orders.set(e.id, p); add(p); words = steps = null;
+    },
+    undone(e) { orders.get(e.id)?.replaceChildren(`Taken back: ${e.files.length} file${e.files.length === 1 ? " is" : "s are"} as before this order`); listDocs(); stale(); },
     spent(e) { status(); add(make("p", { className: "vo-spent", textContent: (e.rate ? `${e.rate.toFixed(1)} tok/s · ` : "") + `${count(e.tokens)} tokens` })); words = steps = null; },
     say(e) { status(); if (!words) { words = add(make("div", { className: "vo-say md" })); steps = null; } words.replaceChildren(...window.markdown(e.text, { lines: true, link: follow1 })); down(); },
     step(e) {
@@ -422,20 +575,22 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
       if (!n.row) { steps ??= add(make("div", { className: "vo-steps" })); n.row = make("button", { type: "button", onclick: () => pick(e.id) }); steps.append(n.row); }
       n.row.replaceChildren(icon(n.kind), make("b", { textContent: `${said(n)} ${n.title}` }), make("span", { textContent: n.sub }));
       draw(); down(); follow(e.id);
+      if (n.state !== "run" && (n.kind === "change" || n.kind === "check" || n.kind === "commit")) stale();
       if (isDoc(n) && n.state !== before) wrote(n);
     },
+    tail(e) { const n = nodes.get(e.id); if (n?.row && n.state === "run") { n.row.querySelector("span").textContent = e.text; const s = n.el.querySelector("small"); if (s) s.textContent = e.text; } },
     ask(e) {
       words = steps = null; status();
       const answer = v => { card.remove(); send({ op: "answer", id: e.id, value: v }); };
       const card = make("div", { className: "vo-ask" }, make("p", { textContent: e.text }), ...(e.diff ? [diff(e.diff)] : []),
         make("div", {}, make("button", { type: "button", className: "primary", textContent: "Allow", onclick: () => answer("yes") }),
-          make("button", { type: "button", textContent: "Allow for this session", onclick: () => answer("always") }),
+          ...(e.once ? [] : [make("button", { type: "button", textContent: "Allow for this session", onclick: () => answer("always") })]),
           make("button", { type: "button", className: "ghost", textContent: "No", onclick: () => answer("no") })));
       add(card);
     },
     error(e) { status(); add(make("div", { className: "vo-say vo-err", textContent: e.message })); words = steps = null; },
     idle() {
-      status(); setBusy(false); words = steps = null; draw();
+      status(); setBusy(false); words = steps = null; draw(); stale();
       if (!next.length) return;
       starters?.remove();
       starters = add(make("div", { className: "eu-chips vo-next" }, ...next.map(h => make("button", { type: "button", textContent: h, title: "Send this to Volta", onclick: () => { const own = text.value; text.value = h; box.requestSubmit(); if (own.trim() && own !== h) text.value = own; } }))));
@@ -453,14 +608,20 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     text.value = ""; text.style.height = "";
     send({ op: "task", text: t, model: model.value, mode: mode.value, think: LEVELS[wave.level].v });
   });
-  text.addEventListener("input", () => { text.style.height = "auto"; text.style.height = text.scrollHeight + "px"; face(); });
-  text.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (!busy || (notes && text.value.trim())) box.requestSubmit(); } });
-  mapB.addEventListener("click", () => { mapB.textContent = st.classList.toggle("nomap") ? "Show map" : "Hide map"; draw(); follow(); });
+  text.addEventListener("input", () => { text.style.height = "auto"; text.style.height = text.scrollHeight + "px"; face(); look1(); });
+  text.addEventListener("blur", closeOffer);
+  text.addEventListener("keydown", e => {
+    if (!offer.hidden && !e.isComposing) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); return mark1(at1 + (e.key === "ArrowDown" ? 1 : -1)); }
+      if (e.key === "Tab" || (e.key === "Enter" && !e.shiftKey)) { e.preventDefault(); return choose1(found[at1]); }
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); return closeOffer(); }
+    }
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (!busy || (notes && text.value.trim())) box.requestSubmit(); } });
   new ResizeObserver(draw).observe(flow);
   let atEnd = true; // the wave opens below the talk: its last line stays visible, unless the user reads further up
   log.addEventListener("scroll", () => { atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 40; }, { passive: true });
   new ResizeObserver(() => { if (atEnd) down(); }).observe(log);
-  listDocs();
+  listDocs(); stale();
   if (hints.length) starters = add(make("div", { className: "eu-chips" }, ...hints.map(h => make("button", { type: "button", textContent: h, onclick: () => { text.value = h; box.requestSubmit(); } }))));
-  return { on: e => on[e.event]?.(e), pick, setModels: (list, best) => { model.set(list, best); thinkable(); }, focus: () => text.focus(), get busy() { return busy; } };
+  return { on: e => on[e.event]?.(e), pick, setModels: (list, best) => { model.set(list, best); thinkable(); }, use: name => { model.value = name; thinkable(); }, focus: () => text.focus(), get busy() { return busy; } };
 };

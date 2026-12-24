@@ -3,7 +3,7 @@
 Stand: 24. Dezember 2026. Läuft im Terminal und in der App unter Volta, „Workspace“. Noch nicht veröffentlicht.
 
 ```bash
-bench volta <Projektordner>                 # Gespräch, /undo nimmt die letzte Änderung zurück
+bench volta <Projektordner>                 # Gespräch, /undo nimmt die letzte Änderung zurück, /undo all den letzten Auftrag
 bench volta <Projektordner> "Auftrag"       # ein Auftrag
 bench volta --json                          # für die App: JSON-Zeilen auf stdin und stdout
 .venv/bin/python docs/design/volta/build.py # Entwurf neu bauen: docs/design/volta/volta.html
@@ -12,6 +12,7 @@ bench volta --json                          # für die App: JSON-Zeilen auf stdi
 ## Bausteine
 
 - `volta/tools.py`: Dateien auflisten, suchen, lesen, ändern, schreiben, Befehl ausführen. Alles bleibt im Projektordner.
+- `volta/git.py`: Stand, Commit, neues Repository.
 - `volta/agent.py`: Ablauf, Freigaben, Rückgängig, Kürzen des Verlaufs, Verbindungen der Karte. Die Ereignisse stehen oben in der Datei.
 - `volta/studio.py`: Modell laden (gleicher Weg wie Euler, mit gemessenen Einstellungen, falls vorhanden), App und Terminal.
 - `app/ui/volta-app.js`: Startseite (neues Projekt, letzte Projekte, Ordner wählen), frühere Chats, Vorschläge, Verbindung zum Kern. Neue Projekte liegen in `~/Hokusai`.
@@ -39,7 +40,19 @@ Zuerst steht in einfachen Worten, wozu die Karte da ist und wie man sie liest. D
 
 - Jede Änderung und jeder Befehl fragt nach, „für diese Sitzung“ ist möglich.
 - Linux mit `bwrap`: Befehle ohne Netz, schreibbar ist nur der Projektordner (ohne `.git`), der übrige Heimordner ist unsichtbar. Sonst fragt Volta bei jedem Befehl und sagt, dass er nicht abgeschottet ist.
-- Rückgängig gilt für Änderungen von Volta. Dateien, die ein Befehl schreibt, werden genannt, aber nicht zurückgesetzt.
+- Befehle dürfen bis zu 20 Minuten laufen (Standard 2), die neueste Zeile der Ausgabe steht live am Schritt.
+- Pakete (cargo, npm, uv): Das Modell fragt mit `network: true` nach Internet für genau einen Befehl. Diese Frage kommt jedes Mal. Ein solcher Befehl kann auch Dateien des Projekts verschicken und Dienste auf diesem PC erreichen, die Frage nennt das Verschicken.
+- Jedes Projekt hat in der Sandbox einen eigenen Heimordner, der bleibt (`box` neben den Chats im Datenordner). Dort liegen geladene Pakete. Er wird noch nicht aufgeräumt.
+- Befehle laufen mit `pipefail`: Bei `cargo test | tail` zählt der Fehler von cargo.
+- Rückgängig für eine einzelne Karte gilt nur für Änderungen von Volta selbst.
+- „Undo this order“ setzt alle Dateien eines Auftrags zurück, auch die eines Befehls (`volta/shadow.py`). Dafür merkt sich Volta vor und nach jedem Auftrag den Stand in einem eigenen versteckten Git-Ordner neben den Gesprächen. Das Git des Projekts bleibt unberührt, ein Commit bleibt also bestehen. Hat sich eine der Dateien später noch einmal geändert, lehnt Volta ab. Nicht enthalten: Dateien aus `.gitignore`, Build-Ordner, Projekte über 300 MB oder 15.000 Dateien.
+
+## Git (`git.py`)
+
+- „Git“ rechts oben zeigt geänderte Dateien mit Unterschied, legt ein Repository an und committet die angekreuzten Dateien. Volta selbst committet nur auf Wunsch (`git_commit`) und fragt jedes Mal. Volta schiebt nie etwas ins Netz.
+- Ein Commit enthält genau die gewählten Dateien, egal was sonst vorgemerkt ist. Dateien wie `.env` oder `*.pem` sind nicht angekreuzt und werden nicht angezeigt.
+- Mit Sandbox laufen alle Git-Aufrufe darin. Befehle des Modells können `.git` nur lesen. Beim Commit sind `config` und `hooks` nur lesbar, sonst könnte dort später ein Programm außerhalb der Sandbox starten. Legt ein Befehl selbst ein Repository an (`cargo init`), beginnen beide leer.
+- Geht nicht: signierte Commits, verknüpfte Worktrees, Submodule, Unterordner eines größeren Repositorys. Volta sagt das jeweils.
 
 ## Starten (`start.py`)
 
@@ -68,6 +81,27 @@ Vier Stufen pro Schritt, gewählt mit dem Wellen-Schieber aus Euler: Still (aus)
 
 Dauert ein Auftrag länger als eine Minute, schlägt Volta über dem Textfeld eine Pause vor, auch bei geschlossener Welle (strecken, nach 3 Minuten Tee oder Katze, nach 8 Minuten ein Spaziergang), höchstens alle 2 Minuten eine neue. Wartet Volta auf eine Antwort des Nutzers, kommt kein Vorschlag.
 
+## Eingabe: „/“ und „@“
+
+„/“ am Anfang der Nachricht bietet fertige Aufträge an (`/review`, `/commit`, `/test`, `/explain`, `/init`). Der Text erscheint im Feld und lässt sich vor dem Senden ändern. „@“ bietet Dateien des Projekts an. Volta liest bis zu fünf genannte Dateien sofort, jede steht als Karte in der Landkarte. `/init` schreibt `AGENTS.md`. Diese Datei (oder `CLAUDE.md`) liest Volta am Anfang jedes Gesprächs.
+
+## Ein Modell für andere Programme: `bench serve`
+
+`bench serve [Modell] --port 11500` stellt ein Modell unter `http://127.0.0.1:11500/v1` bereit, passend für Programme, die OpenAI-Adressen kennen. Es gelten die von Darwin gemessenen Einstellungen. Der Schlüssel ist zufällig, bleibt zwischen Starts gleich und liegt nur für den Nutzer lesbar im Datenordner. Läuft schon ein llama-server, startet der Befehl nicht.
+
+## Werkzeuge anderer Programme: MCP (`mcp.py`)
+
+Volta nutzt Werkzeuge von MCP-Servern, die auf diesem PC als Programm starten. Sie stehen in `<Datenordner>/volta/mcp.json` in der üblichen Form:
+
+```json
+{"mcpServers": {"name": {"command": "npx", "args": ["-y", "paket"], "env": {"KEY": "…"}}}}
+```
+
+- Nur diese Datei zählt. Ein Projekt kann keine Server mitbringen, denn sie laufen außerhalb der Sandbox mit allen Rechten des Nutzers.
+- Volta fragt vor der ersten Nutzung jedes Servers und zeigt, was es ihm schickt. „Allow for this session“ gilt nur für diesen einen Server.
+- Jeder Aufruf ist eine Karte in der Landkarte. Dateien, die er im Projekt ändert, gehen mit „Undo this order“ zurück.
+- Höchstens 24 Werkzeuge, weil jede Beschreibung Kontext kostet. Server mit Webadresse gehen noch nicht. In der App gibt es dafür noch keine Einstellungsseite.
+
 ## Arbeitsspeicher
 
 `keeper.py` schaut alle 2 Sekunden nach, für Volta und Euler:
@@ -84,4 +118,4 @@ Ein echter Lauf an `experiments/lens/demo/kasse_kaputt`: richtige Zeile gefunden
 
 ## Offen
 
-API-Dienst (`bench serve`), Optimierer Darwin, MCP, Aufgabenliste.
+MCP über Webadressen und eine Einstellungsseite dafür, `bench serve` als Knopf in der App, Test auf Windows, Sandbox für Windows und macOS.

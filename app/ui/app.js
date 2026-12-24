@@ -60,9 +60,9 @@ function show(page) {
   if (page === "models" && !state.reference) loadReference();
   if (page === "gallery" || page === "ranking") loadGallery();
   if (page === "run") renderRunModels();
-  if (page === "bestiary") loadBestiary();
   if (page === "euler") window.euler.enter();
   if (page === "volta") window.volta.enter();
+  if (page === "darwin") window.darwin.enter(state.profile ? !!state.profile.power?.battery : null);
 }
 $$(".nav").forEach(b => b.addEventListener("click", () => show(b.dataset.page)));
 document.addEventListener("click", e => {
@@ -397,6 +397,7 @@ async function startJob(job, label, args, onLine, onExit) {
   renderJobs();
   try {
     await invoke("bench_start", { job, args });
+    return true;
   } catch (e) {
     delete state.jobs[job];
     renderJobs();
@@ -411,6 +412,14 @@ function renderJobs() {
       ${j.total ? `<div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>` : ""}</div>`;
   }).join("");
 }
+
+// Darwin runs as a job like the others, but has its own page.
+window.measureJob = (job, label, args, onLine, onExit) => (busy("pull:") ? toast("Wait for downloads to finish first: they skew the results.", true) : startJob(job, label, args, onLine, onExit));
+window.jobText = (job, e) => {
+  const j = state.jobs[job], text = { measure: () => `Measuring ${window.modelName(e.name).name}`, winner: () => "Looking at other versions", tuning: () => "Looking for the best settings" }[e.event];
+  if (j && text) { j.text = text(); renderJobs(); }
+};
+window.pullModel = (file, repo) => pull(`${repo}|${file.name}`, `${repo.split("/").pop()} ${file.quant}`, [repo, "--file", file.name]);
 
 const busy = prefix => Object.keys(state.jobs).some(k => k.startsWith(prefix));
 window.eulerBlockers = () => Object.fromEntries(Object.entries(state.jobs).filter(([k]) => !k.startsWith("pull:")).map(([k, j]) => [k, j.label]));
@@ -455,7 +464,7 @@ function refJob(id) {
 /** Download a benchmark model (by id) or a Hugging Face repo (optionally one file).
  *  queue: several reference ids in one core process (quick set). */
 function pull(key, label, args, onDone, queue) {
-  if (busy("run") || busy("score")) return toast("Downloads are paused while a measurement runs (they skew the results).", true);
+  if (busy("run") || busy("score") || busy("darwin")) return toast("Downloads are paused while a measurement runs (they skew the results).", true);
   const job = pullJob(key);
   loadLogos(true);
   startJob(job, label, ["models", "--json", "pull", ...args], ({ json }) => {
@@ -995,45 +1004,71 @@ async function loadGallery() {
   renderBoard();
 }
 
+// The Vernissage: one session hangs on the wall, the others wait below. Which one is kept by its folder name.
+let shownRun = null;
+const vnMark = e => logoOf(e.model) || `<i class="vn-dot" style="background:${familyColor(e.model)}"></i>`;
+const vnName = e => window.modelName(e.model).name;
+
 function renderGallery() {
-  const box = $("#gallery-list"), runs = state.runs || [];
+  const box = $("#gallery-list"), runs = (state.runs || []).filter(r => r.kind !== "score");
   if (!runs.length) {
-    box.innerHTML = `<div class="panel empty"><b>No sessions yet</b>Start one under <a href="#" data-goto="run">Benchmark</a>.</div>`;
+    box.innerHTML = `<div class="vn-wall bare"><p>The walls are still empty.<br><a href="#" data-goto="run">Start a benchmark</a> and your models fill them.</p></div>`;
     return;
   }
-  box.innerHTML = runs.map((r, i) => {
-    if (r.kind === "score") return `<div class="run compact"><div class="run-head"><span class="badge ref">PC score</span>
-      <span class="when">${esc(whenText(r))}</span><span class="sub">Speed of this PC · see My PC</span></div></div>`;
-    const status = !r.finished ? badge("tight", "incomplete", "Stopped before the end. Finished attempts are saved; the numbers cover what ran.")
-      : badge("ok", "finished");
-    const artists = r.entries.length ? r.entries.map(e => `<div class="artist">
-        <div class="an" title="${esc(e.model)}">${esc(e.model)}<small>${esc(MODE_EN[e.mode])}</small></div>
-        <div class="sc">${e.score == null ? "–" : Math.round(e.score)}</div>
-        ${areaBars(e)}
-        <div class="meta">${e.decode_tps ? `${Math.round(e.decode_tps)} tok/s · ` : ""}${e.tasks_passed ?? 0}/${e.tasks_total ?? 0} passed${e.skipped ? ` · ${e.skipped} skipped` : ""}${e.timeouts ? ` · ${e.timeouts} timeouts` : ""}</div>
-      </div>`).join("") : `<div class="muted small">No scored tasks yet.</div>`;
-    const thumbs = r.works.length ? `<div class="thumbs">${r.works.map(w => `<div class="thumb" title="${esc(w.title)} · ${esc(w.model)}">
-        <div class="mat"><img src="${w.img}" alt="${esc(w.title)}"></div><small>${esc(w.title)}</small></div>`).join("")}</div>` : "";
-    const duelPages = r.duel_pages.map(d => `<button class="link small" data-open="${esc(d.path)}">Duel: ${esc(d.task)}</button>`).join(" · ");
-    return `<article class="run">
-      <div class="run-head">
-        <span class="when">${esc(whenText(r))}</span>${status}
-        <span class="badge plain">${esc(DEPTH_EN[r.mode] || r.suite || "–")}</span>
-        <span class="sub">${r.attempts} attempts · ${esc(r.device)}</span>
-        <div class="actions">
-          ${r.duels.length ? `<button class="small" data-duel="${i}" title="Replay two artists side by side">Duel</button>` : ""}
-          ${r.report ? `<button class="small primary" data-open="${esc(r.report)}">Open report</button>`
-            : `<button class="small" data-report="${i}" title="Builds the report from the finished attempts">Create report</button>`}
-        </div>
-      </div>
-      <div class="run-body"><div class="artists">${artists}</div>${thumbs}</div>
-      ${duelPages ? `<div class="run-foot"><span class="muted">Duels:</span> ${duelPages}</div>` : ""}
-    </article>`;
-  }).join("");
+  const r = runs.find(x => x.name === shownRun) || runs.find(x => x.works.length > 2) || runs[0];
+  shownRun = r.name;
+  const at = state.runs.indexOf(r);
+  const facts = [DEPTH_EN[r.mode] || r.suite, `${r.attempts} attempts`, r.device.split(" · ")[0]].filter(Boolean).map(esc).join(" · ");
+  const hang = r.works.length ? `<div class="vn-hang n${r.works.length}">${r.works.map((w, i) => `<button class="vn-work" data-work="${i}" style="--i:${i}">
+      <span class="vn-frame"><img src="${w.img}" alt="${esc(w.title)}"></span>
+      <span class="vn-label"><b>${esc(w.title)}</b><span>${esc(vnName(w))}</span></span></button>`).join("")}</div>`
+    : `<p class="vn-words">No pictures in this session. The models solved ${r.entries.some(e => e.areas?.B != null) ? "logic, code and text" : "speed and tool"} tasks. Their points are below${r.report ? ", every answer is in the report" : ""}.</p>`;
+  const artists = r.entries.map(e => {
+    const areas = Object.keys(AREA_NAMES).filter(a => e.areas?.[a] != null);
+    return `<li><span class="vn-who">${vnMark(e)}<span><b>${esc(vnName(e))}</b><small>${[MODE_EN[e.mode], e.quant].filter(Boolean).map(esc).join(" · ")}</small></span></span>
+      <span class="vn-areas">${areas.map(a => `<span><small>${AREA_NAMES[a]}</small><i><i style="width:${Math.min(100, e.areas[a])}%"></i></i><b>${Math.round(e.areas[a])}</b></span>`).join("")}</span>
+      <span class="vn-sum"><strong>${e.score == null ? "–" : Math.round(e.score)}</strong><small>${e.tasks_total ? `${e.tasks_passed ?? 0} of ${e.tasks_total} solved` : "speed only"}${e.decode_tps ? `<br>${Math.round(e.decode_tps)} tok/s` : ""}${e.skipped ? `<br>${e.skipped} not supported` : ""}${e.timeouts ? `<br>${e.timeouts} out of time` : ""}</small></span></li>`; }).join("");
+  const past = runs.filter(x => x !== r).map(x => `<li><button data-show="${esc(x.name)}">
+      <span class="vn-when"><b>${esc(whenText(x))}</b><small>${[DEPTH_EN[x.mode] || x.suite, !x.finished && "incomplete"].filter(Boolean).map(esc).join(" · ")}</small></span>
+      <span class="vn-cast">${x.entries.slice(0, 6).map(e => `<span title="${esc(e.model)}">${vnMark(e)}</span>`).join("")}<small>${x.entries.length === 1 ? esc(vnName(x.entries[0])) : x.entries.length ? `${x.entries.length} models` : "no points yet"}</small></span>
+      <span class="vn-mini">${x.works.slice(0, 4).map(w => `<img src="${w.img}" alt="" loading="lazy">`).join("")}</span></button></li>`).join("");
+  box.innerHTML = `<section class="vn-wall" aria-label="Pictures of this session">
+      <header><div><h2>${esc(whenText(r))}</h2><p>${facts}${r.finished ? "" : ` · <span class="vn-cut" title="Stopped before the end. Finished attempts are saved, the numbers cover what ran.">incomplete</span>`}</p></div>
+        <div class="actions">${r.duels.length ? `<button data-duel="${at}" title="Replay two models side by side">Duel</button>` : ""}
+          ${r.report ? `<button class="primary" data-open="${esc(r.report)}">Open report</button>` : `<button data-report="${at}" title="Builds the report from the finished attempts">Create report</button>`}</div></header>
+      ${hang}</section>
+    ${artists ? `<section class="vn-artists"><h2>The artists</h2><ol>${artists}</ol></section>` : ""}
+    ${r.duel_pages.length ? `<p class="vn-duels">Recorded duels: ${r.duel_pages.map(d => `<button class="link" data-open="${esc(d.path)}">${esc(r.duels.find(x => x.task === d.task)?.title ?? d.task)}</button>`).join(" ")}</p>` : ""}
+    ${past ? `<section class="vn-past"><h2>Other sessions</h2><ol>${past}</ol></section>` : ""}`;
 }
+
+// Small pictures are pixel art: enlarge them with hard edges.
+for (const box of [$("#gallery-list"), $("#vn-dlg")]) box.addEventListener("load", e => { if (e.target.tagName === "IMG" && e.target.naturalWidth && !e.target.closest(".vn-who, .vn-cast, #vn-by")) e.target.classList.toggle("px", e.target.naturalWidth <= 96); }, true);
+
+// Step closer: one picture large, with arrow keys through the room.
+let vnAt = 0;
+const vnWorks = () => state.runs.find(r => r.name === shownRun)?.works ?? [];
+function vnShow(i) {
+  const all = vnWorks(), w = all[vnAt = (i + all.length) % all.length];
+  if (!w) return;
+  $("#vn-img").src = w.img; $("#vn-img").alt = w.title; 
+  $("#vn-title").textContent = w.title;
+  $("#vn-by").innerHTML = `${vnMark(w)}${esc(vnName(w))}`;
+  $("#vn-points").textContent = w.score == null ? "" : `${Math.round(w.score)} of 100 points from the automatic check`;
+  $("#vn-prev").hidden = $("#vn-next").hidden = all.length < 2;
+  if (!$("#vn-dlg").open) $("#vn-dlg").showModal();
+}
+$("#vn-prev").addEventListener("click", () => vnShow(vnAt - 1));
+$("#vn-next").addEventListener("click", () => vnShow(vnAt + 1));
+$("#vn-x").addEventListener("click", () => $("#vn-dlg").close());
+$("#vn-dlg").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+$("#vn-dlg").addEventListener("keydown", e => { if (e.key === "ArrowRight") vnShow(vnAt + 1); if (e.key === "ArrowLeft") vnShow(vnAt - 1); });
 
 $("#gallery-refresh").addEventListener("click", loadGallery);
 $("#gallery-list").addEventListener("click", async e => {
+  const work = e.target.closest("[data-work]"), other = e.target.closest("[data-show]");
+  if (work) return vnShow(+work.dataset.work);
+  if (other) { shownRun = other.dataset.show; renderGallery(); $("main").scrollTo({ top: 0 }); return; }
   const open = e.target.closest("[data-open]");
   if (open) return invoke("open_report", { path: open.dataset.open }).catch(err => toast(String(err), true));
   const rep = e.target.closest("[data-report]");
@@ -1207,164 +1242,6 @@ function liveEasel(root) {
   };
 }
 const runEasel = liveEasel($("#run-now .live-easel"));
-const bstEasel = liveEasel($("#bst-live .live-easel"));
-
-// -- Bestiary ------------------------------------------------------------------------------
-const TYPE_HUE = { Fire: 18, Water: 205, Plant: 130, Electric: 50, Ice: 190, Earth: 30, Rock: 35, Air: 175,
-  Poison: 285, Ghost: 260, Metal: 220, Light: 45, Shadow: 250, Crystal: 315, Dream: 330 };
-const typeBadge = t => `<span class="type" style="--hue:${TYPE_HUE[t] ?? 220}">${esc(t)}</span>`;
-const bst = { list: null, filter: "all", n: 1 };
-
-async function loadBestiary() {
-  renderBstModels();
-  try {
-    const res = (await bench(["bestiarium", "list", "--json"])).find(l => l.event === "bestiarium_list");
-    bst.list = res?.monsters || [];
-  } catch (e) { toast(String(e), true); bst.list = bst.list || []; }
-  renderBestiary();
-}
-
-function renderBstModels() {
-  const models = (state.profile?.models || []).map(m => m.name).filter(n => !n.startsWith("jury"));
-  for (const id of ["#bst-inventor", "#bst-artist"]) {
-    const sel = $(id), cur = sel.value;
-    sel.innerHTML = models.map(n => `<option>${esc(n)}</option>`).join("");
-    sel.value = models.includes(cur) ? cur : (models.find(n => /gptoss|gpt-oss/i.test(n)) || models[0] || "");
-  }
-}
-
-function renderBestiary() {
-  const list = bst.list || [];
-  $("#bst-count").textContent = `${list.length} monster${list.length === 1 ? "" : "s"}`;
-  const counts = {};
-  list.forEach(m => counts[m.type_en] = (counts[m.type_en] || 0) + 1);
-  $("#bst-types").innerHTML = list.length ? `<div class="seg">${[["all", `All ${list.length}`], ...Object.entries(counts).sort()
-    .map(([t, n]) => [t, `${t} ${n}`])].map(([k, label]) => `<button data-type="${esc(k)}" class="${bst.filter === k ? "on" : ""}">${esc(label)}</button>`).join("")}</div>` : "";
-  const shown = list.filter(m => bst.filter === "all" || m.type_en === bst.filter);
-  $("#bst-grid").innerHTML = shown.length ? shown.map(m => `<button class="mon" data-mon="${m.id}" style="--hue:${TYPE_HUE[m.type_en] ?? 220}">
-      <span class="no">#${String(m.id).padStart(3, "0")}</span>
-      <span class="mat">${m.img ? `<img src="${m.img}" alt="${esc(m.name)}">` : `<span class="muted small">${m.status === "failed" ? "drawing failed" : "not drawn yet"}</span>`}</span>
-      <span class="nm">${esc(m.name)}</span>
-      <span class="row">${typeBadge(m.type_en)}<span class="muted small">${esc(m.animal || "")}</span>
-        ${m.jury_points != null ? `<span class="jury ${m.jury_points >= 6 ? "good" : m.jury_points >= 3 ? "mid" : "low"}" title="Picture jury checklist: animal picked blind from six (4), signature visible (3), main color (1), clean sprite (2)">${m.jury_points}/10</span>` : ""}</span>
-    </button>`).join("")
-    : `<div class="panel empty"><b>No monsters yet</b>Pick an inventor and an artist above and press <strong>Discover</strong>.</div>`;
-}
-
-$("#bst-types").addEventListener("click", e => {
-  const b = e.target.closest("[data-type]");
-  if (b) { bst.filter = b.dataset.type; renderBestiary(); }
-});
-$("#bst-n").addEventListener("click", e => {
-  const b = e.target.closest("[data-n]");
-  if (!b) return;
-  $$("#bst-n button").forEach(x => x.classList.toggle("on", x === b));
-  bst.n = +b.dataset.n;
-});
-
-function showMonster(id) {
-  const shown = (bst.list || []).filter(m => bst.filter === "all" || m.type_en === bst.filter);
-  const ix = shown.findIndex(x => x.id === id);
-  const m = shown[ix];
-  if (!m) return;
-  const fact = (k, v) => v ? `<div class="fact"><dt>${k}</dt><dd>${esc(v)}</dd></div>` : "";
-  const juryCls = m.jury_points >= 6 ? "ok" : m.jury_points >= 3 ? "tight" : "bad";
-  const jury = m.jury_points != null ? `<section class="mon-jury">
-      <div class="jh">${badge(juryCls, `Jury ${m.jury_points}/10`)}${m.retries ? badge("tight", `${m.retries + 1}${m.retries === 1 ? "nd" : "rd"} try`,
-          `The first picture got ${m.first_jury_points}/10. The artist drew again with the jury's verdict as a hint; the better picture stays.`) : ""}<span class="muted small">${m.jury_recognizable ? "Animal recognized blind" : "Animal not recognized blind"} ·
-        judged by ${esc(m.jury_model || "?")}${m.jury_model === m.artist ? " (its own drawing)" : ""} · an estimate, apart from the points</span></div>
-      ${m.jury_reason ? `<p>${esc(m.jury_reason)}</p>` : ""}
-      ${m.jury_seen ? `<details><summary>What the jury sees</summary><p>${esc(m.jury_seen)}</p></details>` : ""}
-    </section>` : "";
-  $("#mon-body").innerHTML = `<div class="mon-detail" style="--hue:${TYPE_HUE[m.type_en] ?? 220}">
-    <div class="mon-left">
-      <div class="mat big">${m.img ? `<img src="${m.img}" alt="${esc(m.name)}">` : `<span class="muted small">not drawn</span>`}</div>
-      <div class="mon-scores">${m.score != null ? badge(m.passed ? "ok" : "tight", `Grader ${Math.round(m.score)}`,
-        "Canvas grader: size, palette, symmetry, outline, colors of the type") : ""}</div>
-    </div>
-    <div class="mon-right">
-      <div class="muted small">#${String(m.id).padStart(3, "0")} · ${ix + 1} of ${shown.length}</div>
-      <h2 id="mon-name">${esc(m.name)}</h2>
-      <div class="row">${typeBadge(m.type_en)}${m.animal ? `<span class="muted small">based on ${esc(m.animal)}</span>` : ""}</div>
-      ${m.lore ? `<p class="lore">${esc(m.lore)}</p>` : ""}
-      <dl class="facts">${fact("Habitat", m.habitat)}${fact("Look", m.look)}${fact("Signature", m.signature)}
-        ${fact("Invented by", m.inventor)}${fact("Drawn by", m.artist ? `${m.artist}${m.seconds ? ` in ${Math.round(m.seconds)} s` : ""}` : "")}
-        ${fact("Artist's note", m.note)}</dl>
-      ${jury}
-    </div></div>`;
-  $("#mon-remove").dataset.id = m.id;
-  $("#mon-prev").disabled = ix <= 0;
-  $("#mon-next").disabled = ix >= shown.length - 1;
-  $("#mon-prev").onclick = () => showMonster(shown[ix - 1]?.id);
-  $("#mon-next").onclick = () => showMonster(shown[ix + 1]?.id);
-  $("#mon-body").scrollTop = 0;
-  const dlg = $("#mon-dlg");
-  if (!dlg.open) dlg.showModal();
-  $("#mon-x").focus();
-}
-$("#bst-grid").addEventListener("click", e => {
-  const b = e.target.closest("[data-mon]");
-  if (b) showMonster(+b.dataset.mon);
-});
-$("#mon-x").addEventListener("click", () => $("#mon-dlg").close());
-// click on the dimmed background closes; arrow keys page through
-$("#mon-dlg").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
-$("#mon-dlg").addEventListener("keydown", e => {
-  if (e.key === "ArrowRight" && !$("#mon-next").disabled) $("#mon-next").click();
-  if (e.key === "ArrowLeft" && !$("#mon-prev").disabled) $("#mon-prev").click();
-});
-$("#mon-remove").addEventListener("click", async () => {
-  const id = $("#mon-remove").dataset.id;
-  if (!confirm("Remove this monster from the bestiary? This cannot be undone.")) return;
-  try { await bench(["bestiarium", "remove", id]); } catch (e) { return toast(String(e), true); }
-  $("#mon-dlg").close();
-  loadBestiary();
-});
-
-$("#bst-go").addEventListener("click", () => {
-  const inv = $("#bst-inventor").value, art = $("#bst-artist").value;
-  if (!inv) return toast("No model on this PC yet. Get one under Models.", true);
-  if (busy("run") || busy("score")) return toast("Wait until the benchmark is done: only one model at a time.", true);
-  if (busy("pull:")) return toast("Wait for downloads to finish first.", true);
-  const feed = [];
-  const status = t => { $("#bst-status").innerHTML = `<strong>${t}</strong>`; };
-  $("#bst-live").hidden = false;
-  $("#bst-go").hidden = true;
-  $("#bst-stop").hidden = false;
-  $("#bst-new").innerHTML = "";
-  status("Starting …");
-  bstEasel.start();
-  startJob("bst", "Bestiary", ["bestiarium", "new", "--inventor", inv, "--artist", art, "--count", String(bst.n), "--json"], ({ json }) => {
-    if (!json || json.event !== "bestiarium") { if (json?.event === "error") toast(json.message, true); return; }
-    const j = state.jobs.bst;
-    const e = json;
-    if (e.phase === "load") status(`Loading ${esc(e.model)} (${e.role}) …`);
-    if (e.phase === "invent") status(`${esc(e.model)} invents monster ${e.index + 1} of ${e.count} …`);
-    if (e.phase === "invented") feed.unshift(`<b>#${String(e.id).padStart(3, "0")} ${esc(e.name)}</b> ${typeBadge(bstTypeEn(e.type))} ${esc(e.lore)}`);
-    if (e.phase === "draw") { status(`${esc(e.model)} draws ${esc(e.name)} (${e.index + 1} of ${e.count}) …`); bstEasel.start(); }
-    if (e.phase === "drawn") feed.unshift(`<b class="ok">✓ ${esc(e.name)}</b> drawn · ${Math.round(e.score)} points · ${Math.round(e.seconds)} s`);
-    if (e.phase === "load" && e.role === "jury") status(`Picture jury ${esc(e.model)} checks the drawings …`);
-    if (e.phase === "judged") feed.unshift(`<b>${esc(e.name)}</b> jury ${e.points}/10${e.recognizable ? " · recognizable" : ""}`);
-    if (e.phase === "redraw") status(`Redrawing ${esc(e.name)} with the jury's verdict as a hint …`);
-    if (e.phase === "rejudged") feed.unshift(`<b>${esc(e.name)}</b> jury ${e.before}/10 → ${e.points}/10 · ${e.kept === "new" ? "new picture kept" : "first picture kept"}`);
-    if (e.phase === "jury_skipped") feed.unshift(`<span class="muted">Jury skipped: ${esc(e.message)}</span>`);
-    if (e.phase.endsWith("failed")) feed.unshift(`<b class="warn">✗</b> ${esc(e.message || "failed")}`);
-    if (j) { j.text = $("#bst-status").textContent; renderJobs(); }
-    $("#bst-new").innerHTML = feed.slice(0, 8).map(x => `<li>${x}</li>`).join("");
-    if (e.phase === "drawn" || e.phase === "invented") loadBestiary();
-  }, ({ code, cancelled }) => {
-    bstEasel.stop();
-    $("#bst-go").hidden = false;
-    $("#bst-stop").hidden = true;
-    status(cancelled ? "Stopped." : code === 0 ? "Done. New monsters are in the collection below." : "Something went wrong, see the messages.");
-    loadBestiary();
-  });
-});
-$("#bst-stop").addEventListener("click", () => invoke("bench_cancel", { job: "bst" }));
-const BST_TYPES = { Feuer: "Fire", Wasser: "Water", Pflanze: "Plant", Elektro: "Electric", Eis: "Ice", Erde: "Earth",
-  Stein: "Rock", Luft: "Air", Gift: "Poison", Geist: "Ghost", Metall: "Metal", Licht: "Light", Schatten: "Shadow",
-  Kristall: "Crystal", Traum: "Dream" };
-const bstTypeEn = t => BST_TYPES[t] || t;
 
 // -- Start ---------------------------------------------------------------------------------
 invoke("app_info").then(i => {
@@ -1422,6 +1299,7 @@ loadLogos();
 
 // -- The names: a short story behind each part, only when somebody asks --------------------------
 const WHY = {
+  darwin: ["Darwin", '<path d="M1.800 6.500c2 0 2.300-2.200 4.200-2.200s2.200 2.200 4.100 2.200 2.200-2.200 4.100-2.200M1.800 11.500c2 0 2.300-2.200 4.200-2.200s2.200 2.200 4.100 2.200 2.200-2.200 4.100-2.200"/>', "Charles Darwin saw that finches on different islands had different beaks, each one suited to the food there. No beak is the best everywhere. It is the same with AI models: this part finds the one that suits your device."],
   volta: ["Volta", '<path d="M3.500 4h9M5 7h6M3.500 10h9M5 13h6"/>', "Alessandro Volta presented the first true battery in 1800: a stack of metal discs and wet cloth that gave steady current on a table. Here, the power also sits on your own desk."],
   kepler: ["Kepler", '<ellipse cx="8" cy="8" rx="6.500" ry="4.200"/><circle cx="5" cy="8" r="1.300"/>', "Johannes Kepler expected circular orbits until precise measurements said otherwise. He gave up the circle and found the ellipse. This part works the same way: measured, not guessed."],
   euler: ["Euler", '<path d="M8 1.800l5.500 3.100v6.200L8 14.200l-5.500-3.100V4.900zM8 8v6.200M8 8l5.500-3.100M8 8L2.500 4.900"/>', "Leonhard Euler found that corners minus edges plus faces equals 2 for every closed solid without holes. The rule still helps to check 3D models. This studio builds solids, so it carries his name."],

@@ -269,119 +269,6 @@ def cmd_report(args, cfg) -> int:
     return finish_report(dirs, cfg, target, open_browser=not args.no_open, lang=args.lang)
 
 
-def cmd_bestiarium(args, cfg) -> int:
-    from atelier import bestiarium as bst
-
-    action = args.bst_cmd or "list"
-    if action == "list":
-        con = bst.connect()
-        monsters = bst.all_monsters(con)
-        if args.json:
-            print(json.dumps({"event": "bestiarium_list", "types": bst.TYPES_EN,
-                              "monsters": [bst.as_json(m) for m in monsters]}, ensure_ascii=False))
-            return 0
-        if not monsters:
-            console.print("Das Bestiarium ist leer. [dim]bench bestiarium new --inventor MODELL --artist MODELL[/]")
-            return 0
-        table = Table(title=f"Bestiarium · {len(monsters)} Monster")
-        for col in ("Nr.", "Name", "Typ", "Tier", "Punkte", "Erfinder", "Künstler"):
-            table.add_column(col)
-        for m in monsters:
-            table.add_row(f"#{m['id']:03d}", m["name"], m["type"], m["animal"] or "–",
-                          "–" if m["score"] is None else f"{m['score']:.0f}", m["inventor"] or "–", m["artist"] or "–")
-        console.print(table)
-        return 0
-    if action == "remove":
-        con = bst.connect()
-        con.execute("DELETE FROM monsters WHERE id = ?", (args.id,))
-        con.commit()
-        console.print(f"#{args.id:03d} entfernt.")
-        return 0
-
-    if action == "page":
-        out = Path(args.output) if args.output else data_dir() / "bestiarium.html"
-        out.write_text(bst.render_page(bst.all_monsters(bst.connect())), encoding="utf-8")
-        console.print(f"Bestiarium: {out}")
-        if not args.no_open:
-            webbrowser.open(out.resolve().as_uri())
-        return 0
-
-    # new / jury
-    from atelier.detect import detect
-    from atelier.runner import artists_from_profile, filter_artists
-
-    profile = detect(cfg)
-    artists = artists_from_profile(profile)
-
-    def one(spec: str, role: str):
-        found = filter_artists(artists, spec)
-        if not found:
-            raise SystemExit(f"Kein Modell passt zu '{spec}' ({role}). `bench detect` zeigt die Namen.")
-        return found[0]
-
-    def emit(e: dict) -> None:
-        if args.json:
-            print(json.dumps(e, ensure_ascii=False), flush=True)
-            return
-        ph = e["phase"]
-        if ph == "load":
-            role = {"inventor": "Erfinder", "artist": "Künstler", "jury": "Jury"}[e["role"]]
-            console.print(f"[dim]Lade {e['model']} ({role}) …[/]")
-        elif ph == "invented":
-            console.print(f"  [bold]#{e['id']:03d} {e['name']}[/] ({e['type']}): {e['lore']}")
-        elif ph == "draw":
-            console.print(f"  [dim]zeichne {e['name']} …[/]")
-        elif ph == "drawn":
-            console.print(f"  [green]✓[/] {e['name']}: {e['score']:.0f} Punkte in {e['seconds']:.0f} s")
-        elif ph == "judged":
-            own = " (eigenes Werk)" if e.get("self_judged") else ""
-            console.print(f"  Jury · {e['name']}: {e['points']}/10{' · erkennbar' if e['recognizable'] else ''}{own}"
-                          f"\n    [dim]sieht: {e['seen'][:160]}[/]")
-        elif ph == "redraw":
-            console.print(f"  [dim]zeichne {e['name']} neu (Jury {e['points']}/10, Urteil als Hinweis) …[/]")
-        elif ph == "rejudged":
-            kept = "neues Bild bleibt" if e["kept"] == "new" else "erstes Bild bleibt"
-            console.print(f"  Jury · {e['name']}: {e['before']}/10 → {e['points']}/10 · {kept}")
-        elif ph == "jury_skipped":
-            console.print(f"[yellow]Jury übersprungen: {e['message']}[/]")
-        elif ph.endswith("failed"):
-            console.print(f"  [red]✗ {e.get('message', '')}[/]")
-
-    from atelier.server import ServerError
-
-    if action == "jury":
-        try:
-            n = bst.judge(cfg, profile, args.ids or None, emit)
-        except ServerError as exc:
-            console.print(f"[red]{str(exc).splitlines()[0]}[/]")
-            return 1
-        if not args.json:
-            console.print(f"{n} Bild(er) bewertet.")
-        return 0
-    if action == "improve":
-        try:
-            n = bst.improve(cfg, profile, one(args.artist, "Künstler"), args.ids or None, emit, below=args.below)
-        except ServerError as exc:
-            console.print(f"[red]{str(exc).splitlines()[0]}[/]")
-            return 1
-        if not args.json:
-            console.print(f"{n} Bild(er) verbessert.")
-        return 0
-    inventor = one(args.inventor, "Erfinder")
-    artist = one(args.artist or args.inventor, "Künstler")
-
-    try:
-        ids = bst.discover(cfg, profile, inventor, artist, args.count, emit, seed=args.seed, with_jury=not args.no_jury,
-                           retry=not args.no_retry)
-    except ServerError as exc:
-        msg = str(exc).splitlines()[0]
-        print(json.dumps({"event": "error", "message": msg})) if args.json else console.print(f"[red]{msg}[/]")
-        return 1
-    if not args.json:
-        console.print(f"{len(ids)} neue Monster im Bestiarium. [dim]bench bestiarium list[/]")
-    return 0 if ids else 1
-
-
 def cmd_runs(args, cfg) -> int:
     from atelier import gallery
 
@@ -1088,15 +975,82 @@ def cmd_euler(args, cfg) -> int:
     return studio.serve(cfg)
 
 
+def cmd_darwin(args, cfg) -> int:
+    import httpx
+
+    if args.use or not args.model:
+        from atelier import darwin
+
+        def emit(event: str, **data) -> None:
+            if args.json:
+                print(json.dumps({"event": event, **data}, ensure_ascii=False), flush=True)
+            else:
+                console.print(f"[bold]{event}[/] " + " · ".join(f"{k} {v}" for k, v in data.items() if v is not None and not isinstance(v, (list, dict))))
+        if args.use:
+            darwin.use(args.use)
+            emit("used", name=args.use)
+            return 0
+        return darwin.compete(cfg, args.wish, emit)
+
+    from atelier import darwin, hub, models, tuning
+    from atelier.detect import detect
+    from atelier.detect.gguf import GGUFError
+
+    profile = detect(cfg)
+    repo = args.model
+    if "/" not in repo:
+        local = next((g for g in profile.get("models") or [] if g.get("path") and g["name"].lower() == repo.lower()), None)
+        ref = models.find_reference(repo)
+        repo = (darwin.repo_of(local) if local else None) or (ref.repo if ref else None)
+    try:
+        if not repo:
+            raise hub.HubError(hub.tr(f"Herkunft von '{args.model}' unbekannt. Bitte das Repo angeben: besitzer/name",
+                                      f"Unknown origin of '{args.model}'. Give the repo: owner/name"))
+        found = darwin.versions(repo)
+    except (hub.HubError, httpx.HTTPError, GGUFError) as exc:
+        if args.json:
+            print(json.dumps({"event": "error", "message": str(exc)}, ensure_ascii=False))
+        else:
+            console.print(f"[red]{exc}[/]")
+        return 1
+    known = darwin.measured_here(repo, profile, tuning.TuningStore()) if profile.get("llama_cpp") else {}
+    rows = darwin.rank(found, cfg, models.memory(), args.wish, known)
+    best = rows[0] if rows and rows[0]["fits"] else None
+    why = darwin.reason(best, rows) if best else hub.tr("Keine Version passt bequem auf diesen PC.", "No version fits this PC comfortably.")
+    if args.json:
+        print(json.dumps({"event": "versions", "repo": repo, "wish": args.wish, "best": best, "why": why, "versions": rows}, ensure_ascii=False))
+        return 0
+    words = {"none": "kaum", "small": "wenig", "clear": "deutlich", "heavy": "stark"}
+    t = Table(title=f"{repo} · Wunsch: {args.wish}")
+    for col in ("Version", "Größe", "Karte", "RAM", "Verlust", "Antwort t/s", ""):
+        t.add_column(col)
+    for r in rows:
+        tps = "–" if not r["tps"] else f"{r['tps']:.1f}" + ("" if r["tps_source"] == "measured" else " (geschätzt)")
+        t.add_row(r["quant"], f"{r['size'] / 1e9:.1f} GB", f"{r['card_mb'] / 1024:.1f}", f"{r['ram_mb'] / 1024:.1f}",
+                  f"{words[r['grade']]} ({r['loss']:.2f})", tps, "[green]Wahl[/]" if r is best else "" if r["fits"] else "[dim]zu groß[/]")
+    console.print(t)
+    console.print(why)
+    console.print("[dim]Verlust und Aufteilung sind aus den Dateiköpfen berechnet, nicht gemessen.[/]")
+    return 0
+
+
 def cmd_volta(args, cfg) -> int:
     from atelier.volta import studio
 
-    if args.docs or args.read or args.link:
+    if args.docs or args.read or args.link or args.git or args.commit:
         from atelier.volta import docs
         return docs.answer(args.project, args)
     if args.json:
         return studio.serve(cfg)
     return studio.terminal(cfg, args.project, args.text, args.model, args.mode, args.think)
+
+
+def cmd_serve(args, cfg) -> int:
+    from atelier import serve
+    from atelier.euler import studio as base
+
+    base.emit = lambda *a, **k: None  # no JSON lines in the terminal
+    return serve.run(cfg, args.model, args.port, args.ctx, lambda t: console.print(t, markup=False, highlight=False, soft_wrap=True))
 
 
 def cmd_later(name: str, milestone: str):
@@ -1146,37 +1100,9 @@ def build_parser() -> argparse.ArgumentParser:
     rp.add_argument("--lang", choices=["de", "en"], help="Hauptsprache des Berichts (die andere liegt daneben)")
     rp.set_defaults(fn=cmd_report)
 
-    be = sub.add_parser("bestiarium", help="Eigenes Monster-Lexikon: lokale Modelle erfinden und zeichnen")
-    bsub = be.add_subparsers(dest="bst_cmd")
-    bl = bsub.add_parser("list", help="Alle Monster")
-    bl.add_argument("--json", action="store_true")
-    bn = bsub.add_parser("new", help="Neue Monster erfinden und zeichnen")
-    bn.add_argument("--inventor", required=True, help="Modell, das Steckbriefe erfindet")
-    bn.add_argument("--artist", help="Modell, das zeichnet (Standard: der Erfinder)")
-    bn.add_argument("--count", type=int, default=1)
-    bn.add_argument("--seed", type=int, help="für wiederholbare Ideen (Standard: zufällig)")
-    bn.add_argument("--json", action="store_true")
-    bn.add_argument("--no-jury", action="store_true", help="Bilder nicht von der lokalen Bild-Jury prüfen lassen")
-    bn.add_argument("--no-retry", action="store_true",
-                    help="nicht neu zeichnen, wenn die Jury unter 5 von 10 gibt")
-    bi = bsub.add_parser("improve", help="Bilder mit schwachem Jury-Urteil neu zeichnen (Urteil als Hinweis)")
-    bi.add_argument("ids", nargs="*", type=int)
-    bi.add_argument("--artist", required=True)
-    bi.add_argument("--below", type=int, default=5, help="neu zeichnen unter so vielen Jury-Punkten (Standard 5)")
-    bi.add_argument("--json", action="store_true")
-    bj = bsub.add_parser("jury", help="Bild-Jury: passt das Bild zum Steckbrief? (ohne IDs: alle ohne Urteil)")
-    bj.add_argument("ids", nargs="*", type=int)
-    bj.add_argument("--json", action="store_true")
-    bp = bsub.add_parser("page", help="Bestiarium als HTML-Seite im Browser öffnen")
-    bp.add_argument("--output", "-o")
-    bp.add_argument("--no-open", action="store_true")
-    br = bsub.add_parser("remove", help="Ein Monster entfernen")
-    br.add_argument("id", type=int)
-    be.set_defaults(fn=cmd_bestiarium, json=False)
-
     ru = sub.add_parser("runs", help="Alle Sitzungen mit Künstlern, Punkten und besten Werken")
     ru.add_argument("--json", action="store_true", help="Maschinen-Ausgabe für die App")
-    ru.add_argument("--thumbs", type=int, default=4, help="Bilder pro Sitzung (Standard 4)")
+    ru.add_argument("--thumbs", type=int, default=8, help="Bilder pro Sitzung (Standard 8)")
     ru.set_defaults(fn=cmd_runs)
 
     du = sub.add_parser("duel", help="Duell: zwei Künstler, gleicher Auftrag, nebeneinander abgespielt")
@@ -1278,6 +1204,13 @@ def build_parser() -> argparse.ArgumentParser:
     eu = sub.add_parser("euler", help="3D-Studio für die App: Befehle als JSON-Zeilen auf stdin, Ereignisse auf stdout")
     eu.set_defaults(fn=cmd_euler, json=True)
 
+    da = sub.add_parser("darwin", help="Welche Quantisierung eines Modells passt am besten zu diesem PC (ohne Download)")
+    da.add_argument("model", nargs="?", help="Hugging-Face-Repo (besitzer/name) oder Name eines lokalen Modells; ohne Angabe treten alle Modelle auf diesem PC an")
+    da.add_argument("--use", metavar="NAME", help="dieses Modell in Volta vorauswählen")
+    da.add_argument("--wish", choices=["fast", "balanced", "strong"], default="balanced", help="schnell, ausgewogen oder möglichst genau")
+    da.add_argument("--json", action="store_true", help="Maschinen-Ausgabe für die App")
+    da.set_defaults(fn=cmd_darwin)
+
     vo = sub.add_parser("volta", help="Agent: arbeitet in einem Projektordner mit einem lokalen Modell")
     vo.add_argument("project", nargs="?", default=".", help="Projektordner (Standard: dieser Ordner)")
     vo.add_argument("text", nargs="?", help="Auftrag; ohne Angabe fragt Volta danach")
@@ -1288,7 +1221,16 @@ def build_parser() -> argparse.ArgumentParser:
     vo.add_argument("--docs", action="store_true", help="für die App: Markdown-Dateien des Projekts als JSON")
     vo.add_argument("--read", metavar="DATEI", help="für die App: eine Markdown-Datei mit ihren Bildern als JSON")
     vo.add_argument("--link", metavar="URL", help="für die App: Weblink im Browser öffnen")
+    vo.add_argument("--git", choices=["state", "init"], help="für die App: Stand des Git-Verzeichnisses als JSON, init legt eines an")
+    vo.add_argument("--commit", metavar="TEXT", help="für die App: die mit --file genannten Dateien committen")
+    vo.add_argument("--file", action="append", metavar="DATEI", help="Datei für --commit, mehrfach möglich")
     vo.set_defaults(fn=cmd_volta)
+
+    se = sub.add_parser("serve", help="Ein lokales Modell für Editoren und eigene Programme bereitstellen (OpenAI-kompatibel)")
+    se.add_argument("model", nargs="?", help="Name des Modells (Standard: Darwins Wahl oder das beste, das passt)")
+    se.add_argument("--port", type=int, default=11500)
+    se.add_argument("--ctx", type=int, help="Kontext in Tokens (Standard: 32768)")
+    se.set_defaults(fn=cmd_serve)
 
     sub.add_parser("export", help="Lauf als .benchpack teilen (M3)").set_defaults(fn=cmd_later("export", "3"))
     sub.add_parser("merge", help="Ergebnisse zusammenführen (M3)").set_defaults(fn=cmd_later("merge", "3"))

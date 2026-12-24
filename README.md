@@ -14,67 +14,92 @@
 </p>
 
 <p align="center">
-  <a href="#install"><b>Install</b></a> ·
-  <a href="docs/guide.md"><b>Guide</b></a> ·
-  <a href="#kepler-which-model-is-good-at-what"><b>Kepler</b></a> ·
+  <a href="#volta-a-coding-agent-that-shows-its-reasons"><b>Volta</b></a> ·
+  <a href="#darwin-finds-the-model-that-fits-your-machine"><b>Darwin</b></a> ·
   <a href="#euler-one-sentence-in-a-3d-object-out"><b>Euler</b></a> ·
-  <a href="#roadmap"><b>Roadmap</b></a>
+  <a href="#kepler-which-model-is-good-at-what"><b>Kepler</b></a> ·
+  <a href="#install"><b>Install</b></a> ·
+  <a href="docs/guide.md"><b>Guide</b></a>
 </p>
 
 ---
 
-Hokusai painted one mountain from thirty-six places. We take the same AI models and look at them from many laptops. Then we put them to work.
+Hokusai is a desktop app for AI models that run on your own machine. You give it a folder and an order, and a model on your laptop writes the code, runs it, repairs it and shows you why it did each step. There is no account, no key and no bill.
 
-| | | Status |
+It has four parts. Each is named after a scientist, because Hokusai is where art meets science.
+
+| | | |
 |---|---|---|
-| **Kepler** | **Measures.** How fast is AI on your PC, and which model is good at what? | **Ready to install** as Hokusai Bench |
-| **Euler** | **Builds.** One sentence in, a 3D game object out, made in Blender by a local model. | Prototype in this repo |
-| **Volta** | **Runs.** Starts every model with the settings measured on your machine. | Planned |
+| **Volta** | A coding agent for your project folder | from source, next release |
+| **Darwin** | Finds the model and the settings that fit your PC | from source, next release |
+| **Euler** | Builds 3D game objects in Blender from one sentence | in the installer |
+| **Kepler** | Measures what your PC and your models can do | in the installer |
 
-One app for all three. Each part is named after a scientist, because Hokusai is where art meets science.
+## Volta: a coding agent that shows its reasons
+
+![Volta after an order. On the left the talk with the model, on the right a map in which each card is one step and each line means: this led to that](docs/images/volta.webp)
+
+The picture shows a real order: *"Build a small todo program for the terminal in Rust. Save the todos as JSON with the crate serde_json. Write tests and run them. Then commit your work."* Qwen4 35B did it on a laptop without a dedicated graphics card, at 19 tokens per second, in four and a half minutes including the time to load the model. The first build failed. It read the error, fixed the line and ran the tests again.
+
+An AI can tell you that it is done. The **map** lets you check. Every file it read, every change and every test is a card, and a line between two cards means that one led to the other. These links are recorded facts, the model does not write them. If something looks wrong, follow the lines up to the reason and undo just that change, or take the whole order back.
+
+- **Real tools.** It searches, edits, runs builds and tests, and downloads packages when you allow it. Tested with Rust and Python so far.
+- **Git built in.** See what changed, choose files, commit. Volta commits only when you ask, and it never pushes.
+- **You stay in the talk.** Write to it while it works. It reads your message before the next step.
+- **Quick to steer.** Type `@` to hand it a file and `/` for ready-made orders such as `/review` or `/test`.
+- **Open to other tools.** Volta can use local [MCP](https://modelcontextprotocol.io) servers and asks before the first use of each.
+- **You choose how long it thinks,** from Still to The Great Wave.
+- **Locked in on Linux.** Commands see only your project and have no network unless you say yes. On Windows and macOS there is no such sandbox yet, so Volta tells you and asks before each command.
+
+A 35B model on a laptop is not a large cloud model. It is good at small and medium orders and it gets lost in very large ones. That is why the map exists.
+
+## Darwin: finds the model that fits your machine
+
+![Six models race on a laptop. Each is a boat on its own wave, with its measured speed at the end](docs/images/darwin.webp)
+
+Which model should you download? Which of its fifteen versions? How much of it belongs on the graphics card? Most tools leave that to you or to a rule of thumb. Darwin lets the models compete on your own PC and measures.
+
+1. **The race.** Every model that fits runs on your machine. The strongest one that is fast enough for you wins, not simply the fastest.
+2. **The version.** Darwin reads the file headers on Hugging Face, a few megabytes instead of 20 GB, and works out which quantization keeps the most precision in your memory. It can judge versions that nobody has tested. This is an estimate, and the app says so.
+3. **The split.** With a graphics card of its own, a large model lives partly on the card and partly in main memory. Darwin tries the options and keeps the fastest.
+
+| Measured with Darwin | Winner | One step of work* |
+|---|---|---|
+| Laptop, Intel Arc B390, 32 GB shared memory | Qwen4 35B, 28 tokens/s | 14.3 s, the defaults were already best |
+| PC, GTX 1660 Super 6 GB, 16 GB memory | gpt-oss 20B, 23 tokens/s | 21.9 s before, 19.8 s after |
+
+<sub>* Reading 4,096 tokens and writing 256. One run per setting. On the PC, reading became 56 % faster and writing 10 % slower.</sub>
 
 ## Euler: one sentence in, a 3D object out
 
 ![Ten templates: robot, sailing ship, crystals, mushroom, submarine, barrel, campfire, igloo, potion and market stall](docs/images/euler-templates.png)
 
-*Ten new starting points for Euler, made from basic shapes. A local model adapts such templates to your sentence.*
+*Ten of the starting points, made from basic shapes. A local model adapts them to your sentence.*
 
-- **Works with small models.** They are weak at inventing objects and good at adapting them. So Euler finds the closest template first, then the model changes colours, proportions and parts.
-- **Change it by talking.** "The tip is too sharp, make it round." The model edits those parts, and the rest is meant to stay as it is.
-- **Four levels of detail:** Ripple, Wave, Surge and The Great Wave. The title picture shows the real parts and triangle counts.
-- **Honest about its limits.** Our tests are still small, and Euler is not in the app yet. The code and raw results are in [experiments/blender](experiments/blender).
+Small models are weak at inventing objects and good at adapting them. So Euler looks for the closest template first, then the model changes colours, proportions and parts. "The tip is too sharp, make it round" changes the tip and is meant to leave the rest alone. Four levels of detail go from Ripple to The Great Wave, and the title picture shows real parts and triangle counts. You need [Blender](https://www.blender.org) for it. The raw results of our tests, still a small number, are in [experiments/blender](experiments/blender).
 
 ## Kepler: which model is good at what?
 
-Models are the *artists*, tasks are *commissions*, and the report is a *vernissage*: a gallery of everything they made. The [guide](docs/guide.md#5-gallery-look-at-the-results) shows one.
+![The Vernissage: pictures that local models drew, framed on a gallery wall with the name of the model below each](docs/images/vernissage.webp)
 
-| Suite | What the artists have to do |
+Kepler gives every model the same tasks and hangs the results in a gallery, the Vernissage. The pictures above were drawn by models with 4 and 9 billion parameters. Some are charming, some are odd, and nobody retouched them.
+
+| Suite | What the models have to do |
 |---|---|
-| **A · Speed** | Read and answer, with empty and with full context |
-| **B · Quality** | Logic, JSON, code checked by hidden tests, long texts, images |
-| **C · Tool use** | Single calls, chains, parallel calls, recovering from errors |
-| **D · Pixel art** | Draw on a pixel canvas over MCP |
-| **E · 3D scenes** | Build a snowman, a house, a rocket. Nothing may float |
-| **F · Vector design** | Icons and logos as SVG, still legible at 32 px |
+| **Speed** | Read and answer, with empty and with full context |
+| **Quality** | Logic, JSON, code checked by hidden tests, long texts, images |
+| **Tool use** | Single calls, chains, parallel calls, recovering from errors |
+| **Pixel art** | Draw on a canvas, pixel by pixel |
+| **3D scenes** | Build a snowman, a house, a rocket. Nothing may float |
+| **Vector design** | Icons and logos as SVG, still legible at 32 px |
 
-Code does the grading. Tests a model writes for itself never count. A local vision model adds its opinion on the pictures, shown next to the points and never mixed into them.
+Code does the grading. Tests that a model writes for itself never count. A local vision model adds its opinion on the pictures, shown next to the points and never mixed into them.
 
-### And how fast is your PC?
-
-The **PC score** uses the same model files, checked by SHA-256, and the same settings everywhere. **100 points ≈ 10 tokens per second**, with no upper limit.
-
-Measured on a Samsung Galaxy Book6 Pro (Intel Arc B390, 32 GB shared memory, plugged in, balanced power profile):
-
-| Class | Points | Models |
-|---|---|---|
-| XS | **1607** | qwen3-1.7b answers at 83 tokens/s |
-| L | **338** | gpt-oss-20b 496 · qwen3.6-35b-a3b 356 · gemma-4-26b-a4b 322 · glm-4.7-flash 230 |
-
-Classes S and M are not measured on it yet, so the overall score is still partial. Settings matter: on this laptop, one flag moved prompt speed from 376 to 812 tokens/s.
+The **PC score** uses the same model files, checked by SHA-256, and the same settings everywhere. 100 points are about 10 tokens per second, with no upper limit.
 
 ## Install
 
-Get the installer from the [latest release](https://github.com/Script-hpp/hokusai-bench/releases/latest). It contains Kepler, still under the name Hokusai Bench.
+Get the installer from the [latest release](https://github.com/Script-hpp/hokusai-bench/releases/latest). It contains Kepler and Euler, still under the name Hokusai Bench. For Volta and Darwin, [start the app from source](#build-with-us) until the next release.
 
 | System | File |
 |---|---|
@@ -102,11 +127,11 @@ Download installers only from the release page of this repository. GitHub shows 
 - **Fair.** One pinned llama.cpp build, fixed files, temperature and seed. Power, free memory and background load are recorded with every run.
 - **Honest.** "Not supported" is never 0 points. Estimates and aborted runs are labelled. Every number leads back to its raw log.
 - **Private.** No telemetry, no account. `--offline` allows only localhost. Results leave your PC only if you connect a live link yourself.
-- **Safe.** Code written by a model runs in a sandbox with time and memory limits, on Linux also without network. Only one model is loaded at a time.
+- **Safe.** Code written by a model in the benchmark runs in a sandbox with time and memory limits, on Linux also without network. Only one model is loaded at a time.
 
 ## Command line
 
-Everything the app does is also a command.
+Most of what the app does is also a command.
 
 ```bash
 uv tool install .            # or: pipx install .
@@ -114,6 +139,9 @@ bench llama install          # pinned llama.cpp build (Vulkan, Metal or CPU)
 bench models pull qwen3-1.7b # a reference model
 bench score --quick          # PC score
 bench run --suite quick      # benchmark, opens the vernissage at the end
+bench darwin                 # the race, the version and the settings
+bench volta ~/my-project     # the coding agent in your terminal
+bench serve                  # an OpenAI-compatible address for your editor, only on this PC
 ```
 
 <details>
@@ -137,13 +165,17 @@ CLI output and most docs are in German. The app is in English.
 
 ## Roadmap
 
-- [x] PC score, suites A to F, automatic graders and a local vision jury
-- [x] Desktop app with installers for Windows, macOS and Linux
-- [ ] **Euler in the app:** live building, change by sentence, export as GLB
-- [ ] **A sharper Kepler:** harder commissions, visible uncertainty, a Blender suite
-- [ ] **Volta:** chat and a local API with the settings measured on your PC
+- [x] Kepler: six suites, automatic graders, PC score, installers for Windows, macOS and Linux
+- [x] Euler in the app: build and change objects by sentence
+- [x] Volta: agent with map, Git, sandbox on Linux
+- [x] Darwin: model, version and memory split for your PC
+- [ ] Release with Volta and Darwin, tested on Windows
+- [x] `bench serve`: a local OpenAI-compatible API with your measured settings
+- [x] Volta uses tools of local MCP servers
+- [ ] MCP over the web, and a settings page for it
+- [ ] Volta calls Euler: one sentence becomes a small game
 - [ ] Public leaderboard, opt-in and without personal data
-- [ ] Bring your own agent, tests on more graphics cards, code signing
+- [ ] Code signing
 
 ## Build with us
 
@@ -155,7 +187,7 @@ uv venv && uv pip install -e ".[dev]"
 cd app && npm install && npx tauri dev     # the app, using the repo's .venv
 ```
 
-Your results from another laptop help too, above all from Windows and small graphics cards. Read on (in German): [requirements](docs/PRD.md), [platform plan](docs/plan-plattform.md), [Blender experiment](docs/blender-experiment.md). The server for live links is in [server/](server/), one Python file with no dependencies. Run it with Docker and set `ADMIN_TOKEN` to a long random value.
+Your results from another laptop help too, above all from Windows and small graphics cards. Read on (in German): [requirements](docs/PRD.md), [platform plan](docs/plan-plattform.md), [Volta](docs/volta.md), [Darwin](docs/darwin.md), [Blender experiment](docs/blender-experiment.md). The server for live links is in [server/](server/), one Python file with no dependencies. Run it with Docker and set `ADMIN_TOKEN` to a long random value.
 
 ## License
 

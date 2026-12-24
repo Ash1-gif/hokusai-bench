@@ -24,12 +24,17 @@ def llama_bench(binary: str, model: dict, cfg: dict, bench_args: list[str], prom
 
     size = gpu_bytes(model) or (Path(model["path"]).stat().st_size if Path(model["path"]).exists() else 0)
     # Too big for the graphics card's own memory: llama-bench fits the layers itself (1 GB margin).
+    # The tuning may set its own margin; llama-bench would run both values.
     if ngl is not None:
         gpu = ["-ngl", str(ngl)]
+    elif "-fitt" in bench_args:
+        gpu = []
+    elif needs_split(int(size)):
+        gpu = ["-fitt", "1024"]
+    else:
+        gpu = ["-ngl", str(cfg["server"]["ngl"])]
     if not op_offload:
         gpu += ["-nopo", "1"]
-    else:
-        gpu = ["-fitt", "1024"] if needs_split(int(size)) else ["-ngl", str(cfg["server"]["ngl"])]
     cmd = [binary, "-m", model["path"], *gpu, *cpu_tensor_args(model),
            "-fa", "1" if cfg["server"]["flash_attn"] == "on" else "0",
            "-p", str(prompt_tokens), "-n", str(gen_tokens),

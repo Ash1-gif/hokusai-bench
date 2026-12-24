@@ -139,6 +139,12 @@ def _cpu_times() -> tuple[int, int] | None:
     return None
 
 
+def core_times() -> list[tuple[int, int]]:
+    """(total, idle), here one value for all CPUs together."""
+    t = _cpu_times()
+    return [t] if t else []
+
+
 def load_sample(seconds: float = 1.0) -> dict[str, Any]:
     a = _cpu_times()
     time.sleep(seconds)

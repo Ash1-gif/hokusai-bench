@@ -34,6 +34,7 @@ from atelier.volta import tools as T
 WINDOW = re.compile(r"^\s*(?:import|from)\s+(tkinter|turtle|pygame|arcade|pyglet|kivy|PyQt\d|PySide\d|customtkinter)\b", re.M)
 SERVES = re.compile(r"^\s*(?:import|from)\s+(flask|fastapi|django|streamlit|gradio|bottle|aiohttp\.web)\b", re.M)
 MAIN = re.compile(r"^if __name__\s*==", re.M)
+BUILT = (("Cargo.toml", "cargo run", "tool"), ("go.mod", "go run .", "tool"))  # built and started by their own tool
 FIRST = ("main", "app", "game", "run", "start")
 
 
@@ -62,10 +63,14 @@ def starts(root: Path) -> list[dict[str, Any]]:
         if len(single) == 1:
             text = T.text_of(single[0]) or ""
             found = [(0, False, single[0].name, "serves" if SERVES.search(text) else "window" if WINDOW.search(text) else "program")]
-    return [{"name": n, "kind": k} for _, _, n, k in sorted(found)[:12]]
+    made = [(0, False, name, kind) for file, name, kind in BUILT if (root / file).is_file()]
+    return [{"name": n, "kind": k} for _, _, n, k in made + sorted(found)[:12]]
 
 
 def argv(root: Path, item: dict[str, Any]) -> list[str]:
+    if item["kind"] == "tool":
+        tool, *rest = item["name"].split()
+        return [shutil.which(tool, path=T.search_path()) or tool, *rest]
     name = item["name"] if not item["name"].startswith("-") else "./" + item["name"]
     if item["kind"] == "node":
         tool = shutil.which("node")
@@ -124,7 +129,7 @@ class Starter:
         self.web: ThreadingHTTPServer | None = None
         self.lock = threading.Lock()
 
-    def start(self, root: Path, name: str) -> None:
+    def start(self, root: Path, name: str, home_dir: Path | None = None) -> None:
         item = next((s for s in starts(root) if s["name"] == name), None)
         if not item:
             raise T.ToolError(f"{name} is not there any more")
@@ -138,7 +143,7 @@ class Starter:
             env = {**T.clean_env(), "TERM": "xterm", "PYTHONUNBUFFERED": "1"}
             how: dict[str, Any] = {"start_new_session": True} if sys.platform != "win32" else {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | 0x0800_0000}
             locked = T.boxed()
-            p = subprocess.Popen(T.box(root, shlex.join(args), window=item["kind"] == "window") if locked else args, cwd=root, env=env,
+            p = subprocess.Popen(T.box(root, shlex.join(args), window=item["kind"] == "window", home_dir=home_dir) if locked else args, cwd=root, env=env,
                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **how)
             self.proc = p
             self.now = {"name": name, "boxed": locked, "window": item["kind"] == "window"}

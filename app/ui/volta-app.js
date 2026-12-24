@@ -30,7 +30,7 @@ window.volta = (() => {
     }), row("vo-proj add", "+ New project", "New project, or a folder you already have", () => { if (working) return go(); window.show?.("volta"); choose(); sidebar(); }));
   }
   let next = null, free = 0; // the model that is loading, free memory in MB
-  const unloadB = make("button", { type: "button", textContent: "Unload", hidden: true, title: "Take the model out of the memory. The next order loads it again.", onclick: () => window.volta.unload() });
+  const unloadB = make("button", { type: "button", className: "vo-act", hidden: true, title: "Take the model out of the memory. The next order loads it again.", onclick: () => window.volta.unload() }, window.voltaSign("unload"), make("span", { textContent: "Unload" }));
   const stat = () => { unloadB.hidden = !loaded; window.showStat?.(loaded, free, "volta"); };
   const fail = message => { if (view) { view.on({ event: "error", message }); view.on({ event: "idle" }); } else window.toast?.(message, true); };
 
@@ -59,12 +59,14 @@ window.volta = (() => {
             ...(dirs && !dirs.folders.length ? [make("p", { textContent: "No folders in here." })] : []))]))));
     if (had) { name.focus(); name.setSelectionRange(typed.length, typed.length); }
   }
-  const setModels = () => view?.setModels((info?.models ?? []).map(m => {
+  let wanted = null; // chosen by Darwin, taken over once
+  const setModels = () => { view?.setModels((info?.models ?? []).map(m => {
     const { name, build } = window.modelName(m.name), gb = Math.max(1, Math.round(m.need_mb / 1024));
     return { value: m.name, name, short: name, logo: m.name, off: !m.fits, thinks: m.thinks,
       note: [build, m.fits ? `${gb} GB` : `${build ? "needs" : "Needs"} ${Math.ceil(m.need_mb / 1024)} GB free`, m.fits && m.tight ? "memory gets tight" : ""].filter(Boolean).join(" · "),
-      tag: m.name === loaded ? "Loaded" : m.name === info.best ? "Best fit" : "" };
-  }), info?.best);
+      darwin: m.name === info.darwin,
+      tag: m.name === info.darwin ? `Darwin's choice${m.name === loaded ? ", loaded" : ""}` : m.name === loaded ? "Loaded" : m.name === info.best ? "Best fit" : "" };
+  }), info?.best); if (wanted && view && info?.models?.some(m => m.name === wanted && m.fits)) { view.use(wanted); wanted = null; } };
 
   // -- events ---------------------------------------------------------------------------------
   const on = {
@@ -82,7 +84,7 @@ window.volta = (() => {
       typed = "";
       now = e;
       view = window.voltaView(root, { notes: !!e.notes, project: e.name, path: e.path, ask1: args => invoke("bench_json", { args: ["volta", e.path, "--json", ...args] }), send, start: allowed, ask: e.empty ? "What should we build?" : undefined, hints: e.chat ? [] : e.empty ? FRESH : KNOWN,
-        actions: [make("button", { type: "button", textContent: "Folder", title: `Show ${e.path}`, onclick: () => send({ op: "reveal" }) }), unloadB, make("button", { type: "button", textContent: "New chat", onclick: () => go({ op: "open", project: e.path, new: true }) })] });
+        actions: [make("button", { type: "button", className: "vo-act", title: `Open the folder ${e.path}`, onclick: () => send({ op: "reveal" }) }, window.voltaSign("folder"), make("span", { textContent: "Folder" })), unloadB, make("button", { type: "button", className: "vo-act", title: "Start a new chat in this project", onclick: () => go({ op: "open", project: e.path, new: true }) }, window.voltaSign("chat"), make("span", { textContent: "New chat" }))] });
       setModels();
       sidebar();
       view.focus();
@@ -126,6 +128,7 @@ window.volta = (() => {
     },
     get working() { return working; },
     holds: () => !!loaded,
+    prefer(name) { wanted = name; if (info) { info.darwin = name; setModels(); } },
     unload() { if (working) return fail("Volta is still working. Stop it first, then unload."); if (running) send({ op: "unload" }); },
     /** Give the memory back. False while Volta works. */
     async release() {

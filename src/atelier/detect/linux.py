@@ -160,6 +160,16 @@ def _net_bytes() -> int:
     return total
 
 
+def core_times() -> list[tuple[int, int]]:
+    """(total, idle) for every logical CPU since the start of the PC."""
+    out = []
+    for ln in (_read("/proc/stat") or "").splitlines():
+        if ln.startswith("cpu") and ln[3:4].isdigit():
+            v = [int(n) for n in ln.split()[1:9]]
+            out.append((sum(v), v[3] + v[4]))
+    return out
+
+
 def load_sample(seconds: float = 1.0) -> dict[str, Any]:
     """Measure background CPU load and network download rate over a short window."""
     t1, i1 = _cpu_times()

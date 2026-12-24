@@ -34,6 +34,10 @@ def power() -> dict[str, Any]:
     return {"on_ac_power": None, "battery": None, "power_profile": None}
 
 
+def core_times() -> list[tuple[int, int]]:
+    return []   # unknown, not 0
+
+
 def load_sample(seconds: float = 1.0) -> dict[str, Any]:
     return {"cpu_busy_percent": None, "net_rx_mbit": None}
 

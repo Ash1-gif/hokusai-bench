@@ -26,6 +26,7 @@ from atelier.euler.studio import Stopped
 from atelier.server import ServerError
 from atelier.volta import tools as T
 from atelier.volta.agent import THINK, Agent
+from atelier.volta.mcp import Servers
 from atelier.volta.start import Starter, show_folder, starts
 
 
@@ -44,6 +45,7 @@ class Volta(Studio):
         self.say, self.agent, self.answers = say, None, queue.Queue()
         self.working, self.asked = False, None
         self.starter = Starter(say)
+        self.others = Servers(self.root / "mcp.json", lambda t: self.say("notice", message=t))
 
     def tuned(self, model: dict) -> dict | None:
         """The newest settings measured for this file with this llama.cpp."""
@@ -54,7 +56,10 @@ class Volta(Studio):
         return max(fits, key=lambda v: v.get("created") or "", default=None)
 
     def best(self) -> str | None:
+        from atelier import darwin
         ok = [m for m in self.usable() if m["fits"]]
+        if (mine := darwin.chosen()) in [m["name"] for m in ok]:
+            return mine
         return next((m["name"] for m in sorted(ok, key=lambda m: m["tight"]) if m["tested"]), ok[0]["name"] if ok else None)
 
     def folder(self, root: Path) -> Path:
@@ -113,6 +118,7 @@ class Volta(Studio):
         self.say("project", path=str(root), name=root.name, boxed=T.boxed(), empty=not T.files(root),
                  chat=old if any(c["id"] == old for c in chats) else "", chats=chats, working=self.working, notes=True)
         self.say("starts", items=starts(root))
+        self.names()
         self.starter.again()
         events = self.agent.events()
         cut = bool(events) and events[-1]["event"] != "idle" and not self.working
@@ -128,6 +134,10 @@ class Volta(Studio):
             self.say("status", phase="load", model=Path(self.loading.args[1]).parent.name)
         elif self.asked:
             self.say("ask", **self.asked)
+
+    def names(self) -> None:
+        """Files to choose from after an @ in the message."""
+        self.say("files", items=[T.rel(self.agent.root, f) for f in T.files(self.agent.root)[:4000]])
 
     def where(self) -> dict[str, Any] | None:
         """The open project and chat, for the sidebar."""
@@ -155,10 +165,10 @@ class Volta(Studio):
         self.say("folder", path=str(here), parent="" if here == Path(here.anchor) else str(here.parent),
                  folders=[{"name": str(p), "path": str(p)} for p in drives if p != here] + [{"name": p.name, "path": str(p)} for p in names[:400]])
 
-    def ask(self, id: str, text: str, diff: str = "") -> str:
+    def ask(self, id: str, text: str, diff: str = "", once: bool = False) -> str:
         while not self.answers.empty():
             self.answers.get()
-        self.asked = {"id": id, "text": text, "diff": diff}
+        self.asked = {"id": id, "text": text, "diff": diff, "once": once}
         self.say("ask", **self.asked)
         while not self.stop.is_set():
             try:
@@ -186,6 +196,8 @@ class Volta(Studio):
             if not self.ready(name):
                 self.agent.emit("say", text="Stopped before the model was ready.")
                 return self.agent.emit("idle")
+            self.others.start()
+            self.agent.others = self.others
             self.agent.work(None, self.client.chat, self.ctx)
         except Exception:
             self.agent.emit("idle")
@@ -216,8 +228,9 @@ class Volta(Studio):
         op = cmd.get("op")
         if op == "hello":
             models = self.usable()
+            from atelier import darwin
             from atelier.detect import system
-            self.say("hello", loaded=self.model, free_mb=system.mem_available_mb(), models=models, best=self.best(), recent=self.recent(), home=str(HOME()), now=self.where())
+            self.say("hello", darwin=darwin.chosen(), loaded=self.model, free_mb=system.mem_available_mb(), models=models, best=self.best(), recent=self.recent(), home=str(HOME()), now=self.where())
         elif op == "create":
             self.create(str(cmd.get("name") or ""), str(cmd.get("path") or ""))
         elif op == "browse":
@@ -229,10 +242,14 @@ class Volta(Studio):
         elif op == "undo" and self.agent:
             if problem := self.agent.undo(str(cmd.get("id"))):
                 raise Refused(problem)
+        elif op == "undo_order" and self.agent:
+            if problem := self.agent.undo_order(str(cmd.get("id"))):
+                raise Refused(problem)
         elif op == "unload":
             self.unload()
-        if op in ("task", "undo") and self.agent:
+        if op in ("task", "undo", "undo_order") and self.agent:
             self.say("starts", items=starts(self.agent.root))
+            self.names()
 
     def at_once(self, cmd: dict[str, Any]) -> None:
         """What has nothing to do with the model and does not wait for it."""
@@ -249,12 +266,13 @@ class Volta(Studio):
             if not self.working:  # the order ended in this moment
                 self.agent.give_back()
         elif self.agent and op == "start":
-            self.starter.start(self.agent.root, str(cmd.get("name")))
+            self.starter.start(self.agent.root, str(cmd.get("name")), self.agent.home.parent / "box")
         elif self.agent and op == "reveal":
             show_folder(self.agent.root)
 
     def close(self) -> None:
         self.starter.close()
+        self.others.close()
         super().close()
 
 
@@ -313,7 +331,7 @@ def terminal(cfg: dict, project: str, text: str | None, model: str | None, mode:
     from rich.console import Console
     from rich.text import Text
     out = Console(highlight=False)
-    word = {"look": "Gelesen", "change": "Geändert", "check": "Ausgeführt"}
+    word = {"look": "Gelesen", "change": "Geändert", "check": "Ausgeführt", "commit": "Commit", "tool": "Werkzeug"}
     volta: Volta
 
     def colored(diff: str) -> None:
@@ -332,11 +350,15 @@ def terminal(cfg: dict, project: str, text: str | None, model: str | None, mode:
             out.print(Text(f"{'×' if e['state'] == 'bad' else '•'} {word[e['kind']]} {e['title']}", style="red" if e["state"] == "bad" else "bold"), Text(e.get("sub", ""), style="dim"))
         elif event == "status" and e["phase"] == "load":
             out.print(Text(f"Lade {e['model']} …", style="dim"))
+        elif event == "notice":
+            out.print(Text(e["message"], style="yellow"))
+        elif event == "plan":
+            out.print("\n".join(f"{'✓' if i < e['done'] else '·'} {p}" for i, p in enumerate(e["parts"])), style="dim")
         elif event == "ask":
             out.print(Text(e["text"], style="bold"))
             colored(e["diff"])
             try:
-                a = input("[j]a, [i]mmer in dieser Sitzung, [n]ein: ").strip().lower()[:1]
+                a = input("[j]a, [n]ein: " if e.get("once") else "[j]a, [i]mmer in dieser Sitzung, [n]ein: ").strip().lower()[:1]
             except EOFError:
                 a = "n"
             volta.answers.put({"id": e["id"], "value": {"j": "yes", "y": "yes", "i": "always"}.get(a, "no")})
@@ -352,6 +374,8 @@ def terminal(cfg: dict, project: str, text: str | None, model: str | None, mode:
             if order in ("/undo", "/zurück"):
                 c = next((s["id"] for s in reversed(volta.agent.steps.values()) if s["kind"] == "change" and s["state"] == "ok"), "")
                 out.print(volta.agent.undo(c) or "Letzte Änderung zurückgenommen.")
+            elif order in ("/undo all", "/alles zurück"):
+                out.print(volta.agent.undo_order(volta.agent.order) or "Letzter Auftrag ganz zurückgenommen.")
             elif order:
                 volta.task(order, model, mode, think)
             if text:

@@ -65,7 +65,10 @@ def answer(project: str, args: Any) -> int:
         print(json.dumps(d, ensure_ascii=False), flush=True)
     try:
         root = Path(project).expanduser().resolve()
-        if args.link:
+        if args.git or args.commit:
+            from atelier.volta import git
+            say(event="git", **git.answer(root, args))
+        elif args.link:
             link(args.link)
         elif args.read:
             say(event="doc", **read(root, args.read))

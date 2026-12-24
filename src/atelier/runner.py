@@ -278,7 +278,7 @@ class Session:
         if self.s.tune == "off":
             return tuning.default_flags(artist.gguf)
         found = self.tune_store.get(key)
-        if found and self.s.tune != "force" and not tuning.stale(found, llama):
+        if found and self.s.tune != "force" and not tuning.stale(found, llama, artist.gguf):
             return found
         if not llama.get("bench"):
             return tuning.default_flags(artist.gguf)

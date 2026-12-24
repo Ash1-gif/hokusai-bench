@@ -1,7 +1,7 @@
 """Vernissage styling. One set of color tokens per theme (light and dark), system fonts only (offline).
 
 Every color goes through a token, so text keeps its contrast in both themes. Works always sit on a
-light mat, because pixel art is drawn for a light background. The live duel and the Bestiarium use these tokens too.
+light mat, because pixel art is drawn for a light background. The live duel uses these tokens too.
 """
 
 CSS = r"""
