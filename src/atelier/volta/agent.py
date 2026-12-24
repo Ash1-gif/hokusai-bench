@@ -303,7 +303,7 @@ class Agent:
             out = self.skills.read(str(a["name"]), str(a.get("file") or ""))
             self.loaded.add(str(a["name"]).strip().lstrip("/").lower())
             self.step(self.new("s"), kind="look", title=f"Skill {a['name']}", sub=str(a.get("file") or "Loaded"), state="ok", **{"from": [self.order]}, body=out)
-            return out
+            return out + (N.EXACT if self.mode == "plan" else "")
         if name == "list_files":
             return T.list_files(self.root, str(a.get("path") or ""))
         if name == "search":

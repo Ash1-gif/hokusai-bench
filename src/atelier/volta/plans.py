@@ -29,8 +29,10 @@ WANTED = """
 - Together the parts reach the whole goal. The last one makes it usable for the user, and its check uses it the way the user would, for example the commands of the program.
 - Later parts are done without this talk. So write into todo everything they need: names, formats, decisions.
 - The check proves what the part does: real tests, or the program itself with an example. An import or a print of OK proves nothing. If a test is the check, writing it belongs into todo.
+- If a skill or the rules of the project say how something is run, copy that command letter by letter into the check, with its whole path and all variables. A shorter form does not work on this PC.
 - The check uses only what exists after its part. It has no network and starts no server that keeps running.
 - Write title and todo in the language of the user.)"""
+EXACT = "\n\n(You are planning: copy the commands from here letter by letter into the checks of the plan and into todo.)"
 AGAIN = "Now hand in the plan with submit_plan. Text alone does not reach the user."
 
 
