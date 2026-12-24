@@ -1,6 +1,6 @@
-"""Builds the moving title picture of the README from the design preview: same 3D view, same water, real triangle counts.
+"""Builds the moving picture of Euler in the README from the design preview: same 3D view, same water, real triangle counts.
 
-  python docs/design/hero.py CHROMIUM docs/images/hero.webp
+  python docs/design/hero.py CHROMIUM docs/images/euler.webp
 
 Needs Pillow and a headless Chromium. The page runs on a simulated clock, so the result does not depend on the machine.
 """

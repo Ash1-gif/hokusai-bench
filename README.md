@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/hero.webp" width="100%" alt="Hokusai. A fire engine gains detail as a slider moves from Ripple to The Great Wave, from 7 parts to 105, while the slider itself grows into a breaking wave.">
+  <img src="docs/images/hero.webp" width="100%" alt="Hokusai. Volta works on a real order: on the left every tool call appears in the talk, on the right a map grows with one card for each step. A wave breaks below the window.">
 </p>
 
 <p align="center">
@@ -24,16 +24,18 @@
 
 ---
 
-Hokusai is a desktop app for AI models that run on your own machine. You give it a folder and an order, and a model on your laptop writes the code, runs it, repairs it and shows you why it did each step. There is no account, no key and no bill.
+Hokusai is a desktop app for AI models that run on your own machine. Give it a folder and an order. A model on your laptop reads the code, changes it, runs the tests, repairs what broke and shows you why it did each step. There is no account, no key and no bill.
 
 It has four parts. Each is named after a scientist, because Hokusai is where art meets science.
 
-| | | |
-|---|---|---|
-| **Volta** | A coding agent for your project folder | from source, next release |
-| **Darwin** | Finds the model and the settings that fit your PC | from source, next release |
-| **Euler** | Builds 3D game objects in Blender from one sentence | in the installer |
-| **Kepler** | Measures what your PC and your models can do | in the installer |
+| | |
+|---|---|
+| **[Volta](#volta-a-coding-agent-that-shows-its-reasons)** | A coding agent for your project folder. It shows its reasons as a map |
+| **[Darwin](#darwin-finds-the-model-that-fits-your-machine)** | Finds the model, the version and the settings that fit your PC |
+| **[Euler](#euler-one-sentence-in-a-3d-object-out)** | Builds 3D game objects in Blender from one sentence |
+| **[Kepler](#kepler-which-model-is-good-at-what)** | Measures what your PC and your models can do |
+
+All four are in one installer for Windows, macOS and Linux.
 
 ## Volta: a coding agent that shows its reasons
 
@@ -41,18 +43,26 @@ It has four parts. Each is named after a scientist, because Hokusai is where art
 
 The picture shows a real order: *"Build a small todo program for the terminal in Rust. Save the todos as JSON with the crate serde_json. Write tests and run them. Then commit your work."* Qwen4 35B did it on a laptop without a dedicated graphics card, at 19 tokens per second, in four and a half minutes including the time to load the model. The first build failed. It read the error, fixed the line and ran the tests again.
 
+The moving picture at the top is a real order too: add a route to a Rust server, test it, compare its speed with a Python server. It ran at 22 tokens per second. The waiting is shortened, and its ideas for a next order are left out.
+
 An AI can tell you that it is done. The **map** lets you check. Every file it read, every change and every test is a card, and a line between two cards means that one led to the other. These links are recorded facts, the model does not write them. If something looks wrong, follow the lines up to the reason and undo just that change, or take the whole order back.
 
-- **Real tools.** It searches, edits, runs builds and tests, and downloads packages when you allow it. Tested with Rust and Python so far.
-- **Git built in.** See what changed, choose files, commit. Volta commits only when you ask, and it never pushes.
-- **You stay in the talk.** Write to it while it works. It reads your message before the next step.
-- **Quick to steer.** Type `@` to hand it a file, `/review` or `/test` for a ready-made order, and `/stats`, `/model` or `/mcp` for what you know from other agents. `/help` lists them all.
-- **You see every tool call** in the talk, with its result below it.
-- **It can look things up.** Stack Overflow, MDN, Wikipedia and the package registries, without an account. It shows you the search words first.
-- **Sees screenshots.** Paste a picture of an error or a design. Models with a vision part look at it, on your PC.
-- **Open to other tools.** Volta uses [MCP](https://modelcontextprotocol.io) servers, on your PC or on the web. It finds the ones your other programs already have, and asks before the first use of each.
-- **You choose how long it thinks,** from Still to The Great Wave. Formulas in its answers are drawn properly, from LaTeX.
-- **Locked in on Linux.** Commands see only your project and have no network unless you say yes. On Windows and macOS there is no such sandbox yet, so Volta tells you and asks before each command.
+**It works like the agents you know**
+- It searches, edits, runs builds and tests, and downloads packages when you allow it. Tested with Rust and Python so far.
+- Every tool call stands in the talk, with its result below. You see its thoughts, its speed and how full its memory is.
+- Write to it while it works. It reads your message before the next step.
+- `@` hands it a file, `/review` and `/test` are ready-made orders, `/stats`, `/model` and `/mcp` do what you expect. `/help` lists them all.
+- Paste a screenshot of an error or a design. Models with a vision part look at it, on your PC.
+
+**It reaches further than your folder**
+- **[MCP](https://modelcontextprotocol.io):** connect servers on your PC or on the web, for example Blender. Volta finds the ones your other programs already have, never copies their keys, and asks before the first use of each.
+- **Web:** Stack Overflow, MDN, Wikipedia and the package registries, without an account. It shows you the search words first.
+- **Git:** see what changed, choose files, commit. Volta commits only when you ask, and it never pushes.
+
+**You stay in charge**
+- Undo a single change or the whole order, even if your folder is not a Git repository.
+- Choose how long it thinks, from Still to The Great Wave. If it gets lost in thought, press *Answer now*.
+- On Linux its commands see only your project and have no network unless you say yes. On Windows and macOS there is no such sandbox yet, so Volta tells you and asks before each command, unless you allow them for the session.
 
 A 35B model on a laptop is not a large cloud model. It is good at small and medium orders and it gets lost in very large ones. That is why the map exists.
 
@@ -75,11 +85,13 @@ Which model should you download? Which of its fifteen versions? How much of it b
 
 ## Euler: one sentence in, a 3D object out
 
+![A fire engine gains detail as a slider moves from Ripple to The Great Wave, from 7 parts to 105, while the slider itself grows into a breaking wave](docs/images/euler.webp)
+
 ![Ten templates: robot, sailing ship, crystals, mushroom, submarine, barrel, campfire, igloo, potion and market stall](docs/images/euler-templates.png)
 
 *Ten of the starting points, made from basic shapes. A local model adapts them to your sentence.*
 
-Small models are weak at inventing objects and good at adapting them. So Euler looks for the closest template first, then the model changes colours, proportions and parts. "The tip is too sharp, make it round" changes the tip and is meant to leave the rest alone. Four levels of detail go from Ripple to The Great Wave, and the title picture shows real parts and triangle counts. You need [Blender](https://www.blender.org) for it. The raw results of our tests, still a small number, are in [experiments/blender](experiments/blender).
+Small models are weak at inventing objects and good at adapting them. So Euler looks for the closest template first, then the model changes colours, proportions and parts. "The tip is too sharp, make it round" changes the tip and is meant to leave the rest alone. Four levels of detail go from Ripple to The Great Wave. The fire engine above shows the real numbers of parts and triangles. You need [Blender](https://www.blender.org) for it. The raw results of our tests, still a small number, are in [experiments/blender](experiments/blender).
 
 ## Kepler: which model is good at what?
 
@@ -168,19 +180,15 @@ CLI output and most docs are in German. The app is in English.
 
 ## Roadmap
 
-- [x] Kepler: six suites, automatic graders, PC score, installers for Windows, macOS and Linux
-- [x] Euler in the app: build and change objects by sentence
-- [x] Volta: agent with map, Git, sandbox on Linux
-- [x] Darwin: model, version and memory split for your PC
-- [x] 1.0: all four in one installer
-- [ ] Volta used by hand on Windows, so far only the automatic tests ran there
-- [x] `bench serve`: a local OpenAI-compatible API with your measured settings
-- [x] Volta uses tools of local MCP servers
-- [x] MCP over the web, and connecting servers in the app
-- [ ] Signing in to MCP servers through the browser
+Version 1.0 has all four parts. Next:
+
+- [ ] Volta sees the pictures that MCP tools return, so it can check its own Blender scenes
 - [ ] Volta calls Euler: one sentence becomes a small game
-- [ ] Public leaderboard, opt-in and without personal data
+- [ ] More use of Volta on Windows by hand, so far mostly the automatic tests ran there
+- [ ] A sandbox for Windows and macOS
+- [ ] Signing in to MCP servers through the browser
 - [ ] Code signing
+- [ ] Public leaderboard, opt-in and without personal data
 
 ## Build with us
 
