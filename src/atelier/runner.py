@@ -297,6 +297,8 @@ class Session:
         meta = self.meta.setdefault(artist.name, {})
         tuned = self._tuned(artist)
         meta["tuning"] = {k: tuned.get(k) for k in ("chosen", "objective", "server_args", "env", "notes", "seconds")}
+        # What else was measured, for the report. Without the error texts: they can hold paths of this PC.
+        meta["tuning"]["trials"] = [{k: v for k, v in x.items() if k != "error"} for x in tuned.get("trials") or []]
         state = state_snapshot(self.cfg)
         chat_tasks = [t for t in self.tasks if not is_bench_task(t)]
         # The image encoder (mmproj) is loaded only when a task in this session needs vision.
@@ -386,14 +388,8 @@ class Session:
             self.caps_cache.put(artist.cache_key, caps)
         caps = capmod.apply_overrides(caps, self.cfg, artist.name)
         meta["capabilities"] = caps
-        # The architecture can handle images, but no image file (mmproj) is loaded: the run then
-        # shows "not supported" although the model could see (issue 9). Only for local files,
-        # because the architecture of a server model is unknown here.
-        arch = (artist.gguf or {}).get("architecture")
-        meta["vision_possible"] = bool(arch and not artist.gguf.get("mmproj")
-                                        and any(w in arch.lower() for w in ("vl", "llava", "clip")))
-        if meta["vision_possible"] and any("vision" in t.needs for t in self.tasks):
-            meta["image_part"] = False
+        if artist.gguf:
+            meta["image_part"] = bool(artist.gguf.get("mmproj"))
         self.save_meta()
         if caps.get("error"):
             self.console.print(f"[red]{caps['error']}[/]")

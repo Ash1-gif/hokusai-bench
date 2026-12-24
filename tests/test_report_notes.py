@@ -74,7 +74,7 @@ def test_4_same_limit_everywhere_needs_no_note(tmp_path):
 
 def test_5_missing_quant_is_unknown(tmp_path):
     de, en = report(tmp_path, [{"quant": None}])
-    assert '<span class="sd">unbekannt</span>' in de and '<span class="sd">unknown</span>' in en
+    assert '<span class="sd">unbekannt' in de and '<span class="sd">unknown' in en
 
 
 def test_5_newer_formats_have_a_name():
@@ -113,7 +113,16 @@ def test_9_no_guess_about_the_image_part(tmp_path, artist):
     assert "Bilddatei" not in de
 
 
-TUNED = {"chosen": {"load_mode": "mmap", "ncmoe": 0, "kv": "f16", "turn_s": 10.0}, "objective": "x", "trials": [
+def test_9_the_run_itself_writes_the_image_part():
+    """The rule is worth nothing when no run stores the value."""
+    import inspect
+
+    from atelier.runner import Session
+
+    assert 'meta["image_part"]' in inspect.getsource(Session) and 'row["timeout_s"]' in inspect.getsource(Session)
+
+
+TUNED = {"chosen": {"load_mode": "mmap", "ncmoe": 0, "kv": "f16"}, "objective": "x", "trials": [
     {"load_mode": "mmap", "ncmoe": 0, "kv": "f16", "turn_s": 10.0, "ok": True},
     {"load_mode": "mmap", "ncmoe": 0, "kv": "q8_0", "turn_s": 10.5, "ok": True},
     {"load_mode": "none", "ncmoe": 0, "kv": "f16", "ok": False, "error": "OOM"}]}
@@ -125,17 +134,20 @@ def test_13_the_measured_choices_are_shown(tmp_path):
     assert "KV q8_0: 5 % slower" in en and "-lm none: did not run" in en
 
 
+STEPS = [{"change": 0.12, "move": [0, 0]}, {"change": 0.0, "move": [0, -2]}, {"change": 0.0, "move": [0, 0]}]  # as animation.py writes them
+
+
 def test_14_measured_motion_stands_beside_the_jury(tmp_path):
-    row = {"task_id": "anim.monster_blink", "suite": "D", "frame_diffs": [0.12, 0.0, 0.12]}
+    row = {"task_id": "anim.monster_blink", "suite": "D", "frame_diffs": STEPS}
     v = {"attempt_key": "k0", "task_id": "anim.monster_blink", "jury_model": "jury-qwen3-vl-8b",
          "begruendung": "Alle Frames sind identisch."}
     de, en = report(tmp_path, [row], verdicts=[v])
-    assert "gemessene Änderung pro Bild: 12 / 0 / 12 %" in de and "Jury widerspricht der Messung" in de
-    assert "measured change per frame: 12 / 0 / 12 %" in en and "jury contradicts the measurement" in en
+    assert "gemessene Änderung pro Bild: 12 % / 0 % + 2 px / 0 %" in de and "Jury widerspricht der Messung" in de
+    assert "measured change per frame: 12 % / 0 % + 2 px / 0 %" in en and "jury contradicts the measurement" in en
 
 
 def test_14_no_contradiction_without_motion(tmp_path):
-    row = {"task_id": "anim.monster_blink", "suite": "D", "frame_diffs": [0.0, 0.0]}
+    row = {"task_id": "anim.monster_blink", "suite": "D", "frame_diffs": [{"change": 0.0, "move": [0, 0]}] * 2}
     v = {"attempt_key": "k0", "task_id": "anim.monster_blink", "jury_model": "jury-qwen3-vl-8b",
          "begruendung": "Alle Frames sind identisch."}
     de, _ = report(tmp_path, [row], verdicts=[v])

@@ -268,16 +268,23 @@ EN = {
         "That is why the tasks run slower than with everything on the GPU.",
     "Sprache": "Language",
     "unbekannt": "unknown",
-    "Energieprofil {p}": "power profile {p}",
     "–": "–",
     "Nur ein Durchgang pro Auftrag. Abstände unter {n} Punkten sind nicht belastbar.":
         "Only one pass per task. Gaps below {n} points are not reliable.",
-    "Statt der festen Jury {j} hat {m} bewertet. Referenz-Jury fehlt: bench models pull {j}.":
-        "{m} judged instead of the fixed jury {j}. The reference jury is missing: bench models pull {j}.",
+    "Statt der festen Jury {j} hat {m} bewertet. Feste Jury laden: bench models pull {j}":
+        "{m} judged instead of the fixed jury {j}. Get the fixed jury: bench models pull {j}",
     "Zu {m} fehlt die Bilddatei (mmproj). Bild-Aufträge konnten nicht laufen.":
         "{m} has no image file (mmproj). Image tasks could not run.",
     "Eigenes Zeitlimit: {p}. Sonst gelten {d} s.":
         "Own time limit: {p}. Otherwise {d} s apply.",
+    "{m}, {task}: Die Jury widerspricht der Messung. Sie nennt die Bilder gleich, gemessen ist Bewegung.":
+        "{m}, {task}: the jury contradicts the measurement. It calls the frames the same, but motion was measured.",
+    "gemessene Änderung pro Bild: {d}": "measured change per frame: {d}",
+    "{x}: {p} % langsamer": "{x}: {p} % slower",
+    "{x}: {p} % schneller": "{x}: {p} % faster",
+    "{x}: gleich schnell": "{x}: same speed",
+    "{x}: lief nicht": "{x}: did not run",
+    "Auch gemessen: ": "Also measured: ",
     "nicht abschaltbar": "cannot be turned off",
     "vorläufig": "preliminary",
     "Stufe beruht nur auf einem Bereich": "Tier is based on one area only",

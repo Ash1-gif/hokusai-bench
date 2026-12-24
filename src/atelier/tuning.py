@@ -305,6 +305,27 @@ def describe(tuned: dict[str, Any] | None) -> str:
     return " · ".join(parts)
 
 
+def alternatives(tuned: dict[str, Any] | None) -> list[tuple[str, str, int]]:
+    """What else was measured, against the choice: (setting, slower | faster | same | failed, percent).
+    Only trials that differ in one setting and saw the same prompt: others would compare apples with pears."""
+    c = (tuned or {}).get("chosen") or {}
+    names = {"kv": "KV {}", "load_mode": "-lm {}", "ncmoe": "-ncmoe {}"}
+    out: dict[str, tuple[str, str, int]] = {}
+    trials = [(x, [k for k in ("load_mode", "ncmoe", "kv", "heap_percent", "split", "threads") if (x.get(k) or 0) != (c.get(k) or 0)])
+              for x in (tuned or {}).get("trials") or []]
+    best = next((x["turn_s"] for x, differs in trials if not differs and x.get("turn_s")), None)
+    for x, differs in trials:
+        if len(differs) != 1 or differs[0] not in names:
+            continue
+        name = names[differs[0]].format(x[differs[0]])
+        if not x.get("turn_s"):
+            out[name] = (name, "failed", 0)
+        elif best:
+            p = round(100 * (x["turn_s"] / best - 1))
+            out[name] = (name, "slower" if p > 0 else "faster" if p < 0 else "same", abs(p))
+    return list(out.values())
+
+
 def default_flags(model: dict) -> dict[str, Any]:
     """Without tuning: llama.cpp defaults, stated as such in the report."""
     return {"chosen": None, "bench_args": [], "server_args": [], "env": {}, "objective": "llama.cpp-Standard"}

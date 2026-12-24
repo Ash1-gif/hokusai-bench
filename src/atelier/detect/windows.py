@@ -116,50 +116,27 @@ def mem_total_mb() -> int | None:
     return st.ullTotalPhys // 2**20 if st else None
 
 
-# The names of the built-in schemes on Windows, in the languages powercfg reports them in.
-_SCHEME_NAMES = {
+# Windows translates the name of a power scheme, its GUID stays the same.
+_SCHEMES = {
     "381b4222-f694-41f0-9685-ff5bb260df2e": "balanced",
     "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c": "performance",
     "a1841308-3541-4fab-bc81-f71556f20b4a": "power-saver",
-    "high performance": "performance",
-    "best performance": "performance",
-    "höchstleistung": "performance",
-    "beste leistung": "performance",
-    "power saver": "power-saver",
-    "energy saver": "power-saver",
-    "energiesparmodus": "power-saver",
-    "balanced": "balanced",
-    "ausbalanciert": "balanced",
 }
 
 
-def power_scheme(line: str) -> str | None:
-    """The active scheme from one line of `powercfg /getactivescheme`.
-
-    Windows translates the name in the output ("Power Scheme GUID: …  (High performance)",
-    "GUID des Energieschemas: …  (Ausbalanciert)"), the GUID stays the same. A scheme with a
-    known GUID gets its standard name, any other scheme keeps its own name.
-    """
-    m = re.search(r"([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})", line)
-    name = ""
-    m2 = re.search(r"\(([^)]*)\)", line)
-    if m2:
-        name = m2.group(1).strip()
-    if m:
-        return _SCHEME_NAMES.get(m.group(1).lower()) or name or None
-    return _SCHEME_NAMES.get(name.lower()) or name or None
+def power_scheme(text: str) -> str | None:
+    """The active scheme from the output of `powercfg /getactivescheme`. A scheme of the user keeps its own name."""
+    m = re.search(r"([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:\s*\((.*)\))?", text, re.I)
+    return (_SCHEMES.get(m[1].lower()) or m[2] or None) if m else None
 
 
 def _active_scheme() -> str | None:
     try:
-        out = subprocess.run(["powercfg", "/getactivescheme"], capture_output=True, text=True, timeout=5).stdout
+        out = subprocess.run(["powercfg", "/getactivescheme"], capture_output=True, text=True, errors="replace", timeout=5,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
     except (OSError, subprocess.SubprocessError):
         return None
-    for line in out.splitlines():
-        scheme = power_scheme(line)
-        if scheme:
-            return scheme
-    return None
+    return power_scheme(out or "")
 
 
 def power() -> dict[str, Any]:

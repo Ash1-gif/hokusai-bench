@@ -8,11 +8,14 @@ stays silent.
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from collections.abc import Callable
 from typing import Any
 
 from atelier.report.i18n import t
+
+SAME = re.compile(r"(?<!nicht )(?<!not )\b(?:identisch|identical|keine (?:sichtbare )?bewegung|no (?:visible )?(?:motion|movement))", re.I)
 
 Rule = Callable[[dict[str, Any], dict[str, Any]], list[str]]
 RULES: list[Rule] = []
@@ -45,15 +48,6 @@ def one_pass(run: dict[str, Any], cfg: dict[str, Any]) -> list[str]:
 
 
 @rule
-def power_profile_is_known(run: dict[str, Any], cfg: dict[str, Any]) -> list[str]:
-    """The power profile decides how fast the device works; a missing one is called unknown (issue 3)."""
-    profile = (run.get("profile") or {}).get("power", {}).get("power_profile")
-    if profile is None or profile == "":
-        return [t("Energieprofil {p}", p=known(None))]
-    return []
-
-
-@rule
 def own_time_limits_are_named(run: dict[str, Any], cfg: dict[str, Any]) -> list[str]:
     """The protocol timeout is not the limit for every task: single tasks may have their own (issue 4)."""
     default = (run.get("plan") or {}).get("protocol", {}).get("task_timeout_s")
@@ -81,15 +75,33 @@ def other_jury_is_named(run: dict[str, Any], cfg: dict[str, Any]) -> list[str]:
         jm = v.get("jury_model")
         if jm and jm != JURY_MODEL and not v.get("cloud") and jm not in seen:
             seen.add(jm)
-            out.append(t("Statt der festen Jury {j} hat {m} bewertet. Referenz-Jury fehlt: "
-                         "bench models pull {j}.", j=JURY_MODEL, m=jm))
+            out.append(t("Statt der festen Jury {j} hat {m} bewertet. Feste Jury laden: "
+                         "bench models pull {j}", j=JURY_MODEL, m=jm))
     return out
 
 
 @rule
 def missing_image_part_is_named(run: dict[str, Any], cfg: dict[str, Any]) -> list[str]:
-    """An artist that could see images but has no image file (mmproj): image tasks could not run (issue 9)."""
-    for name, meta in (run.get("artists") or {}).items():
-        if meta.get("image_part") is False:
-            return [t("Zu {m} fehlt die Bilddatei (mmproj). Bild-Aufträge konnten nicht laufen.", m=name)]
-    return []
+    """Image tasks could not run because the artist has no image file (issue 9)."""
+    blind = {r["model"] for r in run["rows"] if r["task_id"].startswith("vision.") and r.get("status") == "unsupported"}
+    return [t("Zu {m} fehlt die Bilddatei (mmproj). Bild-Aufträge konnten nicht laufen.", m=name)
+            for name, meta in run["artists"].items() if name in blind and meta.get("image_part") is False]
+
+
+@rule
+def jury_against_measurement(run: dict[str, Any], cfg: dict[str, Any]) -> list[str]:
+    """The jury calls the frames identical although pixels change (issue 14)."""
+    return [t("{m}, {task}: Die Jury widerspricht der Messung. Sie nennt die Bilder gleich, gemessen ist Bewegung.",
+              m=r["model"], task=r["task_id"]) for r in run["rows"] if jury_contradicts(r)]
+
+
+def jury_contradicts(row: dict[str, Any]) -> bool:
+    v = row.get("jury") or {}
+    said = f"{v.get('begruendung', '')} {v.get('beschreibung', '')}"
+    return any(d["change"] or any(d["move"]) for d in row.get("frame_diffs") or []) and bool(SAME.search(said))
+
+
+def motion(row: dict[str, Any]) -> str:
+    """Measured change from frame to frame, for the place next to the jury."""
+    steps = [f"{100 * d['change']:.0f} %" + (f" + {max(map(abs, d['move']))} px" if any(d["move"]) else "") for d in row.get("frame_diffs") or []]
+    return t("gemessene Änderung pro Bild: {d}", d=" / ".join(steps)) if steps else ""

@@ -10,11 +10,11 @@ from typing import Any
 
 from atelier import summary
 from atelier.quant import PPL_PLAUSIBLE_MAX
-from atelier.report.notes import known, collect as collect_notes
+from atelier.report.notes import collect as collect_notes, known, motion
 from atelier.report.i18n import lang, set_lang, t, task_title
 from atelier.report.style import CSS
 from atelier.tasks import SUITES
-from atelier.tuning import describe as describe_tuning
+from atelier.tuning import alternatives, describe as describe_tuning
 
 DEVICE_KEYS = ("device_model", "cpu", "ram_gb")
 
@@ -32,9 +32,7 @@ def fmt(v: Any, nd: int = 1, unit: str = "") -> str:
 
 def quant_cell(quant: Any) -> str:
     """The quantisation of a model; says so honestly when the run does not know it."""
-    if quant:
-        return escape(str(quant))
-    return t("unbekannt")
+    return escape(known(quant))
 
 
 def pm(mean: Any, sd: Any, nd: int = 1) -> str:
@@ -391,11 +389,9 @@ def _score_cards(runs: list[dict[str, Any]], rows: list[dict[str, Any]], models:
         mem = (e_run["artists"].get(e["model"]) or {}).get("memory")
         if split_warning(mem):
             warn += f'<div class="caution small" title="{escape(memory_line(mem))}">{escape(split_warning(mem))}</div>'
-        q = quant_cell(e.get("quant"))
-        q_html = f'<span class="sd">{q}{think}</span>' if e.get("quant") else f'<span class="sd">{q}</span><span class="sd">{think}</span>'
         out.append(
             f'<details class="card"{" open" if rank == 1 else ""}><summary>{thumb}'
-            f'<span class="who"><b>{escape(e["model"])}</b>{q_html}{dev}</span>'
+            f'<span class="who"><b>{escape(e["model"])}</b><span class="sd">{quant_cell(e.get("quant"))}{think}</span>{dev}</span>'
             f'<span class="track"><span class="fill" style="width:{a["score"] or 0:.0f}%"></span></span>'
             f'<span class="scoreline"><span class="big">{score_txt}</span>{tier_html}</span></summary>'
             f'<div class="parts"><div class="bars">{"".join(bars)}</div>'
@@ -653,7 +649,8 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
             img = f'<img class="thumb" src="{src}" alt="" width="64" height="64">' if src else ""
             own = f" <span class='sd'>{t('eigenes Werk')}</span>" if j.get("self_judged") else ""
             out.append(f"<tr><td>{escape(r['model'])}</td><td>{escape(r['task_id'])}</td><td>{img}</td>"
-                       f"<td>{j['punkte']}/10{own}<br><span class='sd'>{escape(j['jury_model'])}</span></td>"
+                       f"<td>{j['punkte']}/10{own}<br><span class='sd'>{escape(j['jury_model'])}</span>"
+                       + (f"<br><span class='sd'>{escape(motion(r))}</span>" if motion(r) else "") + "</td>"
                        f"<td>{t('ja') if j.get('erkennbar') else t('nein')}</td>"
                        f"<td class='det'>{escape(j.get('beschreibung', ''))[:300]}</td>"
                        f"<td class='det'>{escape(j.get('begruendung', ''))[:300]}</td></tr>")
@@ -705,6 +702,9 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
             tun = meta.get("tuning") or {}
             tun_s = escape(describe_tuning(tun)) + (f" <span class='sd'>({escape(tun.get('objective', ''))})</span>"
                                                     if tun.get("chosen") else "")
+            words = {"slower": "{x}: {p} % langsamer", "faster": "{x}: {p} % schneller", "same": "{x}: gleich schnell", "failed": "{x}: lief nicht"}
+            if other := [t(words[how], x=x, p=p) for x, how, p in alternatives(tun)]:
+                tun_s += f"<br><span class='sd'>{escape(t('Auch gemessen: ') + ' · '.join(other))}</span>"
             for note in tun.get("notes") or []:
                 tun_s += f"<br><span class='sd'>{escape(note)}</span>"
             mem_s = memory_line(meta.get("memory"))
