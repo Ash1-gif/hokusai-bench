@@ -42,3 +42,4 @@ ignore = ["B904", "B905"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/atelier/canvas/mcp_server.py" = ["F821"]  # the annotations are looked up in a table
+"tests/*" = ["F811"]  # pytest fixtures are imported and then named as arguments
