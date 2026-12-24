@@ -86,6 +86,9 @@ REVIEW = ("(Before you end: this is everything you changed. The user did not wri
           "- Does the project already have a function for this? Is anything left that nobody needs: old code, debug output, comments that only repeat the code, files for trying out?\n"
           "- Do names, style and language match the lines around it?\n"
           "Repair what is wrong and run the tests again. Do not add anything the user did not ask for. When it is right, write your last answer for the user, without mentioning this check.)\n\n")
+LOOKS = 14  # looks in a row without a try, in the order to repair something
+TRY = ("\n\n(You have looked {n} times in a row without trying anything. You know enough for a first step: run the failing test or make the first change now. "
+       "What you still need shows up on the way.)")
 LARGE = 8  # changed lines from which on the model looks at its own work once more
 MISSING = re.compile(r"No module named ['\"]([\w-]+)|Cannot find (?:module|package) ['\"](?![./])((?:@[\w.-]+/)?[\w.-]+)")
 LACKS = ("\n\n({0} is not installed for this project. There is one way: download it once with network true, the user is asked. Do not look for it elsewhere on this PC. "
@@ -1028,7 +1031,7 @@ class Agent:
         same: dict[str, int] = {}
         t0 = time.monotonic()
         broken, reminded, held, tried = 0, self.mode == "plan" or inside and bool(self.plan.parts[self.part]["check"]), 0, 0
-        reviewed = self.mode == "plan"
+        reviewed, looks, repair = self.mode == "plan", 0, self.mode != "plan" and bool(BUG.search(text))
         try:
             for turn in range(STEPS):
                 self.hear()
@@ -1154,6 +1157,10 @@ class Agent:
                     return True
                 if found := self.look_over():
                     self.msgs[-1]["content"] += found
+                looks = 0 if any(t["function"]["name"] in ("edit_file", "write_file", "run", "open_page") for t in calls) else looks + len(calls)
+                if repair and looks >= LOOKS:
+                    self.msgs[-1]["content"] += TRY.format(n=looks)
+                    looks = 0
                 if (left := STEPS - turn - 1) in (15, 5):
                     self.msgs[-1]["content"] += LATE.format(n=left)
                 self.shorten((c.prompt_tokens or 0) + (c.output_tokens or 0) + sum(len(m["content"]) for m in self.msgs[-len(calls):]) // 3, ctx)

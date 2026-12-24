@@ -162,3 +162,13 @@ def test_ruff_only_where_the_project_uses_it(tmp_path, monkeypatch):
     (tmp_path / "pyproject.toml").write_text("[tool.ruff.lint]\nselect = ['F']\n")
     assert T.checker(tmp_path, ["a b.py", "gone.py"]).endswith("concise 'a b.py'")
     assert T.checker(tmp_path, ["gone.py"]) == ""
+
+
+def test_a_repair_does_not_only_look(project, tmp_path):
+    from atelier.volta.agent import LOOKS
+    look = [turn(call("search", pattern=f"cents{i}")) for i in range(LOOKS)]
+    a, _ = _order(project, tmp_path, "fix the bug", [*look, turn(text="Ok.")])
+    told = [m for m in a.msgs if m["role"] == "tool" and "without trying anything" in m["content"]]
+    assert len(told) == 1 and told[0] is [m for m in a.msgs if m["role"] == "tool"][-1]
+    b, _ = _order(project, tmp_path / "b", "explain the project", [*look, turn(text="Ok.")])
+    assert not any("without trying anything" in str(m["content"]) for m in b.msgs)
