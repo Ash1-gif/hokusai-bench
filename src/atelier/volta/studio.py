@@ -1,6 +1,6 @@
 """Volta as a running process for the app (JSON lines), and in the terminal.
 
-Commands: hello · attach (at once, also during an order: the page was loaded again) · browse {path} · open {project, new, chat} · create {name, path} · task {text, model, mode: ask | edit, think: off | short | long | max} · answer {id, value: yes | always | no} · undo {id} · unload · context {size} (at once, 0: as much as fits) · mcp_list (at once) · mcp {do: add | switch | remove | check, name, text, keys, on} · stop
+Commands: hello · attach (at once, also during an order: the page was loaded again) · browse {path} · open {project, new, chat} · create {name, path} · task {text, model, mode: ask | edit, think: off | short | long | max} · answer {id, value: yes | always | no} · undo {id} · unload · context {size} (at once, 0: as much as fits) · mcp_list (at once) · hooks {do: add | switch | remove, when, command, here, id, on} (at once) · mcp {do: add | switch | remove | check, name, text, keys, on} · stop
           At once, also during an order (start.py): start {name} · type {text} · end · reveal · hurry (stop thinking, answer) · note {text} (a message for the running order)
 Events:   hello · folder {path, parent, folders} · project {path, name, boxed, empty, chat, chats, working} · error · done (ends every command) · and those of agent.py
 
@@ -26,6 +26,7 @@ from atelier.euler.studio import Stopped
 from atelier.server import ServerError
 from atelier.volta import tools as T
 from atelier.volta.agent import THINK, Agent
+from atelier.volta.hooks import MOMENTS, Hooks
 from atelier.volta.mcp import Servers, found
 from atelier.volta.tools import ToolError
 from atelier.volta.pictures import clipboard
@@ -47,6 +48,7 @@ class Volta(Studio):
         self.say, self.agent, self.answers = say, None, queue.Queue()
         self.working, self.asked, self.wished = False, None, -1
         self.starter = Starter(say)
+        self.hooks = Hooks(self.root / "hooks.json")
         self.others = Servers(self.root / "mcp.json", lambda t: self.say("notice", message=t))
 
     def wish(self) -> int:
@@ -200,6 +202,7 @@ class Volta(Studio):
             self.answers.get()
         self.asked = {"id": id, "text": text, "diff": diff, "once": once, "choices": choices or [], "open": open, "wait": wait}
         self.say("ask", **self.asked)
+        threading.Thread(target=self.call_user, args=(text,), daemon=True).start()
         while not self.stop.is_set():
             if until():
                 self.asked = None
@@ -214,6 +217,15 @@ class Volta(Studio):
                 return str(a.get("value"))
         self.asked = None
         return "" if open else "no"
+
+    def call_user(self, text: str) -> None:
+        """Hooks for a question, for example a sound. Nothing waits for them."""
+        root = self.agent.root if self.agent else Path.home()
+        try:
+            for h in self.hooks.due("Notification", root):
+                self.hooks.run(h, "Notification", root, {"message": text})
+        except ToolError as exc:
+            self.say("notice", message=str(exc))
 
     def task(self, text: str, model: str | None, mode: str, think: str = "short", pictures: list[dict[str, Any]] | None = None) -> None:
         if not self.agent:
@@ -236,6 +248,7 @@ class Volta(Studio):
                 self.agent.emit("say", text="Stopped before the model was ready.")
                 return self.agent.emit("idle")
             self.others.start()
+            self.agent.hooks = self.hooks
             self.agent.others, self.agent.eyes = self.others, self.sees
             self.agent.open_eyes = lambda server: can and self.look(name, server)
             self.agent.work(None, lambda *a, **k: self.client.chat(*a, **k), self.ctx)  # the client changes when the model is loaded again
@@ -340,11 +353,32 @@ class Volta(Studio):
         except ToolError as exc:
             self.say("mcp", servers=[], found=[], does=does, problem=str(exc))
 
+    def hook(self, cmd: dict[str, Any]) -> None:
+        """Show, add, switch or remove a hook. Counts from the next step on, also during an order."""
+        problem, does, id = "", str(cmd.get("do") or ""), str(cmd.get("id") or "")
+        shown: list[dict[str, Any]] = []
+        try:
+            if does == "add":
+                self.hooks.add(str(cmd.get("when") or ""), str(cmd.get("command") or ""), str(self.agent.root) if cmd.get("here") and self.agent else "")
+            elif does == "switch":
+                self.hooks.switch(id, bool(cmd.get("on")))
+            elif does == "remove":
+                self.hooks.remove(id)
+        except ToolError as exc:
+            problem = str(exc)
+        try:
+            shown = self.hooks.shown()
+        except ToolError as exc:
+            problem = problem or str(exc)
+        self.say("hooks", hooks=shown, moments=[[k, w] for k, (_, _, w) in MOMENTS.items()], does=does, problem=problem)
+
     def at_once(self, cmd: dict[str, Any]) -> None:
         """What has nothing to do with the model and does not wait for it."""
         op = cmd["op"]
         if op == "mcp_list":
             self.servers()
+        elif op == "hooks":
+            self.hook(cmd)
         elif op == "context":
             self.choose(int(cmd.get("size") or 0))
         elif op == "clipboard":
@@ -391,7 +425,7 @@ def serve(cfg: dict) -> int:
                         volta.show()
                 except Exception as exc:  # noqa: BLE001 - this thread must go on reading
                     emit("error", message=f"{type(exc).__name__}: {str(exc)[:200]}")
-            elif cmd.get("op") in ("start", "type", "end", "reveal", "hurry", "note", "mcp_list", "clipboard", "context"):
+            elif cmd.get("op") in ("start", "type", "end", "reveal", "hurry", "note", "mcp_list", "hooks", "clipboard", "context"):
                 try:
                     volta.at_once(cmd)
                 except Exception as exc:  # noqa: BLE001 - this thread must go on reading

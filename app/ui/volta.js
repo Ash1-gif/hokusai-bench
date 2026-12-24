@@ -128,6 +128,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
   // These act at once, without the model, also while it works.
   const place = (what, then) => { if (shown1() !== what) show1(what); then?.(); };
   const COMMANDS = [["/mcp", "Connect tools of other programs", () => place("tools", () => toolsBody.scrollTo?.(0, 0))],
+    ["/hooks", "Run your own commands at fixed moments", () => place("tools", () => hookH.scrollIntoView({ block: "start" }))],
     ["/stats", "Tokens, speed and context of this chat", () => showStats(), "/cost /usage /status"],
     ["/model", "Choose another model", () => model.el.querySelector("button").click(), "/models"],
     ["/context", "Choose how much it can keep in mind", () => openRoom(), "/tokens /max"],
@@ -359,6 +360,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     outline: ["look", "Outline", "Shows the functions of a file without its whole text"], edit_file: ["change", "Edit files", "Changes a place in a file"], write_file: ["change", "Write files", "Creates a new file"], run: ["check", "Run commands", "Builds, tests, and starts servers beside a test"],
     web_search: ["web", "Search the web", "Stack Overflow, MDN, Wikipedia, and packages"], web_fetch: ["web", "Read web pages", "Opens one page and reads its text"],
     ask_user: ["ask", "Ask you", "When only you can decide"], plan: ["look", "Plan", "Lists the parts of a long order"], remember: ["change", "Remember", "Notes a rule in AGENTS.md for later chats"], git_commit: ["commit", "Commit", "Saves a state with Git, never pushes"],
+    hook: ["check", "Your hooks", "Your own commands, they run by themselves"],
     auto_check: ["check", "Check after changes", "Rust, TypeScript, and Go, once you allow commands for the session"] };
   const about1 = name => TOOLS[name] ?? ["tool", name.replace("__", ": "), "From another program, over MCP"];
   const RESULT = { ok: "Worked", bad: "Failed", no: "You said no", stop: "Stopped" };
@@ -412,7 +414,32 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
           make("div", { className: "vo-connb" }, ...(s.state === "bad" ? [make("button", { type: "button", className: "small", textContent: "Try again", onclick: () => mcp("check", {}, `Starting ${s.name}`) })] : []), gone))), flip);
     }));
   };
-  toolsBody.append(make("div", { className: "vo-connh" }, make("div", {}, make("h3", { textContent: "Tools of other programs" }), make("p", { textContent: "Over MCP, for example your notes, a database, or Blender." })), addB), connForm, connSay, conns, offers, make("h3", { textContent: "Built in" }), toolsList);
+  // Hooks: commands of the user at fixed moments. They stand in the same list as the programs above.
+  const hooks = make("ul", { className: "vo-conns" }), hookSay = make("p", { className: "vo-connsay bad", hidden: true });
+  hookSay.setAttribute("role", "status");
+  const hook = (does, more = {}) => send({ op: "hooks", do: does, ...more });
+  const hookWhen = field("select", "When it runs", {}), hookWhat = field("textarea", "Command, or JSON from Claude Code", { rows: 2, placeholder: "cargo fmt\nor hooks as JSON, like in Claude Code" });
+  const hookHere = make("input", { type: "checkbox", checked: true });
+  const hookForm = make("form", { className: "vo-connf", hidden: true, onsubmit: e => { e.preventDefault(); if (!hookWhat.value.trim()) return hookWhat.focus(); hook("add", { when: hookWhen.value, command: hookWhat.value, here: hookHere.checked }); } },
+    hookWhen, hookWhat, make("label", { className: "vo-here" }, hookHere, "Only in this project"),
+    make("p", { textContent: "It runs with your rights, is not locked in, and Volta does not ask. With exit code 2 a hook says no, and Volta reads why." }),
+    make("div", { className: "vo-connb" }, make("button", { type: "submit", className: "primary", textContent: "Add" }), make("button", { type: "button", className: "ghost", textContent: "Cancel", onclick: () => { hookForm.hidden = hookSay.hidden = true; hookB.hidden = false; hookB.focus(); } })));
+  const hookB = make("button", { type: "button", textContent: "Add a hook", onclick: () => { hookForm.hidden = false; hookB.hidden = true; hookWhen.focus(); } });
+  const hookH = make("div", { className: "vo-connh vo-hookh" }, make("div", {}, make("h3", { textContent: "Hooks" }), make("p", { textContent: "Your own commands at fixed moments, for example a formatter after every change." })), hookB);
+  const showHooks = e => {
+    if (!hookWhen.options.length) hookWhen.append(...e.moments.map(([value, textContent]) => make("option", { value, textContent })));
+    hookSay.hidden = !e.problem; hookSay.textContent = e.problem;
+    if (e.does === "add" && !e.problem) { hookWhat.value = ""; hookForm.hidden = true; hookB.hidden = false; }
+    hooks.hidden = !e.hooks.length;
+    hooks.replaceChildren(...e.hooks.map(h => {
+      const flip = make("button", { type: "button", className: "vo-switch", onclick: () => hook("switch", { id: h.id, on: !h.on }) });
+      flip.setAttribute("role", "switch"); flip.setAttribute("aria-checked", String(h.on)); flip.setAttribute("aria-label", h.command);
+      const gone = make("button", { type: "button", className: "small", textContent: "Remove", onclick: () => { if (gone.dataset.sure) return hook("remove", { id: h.id }); gone.dataset.sure = "1"; gone.textContent = "Remove for good?"; setTimeout(() => { delete gone.dataset.sure; gone.textContent = "Remove"; }, 4000); } });
+      return make("li", { className: !h.on ? "off" : h.works ? "ok" : "bad" }, make("details", {}, make("summary", {}, make("i"), make("div", {}, make("b", { textContent: h.command }), make("small", { textContent: h.works ? h.when : `Volta does not know ${h.when}` })), make("span", { textContent: h.project ? `Only ${h.project}` : "Everywhere" })),
+        make("div", { className: "vo-conn" }, make("p", { textContent: h.command }), make("div", { className: "vo-connb" }, gone))), flip);
+    }));
+  };
+  toolsBody.append(make("div", { className: "vo-connh" }, make("div", {}, make("h3", { textContent: "Tools of other programs" }), make("p", { textContent: "Over MCP, for example your notes, a database, or Blender." })), addB), connForm, connSay, conns, offers, hookH, hookForm, hookSay, hooks, make("h3", { textContent: "Built in" }), toolsList);
   const showTools = () => {
     if (toolsP.hidden) return;
     const open = new Set([...toolsList.querySelectorAll("details[open]")].map(d => d.dataset.name));
@@ -426,7 +453,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
           make("ol", {}, ...mine.slice(-30).reverse().map(u => make("li", { className: u.result }, make("code", { textContent: u.about || title }), make("span", { textContent: RESULT[u.result] }))))) : make("div", { className: "vo-tool" }, ...head));
       })));
   };
-  const openTools = () => { st.classList.remove("nomap"); if (!doc.hidden) waved.add(shownDoc); doc.hidden = git.hidden = true; toolsP.hidden = false; showTools(); send({ op: "mcp_list" }); };
+  const openTools = () => { st.classList.remove("nomap"); if (!doc.hidden) waved.add(shownDoc); doc.hidden = git.hidden = true; toolsP.hidden = false; showTools(); send({ op: "mcp_list" }); send({ op: "hooks" }); };
   const shown1 = () => !toolsP.hidden && run.hidden && !st.classList.contains("nomap") ? "tools" : st.classList.contains("nomap") ? "" : !run.hidden ? "run" : !git.hidden ? "git" : !doc.hidden ? "docs" : "map";
   function show1(what) {
     if (!run.hidden && what !== "map") { run.hidden = true; st.classList.remove("running"); if (!endB.hidden) send({ op: "end" }); }
@@ -764,6 +791,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
       connB.disabled = false; connSay.hidden = !e.problem; connSay.className = "vo-connsay bad"; connSay.textContent = e.problem;
       if (e.does === "add" && !e.problem) { what.value = called.value = keys.value = ""; connForm.hidden = true; addB.hidden = false; }
     },
+    hooks(e) { showHooks(e); },
     pasted(e) { if (e.data) addPic(e.data); },
     ideas(e) { next = e.items; },
     task(e) { starters?.remove(); next = []; put(e.id, { kind: "ask", title: e.text }); add(make("div", { className: "vo-me" }, ...(e.pictures ?? []).filter(Boolean).map(p => make("img", { src: p, alt: "Picture you sent" })), e.text)); steps = words = null; setBusy(true); draw(); follows = true; follow(e.id); cardFor.clear(); waved.clear(); },

@@ -31,6 +31,7 @@ from typing import Any, Callable
 from atelier.client import ChatError, Completion
 from atelier.volta import git as G
 from atelier.volta import tools as T
+from atelier.volta.hooks import given as given_to, named
 from atelier.volta.pictures import MOST, given, seen as seen_by, store
 from atelier.volta.pictures import store
 from atelier.volta import web
@@ -169,6 +170,7 @@ class Agent:
         self.pages: dict[str, tuple[str, str]] = {}  # read in this session
         self.found: dict[str, str] = {}  # address: step of the search that found it
         self.others: Any = None  # tools over MCP (mcp.py)
+        self.hooks: Any = None  # commands of the user at fixed moments (hooks.py)
         self.images: list[str] = []  # pictures of the current order
         self.eyes = False  # the loaded model sees pictures
         self.open_eyes: Callable[[str], bool] = lambda server: False  # loads the part of the model that sees, if it has one
@@ -365,6 +367,50 @@ class Agent:
         self.emit("used", id=f"c{self.calls}", name=name[:80], about=self.about(raw), result="no" if no else "bad" if bad else "ok", say=" ".join(str(say or "").split())[:200], step=self.last,
                   **({"pictures": self.small} if self.small else {}))
         self.small = []
+
+    def hook(self, event: str, tool: str = "", a: dict[str, Any] | None = None, **data: Any) -> tuple[list[str], list[str]]:
+        """Run the user's commands for this moment. Returns what speaks against going on, and what the model should know."""
+        if not self.hooks:
+            return [], []
+        try:
+            due = self.hooks.due(event, self.root, tool)
+        except T.ToolError as exc:
+            self.emit("notice", message=str(exc))
+            return [], []
+        if tool:
+            data = {"tool_name": named(tool), "tool_input": given_to(self.root, tool, a or {}), **data}
+        no, more = [], []
+        for h in due:
+            self.calls += 1
+            call = {"id": f"c{self.calls}", "name": "hook", "about": " ".join(h["command"].split())[:160]}
+            self.emit("call", **call)
+            how, say = self.hooks.run(h, event, self.root, {"session_id": self.home.name, **data}, self.stopped)
+            if self.stopped():
+                self.emit("used", **call, result="stop", say="Stopped", step="")
+                raise Stopped
+            first = " ".join(say.split())[:200]
+            self.emit("used", **call, result="bad" if how != "ok" else "ok", say=f"Says no: {first}" if how == "no" else f"Did not work: {first}" if how == "bad" else first or "Done", step="")
+            if how == "no":
+                no.append(say)
+            elif how == "ok" and say:
+                more.append(say)
+        return no, more
+
+    def after_hooks(self, name: str, a: dict[str, Any], out: str) -> str:
+        """Hooks after a tool. When one changed the file again, for example a formatter, the change of the map holds the final text."""
+        step = self.steps.get(self.last) or {}
+        no, more = self.hook("PostToolUse", name, a, tool_response={"output": out[:20000], "success": not out.startswith("error:")})
+        said = "".join(f"\n\n(A hook of the user answers: {x})" for x in no + more)
+        if step.get("kind") == "change" and (kept := self.home / f"{step['id']}.json").is_file():
+            c = json.loads(kept.read_text(encoding="utf-8"))
+            p = self.root / c["path"]
+            now = T.text_of(p) if p.is_file() else None
+            if now is not None and now != c["after"]:
+                kept.write_text(json.dumps({**c, "after": now}), encoding="utf-8")
+                d = T.diff(c["before"], now)
+                self.step(step["id"], **{k: v for k, v in step.items() if k not in ("id", "diff", "sub")}, sub="New file" if c["before"] is None else T.count(d), diff=d)
+                said += f"\n\n(A hook of the user changed {c['path']} after you. Read it again before you edit it.)"
+        return said
 
     def look_over(self) -> str:
         """After changes: let the compiler look for mistakes. Only once the user allowed commands for this session, and only locked in."""
@@ -760,9 +806,21 @@ class Agent:
             self.msgs[0]["content"] = self.system()
         self.mark("before")
         self.msgs.append({"role": "user", "content": text + self.named_files(text), **({"images": self.images} if self.images else {})})
+        no, more = [], []
+        try:
+            no, more = self.hook("UserPromptSubmit", prompt=text)
+        except Stopped:
+            no = ["stopped"]
+        if no:
+            self.msgs.pop()
+            self.emit("say", text="Stopped." if no == ["stopped"] else f"A hook stopped this order: {no[0]}")
+            self.keep()
+            return self.emit("idle")
+        if more:
+            self.msgs[-1]["content"] += "\n\n(From a hook of the user:)\n" + "\n".join(more)
         same: dict[str, int] = {}
         t0 = time.monotonic()
-        broken, reminded = 0, False
+        broken, reminded, held = 0, False, 0
         try:
             for turn in range(STEPS):
                 self.hear()
@@ -808,16 +866,28 @@ class Agent:
                         reminded = True
                         self.msgs.append({"role": "user", "content": CHECK})
                         continue
+                    no, _ = self.hook("Stop", stop_hook_active=held > 0) if held < 3 else ([], [])
+                    if no:
+                        held += 1
+                        self.msgs.append({"role": "user", "content": "You are not done yet. A hook of the user says:\n" + "\n".join(no)})
+                        continue
                     if follow:
                         self.emit("ideas", items=follow)
                     return
                 for i, t in enumerate(calls):
                     name, raw = t["function"]["name"], t["function"]["arguments"]
                     same[name + raw] = same.get(name + raw, 0) + 1
-                    self.calls += 1
                     self.last = ""
+                    try:
+                        no = [] if t["bad"] else self.hook("PreToolUse", name, json.loads(raw))[0]
+                    except Stopped:
+                        self.msgs += [{"role": "tool", "tool_call_id": x["id"], "content": "stopped by the user"} for x in calls[i:]]
+                        raise
+                    self.calls += 1
                     self.emit("call", id=f"c{self.calls}", name=name[:80], about=self.about(raw))
                     try:
+                        if no:
+                            raise T.ToolError(f"a hook of the user does not allow this: {' '.join(no)}. Do not try to get around it")
                         if t["bad"]:
                             raise T.ToolError("the arguments were not valid JSON")
                         if same[name + raw] > 3 and name != "run":
@@ -835,6 +905,12 @@ class Agent:
                         raise
                     self.used(name, raw, out)
                     self.msgs.append({"role": "tool", "tool_call_id": t["id"], "content": out[:12000]})
+                    if not no and not t["bad"]:
+                        try:
+                            self.msgs[-1]["content"] += self.after_hooks(name, json.loads(raw), out)
+                        except Stopped:
+                            self.msgs += [{"role": "tool", "tool_call_id": x["id"], "content": "stopped by the user"} for x in calls[i + 1:]]
+                            raise
                 if found := self.look_over():
                     self.msgs[-1]["content"] += found
                 self.shorten((c.prompt_tokens or 0) + (c.output_tokens or 0) + sum(len(m["content"]) for m in self.msgs[-len(calls):]) // 3, ctx)

@@ -69,6 +69,12 @@ The pictures hang in the **Vernissage**, the points stand in the **Leaderboard**
 
 The **PC score** under *My PC* uses the same files and settings on every PC. 100 points are about 10 tokens per second. What was not measured says so and never counts as 0.
 
+## Hooks
+
+A hook is a command of your own that runs by itself at a fixed moment, for example `cargo fmt` after every change. Add one in the app under *Tools*, or in the terminal with `/hooks after-edit cargo fmt`. `/hooks` alone lists them.
+
+A hook gets JSON on its standard input and can say no with exit code 2: before a change it stops the change, and when Volta is done it sends Volta back to work. The format is the one of Claude Code, so you can paste hooks written for it. Hooks run with your rights and without asking, so add only commands you trust.
+
 ## Updates
 
 When there is a new version, the app shows a button at the bottom left, and the terminal says so. In the terminal, `/update` or `hokusai update` installs it. Hokusai checks the file against the SHA-256 checksum on GitHub first. To turn the daily question off, write this into `bench.toml`:

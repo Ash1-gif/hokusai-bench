@@ -100,7 +100,7 @@ def sea(wide: int, t: float, high: float) -> Text:
 LEVELS = {"still": "off", "ripple": "short", "wave": "long", "great wave": "max"}
 COMMANDS = {
     "/help": "List all commands", "/model": "Choose the model", "/think": "Choose how long it thinks",
-    "/ask": "Ask before each change", "/edit": "Change files without asking", "/mcp": "Connect tools of other programs",
+    "/ask": "Ask before each change", "/edit": "Change files without asking", "/mcp": "Connect tools of other programs", "/hooks": "Commands that run by themselves, for example after every change",
     "/context": "Choose how much it can keep in mind", "/stats": "Tokens, speed and working time", "/diff": "What changed since the last commit", "/undo": "Take back the last change, /undo all the whole order",
     "/chats": "Open an earlier chat of this project", "/clear": "Start a new chat with an empty screen", "/unload": "Take the model out of the memory",
     "/review": "Look for mistakes in what changed", "/test": "Run the tests and repair what fails", "/update": "Install the latest version", "/quit": "Leave, also Ctrl+D"}
@@ -398,6 +398,23 @@ class App:
             *((f"Connect {f['name']}", f"found in {f.get('from', 'another program')}", connect(f)) for f in e.get("found") or []),
             ("Add another", "a command, an address or JSON", lambda: self.line.set("/mcp add "))])
 
+    def on_hooks(self, e: dict) -> None:
+        if e.get("problem"):
+            return self.on_error({"message": e["problem"]})
+        if e.get("does"):
+            return self.put(Text({"add": "  The hook is on.\n", "switch": "  Switched.\n", "remove": "  Removed.\n"}[e["does"]], style="dim"))
+
+        def one(h: dict) -> Callable[[], None]:
+            def act(does: str, **more: Any) -> Callable[[], None]:
+                return lambda: self.volta.hook({"do": does, "id": h["id"], **more})
+            return lambda: self.choose(h["command"], [("Switch off" if h["on"] else "Switch on", "", act("switch", on=not h["on"])), ("Remove", "", act("remove"))])
+
+        def when(key: str) -> Callable[[], None]:
+            return lambda: self.line.set(f"/hooks {key} ")
+        self.choose("Hooks. Your own commands, they run with your rights and without asking", [
+            *((h["command"], h["when"] + (f" · only {h['project']}" if h["project"] else "") + ("" if h["on"] else " · off") + ("" if h["works"] else " · Volta does not know this one"), one(h), not h["on"] or not h["works"]) for h in e["hooks"]),
+            *((f"New: {words[0].lower()}{words[1:]}", f"/hooks {key} COMMAND", when(key)) for key, words in e["moments"])])
+
     # -- what the user does -----------------------------------------------------------------
     def options(self) -> list[tuple[str, str]]:
         """(label, answer) of the open question."""
@@ -595,6 +612,9 @@ class App:
                 self.send({"op": "mcp", "do": does, "text": what, "name": what if does == "remove" else ""})
             else:
                 self.volta.servers()
+        elif word == "/hooks":
+            key, _, what = rest.partition(" ")
+            self.volta.hook({"do": "add", "when": "" if rest.startswith("{") else key, "command": rest if rest.startswith("{") else what, "here": True} if rest else {})
         elif word == "/context":
             name = self.model or self.volta.model or self.best
             rooms = next((m["rooms"] for m in self.volta.usable() if m["name"] == name), [])

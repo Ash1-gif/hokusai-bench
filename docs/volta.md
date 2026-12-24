@@ -180,3 +180,20 @@ Anmeldung bei MCP-Servern über den Browser (OAuth), `bench serve` als Knopf in 
 - **Kontext** ist wählbar, 16k bis 256k oder „Maximum“ (so viel wie passt), Standard 32k. Neben dem Modell in der App, `/context` im Terminal, gespeichert in `settings.json` für beide. Bei Modellen mit n-Gramm-Tabelle (Qwen4) merkt sich `memstore` den Bedarf pro Token beim ersten Laden, vorher gilt eine vorsichtige Schätzung.
 - **Updates** (`update.py`): fragt einmal am Tag die GitHub-Releases, installiert nur auf Klick oder mit `/update` und nur mit passender SHA-256. AppImage wird ersetzt, `.deb`/`.rpm` über `pkexec`, Windows und macOS öffnen das geprüfte Installationsprogramm, `uv` und `pipx` installieren den Tag neu. Entwürfe und Vorabversionen zählen nicht.
 - Der **Live-Link** ist entfernt. Es gibt keinen Weg mehr, auf dem Hokusai Ergebnisse versendet.
+
+## 1.2: Hooks
+
+`hooks.py`. Eigene Befehle des Nutzers, die an festen Stellen von selbst laufen. Sie stehen in `<data_dir>/volta/hooks.json` in der Form von Claude Code, vorhandene Hooks lassen sich also übernehmen. Bedienung: in der App unter Tools, im Terminal mit `/hooks`.
+
+| Moment | Wann | Exit-Code 2 bewirkt |
+|---|---|---|
+| `PreToolUse` | vor einem Werkzeug | der Aufruf findet nicht statt, das Modell liest den Grund |
+| `PostToolUse` | nach einem Werkzeug | das Modell liest die Ausgabe |
+| `UserPromptSubmit` | bei einem neuen Auftrag | der Auftrag endet; sonst liest das Modell die Ausgabe mit |
+| `Stop` | wenn Volta fertig ist | Volta arbeitet weiter, höchstens dreimal |
+| `Notification` | wenn Volta etwas fragt | nichts, niemand wartet darauf |
+
+- Ein Hook bekommt JSON auf der Standardeingabe, mit den Werkzeugnamen und Feldern von Claude Code (`Edit`, `Bash`, `file_path`, `command`). Zeitlimit 60 s, mit `timeout` bis 600 s.
+- Ändert ein Hook die Datei nach Volta noch einmal (Formatierer), steht der endgültige Text in der Karte und „Rückgängig“ geht weiter.
+- Ein Hook, der abstürzt oder zu lange braucht, hält die Arbeit nicht auf. Er wird rot angezeigt. Als Schutz taugt darum nur ein Hook, der funktioniert.
+- Hooks laufen mit allen Rechten des Nutzers außerhalb der Sandbox und ohne Rückfrage. Darum zählt nur die Datei des Nutzers. Ein Projekt kann keine eigenen Hooks mitbringen, auch `.claude/settings.json` wird nicht gelesen.

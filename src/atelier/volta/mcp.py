@@ -42,17 +42,17 @@ def config(path: Path, all: bool = False) -> dict[str, dict[str, Any]]:
         raise T.ToolError(f"mcp.json cannot be read: {exc}") from None
 
 
-def save(path: Path, servers: dict[str, dict[str, Any]]) -> None:
-    """Write the servers. Other entries of the file stay. It can hold keys, so only the user may read it."""
+def save(path: Path, servers: dict[str, Any], key: str = "mcpServers") -> None:
+    """Write the servers, or the hooks. Other entries of the file stay. It can hold keys, so only the user may read it."""
     try:
         whole = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     except (OSError, ValueError) as exc:
-        raise T.ToolError(f"mcp.json cannot be read: {exc}") from None
+        raise T.ToolError(f"{path.name} cannot be read: {exc}") from None
     path.parent.mkdir(parents=True, exist_ok=True)
     new = path.with_suffix(".new")
     new.unlink(missing_ok=True)
     with os.fdopen(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as f:
-        json.dump({**whole, "mcpServers": servers}, f, ensure_ascii=False, indent=2)
+        json.dump({**whole, key: servers}, f, ensure_ascii=False, indent=2)
     new.replace(path)
 
 
