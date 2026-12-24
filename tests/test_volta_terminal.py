@@ -1,0 +1,141 @@
+"""Volta in the terminal: keys, the line, and what happens with an order. No real terminal and no model."""
+
+import io
+import queue
+import threading
+from types import SimpleNamespace
+
+import pytest
+from rich.console import Console
+
+from atelier.volta import terminal as X
+from atelier.volta.studio import Volta
+
+
+def test_keys():
+    assert list(X.keys("ab\x7f\r")) == [("text", "ab"), ("back", ""), ("enter", "")]
+    assert list(X.keys("\x1b[A\x1bOB\x1b[1;5D\x1b")) == [("up", ""), ("down", ""), ("word left", ""), ("escape", "")]
+    assert list(X.keys("\x1b[200~one\r\ntwo\x1b[201~\r")) == [("text", "one\ntwo"), ("enter", "")]  # a paste does not send
+    assert list(X.keys("\x1b[99;9X")) == []  # unknown keys type nothing
+
+
+def test_line():
+    n = X.Line()
+    for k in [("text", "größe two"), ("word back", ""), ("text", "x"), ("home", ""), ("delete", ""), ("end", ""), ("left", ""), ("text", "|")]:
+        n.key(*k)
+    assert n.text == "röße |x"
+    assert n.take() == "röße |x" and n.text == ""
+    n.key("up")
+    assert n.text == "röße |x"
+    n.key("down")
+    assert n.text == ""
+
+
+class Fake:
+    def __init__(self, cfg, say):
+        self.say, self.cfg, self.did, self.model, self.stop, self.size = say, cfg, [], None, threading.Event(), 0
+        self.answers, self.agent = queue.Queue(), SimpleNamespace(steps={}, free={}, root=".")
+
+    def wish(self):
+        return 32768
+
+    def at_once(self, cmd):
+        self.did.append(cmd)
+
+
+@pytest.fixture
+def app():
+    out = Console(file=io.StringIO(), width=80, height=30, highlight=False)
+    return X.App({}, out, None, "ask", "short", make=Fake)
+
+
+def typed(app, text):
+    for k in X.keys(text):
+        app.press(*k)
+
+
+def seen(app):
+    app.out.print(app)
+    return app.out.file.getvalue()
+
+
+def test_order_note_and_commands(app):
+    typed(app, "repair it\r")
+    assert app.todo.get_nowait() == {"op": "task", "text": "repair it", "model": None, "mode": "ask", "think": "short"}
+    app.busy = "task"
+    typed(app, "only the first\r")
+    assert app.volta.did == [{"op": "note", "text": "only the first"}] and app.todo.empty()
+    typed(app, "\x1b")
+    assert app.volta.stop.is_set()
+    app.busy = ""
+    typed(app, "/think wave\r/edit\r/nothing\r")
+    assert (app.think, app.mode) == ("long", "edit") and "no command /nothing" in seen(app)
+    app.say("files", items=["src/main.rs", "app.py"])
+    typed(app, "look at @main\t")
+    assert app.line.text == "look at @src/main.rs "
+    typed(app, "\x03/rev\t")
+    assert app.line.text == "/review "
+
+
+def test_questions(app):
+    app.say("ask", id="q1", text="Run this?", diff="", once=False, choices=[], open=False)
+    assert "Yes, and do not ask again" in seen(app)
+    typed(app, "\x1b[B\r")
+    assert app.volta.answers.get_nowait() == {"id": "q1", "value": "always"}
+    app.say("ask", id="q2", text="Run this?", diff="", once=True, choices=[], open=False)
+    typed(app, "x2")  # x means nothing here
+    assert app.volta.answers.get_nowait() == {"id": "q2", "value": "no"}
+    app.say("ask", id="q3", text="Which?", diff="", once=True, choices=["A", "B"], open=True)
+    typed(app, "neither\r")
+    assert app.volta.answers.get_nowait() == {"id": "q3", "value": "neither"}
+
+
+def test_the_answer_appears_once(app):
+    for t in ("One", "One [red]two"):
+        app.say("say", text=t)
+        app.say("pace", phase="write", rate=20.0, name="", seconds=1, tokens=3)
+    app.say("call", id="c1", name="run", about="cargo test")
+    app.say("used", id="c1", name="run", about="cargo test", result="bad", say="Failed", step="")
+    app.say("spent", tokens=1200, rate=19.0, seconds=60, full=(8000, 32768))
+    text = seen(app)
+    assert text.count("One") == 1 and "[red]two" in text and "└ Failed" in text and "32k context, 24 % used" in text
+
+
+def test_long_lines_stay_one_line(app):
+    app.diff("+" + "x" * 200, 5)
+    assert app.out.file.getvalue().count("\n") == 1 and "…" in app.out.file.getvalue()
+
+
+def test_context(tmp_path, monkeypatch):
+    v = Volta.__new__(Volta)
+    v.root, v.model, v.size, v.wished, said = tmp_path, None, 0, -1, []
+    v.say = lambda e, **d: said.append((e, d))
+    monkeypatch.setattr(Volta, "usable", lambda self: [{"name": "m", "rooms": [{"size": s, "need_mb": 1, "fits": s < 100_000} for s in (16384, 32768, 65536, 131072)]}])
+    v.fit("m")
+    assert v.wish() == v.ctx == 32768
+    v.choose(131072)
+    v.fit("m")
+    assert v.ctx == 65536 and said[-1][0] == "notice"
+    v.choose(0)
+    v.fit("m")
+    assert v.ctx == 65536 and v.wish() == 0
+    v.model, v.size, v.ctx = "m", 65536, 1
+    v.fit("m")
+    assert v.ctx == 1  # it runs with this wish already
+
+
+def test_every_event_can_be_shown(app):
+    """An error in one of them would end the order."""
+    app.volta.agent.steps["s1"] = {"id": "s1", "diff": "@@ -1 +1 @@\n-a\n+b"}
+    for e, d in [("project", {"name": "p"}), ("task", {"id": "t1", "text": "do it"}), ("status", {"phase": "load", "model": "m"}), ("status", {"phase": "think"}), ("say", {"text": "It **writes** " * 40}), ("pace", {"phase": "write", "rate": 20.0}), ("tail", {"id": "s1", "text": "a\nb"}), ("tail", {"text": ""}),
+                 ("call", {"id": "c1", "name": "x__y", "about": ""}), ("used", {"id": "c1", "name": "x__y", "about": "", "result": "ok", "say": "", "step": "s1", "pictures": ["p"]}),
+                 ("plan", {"parts": ["a", "b"], "done": 1}), ("notice", {"message": "n"}), ("error", {"message": "[/] e"}), ("changed", {"id": "t1", "files": ["a"], "count": 1}), ("ideas", {"items": ["one"]}),
+                 ("spent", {"tokens": 5, "rate": None}), ("mcp", {"servers": [{"name": "b", "where": "uvx", "state": "bad", "say": "gone", "tools": []}], "found": [{"name": "f"}], "problem": "p"}),
+                 ("ask", {"id": "q", "text": "?", "diff": "+x", "choices": [], "once": False, "wait": True}), ("settled", {"id": "q"}), ("idle", {}), ("memory", {"free_mb": 1})]:
+        app.say(e, **d)
+        for app.busy in ("task", ""):
+            app.out.print(app)
+    text = app.out.file.getvalue()
+    assert "› do it" in text and "x: y" in text and "[/] e" in text and "+b" in text
+    typed(app, "/help\r/stats\r/think\r")
+    assert "/update" in app.out.file.getvalue()

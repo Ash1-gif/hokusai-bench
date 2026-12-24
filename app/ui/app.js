@@ -1238,6 +1238,23 @@ function liveEasel(root) {
 }
 const runEasel = liveEasel($("#run-now .live-easel"));
 
+// -- Updates: asks GitHub once a day, installs only after a click -------------------------------
+async function lookForUpdate() {
+  const b = $("#update");
+  try {
+    const e = (await invoke("bench_json", { args: ["update", "--check", "--json"] })).at(-1);
+    if (!e?.new) return;
+    b.textContent = `Update to ${e.version}`; b.hidden = false;
+    b.onclick = async () => {
+      if ($$("#jobs > *").length) return toast("Something is still running. Update when it is done.", true);
+      b.disabled = true; b.textContent = "Downloading …";
+      try { b.textContent = (await invoke("bench_json", { args: ["update", "--json"] })).at(-1).message; }
+      catch (x) { toast(String(x), true); b.textContent = `Update to ${e.version}`; b.disabled = false; }
+    };
+  } catch { /* no connection: the next start asks again */ }
+}
+setTimeout(lookForUpdate, 4000);
+
 // -- Start ---------------------------------------------------------------------------------
 invoke("app_info").then(i => {
   const el = $("#core-info");

@@ -33,6 +33,7 @@ from atelier.euler.start import find, templates
 from atelier.hub import tr
 
 CTX = 12288  # an order needs about 4000 tokens, a change to a large object more
+SIZES = (16384, 32768, 65536, 131072, 262144)  # contexts to choose from in Volta
 OVERHEAD = 1024  # MB besides the model file at this CTX, until measured. 9B: 600 measured
 MAX_TEXT = 500
 # Best first, by blind recognition of freely built objects (docs/blender-experiment.md). Others may be chosen as well.
@@ -137,6 +138,7 @@ class Studio:
 
     eyes = False  # the next load needs the part that sees pictures. It costs memory, so it stays away until then
     sees = False  # the running model has it
+    size = 0  # context of the running model
 
     def __init__(self, cfg: dict):
         self.cfg = cfg
@@ -158,22 +160,34 @@ class Studio:
             self._models = [m if isinstance(m, dict) else m.to_dict() for m in found]
         return self._models
 
+    def need_mb(self, m: dict, ctx: int) -> float:
+        """What the model needs with this context, without the reserve for the desktop."""
+        from atelier.runner import ram_need_mb
+        need = ram_need_mb(m, False, self.cfg, ctx) - float(self.cfg["tuning"].get("ram_reserve_mb", 1536))
+        if not m.get("cpu_tensor_bytes") and memstore.measured_mb(m, max(ctx, self.cfg["server"]["ctx_size"])) is None:  # the guess holds for the usual context
+            need -= max(0.0, float(self.cfg["server"].get("overhead_mb", 2048)) - OVERHEAD)
+            need += memstore.context_mb(m, max(0, ctx - self.cfg["server"]["ctx_size"]))
+        return need
+
+    def rooms(self, m: dict, free: float) -> list[dict]:
+        """Sizes of the context this model can have at all, and which of them fit into the memory now."""
+        most = m.get("context_length") or self.ctx
+        return [{"size": s, "need_mb": round(n := self.need_mb(m, s)), "fits": n <= free} for s in sorted({x for x in SIZES if x <= most} or {most})]
+
     def usable(self) -> list[dict]:
         from atelier.detect import system
         from atelier.runner import ram_need_mb
         free, out, reserve = system.mem_available_mb() or 0, [], float(self.cfg["tuning"].get("ram_reserve_mb", 1536))
         if current := next((m for m in self.models() if m["name"] == self.model), None):  # leaves before another one loads
-            free += ram_need_mb(current, False, self.cfg, self.ctx) - reserve
+            free += ram_need_mb(current, False, self.cfg, self.size or self.ctx) - reserve
         for m in self.models():
             if not m.get("chat_template") or "embed" in m["name"].lower():
                 continue
             rank = next((i for i, r in enumerate(RANKED) if m["name"].lower().startswith(r)), len(RANKED))
             loaded = self.model == m["name"]
-            need = ram_need_mb(m, False, self.cfg, self.ctx) - reserve
-            if not m.get("cpu_tensor_bytes") and memstore.measured_mb(m, max(self.ctx, self.cfg["server"]["ctx_size"])) is None:
-                need -= max(0.0, float(self.cfg["server"].get("overhead_mb", 2048)) - OVERHEAD)
+            need = self.need_mb(m, self.ctx)
             # The reserve for the desktop decides between comfortable and tight, only the model itself decides whether it runs.
-            out.append({"name": m["name"], "need_mb": round(need), "fits": loaded or need <= free, "tight": not loaded and need <= free < need + reserve, "rank": rank, "tested": rank < len(RANKED), "thinks": m.get("thinks", "no"), "sees": bool(m.get("mmproj"))})
+            out.append({"name": m["name"], "need_mb": round(need), "fits": loaded or need <= free, "tight": not loaded and need <= free < need + reserve, "rank": rank, "tested": rank < len(RANKED), "thinks": m.get("thinks", "no"), "sees": bool(m.get("mmproj")), "rooms": self.rooms(m, free)})
         return sorted(out, key=lambda m: (m["rank"], m["need_mb"], m["name"]))
 
     def hello(self) -> None:
@@ -199,7 +213,7 @@ class Studio:
 
     # -- model and Blender ------------------------------------------------------------------
     def load(self, name: str) -> None:
-        if self.model == name and self.server and self.server.proc and self.server.proc.poll() is None and (self.sees or not self.eyes):
+        if self.model == name and self.server and self.server.proc and self.server.proc.poll() is None and (self.sees or not self.eyes) and self.size in (0, self.ctx):
             return
         self.unload()  # never two models at the same time
         from atelier.detect import llama_cpp
@@ -225,6 +239,7 @@ class Studio:
         emit("status", phase="load", model=name, **({"last": round(took[name])} if isinstance(took.get(name), int | float) else {}))
         server = self.started(name, lambda: LlamaServer(binary, server_args(model, self.cfg, self.tuned(model), self.ctx, self.eyes), self.root / "server.log",
                                                         env=(self.tuned(model) or {}).get("env")))
+        self.size = self.ctx
         self.server, self.model, self.sees = server, name, bool(self.eyes and model.get("mmproj"))
         if getattr(server, "load_seconds", None):
             times.write_text(json.dumps({**took, name: round(server.load_seconds, 1)}), encoding="utf-8")
@@ -264,7 +279,7 @@ class Studio:
         if self.server:
             self.server.stop()
         self.server = self.client = self.model = None
-        self.sees = False
+        self.sees, self.size = False, 0
 
     def close(self) -> None:
         self.unload()

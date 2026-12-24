@@ -1,78 +1,121 @@
-# Using Hokusai Bench, step by step
+# Hokusai, step by step
 
 [Back to the README](../README.md)
 
-You need no AI knowledge. Plan about 10 GB of free disk space for the quick set, and plug in your charger.
+## 1. Start
 
-## 1. My PC: what does your machine have?
+1. [Install the app](../README.md#install) and open it.
+2. Open **My PC**. The first time, the app offers to install the AI engine (llama.cpp, about 100 MB). It picks the right build for your PC.
+3. Open **Darwin** and let it find a model for you, or choose one yourself under **Models**.
 
-The app scans your PC when it starts: device, processor, memory, graphics and power. The first time, it offers to
-**install the AI engine** (llama.cpp, about 100 MB). Click it once; the app picks Vulkan, Metal or CPU for you.
+A model needs between 2 and 25 GB on your disk. Plug in the charger before anything is measured.
 
-![My PC page: hardware cards and PC score](images/app-pc.png)
+## 2. Darwin: which model fits?
 
-The **PC score** at the bottom is your result: how fast this PC runs local AI. 100 points ≈ an answer speed of
-10 tokens/s. Classes you have not measured show "not measured", never 0.
+![The race of six models on one laptop](images/darwin.webp)
 
-## 2. Models: download the test models
+Say whether you want it fast, balanced or strong, then start. The models on your PC race against each other, and Darwin takes the strongest one that is fast enough for you, not simply the fastest.
 
-Open **Models**. Every PC tests with exactly the same files, so scores stay comparable.
+It also proposes a version (quantization). For that it reads only the file headers on Hugging Face, so this part is an estimate and is marked as one. With a graphics card of its own, Darwin tries how much of the model belongs on the card.
 
-- Click **Download quick set** to get one model per size class that fits your PC.
-- The **Fits your PC?** column tells you before downloading: *Yes*, *Tight* (runs, but slowly) or *Too big*.
-- The RAM and VRAM chips at the top show what your PC has free right now.
-- Downloads are checked by SHA-256. *Check all files* re-checks everything later.
+Volta marks Darwin's choice in its list of models.
 
-![Models page: benchmark models by size class](images/app-models.png)
+## 3. Volta: let a model work on your project
 
-Want to try another model? **Browse Hugging Face** searches for GGUF models. *Download* picks the best version for
-your PC; *Versions* lets you choose a quantization yourself. These models get their own points, shown apart from the
-PC score.
+![Volta after an order, with the map on the right](images/volta.webp)
 
-![Browse Hugging Face: search results](images/app-hf.png)
+1. Open **Workspace**, choose a folder or create a new project.
+2. Write what you want. Small, clear orders work best.
+3. Volta asks before it changes files or runs commands. You can allow both for the session.
 
-Downloads are faster with a free Hugging Face token (*Add Hugging Face token* on the right). It is optional.
+| You want to | Do this |
+|---|---|
+| add something while it works | write it, Volta reads it before the next step |
+| hand it a file | type `@` and the name |
+| show it a screenshot | paste it with Ctrl+V. The model needs to see pictures, the list says which do |
+| know why it did something | follow the lines in the **map** upwards |
+| take something back | click the card and undo it, or undo the whole order below the answer |
+| let it think longer | open the wave next to the model. *Answer now* ends the thinking |
+| give it more room | choose the context next to the model. The list shows how many tokens fit into your memory |
+| connect Blender or another program | `/mcp`. Volta finds the MCP servers your other programs already use |
+| see all commands | `/help` |
 
-## 3. Measure the PC score
+When a tool returns a picture, a model that can see gets it too. For the first one the model loads once more.
 
-Back on **My PC**, choose *Quick set* and click **Measure**. Before it starts, the app checks your PC: charger
-plugged in, free memory, other apps running. It can close heavy apps (browsers, games, video calls) for you.
-Don't use the PC while it measures. It takes a few minutes per model.
+### In the terminal
 
-## 4. Benchmark: which model is good at what?
+![Volta in the terminal](images/terminal.webp)
 
-Open **Benchmark**.
+`hokusai` opens Volta in the folder you are in, `hokusai --continue` goes on with the last talk. The commands are the same. Esc stops an order, Ctrl+D leaves.
 
-1. **What to test:** leave all areas on, or pick a few (speed, quality, tool use, pixel art, 3D scenes, vector design).
-2. **Depth:** *Quick* (1 repetition, about 10 to 15 minutes per model on a fast laptop, longer on slower PCs) or *Full* (3 repetitions, all tasks; takes much longer).
-3. **Models:** tick the models you want to compare. They run one after another, never two at once.
-4. Click **Start benchmark**.
+## 4. Euler: 3D objects from a sentence
 
-The first time a model runs, the app tunes its settings once for your PC. That adds a few minutes.
+Install [Blender](https://www.blender.org) first. Open **Studio** and write what you need, for example "a small red fire engine". Euler looks for the closest template and the model changes it. Then go on with "make the ladder longer". The wave sets the level of detail. *Export GLB* gives you a file for a game engine.
 
-![Benchmark page: areas, depth and models](images/app-run.png)
+## 5. Kepler: test your models
 
-A big progress bar shows which model and task is running. You can **Stop** at any time: every finished task is
-saved. With *Rate pictures* on, a local vision model looks at the drawings at the end (an estimate, shown next to the
-points, never mixed into them).
+Open **Benchmark**, choose what the model should be good at, how thorough the test is, and which models take part. They run one after another. You can stop at any time, finished tasks are saved.
 
-## 5. Gallery: look at the results
+| Suite | What the models have to do |
+|---|---|
+| **Speed** | Read and answer, with empty and with full context |
+| **Quality** | Logic, JSON, code checked by hidden tests, long texts, images |
+| **Tool use** | Single calls, chains, parallel calls, recovering from errors |
+| **Pixel art** | Draw on a canvas, pixel by pixel |
+| **3D scenes** | Build a snowman, a house, a rocket. Nothing may float |
+| **Vector design** | Icons and logos as SVG, still legible at 32 px |
 
-Every run appears in **Gallery**. Click **Open report** to see the *vernissage* in your browser.
+The pictures hang in the **Vernissage**, the points stand in the **Leaderboard**. Code does the grading. A second opinion from a local vision model is shown next to the points and never mixed into them.
 
-![Gallery page: list of runs](images/app-gallery.png)
+The **PC score** under *My PC* uses the same files and settings on every PC. 100 points are about 10 tokens per second. What was not measured says so and never counts as 0.
 
-The report shows one overall score per model (0–100), the points per area, every drawing, 3D scene and icon the
-models made, and a table of all tasks. Hover over anything to see how the points were made. English and German are
-one click apart.
+## Updates
 
-![Vernissage report: overall score and works](images/app-report.png)
+When there is a new version, the app shows a button at the bottom left, and the terminal says so. In the terminal, `/update` or `hokusai update` installs it. Hokusai checks the file against the SHA-256 checksum on GitHub first. To turn the daily question off, write this into `bench.toml`:
+
+```toml
+[updates]
+check = false
+```
 
 ## If something goes wrong
 
 | Message | What to do |
 |---|---|
-| "Not enough free memory … skipped" | Close other apps and start again. The app skips models that would make your PC run out of memory. |
-| A model shows *Too big* | It needs more RAM than your PC has. Pick a smaller class. |
-| "not supported" in the report | The model lacks that ability (for example images). It is not counted as 0. |
-| Windows or macOS blocks the app | See [Install](../README.md#install); the builds are not signed yet. |
+| "needs about … GB of free memory" | Close other programs, take a smaller model, or a smaller context. |
+| Loading takes minutes | The memory is nearly full. Close other programs and try again. |
+| "not supported" in a result | The model lacks that ability, for example pictures. It does not count as 0. |
+| "has not answered for a minute" | An MCP server is silent. Look into that program, or stop the call. |
+| Windows or macOS blocks the app | See [Install](../README.md#install), the builds are not signed yet. |
+
+## Command line
+
+```bash
+uv tool install .            # or: pipx install .
+bench llama install          # pinned llama.cpp build (Vulkan, Metal or CPU)
+bench models pull qwen3-1.7b # a reference model
+bench score --quick          # PC score
+bench run --suite quick      # benchmark, opens the vernissage at the end
+bench darwin                 # the race, the version and the settings
+hokusai ~/my-project         # Volta in your terminal
+bench serve                  # an OpenAI-compatible address for your editor, only on this PC
+```
+
+<details>
+<summary><b>All important commands</b></summary>
+
+| Command | What it does |
+|---|---|
+| `bench detect` | Hardware, memory, llama.cpp, models found |
+| `bench llama [install]` | Download and verify the pinned llama.cpp build |
+| `bench models list / pull / search / verify` | Reference set, Hugging Face search, downloads, SHA-256 checks |
+| `bench score` | PC score with the reference models |
+| `bench run` | Benchmark: `--suite quick\|standard\|full\|A,B,…\|quick:E,F`, `--models`, `--offline` |
+| `bench duel` | Two artists, same commission, played back side by side |
+| `bench jury <run>` | Rate the pictures of a run with the local vision model |
+| `bench report <run …>` | Build the vernissage from one or more runs |
+| `bench canvas` / `bench mcp` | Live easel in the browser / the MCP workbench for your own agents |
+
+CLI output and most docs are in German. The app is in English.
+
+</details>

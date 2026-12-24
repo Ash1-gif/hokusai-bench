@@ -83,6 +83,17 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
   const text = make("textarea", { rows: 1, maxLength: 4000, placeholder: ask });
   text.setAttribute("aria-label", "Message to Volta");
   const model = window.voltaMenu("Model", models.map(m => ({ value: m, name: m, thinks: "switch" })), { change: () => thinkable() });
+  // How many tokens the model can keep in mind. The sizes that fit come from Volta, with the memory of this moment.
+  const room = window.voltaMenu("Context: how much the model can keep in mind", [{ value: 32768, name: "32k" }], { change: size => commands.context?.(size) });
+  const openRoom = () => room.el.querySelector("button").click();
+  const showRooms = () => {
+    const { rooms = [], context = 32768 } = commands.rooms?.(model.value) ?? {}, best = rooms.filter(r => r.fits).at(-1), short = n => `${Math.round(n / 1024)}k`;
+    room.el.hidden = !rooms.length;
+    if (!rooms.length) return;
+    room.set([...rooms.map(r => ({ value: r.size, name: `${count(r.size)} tokens`, short: `${short(r.size)} context`, off: !r.fits, note: `${r.fits ? "about" : "needs"} ${(r.need_mb / 1024).toFixed(1)} GB${r.fits ? r.size === 32768 ? ", the usual choice" : "" : ", too big right now"}` })),
+      { value: 0, name: "Maximum", short: best ? `${short(best.size)} context` : "Maximum", note: best ? `As much as fits, ${count(best.size)} tokens right now` : "Nothing fits right now" }], 0);
+    room.value = rooms.some(r => r.size === context) || !context ? context : rooms.at(-1).size;
+  };
   const mode = window.voltaMenu("What Volta may do", [{ value: "ask", name: "Asks first", note: "Shows you every change and command. You say yes or no." },
     { value: "edit", name: "Edits freely", note: "Changes files right away. You can undo each change. It still asks before it runs commands." }]);
   // How long it thinks before each step: the wave slider of Euler. While Volta works, the same water moves.
@@ -104,6 +115,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     LEVELS[1].s = can === "effort" ? "Thinks as little as this model can." : "No thinking. Fastest, good for small, clear changes.";
     if (!busy) wave?.set(wave.level);
     seePics?.();
+    showRooms();
   };
   let seePics = null;
   const go = make("button", { type: "submit", className: "primary", textContent: "Send" });
@@ -116,8 +128,9 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
   // These act at once, without the model, also while it works.
   const place = (what, then) => { if (shown1() !== what) show1(what); then?.(); };
   const COMMANDS = [["/mcp", "Connect tools of other programs", () => place("tools", () => toolsBody.scrollTo?.(0, 0))],
-    ["/stats", "Tokens, speed and context of this chat", () => showStats(), "/cost /usage /context /status"],
+    ["/stats", "Tokens, speed and context of this chat", () => showStats(), "/cost /usage /status"],
     ["/model", "Choose another model", () => model.el.querySelector("button").click(), "/models"],
+    ["/context", "Choose how much it can keep in mind", () => openRoom(), "/tokens /max"],
     ["/think", "Choose how long it thinks", () => chip.hidden ? window.toast?.("This model does not think.") : chip.click(), "/effort"],
     ["/clear", "Start a new chat", () => commands.clear?.(), "/new /reset"],
     ["/unload", "Take the model out of the memory", () => commands.unload?.()],
@@ -138,7 +151,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
       ...(total.timed ? [row("Speed", `${(total.wrote / total.timed).toFixed(1)} tok/s`, "on average")] : []),
       ...(total.seconds ? [row("Working time", total.seconds < 90 ? `${total.seconds} s` : `${Math.round(total.seconds / 60)} min`, "without loading")] : []),
       row("Tools", `${uses.length} use${uses.length === 1 ? "" : "s"}`, bad ? `${bad} failed` : ""), row("Files changed", String(files)), ...(free ? [row("Free memory", `${Math.round(free / 1024)} GB`)] : [])),
-      ...(f ? [make("div", { className: "vo-full" }, make("div", {}, make("span", { textContent: "Context" }), make("span", { textContent: `${count(f[0])} of ${count(f[1])} tokens, ${part} %` })), make("i", {}, make("i", { style: `width:${part}%` })), make("p", { textContent: "At about 70 % Volta forgets old tool results by itself." }))] : [])).classList.add("stats");
+      ...(f ? [make("div", { className: "vo-full" }, make("div", {}, make("span", { textContent: "Context" }), make("span", { textContent: `${count(f[0])} of ${count(f[1])} tokens, ${part} %` })), make("i", {}, make("i", { style: `width:${part}%` })), make("p", {}, "At about 70 % Volta forgets old tool results by itself. ", make("button", { type: "button", className: "vo-more1", textContent: "Change the size", onclick: () => openRoom() })))] : [])).classList.add("stats");
     down();
   };
   const showHelp = () => {
@@ -214,7 +227,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
   text.addEventListener("keydown", e => { // the web view on Linux may keep a picture to itself: then Volta looks into the clipboard
     if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "v") { pasted = false; setTimeout(() => { if (!pasted) send({ op: "clipboard" }); }, 150); }
   });
-  const box = make("form", { className: "eu-box", id: "vo-box" }, water, wide, offer, shelf, hint, text, fileI, make("div", { className: "eu-row" }, clip, chip, model.el, mode.el, go));
+  const box = make("form", { className: "eu-box", id: "vo-box" }, water, wide, offer, shelf, hint, text, fileI, make("div", { className: "eu-row" }, clip, chip, model.el, room.el, mode.el, go));
   box1();
   const flow = make("div", { className: "vo-flow" }), info = make("div", { className: "vo-info", hidden: true });
   const lines = document.createElementNS(NS, "svg");

@@ -1,6 +1,6 @@
 """Volta as a running process for the app (JSON lines), and in the terminal.
 
-Commands: hello · attach (at once, also during an order: the page was loaded again) · browse {path} · open {project, new, chat} · create {name, path} · task {text, model, mode: ask | edit, think: off | short | long | max} · answer {id, value: yes | always | no} · undo {id} · unload · mcp_list (at once) · mcp {do: add | switch | remove | check, name, text, keys, on} · stop
+Commands: hello · attach (at once, also during an order: the page was loaded again) · browse {path} · open {project, new, chat} · create {name, path} · task {text, model, mode: ask | edit, think: off | short | long | max} · answer {id, value: yes | always | no} · undo {id} · unload · context {size} (at once, 0: as much as fits) · mcp_list (at once) · mcp {do: add | switch | remove | check, name, text, keys, on} · stop
           At once, also during an order (start.py): start {name} · type {text} · end · reveal · hurry (stop thinking, answer) · note {text} (a message for the running order)
 Events:   hello · folder {path, parent, folders} · project {path, name, boxed, empty, chat, chats, working} · error · done (ends every command) · and those of agent.py
 
@@ -20,7 +20,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
-from atelier.euler.studio import Refused, Studio, emit
+from atelier.euler.studio import SIZES, Refused, Studio, emit
 from atelier.hub import tr
 from atelier.euler.studio import Stopped
 from atelier.server import ServerError
@@ -45,9 +45,35 @@ class Volta(Studio):
         super().__init__(cfg)
         self.root.mkdir(parents=True, exist_ok=True)
         self.say, self.agent, self.answers = say, None, queue.Queue()
-        self.working, self.asked = False, None
+        self.working, self.asked, self.wished = False, None, -1
         self.starter = Starter(say)
         self.others = Servers(self.root / "mcp.json", lambda t: self.say("notice", message=t))
+
+    def wish(self) -> int:
+        """The context the user chose, for the app and the terminal. 0: as much as fits."""
+        try:
+            n = json.loads((self.root / "settings.json").read_text(encoding="utf-8"))["context"]
+            return n if n in (0, *SIZES) else Volta.ctx
+        except (OSError, ValueError, KeyError, TypeError):
+            return Volta.ctx
+
+    def choose(self, size: int) -> None:
+        """Counts from the next order on."""
+        if size not in (0, *SIZES):
+            raise Refused(tr("Diese Größe gibt es nicht.", "There is no such size."))
+        (self.root / "settings.json").write_text(json.dumps({"context": size}), encoding="utf-8")
+        self.say("context", size=size)
+
+    def fit(self, name: str) -> None:
+        """The context for the next load: what the user chose, or the largest size below it that fits."""
+        want = self.wish()
+        if self.model == name and self.size and want == self.wished:
+            return  # it runs already. Free memory changes all the time, that must not load it again
+        rooms = next((m["rooms"] for m in self.usable() if m["name"] == name), [])
+        some = [r["size"] for r in rooms if r["fits"] and (not want or r["size"] <= want)]
+        self.ctx, self.wished = max(some, default=min((r["size"] for r in rooms), default=Volta.ctx)), want
+        if want and self.ctx < want:
+            self.say("notice", message=tr(f"Kontext: {self.ctx:,} statt {want:,} Token, mehr geht mit diesem Modell gerade nicht.", f"Context: {self.ctx:,} instead of {want:,} tokens, this model cannot have more right now."))
 
     def tuned(self, model: dict) -> dict | None:
         """The newest settings measured for this file with this llama.cpp."""
@@ -205,6 +231,7 @@ class Volta(Studio):
         self.working = True
         try:
             self.agent.begin(text, pictures)
+            self.fit(name)
             if not self.ready(name):
                 self.agent.emit("say", text="Stopped before the model was ready.")
                 return self.agent.emit("idle")
@@ -263,7 +290,7 @@ class Volta(Studio):
             models = self.usable()
             from atelier import darwin
             from atelier.detect import system
-            self.say("hello", darwin=darwin.chosen(), loaded=self.model, free_mb=system.mem_available_mb(), models=models, best=self.best(), recent=self.recent(), home=str(HOME()), now=self.where())
+            self.say("hello", darwin=darwin.chosen(), loaded=self.model, free_mb=system.mem_available_mb(), models=models, context=self.wish(), best=self.best(), recent=self.recent(), home=str(HOME()), now=self.where())
         elif op == "create":
             self.create(str(cmd.get("name") or ""), str(cmd.get("path") or ""))
         elif op == "browse":
@@ -318,6 +345,8 @@ class Volta(Studio):
         op = cmd["op"]
         if op == "mcp_list":
             self.servers()
+        elif op == "context":
+            self.choose(int(cmd.get("size") or 0))
         elif op == "clipboard":
             self.say("pasted", data=clipboard())
         elif op == "type":
@@ -362,7 +391,7 @@ def serve(cfg: dict) -> int:
                         volta.show()
                 except Exception as exc:  # noqa: BLE001 - this thread must go on reading
                     emit("error", message=f"{type(exc).__name__}: {str(exc)[:200]}")
-            elif cmd.get("op") in ("start", "type", "end", "reveal", "hurry", "note", "mcp_list", "clipboard"):
+            elif cmd.get("op") in ("start", "type", "end", "reveal", "hurry", "note", "mcp_list", "clipboard", "context"):
                 try:
                     volta.at_once(cmd)
                 except Exception as exc:  # noqa: BLE001 - this thread must go on reading

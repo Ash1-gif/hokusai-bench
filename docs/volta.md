@@ -1,9 +1,9 @@
 # Volta: Agent für lokale Modelle
 
-Stand: 24. Dezember 2026. Läuft im Terminal und in der App unter Volta, „Workspace“. Noch nicht veröffentlicht.
+Stand: 24. Dezember 2026. Läuft im Terminal und in der App unter Volta, „Workspace“. Veröffentlicht seit 1.0.0.
 
 ```bash
-bench volta <Projektordner>                 # Gespräch, /undo nimmt die letzte Änderung zurück, /undo all den letzten Auftrag
+hokusai <Projektordner>                     # Terminal-App, /help zeigt die Befehle
 bench volta <Projektordner> "Auftrag"       # ein Auftrag
 bench volta --json                          # für die App: JSON-Zeilen auf stdin und stdout
 .venv/bin/python docs/design/volta/build.py # Entwurf neu bauen: docs/design/volta/volta.html
@@ -170,3 +170,11 @@ Ein echter Lauf an `experiments/lens/demo/kasse_kaputt`: richtige Zeile gefunden
 ## Offen
 
 Anmeldung bei MCP-Servern über den Browser (OAuth), `bench serve` als Knopf in der App, Test auf Windows, Sandbox für Windows und macOS.
+
+## Terminal-App, Bilder von Werkzeugen, Kontext (1.1)
+
+- **`hokusai`** (`terminal.py`) öffnet Volta im aktuellen Ordner, `hokusai --continue` das letzte Gespräch. Eigene Tasten- und Zeilenlogik, nur `rich`, keine neue Abhängigkeit. Oberfläche auf Englisch wie die App. Das Wasser über der Eingabe zeigt, wie viel Volta gerade tut. Mit einem Auftrag auf der Kommandozeile oder ohne echtes Terminal antwortet weiter die schlichte Ausgabe (`studio.terminal`). Der Befehl heißt nicht `volta`, weil es ein bekanntes JavaScript-Werkzeug mit diesem Namen gibt.
+- **Bilder von MCP-Werkzeugen** gehen verkleinert (1024 Pixel) nach den Ergebnissen als Nachricht an das Modell. Hat das laufende Modell seinen Seh-Teil nicht geladen, wird es beim ersten Bild einmal neu geladen. Server, die Bilder liefern, stehen in `showing.json`; nennt ein Auftrag einen davon, lädt der Seh-Teil gleich mit. Ein Modell ohne Seh-Teil erfährt, dass es das Bild nicht beurteilen kann.
+- **Kontext** ist wählbar, 16k bis 256k oder „Maximum“ (so viel wie passt), Standard 32k. Neben dem Modell in der App, `/context` im Terminal, gespeichert in `settings.json` für beide. Bei Modellen mit n-Gramm-Tabelle (Qwen4) merkt sich `memstore` den Bedarf pro Token beim ersten Laden, vorher gilt eine vorsichtige Schätzung.
+- **Updates** (`update.py`): fragt einmal am Tag die GitHub-Releases, installiert nur auf Klick oder mit `/update` und nur mit passender SHA-256. AppImage wird ersetzt, `.deb`/`.rpm` über `pkexec`, Windows und macOS öffnen das geprüfte Installationsprogramm, `uv` und `pipx` installieren den Tag neu. Entwürfe und Vorabversionen zählen nicht.
+- Der **Live-Link** ist entfernt. Es gibt keinen Weg mehr, auf dem Hokusai Ergebnisse versendet.

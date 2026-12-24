@@ -931,7 +931,27 @@ def cmd_volta(args, cfg) -> int:
         return docs.answer(args.project, args)
     if args.json:
         return studio.serve(cfg)
+    if not args.text and sys.stdin.isatty() and sys.stdout.isatty():
+        from atelier.volta import terminal
+        return terminal.run(cfg, args.project, args.model, args.mode, args.think, args.resume)
     return studio.terminal(cfg, args.project, args.text, args.model, args.mode, args.think)
+
+
+def cmd_update(args, cfg) -> int:
+    from atelier import update
+
+    try:
+        if args.check:
+            e = update.latest(cfg, now=not args.json)
+            _jsonl({"event": "update", **e}) if args.json else console.print(
+                f"Neu: {e['version']} (hier: {e['now']}). Installieren: hokusai update" if e["new"] else f"{e['now']} · neueste Version: {e['version']}")
+            return 0
+        say = update.install()
+    except update.UpdateError as exc:
+        _jsonl({"event": "error", "message": str(exc)}) if args.json else console.print(f"[red]{exc}[/]")
+        return 1
+    _jsonl({"event": "updated", "message": say}) if args.json else console.print(say, markup=False)
+    return 0
 
 
 def cmd_serve(args, cfg) -> int:
@@ -1096,6 +1116,7 @@ def build_parser() -> argparse.ArgumentParser:
     vo.add_argument("--model", help="Name des Modells (Standard: das beste, das in den Speicher passt)")
     vo.add_argument("--mode", choices=["ask", "edit"], default="ask", help="ask: vor jeder Änderung fragen · edit: Dateien ohne Nachfrage ändern")
     vo.add_argument("--think", choices=["off", "short", "long", "max"], default="short", help="Denken vor jedem Schritt: aus, kurz, lang oder max (lang und max sind deutlich langsamer)")
+    vo.add_argument("--continue", dest="resume", action="store_true", help="das letzte Gespräch in diesem Ordner fortsetzen")
     vo.add_argument("--json", action="store_true", help="für die App: Befehle als JSON-Zeilen auf stdin, Ereignisse auf stdout")
     vo.add_argument("--docs", action="store_true", help="für die App: Markdown-Dateien des Projekts als JSON")
     vo.add_argument("--read", metavar="DATEI", help="für die App: eine Markdown-Datei mit ihren Bildern als JSON")
@@ -1104,6 +1125,11 @@ def build_parser() -> argparse.ArgumentParser:
     vo.add_argument("--commit", metavar="TEXT", help="für die App: die mit --file genannten Dateien committen")
     vo.add_argument("--file", action="append", metavar="DATEI", help="Datei für --commit, mehrfach möglich")
     vo.set_defaults(fn=cmd_volta)
+
+    up = sub.add_parser("update", help="Neueste Version von GitHub installieren")
+    up.add_argument("--check", action="store_true", help="nur nachsehen")
+    up.add_argument("--json", action="store_true", help="für die App")
+    up.set_defaults(fn=cmd_update)
 
     se = sub.add_parser("serve", help="Ein lokales Modell für Editoren und eigene Programme bereitstellen (OpenAI-kompatibel)")
     se.add_argument("model", nargs="?", help="Name des Modells (Standard: Darwins Wahl oder das beste, das passt)")
@@ -1120,6 +1146,13 @@ def _on_sigterm(signum, frame) -> None:
     # Stop from the app (macOS/Linux) or `kill`: end like Ctrl+C, so finished attempts stay saved
     # and llama-server is stopped.
     raise KeyboardInterrupt
+
+
+def hokusai() -> None:
+    """The command `hokusai`: Volta in this folder. `hokusai darwin` and the other commands work as well."""
+    argv = sys.argv[1:]
+    known = next(a for a in build_parser()._actions if isinstance(a, argparse._SubParsersAction)).choices
+    main(argv if argv and (argv[0] in known or argv[0] in ("-h", "--help", "--version", "--config")) else ["volta", *argv])
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -1143,6 +1176,6 @@ def main(argv: list[str] | None = None) -> None:
     if args.cmd != "mcp":
         from atelier.power import stay_awake
         stay_awake()
-    if args.cmd not in ("mcp",) and getattr(args, "json", None) not in (True, "-"):
+    if args.cmd not in ("mcp",) and getattr(args, "json", None) not in (True, "-") and args.cmd != "volta":
         banner()
     sys.exit(args.fn(args, cfg))

@@ -34,15 +34,24 @@ def _key(model: dict) -> str:
 
 def record(model: dict, ctx: int, report: dict[str, Any] | None) -> None:
     """Store one measurement; a log without model or KV buffers is not one."""
-    if not report or model.get("cpu_tensor_bytes") or not ctx:
+    if not report or not ctx:
         return
     kv = report.get("kv_gpu_mb", 0) + report.get("kv_cpu_mb", 0)
+    if kv and model.get("cpu_tensor_bytes"):  # its other buffers say nothing about the memory, the context does
+        _path().write_text(json.dumps({**_load(), _key(model) + "|context": {"ctx": ctx, "kv_mb": round(kv, 1)}}, indent=1), encoding="utf-8")
+        return
     if not (report.get("model_gpu_mb") or report.get("model_cpu_mb")) or not kv:
         return
     data = _load()
     data[_key(model)] = {"ctx": ctx, "kv_mb": round(kv, 1),
                          "fixed_mb": round(sum(report.get(k, 0) for k in BUFFERS), 1)}
     _path().write_text(json.dumps(data, indent=1), encoding="utf-8")
+
+
+def context_mb(model: dict, tokens: int) -> float:
+    """What so many more tokens of context cost: from an earlier load, else a careful guess of 64 KB each."""
+    m = _load().get(_key(model) + "|context") if model.get("path") else None
+    return tokens * (m["kv_mb"] / m["ctx"] if m else 1 / 16)
 
 
 def measured_mb(model: dict, ctx: int) -> float | None:

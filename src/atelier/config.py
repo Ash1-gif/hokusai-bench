@@ -55,6 +55,7 @@ DEFAULTS: dict[str, Any] = {
             "verlangte Ausgabeformat."
         ),
     },
+    "updates": {"check": True},  # ask GitHub once a day for a new version
     "server": {
         # Context of the server; raised automatically when a task needs more (ctx:N in its needs).
         "ctx_size": 16384,
