@@ -100,7 +100,7 @@ def parse_memory(log: str) -> dict[str, Any] | None:
         for dev, mb in re.findall(rf"(\S+) {kind} buffer size =\s*{_MB}", log):
             side = "cpu" if dev.upper().startswith("CPU") or dev.endswith("_Host") else "gpu"
             out[f"{key}_{side}_mb"] = round(out.get(f"{key}_{side}_mb", 0) + float(mb), 1)
-    m = re.search(rf"projected to use (\d+) MiB of device memory vs\. (\d+) MiB of free", log)
+    m = re.search(r"projected to use (\d+) MiB of device memory vs\. (\d+) MiB of free", log)
     if m:
         out["projected_mb"], out["free_mb"] = int(m.group(1)), int(m.group(2))
     if not out:

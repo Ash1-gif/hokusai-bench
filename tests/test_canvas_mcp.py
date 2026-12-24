@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 
 from atelier.canvas.core import Canvas, CanvasError
 from atelier.client import Completion

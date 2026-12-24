@@ -246,7 +246,8 @@ def _ranking(models: list[dict[str, Any]], multi_device: bool) -> str:
                 return f"<span class='muted'>{t('nicht unterstützt')}</span>"
             extra = ""
             if e["unsupported"].get(s):
-                extra = f' <span class="sd" title="{escape(t('nicht unterstützt: {x}', x=", ".join(e["unsupported"][s])))}">*</span>'
+                why = t("nicht unterstützt: {x}", x=", ".join(e["unsupported"][s]))
+                extra = f' <span class="sd" title="{escape(why)}">*</span>'
             return f"{fmt(sc[s], 0)}{extra}"
         return cell
 
@@ -270,7 +271,7 @@ def _ranking(models: list[dict[str, Any]], multi_device: bool) -> str:
     for e in order:
         out.append("<tr>" + (f"<td>{escape(e['device'])}</td>" if multi_device else "")
                    + f"<td><b>{escape(e['model'])}</b>{' <span class=warn>⚠</span>' if e['not_comparable'] else ''}</td>"
-                   f"<td>{escape(t(e["reasoning"]))}</td>"
+                   f"<td>{escape(t(e['reasoning']))}</td>"
                    + "".join(f"<td>{f(e) if f(e) is not None else '–'}</td>" for _, f in columns) + "</tr>")
     out.append("</tbody></table></div><p class='hint'>" + t(
         "Leere Spalten sind ausgeblendet. * = einzelne Aufträge "
@@ -367,7 +368,8 @@ def _score_cards(runs: list[dict[str, Any]], rows: list[dict[str, Any]], models:
             run = next((x for x in runs if x["label"] == e["device"]), runs[0])
             src = _work(run["dir"], best)
             if src:
-                thumb = f'<img class="cardimg" src="{src}" alt="{t('bestes Werk')}" width="72" height="72">'
+                best = t("bestes Werk")
+                thumb = f'<img class="cardimg" src="{src}" alt="{best}" width="72" height="72">'
         score_txt = "–" if a["score"] is None else f"{a['score']:.0f}"
         if a["score"] is not None and len(a["tested"]) < 2:  # one area is not enough for an overall tier
             tier_html = (f'<span class="tier prelim" title="{escape(t("Stufe beruht nur auf einem Bereich"))}">'

@@ -148,7 +148,7 @@ def peek(repo: str, files: list[hub.RepoFile], revision: str = "main", c: httpx.
 
     def read(f: hub.RepoFile, like: dict[str, Any] | None) -> tuple[dict[str, Any], dict[str, Any]]:
         rows, head = [], None
-        for i, (name, size) in enumerate(zip(f.parts, f.part_sizes)):
+        for name, size in zip(f.parts, f.part_sizes):
             h = _near(c, url(name), size, like) if like and len(f.parts) == 1 else None
             h = h or _whole(c, url(name), size)
             head = head or h

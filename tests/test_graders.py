@@ -1,4 +1,3 @@
-from pathlib import Path
 
 from atelier.graders import Outcome, get_grader
 from atelier.tasks import load_tasks

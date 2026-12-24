@@ -179,7 +179,7 @@ def test_a_silent_server_does_not_hold_the_user(project, tmp_path, monkeypatch):
         s.start()
         for seconds, reply, want in ((1.5, lambda q: "yes", "late"), (30, lambda q: "no", "did not want to wait"), (1.5, lambda q: [time.sleep(0.05) for _ in iter(q["until"], True)] and "", "late")):
             events, asked = [], []
-            a = Agent(project, tmp_path / "home", lambda event, **d: events.append((event, d)), lambda **q: asked.append(q) or (reply(q) if q.get("wait") else "always"))
+            a = Agent(project, tmp_path / "home", lambda event, events=events, **d: events.append((event, d)), lambda asked=asked, reply=reply, **q: asked.append(q) or (reply(q) if q.get("wait") else "always"))
             a.others = s
             a.begin("x")
             assert want in a.use("demo__slow", {"seconds": seconds})

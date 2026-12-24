@@ -17,6 +17,7 @@ Vollständige Anforderungen: [docs/PRD.md](docs/PRD.md). Bei Unklarheiten zuerst
 ```bash
 uv venv && uv pip install -e ".[dev]"     # einmalig
 .venv/bin/python -m pytest -q             # Unit-Tests (ohne Modell, < 5 s)
+.venv/bin/ruff check src tests                # Linter, nur Fehlersuche, kein Stil
 .venv/bin/bench detect                    # Erkennung
 .venv/bin/bench run --suite quick --models gptoss -y --no-open   # echter Lauf, dauert Minuten
 .venv/bin/bench models list               # Referenz-Set und Stand auf diesem PC

@@ -256,7 +256,7 @@ def project_score(grp: list[dict], mode: str, entry: dict, weights: dict[str, fl
     if not weights:
         return None
     parts = {}
-    for key, w in weights.items():
+    for key in weights:
         if key == "speed":
             value = entry.get("speed_index")
         elif key in ("A", "B", "C", "D", "E", "F"):

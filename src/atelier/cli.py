@@ -627,7 +627,7 @@ def _models_pull(args, cfg) -> int:
     """
     import httpx
 
-    from atelier import hub, models
+    from atelier import hub
 
     sources = args.source
     if args.file and len(sources) > 1:

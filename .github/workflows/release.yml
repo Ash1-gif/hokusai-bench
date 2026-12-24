@@ -36,6 +36,7 @@ jobs:
       - name: Tests
         run: |
           uv pip install -e ".[dev]"
+          ruff check src tests packaging
           python -m pytest -q
 
       - name: Build core (PyInstaller)

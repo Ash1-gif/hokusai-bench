@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "ruff>=0.15"]
 
 [project.scripts]
 hokusai = "atelier.cli:hokusai"
@@ -31,3 +31,14 @@ packages = ["src/atelier"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 200  # not enforced
+extend-exclude = ["src/atelier/tasks", "benchmark", "experiments"]  # the text of a task belongs to its hash
+
+[tool.ruff.lint]
+select = ["F", "E9", "B", "PLE"]  # only what finds mistakes, no style
+ignore = ["B904", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/atelier/canvas/mcp_server.py" = ["F821"]  # the annotations are looked up in a table

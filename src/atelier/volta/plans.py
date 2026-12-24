@@ -105,7 +105,7 @@ class Plan:
                 + (f"\n\nAt the end Volta runs this check, it has to pass: {p['check']}" if p["check"] else "")
                 + ("\n\nNothing comes after this part. Before you end, go through the goal of the user point by point and try each one the way the user would, for example start the program with real arguments. "
                    "Tests of single functions are not enough. Build what is missing. Then say in a few sentences what works and how to use it. No NEXT line." if last else
-                   "\n\nWhen it is done, say in two or three sentences what stands now and what the next parts must know, such as names, formats and commands. No NEXT line."))
+                   "\n\nWhen it is done, say in two or three sentences what stands now and what the next parts must know, such as names, formats and commands. Then end. Do not ask whether to go on and do not start the next part, Volta does that. No NEXT line."))
 
     def report(self) -> str:
         return "\n".join(f"{'✓' if p['state'] == 'done' else '–' if p['state'] == 'skipped' else '·'} {p['title']}" + (f": {p['note']}" if p["note"] else "") for p in self.parts)

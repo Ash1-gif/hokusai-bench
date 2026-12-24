@@ -223,7 +223,7 @@ def pick_jury(cfg: dict, profile: dict, console: Console, model_name: str | None
                           f"nehme {fallback.name}.[/]")
             artist = fallback
     if artist is None:
-        console.print(f"[yellow]Jury übersprungen: kein lokales Bildmodell (GGUF mit mmproj) gefunden.[/]")
+        console.print("[yellow]Jury übersprungen: kein lokales Bildmodell (GGUF mit mmproj) gefunden.[/]")
     return artist
 
 

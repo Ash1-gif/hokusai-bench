@@ -41,7 +41,7 @@ def svg_text(text: str, px: int = 4, color: str = "#1a1c2c", shadow: str | None 
     cols = len(text) * 6 - 1
     w, h = cols * px + (px if shadow else 0), 7 * px + (px if shadow else 0)
     rects = []
-    for layer, (dx, fill) in enumerate(((px, shadow), (0, color)) if shadow else ((0, color),)):
+    for dx, fill in ((px, shadow), (0, color)) if shadow else ((0, color),):
         for i, ch in enumerate(text):
             g = glyph(ch)
             for idx, bit in enumerate(g):
