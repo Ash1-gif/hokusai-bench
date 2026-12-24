@@ -223,7 +223,7 @@ class Studio:
             return
         self.unload()  # never two models at the same time
         from atelier.detect import llama_cpp
-        from atelier.server import LlamaServer, server_args
+        from atelier.server import LlamaServer, guess_ahead, server_args
         model = next((m for m in self.models() if m["name"] == name), None)
         if model is None:
             raise Refused(tr(f"Modell {name} gibt es nicht.", f"There is no model called {name}."))
@@ -242,7 +242,7 @@ class Studio:
         except (OSError, ValueError, TypeError):
             took = {}
         emit("status", phase="load", model=name, **({"last": round(took[name])} if isinstance(took.get(name), int | float) else {}))
-        server = self.started(name, lambda careful=False: LlamaServer(binary, server_args(model, self.cfg, self.tuned(model), self.ctx, self.eyes, careful), self.root / "server.log",
+        server = self.started(name, lambda careful=False: LlamaServer(binary, server_args(model, self.cfg, self.tuned(model), self.ctx, self.eyes, careful) + guess_ahead(binary), self.root / "server.log",
                                                         env=(self.tuned(model) or {}).get("env")))
         self.size = self.ctx
         self.server, self.model, self.sees = server, name, bool(self.eyes and model.get("mmproj"))

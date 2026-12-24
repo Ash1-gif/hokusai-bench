@@ -170,6 +170,16 @@ def server_args(model: GGUFInfo | dict, cfg: dict, tuned: dict | None, ctx: int,
     return args + lazy_safe(info, extra)
 
 
+def guess_ahead(binary: str) -> list[str]:
+    """Let the engine propose text that already stood in the talk; the model checks it in one step and keeps
+    only what it would have written itself. Much faster when code is changed, no loss elsewhere
+    (docs/darwin.md). Only for our own fixed engine: other builds may not know the option. Kepler does
+    not use it, its numbers must stay comparable."""
+    from atelier.llamacpp import builds
+
+    return ["--spec-type", "ngram-simple"] if builds()["tag"] in str(binary) else []
+
+
 class LlamaServer:
     """Context manager around one llama-server process bound to 127.0.0.1 with a random key."""
 
