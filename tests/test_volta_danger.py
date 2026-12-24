@@ -1,7 +1,10 @@
 """The mode auto: which commands run by themselves."""
 
+from pathlib import Path
+
 import pytest
 
+from atelier.volta import tools as T
 from atelier.volta.danger import risk
 from tests.test_volta import Agent, call, project, turn  # noqa: F401
 
@@ -48,3 +51,15 @@ def test_auto_asks_only_when_it_must(project, tmp_path):  # noqa: F811
 
 def test_a_long_program_in_quotes(project):  # noqa: F811
     assert risk('python3 -c "' + "print(1)\n" * 900 + '"', project, True) == ""
+
+
+@pytest.mark.skipif(not T.boxed(), reason="needs bubblewrap")
+def test_outside_is_refused_without_a_question(tmp_path):
+    (tmp_path / "p").mkdir()
+    asked = []
+    a = Agent(tmp_path / "p", tmp_path / "home", lambda event, **d: None, lambda **q: asked.append(q) or "yes")
+    a.mode = "auto"
+    a.begin("x")
+    with pytest.raises(T.ToolError, match="Only .* can be changed"):
+        a.check(f"echo 1 >> {Path.home()}/volta-outside.txt")
+    assert not asked and "use paths without the folders" in a.check("touch /usr/volta-outside.txt")

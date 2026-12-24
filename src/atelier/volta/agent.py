@@ -532,6 +532,8 @@ class Agent:
         if net and not self.allow("check", "Run this command with internet? It can download, and it can also send files of this project.", shown, once=True):
             return "The user did not allow this command. Ask what they want instead, or stop."
         why = next((w for c in (*server, command) if (w := risk(c, self.root, T.boxed()))), "") if self.mode == "auto" and not net else ""
+        if T.boxed() and why.endswith("outside the project."):  # the sandbox would stop it anyway, and a yes of the user would mean nothing
+            raise T.ToolError(f"not run: {why[:-1]}. Only {self.root} can be changed. Commands already start there, so use paths like src/main.py without the folders before them")
         if why and not self.allow("check", f"Run this command? {why}", shown, once=True):
             return f"The user did not allow this command. {why} Ask what they want instead, or stop."
         if self.mode != "auto" and not net and not self.allow("check", "Run this command?" + ("" if T.boxed() else " On this system it is not locked in: it can reach your files and the network."), shown):
@@ -550,6 +552,8 @@ class Agent:
                 out += "\n(pkill also stopped this command, because its own text matches. The results above still count. There is nothing to clean up.)"
             if code is None and not server and "not finished after" in out and re.search(r"(?<![&>])&(?![&>\d])", command):
                 out += "\n(If you started a server with &: it never ends. Call run again with the server in the field server and only the test in command.)"
+            if T.boxed() and "Read-only file system" in out:
+                out += f"\n(Outside of {self.root} nothing can be changed. Commands already start there, use paths without the folders before them.)"
             if code and not net and T.boxed() and T.OFFLINE.search(out):
                 out += "\n(This command had no network. If it must download packages, run only the download again with network true.)"
         except OSError as exc:

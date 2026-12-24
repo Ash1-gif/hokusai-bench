@@ -222,3 +222,13 @@ Anmeldung bei MCP-Servern über den Browser (OAuth), `bench serve` als Knopf in 
 
 - Reihenfolge bei gleichem Namen: eigener Ordner, `~/.claude/skills`, dann das Projekt. Ein Projekt kann einen Skill des Nutzers also nicht ersetzen.
 - Ein Skill gibt keine Rechte. Weitere Dateien eines Skills kann das Modell lesen, aber nicht ausführen.
+
+### Was der erste echte Einsatz gezeigt hat (24.12.2026)
+
+Volta hat drei kleine Fehler in sich selbst behoben, mit Plan und einem Skill für die Tests. Je ein Lauf, also Beobachtungen und keine Messung.
+
+- Qwen3.5 9B übersah die Liste der Skills im System-Text. Darum steht sie jetzt auch direkt am Auftrag, und nach dem zweiten fehlgeschlagenen Befehl erinnert Volta noch einmal daran.
+- Befehle aus Skills übernimmt der Plan wörtlich.
+- Schlagen sechs von acht Befehlen fehl, soll das Modell nachfragen oder aufhören.
+- Der letzte Teil probiert das ganze Ziel wie ein Nutzer aus. Vorher endete ein Plan mit 27 grünen Tests und einem Programm ohne Befehle.
+- Befehle, die außerhalb des Projekts schreiben, lehnt Volta mit Sandbox sofort ab und nennt den Projektordner. Ein Ja des Nutzers hätte dort nichts bewirkt.
