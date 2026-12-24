@@ -46,11 +46,12 @@ An AI can tell you that it is done. The **map** lets you check. Every file it re
 - **Real tools.** It searches, edits, runs builds and tests, and downloads packages when you allow it. Tested with Rust and Python so far.
 - **Git built in.** See what changed, choose files, commit. Volta commits only when you ask, and it never pushes.
 - **You stay in the talk.** Write to it while it works. It reads your message before the next step.
-- **Quick to steer.** Type `@` to hand it a file and `/` for ready-made orders such as `/review` or `/test`.
+- **Quick to steer.** Type `@` to hand it a file, `/review` or `/test` for a ready-made order, and `/stats`, `/model` or `/mcp` for what you know from other agents. `/help` lists them all.
+- **You see every tool call** in the talk, with its result below it.
 - **It can look things up.** Stack Overflow, MDN, Wikipedia and the package registries, without an account. It shows you the search words first.
 - **Sees screenshots.** Paste a picture of an error or a design. Models with a vision part look at it, on your PC.
 - **Open to other tools.** Volta uses [MCP](https://modelcontextprotocol.io) servers, on your PC or on the web. It finds the ones your other programs already have, and asks before the first use of each.
-- **You choose how long it thinks,** from Still to The Great Wave.
+- **You choose how long it thinks,** from Still to The Great Wave. Formulas in its answers are drawn properly, from LaTeX.
 - **Locked in on Linux.** Commands see only your project and have no network unless you say yes. On Windows and macOS there is no such sandbox yet, so Volta tells you and asks before each command.
 
 A 35B model on a laptop is not a large cloud model. It is good at small and medium orders and it gets lost in very large ones. That is why the map exists.
@@ -128,7 +129,7 @@ Download installers only from the release page of this repository. GitHub shows 
 
 - **Fair.** One pinned llama.cpp build, fixed files, temperature and seed. Power, free memory and background load are recorded with every run.
 - **Honest.** "Not supported" is never 0 points. Estimates and aborted runs are labelled. Every number leads back to its raw log.
-- **Private.** No telemetry, no account. `--offline` allows only localhost. Results leave your PC only if you connect a live link yourself, and Volta goes online only after you allow it.
+- **Private.** No telemetry, no account. `--offline` allows only localhost. Results leave your PC only if you connect a live link yourself, and Volta goes online only after you allow it. MCP servers you connect are programs of others and follow their own rules.
 - **Safe.** Code written by a model in the benchmark runs in a sandbox with time and memory limits, on Linux also without network. Only one model is loaded at a time.
 
 ## Command line
