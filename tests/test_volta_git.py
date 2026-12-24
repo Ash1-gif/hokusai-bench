@@ -2,6 +2,7 @@
 
 import os
 import shutil
+import sys
 import subprocess
 
 import pytest
@@ -96,8 +97,8 @@ def test_own_home_stays_and_network_is_asked_every_time(project, tmp_path):  # n
 
 
 def test_newest_line_while_running(project):  # noqa: F811
-    said = []
-    code, out = T.run(project, "echo one; sleep 1.3; echo two; sleep 1.3; echo three", heard=said.append)
+    said, words = [], ["echo one", "echo two", "echo three"]
+    code, out = T.run(project, " && ping -n 3 127.0.0.1 >nul && ".join(words) if sys.platform == "win32" else "; sleep 1.3; ".join(words), heard=said.append)
     assert code == 0 and out.split() == ["one", "two", "three"]
     assert said and "one" in said[0]
 
@@ -107,7 +108,7 @@ def test_rust_has_a_run_button(project):  # noqa: F811
     assert starts(project)[0] == {"name": "cargo run", "kind": "tool"}
 
 
-@pytest.mark.skipif(not shutil.which("bash"), reason="needs bash")
+@pytest.mark.skipif(sys.platform == "win32" or not shutil.which("bash"), reason="needs bash")
 def test_a_pipe_does_not_hide_a_failure(project):  # noqa: F811
     assert T.run(project, "(echo broken; exit 3) | tail -1") == (3, "broken")
     assert T.run(project, "yes | head -1") == (0, "y")

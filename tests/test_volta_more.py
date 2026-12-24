@@ -33,7 +33,7 @@ def test_question_and_notes(project, tmp_path):  # noqa: F811
 
 
 def test_replace_every_place(project, tmp_path):  # noqa: F811
-    (project / "x.py").write_text("a = 1\nb = a\n")
+    (project / "x.py").write_bytes(b"a = 1\nb = a\n")
     with pytest.raises(T.ToolError, match="set all"):
         T.edited(project, "x.py", "a", "c")
     assert T.edited(project, "x.py", "a", "c", True)[2] == "c = 1\nb = c\n"
@@ -105,3 +105,13 @@ def test_pkill_is_answered_with_the_right_way(project, tmp_path):  # noqa: F811
     out = [m["content"] for m in a.msgs if m["role"] == "tool"]
     assert out[0].startswith("error: not run") and "field server" in out[0] and out[1].startswith("exit code 0")
     assert len(asked) == 1  # the first one was never put to the user
+
+
+def test_the_model_knows_that_it_is_on_windows(project, tmp_path, monkeypatch):  # noqa: F811
+    from atelier.volta import agent as A
+    a = A.Agent(project, tmp_path / "home", lambda *x, **k: None, lambda **q: "no")
+    monkeypatch.setattr(T, "installed", lambda: [])  # looks for programs, which needs the real system
+    monkeypatch.setattr(A.sys, "platform", "linux")
+    assert "cmd.exe" not in a.system()
+    monkeypatch.setattr(A.sys, "platform", "win32")
+    assert "cmd.exe" in a.system() and a.system().startswith(A.SYSTEM)

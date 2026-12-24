@@ -773,16 +773,17 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     tail(e) { const n = nodes.get(e.id); if (n?.row && n.state === "run") { n.row.querySelector(n.call ? "small" : "span").textContent = e.text; const s = n.el.querySelector("small"); if (s) s.textContent = e.text; } },
     ask(e) {
       words = steps = null; status();
+      let card = null;
       const answer = v => { card.remove(); send({ op: "answer", id: e.id, value: v }); };
       if (e.open) {
         const own = make("input", { type: "text", maxLength: 1000, placeholder: "Or your own answer", autocomplete: "off" });
         own.setAttribute("aria-label", "Your own answer");
-        const card = make("form", { className: "vo-ask vo-q", onsubmit: v => { v.preventDefault(); if (own.value.trim()) answer(own.value.trim()); } }, make("p", { textContent: e.text }),
+        card = make("form", { className: "vo-ask vo-q", onsubmit: v => { v.preventDefault(); if (own.value.trim()) answer(own.value.trim()); } }, make("p", { textContent: e.text }),
           make("div", { className: "vo-choices" }, ...e.choices.map(c => make("button", { type: "button", textContent: c, onclick: () => answer(c) }))),
           make("div", {}, own, make("button", { type: "submit", className: "primary", textContent: "Answer" }), make("button", { type: "button", className: "ghost", textContent: "You decide", onclick: () => answer("") })));
         return add(card);
       }
-      const card = make("div", { className: "vo-ask" }, make("p", { textContent: e.text }), ...(e.diff ? [diff(e.diff)] : []),
+      card = make("div", { className: "vo-ask" }, make("p", { textContent: e.text }), ...(e.diff ? [diff(e.diff)] : []),
         make("div", {}, make("button", { type: "button", className: "primary", textContent: "Allow", onclick: () => answer("yes") }),
           ...(e.once ? [] : [make("button", { type: "button", textContent: "Allow for this session", onclick: () => answer("always") })]),
           make("button", { type: "button", className: "ghost", textContent: "No", onclick: () => answer("no") })));

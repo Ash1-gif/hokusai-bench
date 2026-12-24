@@ -170,7 +170,7 @@ def test_program_talks(project):
             time.sleep(0.02)
         assert ok(), said
     text = lambda: "".join(d["text"] for e, d in said if e == "out")  # noqa: E731
-    (project / "app.py").write_text("n = input('Name? ')\nprint('Hallo', n, 'ü')\nraise SystemExit(3)\n")
+    (project / "app.py").write_text("n = input('Name? ')\nprint('Hallo', n, 'ü')\nraise SystemExit(3)\n", encoding="utf-8")
     s.start(project, "app.py")
     until(lambda: "Name? " in text())
     s.type("Ada")

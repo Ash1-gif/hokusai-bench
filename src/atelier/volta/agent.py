@@ -66,6 +66,11 @@ NOTE = "(A message from the user while you work. It counts from now on and can c
 CHECK = "You changed files after your last run. Run the program or its tests now to check the change. If that is not possible here, say so."
 GONE = "(removed to save space, call the tool again if you need it)"
 
+# Without this the model writes commands for Linux, which cmd.exe does not know.
+WINDOWS = """
+
+This PC runs Windows. Commands run in cmd.exe, not in bash: join them with && and never with ; and use dir, type, findstr, del, copy instead of ls, cat, grep, rm, cp. Quote with ". Python is python, not python3. For anything longer use powershell -NoProfile -Command "…". The field server does not work here: to test a server, write a small test that starts it, asks it and stops it."""
+
 
 class Stopped(Exception):
     pass
@@ -638,7 +643,7 @@ class Agent:
 
     # -- the loop ---------------------------------------------------------------------------
     def system(self) -> str:
-        text = SYSTEM + f"\n\nToday: {date.today().isoformat()}\nInstalled: {', '.join(T.installed()) or 'unknown'}\n\nFiles:\n{T.list_files(self.root, limit=120)}"
+        text = SYSTEM + (WINDOWS if sys.platform == "win32" else "") + f"\n\nToday: {date.today().isoformat()}\nInstalled: {', '.join(T.installed()) or 'unknown'}\n\nFiles:\n{T.list_files(self.root, limit=120)}"
         for name in RULES:
             if (self.root / name).is_file() and (t := T.text_of(self.root / name)):
                 return text + f"\n\nRules of this project ({name}):\n{t[:6000]}"
