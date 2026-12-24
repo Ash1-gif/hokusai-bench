@@ -988,7 +988,9 @@ class Agent:
                         self.msgs += [{"role": "tool", "tool_call_id": x["id"], "content": "stopped by the user"} for x in calls[i:]]
                         raise
                     self.calls += 1
-                    self.emit("call", id=f"c{self.calls}", name=name[:80], about=self.about(raw))
+                    quiet = name == "submit_plan"  # the plan itself is on the screen
+                    if not quiet:
+                        self.emit("call", id=f"c{self.calls}", name=name[:80], about=self.about(raw))
                     try:
                         if no:
                             raise T.ToolError(f"a hook of the user does not allow this: {' '.join(no)}. Do not try to get around it")
@@ -1007,7 +1009,8 @@ class Agent:
                         self.emit("used", id=f"c{self.calls}", name=name[:80], about=self.about(raw), result="stop", say="Stopped", step=self.last)
                         self.msgs += [{"role": "tool", "tool_call_id": x["id"], "content": "stopped by the user"} for x in calls[i:]]
                         raise
-                    self.used(name, raw, out)
+                    if not quiet:
+                        self.used(name, raw, out)
                     self.msgs.append({"role": "tool", "tool_call_id": t["id"], "content": out[:12000]})
                     if not no and not t["bad"]:
                         try:
