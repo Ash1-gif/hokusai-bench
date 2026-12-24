@@ -239,3 +239,7 @@ main:has(#page-volta.active) { padding: 0; overflow: hidden; }
 .vo-offer { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 6; padding: 6px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-lg), 0 0 0 1px var(--line); max-height: 300px; overflow: auto; }
 .vo-offer > div { display: flex; gap: 12px; align-items: baseline; padding: 8px 10px; border-radius: 9px; cursor: pointer; font-size: 14px; } .vo-offer > div[aria-selected="true"] { background: var(--accent-soft); }
 .vo-offer b { font-weight: 500; overflow-wrap: anywhere; } .vo-offer span { color: var(--muted); font-size: 13px; }
+
+/* a question of the model */
+.vo-choices { display: grid; gap: 6px; padding: 0 16px; } .vo-choices button { text-align: left; white-space: normal; height: auto; padding: 9px 12px; }
+.vo-q input { flex: 1; min-width: 140px; } .vo-chose { display: grid; gap: 2px; padding: 10px 14px; border-radius: 12px; background: var(--surface2); font-size: 14px; } .vo-chose span { color: var(--muted); } .vo-chose b { font-weight: 500; }

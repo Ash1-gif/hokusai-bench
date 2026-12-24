@@ -165,10 +165,11 @@ class Volta(Studio):
         self.say("folder", path=str(here), parent="" if here == Path(here.anchor) else str(here.parent),
                  folders=[{"name": str(p), "path": str(p)} for p in drives if p != here] + [{"name": p.name, "path": str(p)} for p in names[:400]])
 
-    def ask(self, id: str, text: str, diff: str = "", once: bool = False) -> str:
+    def ask(self, id: str, text: str, diff: str = "", once: bool = False, choices: list[str] | None = None, open: bool = False) -> str:
+        """open: a question with free answers, else a permission."""
         while not self.answers.empty():
             self.answers.get()
-        self.asked = {"id": id, "text": text, "diff": diff, "once": once}
+        self.asked = {"id": id, "text": text, "diff": diff, "once": once, "choices": choices or [], "open": open}
         self.say("ask", **self.asked)
         while not self.stop.is_set():
             try:
@@ -179,7 +180,7 @@ class Volta(Studio):
                 self.asked = None
                 return str(a.get("value"))
         self.asked = None
-        return "no"
+        return "" if open else "no"
 
     def task(self, text: str, model: str | None, mode: str, think: str = "short") -> None:
         if not self.agent:
@@ -331,7 +332,7 @@ def terminal(cfg: dict, project: str, text: str | None, model: str | None, mode:
     from rich.console import Console
     from rich.text import Text
     out = Console(highlight=False)
-    word = {"look": "Gelesen", "change": "Geändert", "check": "Ausgeführt", "commit": "Commit", "tool": "Werkzeug"}
+    word = {"look": "Gelesen", "change": "Geändert", "check": "Ausgeführt", "commit": "Commit", "tool": "Werkzeug", "web": "Im Web"}
     volta: Volta
 
     def colored(diff: str) -> None:
@@ -357,6 +358,15 @@ def terminal(cfg: dict, project: str, text: str | None, model: str | None, mode:
         elif event == "ask":
             out.print(Text(e["text"], style="bold"))
             colored(e["diff"])
+            if e.get("open"):
+                for i, c in enumerate(e["choices"], 1):
+                    out.print(Text(f"  {i} {c}"))
+                try:
+                    a = input("Nummer oder eigene Antwort: ").strip()
+                except EOFError:
+                    a = ""
+                volta.answers.put({"id": e["id"], "value": e["choices"][int(a) - 1] if a.isdigit() and 0 < int(a) <= len(e["choices"]) else a})
+                return
             try:
                 a = input("[j]a, [n]ein: " if e.get("once") else "[j]a, [i]mmer in dieser Sitzung, [n]ein: ").strip().lower()[:1]
             except EOFError:

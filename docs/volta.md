@@ -102,6 +102,22 @@ Volta nutzt Werkzeuge von MCP-Servern, die auf diesem PC als Programm starten. S
 - Jeder Aufruf ist eine Karte in der Landkarte. Dateien, die er im Projekt ändert, gehen mit „Undo this order“ zurück.
 - Höchstens 24 Werkzeuge, weil jede Beschreibung Kontext kostet. Server mit Webadresse gehen noch nicht. In der App gibt es dafür noch keine Einstellungsseite.
 
+## Im Web nachsehen (`web.py`)
+
+Volta hat zwei Werkzeuge dafür. Der System-Prompt sagt dem Modell, wann es sie nutzen soll: wenn es bei einer Bibliothek unsicher ist, die neueste Version braucht oder derselbe Fehler zweimal kommt.
+
+- `web_search` fragt offene Schnittstellen ohne Konto: Stack Overflow, MDN und Wikipedia, für Pakete PyPI, npm und crates.io. Das ist keine Suche im ganzen Web. DuckDuckGo weist Programme mit einer Bot-Prüfung ab, die umgehen wir nicht. Wer das ganze Web will, trägt einen eigenen SearXNG-Server in `<Datenordner>/volta/web.json` ein: `{"searxng": "https://…"}` (noch nicht mit einem echten Server geprüft).
+- `web_fetch` liest eine Seite als Text, in Teilen zu 8.000 Zeichen. Seiten, die erst im Browser entstehen, bleiben leer.
+- Volta fragt vor der ersten Suche und zeigt die Wörter, die den PC verlassen. „Allow for this session“ gilt für die Suche und ihre Treffer. Jede andere Adresse braucht ein eigenes Ja je Webseite, denn in einer Adresse könnte Text aus dem Projekt stecken.
+- Adressen im eigenen Netz sind gesperrt, auch nach einer Weiterleitung.
+
+## Kleine Hilfen für das Modell
+
+- `run` mit `server`: startet einen Server, wartet, bis er antwortet, führt den Befehl aus und beendet den Server. Nötig, weil jeder Befehl sein eigenes Netz hat. Unter Windows noch nicht.
+- `ask_user`: eine Frage mit zwei bis vier Antworten oder freiem Text.
+- `remember`: eine Notiz für spätere Gespräche in `AGENTS.md`. Fragt immer, weil sie in jedem Gespräch gilt.
+- `edit_file` mit `all`: alle Stellen auf einmal, zum Beispiel zum Umbenennen.
+
 ## Arbeitsspeicher
 
 `keeper.py` schaut alle 2 Sekunden nach, für Volta und Euler:

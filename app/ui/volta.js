@@ -51,11 +51,11 @@ window.voltaSign = name => {
 };
 window.voltaView = (root, { send, project = "", models = [], hints = [], actions = [], ask1 = async () => [], notes = false, start, ask = "What should change?" }) => {
   const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-  const ICON = { tool: "M5.500 1.500v3M10.500 1.500v3M3.500 4.500h9v3a4.500 4.500 0 0 1-9 0zM8 12v2.500", commit: "M8 5.200a2.800 2.800 0 1 1 0 5.600a2.800 2.800 0 0 1 0-5.600zM1.500 8h3.700M10.800 8h3.700", link: "M8 1.500a1.700 1.700 0 1 1 0 3.400a1.700 1.700 0 0 1 0-3.400zM8 11.100a1.700 1.700 0 1 1 0 3.400a1.700 1.700 0 0 1 0-3.400zM8 5v6", ask: "M2.500 3.500h11v7.500H7L4 13.500V11H2.500z", look: "M4 2h5l3 3v9H4zM9 2v3h3", change: "M3 13l.6-2.700L10.800 3a1.400 1.400 0 0 1 2.200 2.200L5.700 12.400z", check: "M2.500 3.500h11v9h-11zM5 6.500l2 1.700-2 1.700M8.500 10H11" };
+  const ICON = { web: "M8 1.700a6.300 6.300 0 1 1 0 12.600a6.300 6.300 0 0 1 0-12.600zM1.700 8h12.600M8 1.700c2.200 2 2.900 4 2.900 6.300s-.7 4.300-2.900 6.300c-2.200-2-2.900-4-2.900-6.300s.7-4.300 2.900-6.300z", tool: "M5.500 1.500v3M10.500 1.500v3M3.500 4.500h9v3a4.500 4.500 0 0 1-9 0zM8 12v2.500", commit: "M8 5.200a2.800 2.800 0 1 1 0 5.600a2.800 2.800 0 0 1 0-5.600zM1.500 8h3.700M10.800 8h3.700", link: "M8 1.500a1.700 1.700 0 1 1 0 3.400a1.700 1.700 0 0 1 0-3.400zM8 11.100a1.700 1.700 0 1 1 0 3.400a1.700 1.700 0 0 1 0-3.400zM8 5v6", ask: "M2.500 3.500h11v7.500H7L4 13.500V11H2.500z", look: "M4 2h5l3 3v9H4zM9 2v3h3", change: "M3 13l.6-2.700L10.800 3a1.400 1.400 0 0 1 2.200 2.200L5.700 12.400z", check: "M2.500 3.500h11v9h-11zM5 6.500l2 1.700-2 1.700M8.500 10H11" };
   const NS = "http://www.w3.org/2000/svg";
   const icon = kind => { const s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path"); s.setAttribute("viewBox", "0 0 16 16"); s.setAttribute("class", "vo-ic"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", ICON[kind]); s.append(p); return s; };
   const diff = text => make("pre", { className: "vo-diff" }, ...text.split("\n").map(l => make("i", { className: l[0] === "+" ? "add" : l[0] === "-" ? "del" : "", textContent: l || " " })));
-  const SAID = { ask: "You asked", look: "Read", change: "Changed", check: "Ran", commit: "Committed", tool: "Used" };
+  const SAID = { ask: "You asked", look: "Read", change: "Changed", check: "Ran", commit: "Committed", tool: "Used", web: "Looked up" };
   const said = n => n.kind === "look" && n.title[0] === "“" ? "Searched" : SAID[n.kind];
 
   // True stories of people who followed an effect back to its cause, each with what it has to do with the map.
@@ -551,6 +551,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
       status(e.seconds > 2 ? `${what}, ${e.seconds} s` + (e.phase === "think" && e.seconds > 45 ? ". That is long for one step, it may be overthinking." : "") : what);
       if (e.phase === "think" && e.seconds > 8) live.append(make("button", { type: "button", className: "small", textContent: "Answer now", title: "Ends the thinking for this order", onclick: () => { status("Answering"); send({ op: "hurry" }); } }));
     },
+    chose(e) { words = steps = null; add(make("div", { className: "vo-chose" }, make("span", { textContent: e.question }), make("b", { textContent: e.text }))); },
     plan(e) {
       const old = plans.get(e.id), box = old ?? make("ol", { className: "vo-plan" });
       box.setAttribute("aria-label", "Parts of this order");
@@ -582,6 +583,14 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     ask(e) {
       words = steps = null; status();
       const answer = v => { card.remove(); send({ op: "answer", id: e.id, value: v }); };
+      if (e.open) {
+        const own = make("input", { type: "text", maxLength: 1000, placeholder: "Or your own answer", autocomplete: "off" });
+        own.setAttribute("aria-label", "Your own answer");
+        const card = make("form", { className: "vo-ask vo-q", onsubmit: v => { v.preventDefault(); if (own.value.trim()) answer(own.value.trim()); } }, make("p", { textContent: e.text }),
+          make("div", { className: "vo-choices" }, ...e.choices.map(c => make("button", { type: "button", textContent: c, onclick: () => answer(c) }))),
+          make("div", {}, own, make("button", { type: "submit", className: "primary", textContent: "Answer" }), make("button", { type: "button", className: "ghost", textContent: "You decide", onclick: () => answer("") })));
+        return add(card);
+      }
       const card = make("div", { className: "vo-ask" }, make("p", { textContent: e.text }), ...(e.diff ? [diff(e.diff)] : []),
         make("div", {}, make("button", { type: "button", className: "primary", textContent: "Allow", onclick: () => answer("yes") }),
           ...(e.once ? [] : [make("button", { type: "button", textContent: "Allow for this session", onclick: () => answer("always") })]),

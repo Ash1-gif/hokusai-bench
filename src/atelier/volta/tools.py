@@ -45,15 +45,24 @@ TOOLS = [
           pattern=("string", "Regular expression"), path=("string", "Only this file or folder")),
     _tool("read_file", f"Read a file, at most {LINES} lines at once. The number before each line is not part of the file.", ("path",),
           path=("string", "File"), first=("integer", "First line, default 1"), last=("integer", "Last line")),
-    _tool("edit_file", "Replace a text that occurs exactly once in a file.", ("path", "old", "new"),
-          path=("string", "File"), old=("string", "Exact text to replace, with its indentation"), new=("string", "New text")),
+    _tool("edit_file", "Replace a text that occurs exactly once in a file, or with all every place, for example to rename.", ("path", "old", "new"),
+          path=("string", "File"), old=("string", "Exact text to replace, with its indentation"), new=("string", "New text"), all=("boolean", "Replace every place. Default false")),
     _tool("write_file", "Create a new file, or replace a whole file.", ("path", "content"),
           path=("string", "File"), content=("string", "Whole content")),
     _tool("run", "Run a command in the project folder, for example a build, the tests or the program. It must end by itself.", ("command",),
           command=("string", "Command line"), minutes=("integer", f"Time limit, default 2, at most {LONGEST}. More for large builds"),
+          server=("string", "Command of a server that this command needs, for example python3 app.py. It is started first, runs meanwhile and is stopped afterwards, its output comes back too"),
           network=("boolean", "Only true to download packages, for example cargo fetch or npm install. The user is asked. Default false")),
+    _tool("web_search", "Look something up on the web: an error message, how a library is used, facts you are not sure of, or the newest version of a package. Returns titles and addresses, then read one with web_fetch.", ("query",),
+          query=("string", "Few English search words, no text or secrets from the project"), where=("string", "docs (default) for questions and documentation, packages for names and newest versions of packages")),
+    _tool("web_fetch", "Read a web page as text.", ("url",),
+          url=("string", "Full address, from web_search or from the user"), part=("integer", "Long pages come in parts, default 1")),
     _tool("plan", "Show the user the parts of a long order. Call it first with all parts, and again whenever a part is finished. Not for small orders.", ("parts",),
           parts=("array", "All parts in order, each a few words"), done=("integer", "How many of them are finished, counted from the first")),
+    _tool("ask_user", "Ask the user one question when only they can decide. Not for permission, that is asked by itself.", ("question",),
+          question=("string", "One short question"), choices=("array", "Two to four short possible answers, the best one first")),
+    _tool("remember", "Note a rule or fact for later chats in this project, in its AGENTS.md. Only when the user asks for it or corrects you on something that stays true.", ("note",),
+          note=("string", "One sentence")),
     _tool("git_commit", "Save the state of files as a Git commit. Only when the user asked for a commit. It is never pushed.", ("message",),
           message=("string", "Commit message, first line at most 70 characters"),
           files=("array", "Files to commit. Leave it out for all files you changed")),
@@ -150,7 +159,7 @@ def read_file(root: Path, path: str, first: int = 1, last: int | None = None) ->
     return body + (f"\n… {len(lines) - end} more lines" if end < len(lines) else ""), part
 
 
-def edited(root: Path, path: str, old: str, new: str) -> tuple[Path, str, str]:
+def edited(root: Path, path: str, old: str, new: str, every: bool = False) -> tuple[Path, str, str]:
     """(file, text before, text after). Nothing is written yet."""
     p, before = existing(root, path)
     if not old:
@@ -161,7 +170,7 @@ def edited(root: Path, path: str, old: str, new: str) -> tuple[Path, str, str]:
         # The model copied the line numbers of read_file.
         old, new = (re.sub(r"(?m)^\s*\d+: ?", "", x) for x in (old, new))
     n = before.count(old) if old else 0
-    if n != 1:
+    if n != 1 and not (every and n):
         hint = ""
         if n == 0:
             head = next((x.strip() for x in old.splitlines() if x.strip()), "")
@@ -171,7 +180,7 @@ def edited(root: Path, path: str, old: str, new: str) -> tuple[Path, str, str]:
             if i is not None:
                 hint = ". The closest place is:\n" + "\n".join(f"{k + 1}: {lines[k]}" for k in range(max(0, i - 2), min(len(lines), i + 5)))
         else:
-            hint = ". Add more lines around it"
+            hint = ". Add more lines around it, or set all to change every place"
         raise ToolError(f"old occurs {n} times in {path}, it must occur exactly once{hint}")
     if old == new:
         raise ToolError("old and new are the same")
@@ -291,6 +300,20 @@ def shell(command: str) -> list[str]:
     """With pipefail: in "cargo test | tail" the failure of cargo counts, not the success of tail."""
     bash = shutil.which("bash")
     return [bash, "-o", "pipefail", "-c", command] if bash else ["/bin/sh", "-c", command]
+
+
+def with_server(server: str, command: str) -> str:
+    """One script for both, because every command has a network of its own. Waits until something new listens (Linux), else three seconds."""
+    return f"""log=$(mktemp); ports() {{ cat /proc/net/tcp /proc/net/tcp6 2>/dev/null | awk '$4 == "0A"' | wc -l; }}
+had=$(ports)
+( {{ {server}
+}} ) >"$log" 2>&1 & srv=$!
+if [ -r /proc/net/tcp ]; then for i in $(seq 100); do [ "$(ports)" -gt "$had" ] && break; kill -0 $srv 2>/dev/null || break; sleep 0.2; done; else sleep 3; fi
+if kill -0 $srv 2>/dev/null; then ( {command}
+); code=$?; else echo "The server ended before the command ran."; code=1; fi
+kids() {{ for k in $(pgrep -P "$1" 2>/dev/null); do kids "$k"; done; kill "$1" 2>/dev/null; }}
+kids $srv; wait $srv 2>/dev/null
+echo; echo "--- output of the server ---"; tail -n 40 "$log"; rm -f "$log"; exit $code"""
 
 
 def box(root: Path, command: str, window: bool = False, home_dir: Path | None = None, net: bool = False, git: bool = False) -> list[str]:

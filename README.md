@@ -47,6 +47,7 @@ An AI can tell you that it is done. The **map** lets you check. Every file it re
 - **Git built in.** See what changed, choose files, commit. Volta commits only when you ask, and it never pushes.
 - **You stay in the talk.** Write to it while it works. It reads your message before the next step.
 - **Quick to steer.** Type `@` to hand it a file and `/` for ready-made orders such as `/review` or `/test`.
+- **It can look things up.** Stack Overflow, MDN, Wikipedia and the package registries, without an account. It shows you the search words first.
 - **Open to other tools.** Volta can use local [MCP](https://modelcontextprotocol.io) servers and asks before the first use of each.
 - **You choose how long it thinks,** from Still to The Great Wave.
 - **Locked in on Linux.** Commands see only your project and have no network unless you say yes. On Windows and macOS there is no such sandbox yet, so Volta tells you and asks before each command.
@@ -126,7 +127,7 @@ Download installers only from the release page of this repository. GitHub shows 
 
 - **Fair.** One pinned llama.cpp build, fixed files, temperature and seed. Power, free memory and background load are recorded with every run.
 - **Honest.** "Not supported" is never 0 points. Estimates and aborted runs are labelled. Every number leads back to its raw log.
-- **Private.** No telemetry, no account. `--offline` allows only localhost. Results leave your PC only if you connect a live link yourself.
+- **Private.** No telemetry, no account. `--offline` allows only localhost. Results leave your PC only if you connect a live link yourself, and Volta goes online only after you allow it.
 - **Safe.** Code written by a model in the benchmark runs in a sandbox with time and memory limits, on Linux also without network. Only one model is loaded at a time.
 
 ## Command line
