@@ -40,7 +40,7 @@ window.voltaMenu = (label, items, { below = false, change, short } = {}) => {
 };
 /** Symbols for the bar above the workspace, drawn like the ones in the sidebar. */
 window.voltaSign = name => {
-  const D = { map: "M8 1.800a1.700 1.700 0 1 1 0 3.400a1.700 1.700 0 0 1 0-3.400zM3.800 10.800a1.700 1.700 0 1 1 0 3.400a1.700 1.700 0 0 1 0-3.400zM12.200 10.800a1.700 1.700 0 1 1 0 3.400a1.700 1.700 0 0 1 0-3.400zM8 5.200v1.600M3.800 10.800c0-3 4.200-1.500 4.200-4M12.200 10.800c0-3-4.200-1.500-4.200-4",
+  const D = { tools: "M10 2.200a3.600 3.600 0 0 0-3.300 5L2.300 11.600a1.500 1.500 0 0 0 2.100 2.100L8.800 9.300a3.600 3.600 0 0 0 4.800-4.500L11.500 6.900 9.600 6.400 9.100 4.500l2.100-2.100a3.600 3.600 0 0 0-1.200-.2z", map: "M8 1.800a1.700 1.700 0 1 1 0 3.400a1.700 1.700 0 0 1 0-3.400zM3.800 10.800a1.700 1.700 0 1 1 0 3.400a1.700 1.700 0 0 1 0-3.400zM12.200 10.800a1.700 1.700 0 1 1 0 3.400a1.700 1.700 0 0 1 0-3.400zM8 5.200v1.600M3.800 10.800c0-3 4.200-1.500 4.200-4M12.200 10.800c0-3-4.200-1.500-4.200-4",
     docs: "M8 4.200C6.500 3 4.500 2.700 2 2.800v9.400c2.500-.1 4.500.2 6 1.400M8 4.200c1.500-1.200 3.500-1.500 6-1.400v9.400c-2.500-.1-4.500.2-6 1.400M8 4.200v9.400",
     git: "M4.500 5.200a1.600 1.600 0 1 0 0-3.200a1.600 1.600 0 0 0 0 3.200zM4.500 14a1.600 1.600 0 1 0 0-3.200a1.600 1.600 0 0 0 0 3.200zM11.500 6.600a1.600 1.600 0 1 0 0-3.200a1.600 1.600 0 0 0 0 3.200zM4.500 5.200v5.600M11.500 6.600c0 3-7 1.600-7 4.200",
     darwin: "M1.800 6.500c2 0 2.300-2.200 4.200-2.200s2.200 2.200 4.100 2.200 2.200-2.200 4.100-2.200M1.800 11.500c2 0 2.300-2.200 4.200-2.200s2.200 2.200 4.100 2.200 2.200-2.200 4.100-2.200",
@@ -103,7 +103,9 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     chip.hidden = can === "no";
     LEVELS[1].s = can === "effort" ? "Thinks as little as this model can." : "No thinking. Fastest, good for small, clear changes.";
     if (!busy) wave?.set(wave.level);
+    seePics?.();
   };
+  let seePics = null;
   const go = make("button", { type: "submit", className: "primary", textContent: "Send" });
   // "/" at the start offers orders, "@" offers files of the project.
   const ORDERS = [["/review", "Look for mistakes in what changed", "Review the changes that are not committed yet. Look for mistakes, missing tests and leftovers. Do not change anything, list what you find with file and line."],
@@ -137,7 +139,45 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     offer.replaceChildren(...found.map((f, i) => { const b = make("div", { id: `vo-offer-${i}`, onmousedown: e => { e.preventDefault(); choose1(f); } }, make("b", { textContent: f.name }), make("span", { textContent: f.note || "" })); b.setAttribute("role", "option"); return b; }));
     offer.hidden = false; mark1(0);
   };
-  const box = make("form", { className: "eu-box", id: "vo-box" }, water, wide, offer, text, make("div", { className: "eu-row" }, chip, model.el, mode.el, go));
+  // Pictures: pasted, dropped or chosen. Made smaller here, a model does not see more in a larger one.
+  let pics = [];
+  const shelf = make("div", { className: "vo-shelf", hidden: true }), hint = make("p", { className: "vo-pichint", hidden: true }), fileI = make("input", { type: "file", accept: "image/png,image/jpeg,image/webp", multiple: true, hidden: true });
+  const clip = make("button", { type: "button", className: "vo-clip", title: "Add a picture, or paste a screenshot with Ctrl+V", onclick: () => fileI.click() });
+  clip.setAttribute("aria-label", "Add a picture");
+  clip.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.500"/><circle cx="5.700" cy="6.500" r="1"/><path d="M2.500 12l3.500-3 2 1.600L11 7.500l3 3"/></svg>';
+  const showPics = () => {
+    shelf.hidden = !pics.length;
+    shelf.replaceChildren(...pics.map(p => { const x = make("button", { type: "button", textContent: "×", title: "Remove this picture", onclick: () => { pics = pics.filter(q => q !== p); showPics(); text.focus(); } }); x.setAttribute("aria-label", "Remove this picture"); return make("figure", {}, make("img", { src: p.thumb, alt: "Your picture" }), x); }));
+    const blind = pics.length && model.item && model.item.sees === false;
+    hint.hidden = !pics.length || !(blind || busy);
+    hint.textContent = blind ? `${model.item.name} cannot see pictures. Choose a model marked “sees pictures”.` : "Volta is working. You can send pictures when it is done.";
+  };
+  seePics = showPics;
+  const scaled = (img, side, type, q) => {
+    const k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight)), c = make("canvas", { width: Math.max(1, Math.round(img.naturalWidth * k)), height: Math.max(1, Math.round(img.naturalHeight * k)) }), g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL(type, q);
+  };
+  const addPic = url => new Promise(done => {
+    const img = new Image();
+    img.onerror = () => { window.toast?.("This file is no picture Volta can read.", true); done(); };
+    img.onload = () => { if (pics.length >= 4) window.toast?.("Four pictures at once are the most."); else { pics.push({ data: scaled(img, 1536, "image/jpeg", 0.92), thumb: scaled(img, 360, "image/jpeg", 0.8) }); showPics(); } done(); };
+    img.src = url;
+  });
+  const addFiles = async files => { for (const f of files) if (f.type.startsWith("image/")) await addPic(await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ok(""); r.readAsDataURL(f); })); text.focus(); };
+  fileI.addEventListener("change", () => { addFiles([...fileI.files]); fileI.value = ""; });
+  const box1 = () => { for (const t of ["dragover", "drop"]) box.addEventListener(t, e => { if (![...(e.dataTransfer?.types ?? [])].includes("Files")) return; e.preventDefault(); if (t === "drop") addFiles([...e.dataTransfer.files]); }); };
+  let pasted = false;
+  text.addEventListener("paste", e => {
+    const files = [...(e.clipboardData?.files ?? [])].filter(f => f.type.startsWith("image/"));
+    pasted = files.length > 0 || !!e.clipboardData?.getData("text/plain");
+    if (files.length) { e.preventDefault(); addFiles(files); }
+  });
+  text.addEventListener("keydown", e => { // the web view on Linux may keep a picture to itself: then Volta looks into the clipboard
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "v") { pasted = false; setTimeout(() => { if (!pasted) send({ op: "clipboard" }); }, 150); }
+  });
+  const box = make("form", { className: "eu-box", id: "vo-box" }, water, wide, offer, shelf, hint, text, fileI, make("div", { className: "eu-row" }, clip, chip, model.el, mode.el, go));
+  box1();
   const flow = make("div", { className: "vo-flow" }), info = make("div", { className: "vo-info", hidden: true });
   const lines = document.createElementNS(NS, "svg");
   flow.append(lines);
@@ -224,7 +264,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     raw.textContent = e.text;
     if (!docs.some(d => d.name === e.name)) docs = [{ name: e.name }, ...docs];
     st.classList.remove("nomap");
-    doc.hidden = false; git.hidden = true;
+    toolsP.hidden = true; doc.hidden = false; git.hidden = true;
     paper.scrollTop = same ? top : 0;
     inDocs();
   }
@@ -250,7 +290,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     }
     setTimeout(() => { // an old conversation is played back at once, nothing opens for that
       if (!doc.hidden && shownDoc === n.title) openDoc(n.title, true);
-      else if (busy && run.hidden && git.hidden && n.state === "ok" && !waved.has(n.title)) openDoc(n.title, true);
+      else if (busy && run.hidden && git.hidden && toolsP.hidden && n.state === "ok" && !waved.has(n.title)) openDoc(n.title, true);
       if (!cardFor.wait) cardFor.wait = setTimeout(() => { cardFor.wait = 0; listDocs(); }, 300);
     }, 400);
   }
@@ -263,24 +303,99 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
   git.setAttribute("aria-label", "Git");
   st.querySelector(".vo-map").append(git);
   docsB.after(gitB);
-  const shown1 = () => st.classList.contains("nomap") ? "" : !run.hidden ? "run" : !git.hidden ? "git" : !doc.hidden ? "docs" : "map";
+  // -- Tools: what Volta can use, and what it really used in this chat ----------------------------
+  const TOOLS = { list_files: ["look", "List files", "Sees which files the project has"], search: ["look", "Search the code", "Finds a word or pattern in all files"], read_file: ["look", "Read files", "Reads a file before it changes it"],
+    outline: ["look", "Outline", "Shows the functions of a file without its whole text"], edit_file: ["change", "Edit files", "Changes a place in a file"], write_file: ["change", "Write files", "Creates a new file"], run: ["check", "Run commands", "Builds, tests, and starts servers beside a test"],
+    web_search: ["web", "Search the web", "Stack Overflow, MDN, Wikipedia, and packages"], web_fetch: ["web", "Read web pages", "Opens one page and reads its text"],
+    ask_user: ["ask", "Ask you", "When only you can decide"], plan: ["look", "Plan", "Lists the parts of a long order"], remember: ["change", "Remember", "Notes a rule in AGENTS.md for later chats"], git_commit: ["commit", "Commit", "Saves a state with Git, never pushes"],
+    auto_check: ["check", "Check after changes", "Rust, TypeScript, and Go, once you allow commands for the session"] };
+  const about1 = name => TOOLS[name] ?? ["tool", name.replace("__", ": "), "From another program, over MCP"];
+  const RESULT = { ok: "Worked", bad: "Failed", no: "You said no", stop: "Stopped" };
+  let uses = [];
+  const toolsB = tab("tools", "Tools", "See which tools Volta has and which it used", () => show1("tools"));
+  const toolsBody = make("div", { className: "vo-gitb" });
+  const toolsP = make("section", { className: "vo-doc vo-git", hidden: true }, make("header", {}, make("h2", { textContent: "Tools" }), make("div", { className: "vo-docb" }, make("button", { type: "button", className: "ghost", textContent: "Close", onclick: () => { toolsP.hidden = true; draw(); follow(); } }))), toolsBody);
+  toolsP.setAttribute("aria-label", "Tools");
+  st.querySelector(".vo-map").append(toolsP);
+  gitB.after(toolsB);
+  const keepOpen = (name, open, ...inside) => { const d = make("details", { open: open.has(name) }, ...inside); d.dataset.name = name; return d; };
+  // Programs the user connected over MCP. The form stays as it is while the list below changes.
+  const conns = make("ul", { className: "vo-conns" }), connSay = make("p", { className: "vo-connsay", hidden: true }), toolsList = make("div");
+  connSay.setAttribute("role", "status");
+  let starting = "";
+  const field = (tag, label, props) => { const f = make(tag, { spellcheck: false, ...props }); f.setAttribute("aria-label", label); return f; };
+  const what = field("textarea", "Command, web address, or JSON", { rows: 3, placeholder: "npx -y @modelcontextprotocol/server-memory\nhttps://example.com/mcp\nor the JSON from a README" });
+  const called = field("input", "Name", { type: "text", maxLength: 40, placeholder: "Name (optional)" });
+  const keys = field("textarea", "Keys", { rows: 2, placeholder: "Keys, one per line (optional): API_KEY=…" });
+  const connB = make("button", { type: "submit", className: "primary", textContent: "Connect" });
+  const mcp = (does, more = {}, wait = "Starting") => {
+    if (busy) { connSay.hidden = false; connSay.className = "vo-connsay bad"; connSay.textContent = "Volta is working. Change this when it is done."; return; }
+    starting = more.name ?? ""; connB.disabled = true; connSay.hidden = false; connSay.className = "vo-connsay"; connSay.textContent = wait;
+    send({ op: "mcp", do: does, ...more });
+  };
+  const connForm = make("form", { className: "vo-connf", hidden: true, onsubmit: e => { e.preventDefault(); if (!what.value.trim()) return what.focus(); mcp("add", { text: what.value, name: called.value, keys: keys.value }, "Starting it. The first time it may have to download itself."); } },
+    what, called, keys, make("p", { textContent: "A program runs with your rights and is not locked in. A web server sees what Volta sends it. Connect only what you trust. Volta asks before the first use." }),
+    make("div", { className: "vo-connb" }, connB, make("button", { type: "button", className: "ghost", textContent: "Cancel", onclick: () => { connForm.hidden = true; addB.hidden = false; connSay.hidden = true; addB.focus(); } })));
+  const addB = make("button", { type: "button", textContent: "Connect a tool", onclick: () => { connForm.hidden = false; addB.hidden = true; what.focus(); } });
+  // What Claude Code, Cursor and others already use. One click takes it over, keys have to be typed again.
+  const offers = make("details", { className: "vo-offers", hidden: true });
+  const showOffers = list => {
+    offers.hidden = !list.length;
+    offers.replaceChildren(make("summary", { textContent: `${list.length} more found on this PC` }), make("ul", {}, ...list.map(f => make("li", {}, make("div", {}, make("b", { textContent: f.name }), make("small", { textContent: `From ${f.from}${f.needs.length ? `, needs ${f.needs.join(", ")}` : ""}` }), make("code", { textContent: f.shown, title: f.shown })),
+      make("button", { type: "button", className: "small", textContent: "Connect", onclick: () => {
+        if (!f.needs.length) return mcp("add", { name: f.name, text: f.text }, `Starting ${f.name}`);
+        connForm.hidden = false; addB.hidden = true; what.value = f.shown; called.value = f.name; keys.value = f.needs.map(k => `${k}=`).join("\n"); keys.focus(); connForm.scrollIntoView({ block: "nearest" });
+      } })))));
+  };
+  const showConns = list => {
+    const open = new Set([...conns.querySelectorAll("details[open]")].map(d => d.dataset.name));
+    conns.hidden = !list.length;
+    conns.replaceChildren(...list.map(s => {
+      const n = s.tools.length, say = s.state === "ok" ? `${n} tool${n === 1 ? "" : "s"}` : s.state === "bad" ? s.say || "Did not start" : s.state === "off" ? "Switched off" : "Starts with your next order";
+      const flip = make("button", { type: "button", className: "vo-switch", onclick: () => mcp("switch", { name: s.name, on: s.state === "off" }, s.state === "off" ? `Starting ${s.name}` : `Stopping ${s.name}`) });
+      flip.setAttribute("role", "switch"); flip.setAttribute("aria-checked", String(s.state !== "off")); flip.setAttribute("aria-label", s.name);
+      const gone = make("button", { type: "button", className: "small", textContent: "Remove", onclick: () => { if (gone.dataset.sure) return mcp("remove", { name: s.name }, `Removing ${s.name}`); gone.dataset.sure = "1"; gone.textContent = "Remove for good?"; setTimeout(() => { delete gone.dataset.sure; gone.textContent = "Remove"; }, 4000); } });
+      return make("li", { className: s.state }, keepOpen(s.name, open, make("summary", {}, make("i"), make("div", {}, make("b", { textContent: s.name }), make("small", { textContent: say })), make("span", { textContent: s.web ? "Web" : "This PC" })),
+        make("div", { className: "vo-conn" }, make("p", { textContent: `${s.web ? "Connects to" : "Runs"} ${s.where}${s.keys.length ? `. Keys: ${s.keys.join(", ")}` : ""}` }),
+          ...(n ? [make("ul", {}, ...s.tools.map(t => make("li", {}, make("code", { textContent: t.name }), make("span", { textContent: t.about }))))] : []),
+          make("div", { className: "vo-connb" }, ...(s.state === "bad" ? [make("button", { type: "button", className: "small", textContent: "Try again", onclick: () => mcp("check", {}, `Starting ${s.name}`) })] : []), gone))), flip);
+    }));
+  };
+  toolsBody.append(make("div", { className: "vo-connh" }, make("div", {}, make("h3", { textContent: "Tools of other programs" }), make("p", { textContent: "Over MCP, for example your notes, a database, or Blender." })), addB), connForm, connSay, conns, offers, make("h3", { textContent: "Built in" }), toolsList);
+  const showTools = () => {
+    if (toolsP.hidden) return;
+    const open = new Set([...toolsList.querySelectorAll("details[open]")].map(d => d.dataset.name));
+    const names = [...new Set([...Object.keys(TOOLS), ...uses.map(u => u.name)])], old = !uses.length && [...nodes.values()].some(n => n.kind !== "ask");
+    toolsList.replaceChildren(make("p", { className: "vo-toolp", textContent: old ? "This chat is from before tools were counted. From your next message on, you see every use here."
+      : uses.length ? `${uses.length} use${uses.length === 1 ? "" : "s"} in this chat. The model decides when it needs one.` : "The model decides when it needs one. Every use shows up here." }),
+      make("ul", { className: "vo-tools" }, ...names.map(name => {
+        const [k, title, note] = about1(name), mine = uses.filter(u => u.name === name), bad = mine.filter(u => u.result === "bad").length;
+        const head = [icon(k), make("div", {}, make("b", { textContent: title }), make("small", { textContent: note })), make("span", { textContent: mine.length ? `${mine.length}×${bad ? `, ${bad} failed` : ""}` : "Not used" })];
+        return make("li", { className: mine.length ? "used" : "" }, mine.length ? keepOpen(name, open, make("summary", {}, ...head),
+          make("ol", {}, ...mine.slice(-30).reverse().map(u => make("li", { className: u.result }, make("code", { textContent: u.about || title }), make("span", { textContent: RESULT[u.result] }))))) : make("div", { className: "vo-tool" }, ...head));
+      })));
+  };
+  const openTools = () => { st.classList.remove("nomap"); if (!doc.hidden) waved.add(shownDoc); doc.hidden = git.hidden = true; toolsP.hidden = false; showTools(); send({ op: "mcp_list" }); };
+  const shown1 = () => !toolsP.hidden && run.hidden && !st.classList.contains("nomap") ? "tools" : st.classList.contains("nomap") ? "" : !run.hidden ? "run" : !git.hidden ? "git" : !doc.hidden ? "docs" : "map";
   function show1(what) {
     if (!run.hidden && what !== "map") { run.hidden = true; st.classList.remove("running"); if (!endB.hidden) send({ op: "end" }); }
     if (shown1() === what) { st.classList.add("nomap"); draw(); return; }
     st.classList.remove("nomap");
+    if (what === "tools") return openTools();
+    toolsP.hidden = true;
     if (what === "docs") return openDoc(shownDoc || docs[0]?.name);
     if (what === "git") return openGit();
     if (!doc.hidden) waved.add(shownDoc);
     doc.hidden = git.hidden = true; draw(); follow();
   }
   const mark = () => {
-    const now = { map: mapB, docs: docsB, git: gitB }[shown1()];
-    for (const b of [mapB, docsB, gitB]) b.setAttribute("aria-pressed", b === now);
+    const now = { map: mapB, docs: docsB, git: gitB, tools: toolsB }[shown1()];
+    for (const b of [mapB, docsB, gitB, toolsB]) b.setAttribute("aria-pressed", b === now);
     under.classList.toggle("on", !!now && !now.hidden);
     if (now) { under.style.width = `${now.offsetWidth}px`; under.style.transform = `translateX(${now.offsetLeft}px)`; }
   };
   const watch = new MutationObserver(mark);
-  for (const e of [doc, git, run, docsB]) watch.observe(e, { attributes: true, attributeFilter: ["hidden"] });
+  for (const e of [doc, git, run, docsB, toolsP]) watch.observe(e, { attributes: true, attributeFilter: ["hidden"] });
   watch.observe(st, { attributes: true, attributeFilter: ["class"] });
   new ResizeObserver(mark).observe(tabs);
   const badge = e => { const n = e.repo ? e.files.length + e.more : 0, m = gitB.querySelector("em"); m.hidden = !n; m.textContent = n > 99 ? "99+" : n; gitB.title = n ? `${n} file${n === 1 ? "" : "s"} not committed yet` : "See what changed and commit it"; mark(); };
@@ -292,7 +407,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     let e;
     try { e = await gitCall(args); } catch (err) { problem(err); return false; }
     st.classList.remove("nomap");
-    doc.hidden = true; git.hidden = false;
+    toolsP.hidden = doc.hidden = true; git.hidden = false;
     showGit(e);
     return true;
   }
@@ -406,7 +521,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     for (const [id, n] of nodes) {
       n.el.className = `vo-n ${n.kind} ${n.state}${id === picked ? " on" : ""}${hot?.has(id) ? " near" : ""}`;
       n.el.setAttribute("aria-pressed", id === picked);
-      if (n.row) n.row.className = `vo-step ${n.kind} ${n.state}${id === picked ? " on" : ""}`;
+      if (n.row) n.row.className = (n.call ? `vo-call ${n.call.result ?? "run"}` : `vo-step ${n.kind} ${n.state}`) + (id === picked ? " on" : "");
     }
   }
   function pick(id) {
@@ -461,7 +576,55 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
   const live = make("div", { className: "vo-live", hidden: true });
   live.setAttribute("role", "status");
   let wait = 0, began = Date.now();
-  const status = t => { if (!t) clearInterval(wait); live.hidden = !t; live.replaceChildren(make("i", { className: "eu-ripple", innerHTML: '<svg viewBox="0 0 68 14"><path d="M0 9c5 0 6-6 11-6s7 6 12 6 6-6 11-6 7 6 12 6 6-6 11-6 7 6 11 6"/></svg>' }), t || ""); log.append(live); if (t) down(); };
+  // While a model loads: Volta's pile. Discs of copper, zinc and wet cloth stack up, a spark at the end.
+  // How fast it grows follows the last load of this model. It is a guess, so there is no percentage.
+  let pile = null, sparks = 0;
+  const DISCS = 15, KIND = ["zn", "cloth", "cu"];
+  const pileSvg = () => {
+    const y = i => 101 - i * 5.4;
+    return `<svg viewBox="0 0 132 124" aria-hidden="true"><path class="rod" d="M22 14v96M70 14v96"/><path class="wire" d="M78 112H112V72M74 14H112V${58}"/>${Array.from({ length: DISCS }, (_, i) => `<g class="disc ${KIND[i % 3]}" style="--i:${i}"><path d="M26 ${y(i)}v4.600a20 5 0 0 0 40 0v-4.600z"/><ellipse cx="46" cy="${y(i)}" rx="20" ry="5"/></g>`).join("")}<path class="base" d="M14 112h64M18 14h56"/><circle class="tip" cx="112" cy="58" r="2.600"/><circle class="tip" cx="112" cy="72" r="2.600"/><path class="spark" d="M112 60l-4 4.500 6.500 1-2.500 4.500M103 60l-5-3M103 70l-5 3M121 60l5-3M121 70l5 3"/></svg>`;
+  };
+  const pileBox = (cls, note) => {
+    const box = make("i", { innerHTML: pileSvg() }), head = make("b"), sub = make("span");
+    pile = { box, head, sub, discs: [...box.querySelectorAll(".disc")] };
+    live.replaceChildren(box, make("div", {}, head, sub, ...(note ? [make("small", { textContent: note })] : [])));
+    live.className = `vo-live load ${cls}`; live.hidden = false; log.append(live); down();
+  };
+  /** The model leaves the memory: the pile comes apart, disc by disc from the top. */
+  const unpile = name => {
+    pileBox("leave");
+    const mine = pile;
+    mine.head.textContent = `Unloading ${name}`; mine.sub.textContent = "Giving the memory back"; mine.at = Date.now();
+    mine.discs.forEach((d, i) => { d.classList.add("on"); setTimeout(() => d.classList.remove("on"), 250 + (DISCS - 1 - i) * 80); });
+  };
+  const unpiled = free => {
+    const mine = pile;
+    if (!mine?.at) return;
+    setTimeout(() => {
+      if (pile !== mine) return;
+      mine.head.textContent = "The memory is free again"; mine.sub.textContent = `${free ? `${Math.round(free / 1024)} GB free. ` : ""}Your next order loads the model again.`;
+      setTimeout(() => { if (pile === mine) live.classList.add("fade"); }, 3200);
+      setTimeout(() => { if (pile === mine) status(); }, 3700);
+    }, Math.max(0, 1700 - (Date.now() - mine.at)));
+  };
+  const loading1 = (name, seconds, last, again) => {
+    if (!pile || pile.at) {
+      pileBox("", "In 1800, Alessandro Volta stacked discs of copper, zinc and wet cloth. It was the first battery.");
+    }
+    const part = last ? Math.min(0.93, 0.93 * seconds / last) : 1 - Math.exp(-seconds / 25), n = Math.max(1, Math.floor(part * DISCS));
+    pile.discs.forEach((d, i) => d.classList.toggle("on", i < n));
+    pile.head.textContent = again ? "Starting the model again" : `Loading ${name}`; pile.name = name;
+    pile.sub.textContent = again ? `Loading got stuck. Making room in the memory first, ${seconds} s` : `${seconds} s` + (last ? `, last time ${last} s` : "");
+  };
+  /** The model is there: the last discs, a spark, then the work begins. */
+  const spark = () => {
+    if (!pile || pile.at) return false;
+    pile.discs.forEach(d => d.classList.add("on")); live.classList.add("done"); pile.head.textContent = `${pile.name} is ready`; pile.sub.textContent = "Now it reads your project";
+    sparks = Date.now() + 1100;
+    setTimeout(() => { if (pile && sparks) { sparks = 0; status("Reading"); } }, 1100);
+    return true;
+  };
+  const status = t => { if (!t) clearInterval(wait); if (t && Date.now() < sparks) return; pile = null; sparks = 0; live.className = "vo-live"; live.hidden = !t; live.replaceChildren(make("i", { className: "eu-ripple", innerHTML: '<svg viewBox="0 0 68 14"><path d="M0 9c5 0 6-6 11-6s7 6 12 6 6-6 11-6 7 6 12 6 6-6 11-6 7 6 11 6"/></svg>' }), t || ""); log.append(live); if (t) down(); };
   const add = e => { log.append(e, live); down(); return e; };
   // A long order: what the user could do meanwhile. Small things first, longer ones only when it really takes long.
   const PAUSE = [[60, ["Good moment to stretch your back.", "Look out of the window for a bit, your eyes will like it.", "A glass of water, maybe?"]],
@@ -498,6 +661,13 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
   };
   const plans = new Map(), orders = new Map(); // by order
   const count = n => Math.round(n).toLocaleString("en-US");
+  // Each use of a tool stands in the talk: "Calling …" while it runs, then the result below it.
+  const calls = new Map(); let calling = null;
+  const drawCall = c => {
+    c.row.className = `vo-call ${c.result ?? "run"}`;
+    c.row.replaceChildren(make("i"), make("span", {}, c.result ? "Called " : "Calling ", make("b", { textContent: c.name }), c.about ? make("code", { textContent: c.about }) : ""), make("small", { textContent: c.say || (c.result ? RESULT[c.result] : "Working") }));
+    c.row.disabled = !c.step;
+  };
   const flowing = (name, facts) => { wide.querySelector("#vo-name").textContent = name; wide.querySelector("#vo-sub").textContent = facts.filter(Boolean).join(" · "); };
 
   const on = {
@@ -515,7 +685,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
       st.classList.remove("nomap"); st.classList.add("running");
       runTitle.textContent = e.name; state.textContent = e.window ? "Running in its own window" : "Running"; state.className = "";
       run.title = e.boxed ? "Runs without network and can only write to this project." : "Runs with your own rights, this PC has no sandbox.";
-      doc.hidden = git.hidden = true;
+      toolsP.hidden = doc.hidden = git.hidden = true;
       run.hidden = typeForm.hidden = endB.hidden = false; againB.hidden = fixB.hidden = true;
       line.value = ""; line.focus();
     },
@@ -533,21 +703,28 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
       if (wait) { m.append(make("small", { textContent: "Volta reads this after the current step" })); waiting.set(e.id, m); } else words = steps = null;
       down();
     },
+    mcp(e) {
+      showConns(e.servers); showOffers(e.found ?? []);
+      if (!e.does) { if (e.problem) { connSay.hidden = false; connSay.className = "vo-connsay bad"; connSay.textContent = e.problem; } return; }
+      connB.disabled = false; connSay.hidden = !e.problem; connSay.className = "vo-connsay bad"; connSay.textContent = e.problem;
+      if (e.does === "add" && !e.problem) { what.value = called.value = keys.value = ""; connForm.hidden = true; addB.hidden = false; }
+    },
+    pasted(e) { if (e.data) addPic(e.data); },
     ideas(e) { next = e.items; },
-    task(e) { starters?.remove(); next = []; put(e.id, { kind: "ask", title: e.text }); add(make("div", { className: "vo-me", textContent: e.text })); steps = words = null; setBusy(true); draw(); follows = true; follow(e.id); cardFor.clear(); waved.clear(); },
+    task(e) { starters?.remove(); next = []; put(e.id, { kind: "ask", title: e.text }); add(make("div", { className: "vo-me" }, ...(e.pictures ?? []).filter(Boolean).map(p => make("img", { src: p, alt: "Picture you sent" })), e.text)); steps = words = null; setBusy(true); draw(); follows = true; follow(e.id); cardFor.clear(); waved.clear(); },
     status(e) {
       clearInterval(wait);
-      if (e.phase !== "load") { flowing("Reading", ["Your project and the talk so far"]); return status("Reading"); }
+      if (e.phase !== "load") { flowing("Reading", ["Your project and the talk so far"]); return spark() || status("Reading"); }
       flowing(e.again ? "Starting again" : "Loading the model", []);
       if (!e.again) began = Date.now();
-      const tell = () => { const t = Math.round((Date.now() - began) / 1000); status(e.again ? `Loading got stuck. Making room in the memory and starting again, ${t} s` : `Loading the model, ${t} s` + (e.last ? ` (last time ${e.last} s)` : "")); };
+      const tell = () => loading1((e.model && window.modelName?.(e.model)?.name) || e.model || "the model", Math.round((Date.now() - began) / 1000), e.last, e.again);
       tell();
       wait = setInterval(() => live.isConnected ? tell() : clearInterval(wait), 1000);
     },
     pace(e) {
-      const what = e.phase === "think" ? "Thinking" : "Writing";
+      const what = e.phase === "think" ? "Thinking" : e.phase === "call" && e.name ? `Preparing ${e.name}` : "Writing";
       flowing(what, [e.rate ? `${e.rate.toFixed(1)} tok/s` : "", `${count(e.tokens)} tokens`]);
-      if (e.phase !== "think" && words) return;
+      if (e.phase === "write" && words) return;
       status(e.seconds > 2 ? `${what}, ${e.seconds} s` + (e.phase === "think" && e.seconds > 45 ? ". That is long for one step, it may be overthinking." : "") : what);
       if (e.phase === "think" && e.seconds > 8) live.append(make("button", { type: "button", className: "small", textContent: "Answer now", title: "Ends the thinking for this order", onclick: () => { status("Answering"); send({ op: "hurry" }); } }));
     },
@@ -568,18 +745,32 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
       orders.set(e.id, p); add(p); words = steps = null;
     },
     undone(e) { orders.get(e.id)?.replaceChildren(`Taken back: ${e.files.length} file${e.files.length === 1 ? " is" : "s are"} as before this order`); listDocs(); stale(); },
+    call(e) {
+      words = null; status();
+      steps ??= add(make("div", { className: "vo-steps" }));
+      const c = { ...e, row: make("button", { type: "button", onclick: () => c.step && pick(c.step) }) };
+      calls.set(e.id, c); calling = c; steps.append(c.row); drawCall(c); down();
+    },
+    used(e) {
+      uses.push(e); const m = toolsB.querySelector("em"); m.hidden = false; m.textContent = uses.length > 99 ? "99+" : uses.length; showTools();
+      const c = calls.get(e.id);
+      if (c) { Object.assign(c, e); drawCall(c); down(); }
+      calling = null;
+    },
     spent(e) { status(); add(make("p", { className: "vo-spent", textContent: (e.rate ? `${e.rate.toFixed(1)} tok/s · ` : "") + `${count(e.tokens)} tokens` })); words = steps = null; },
     say(e) { status(); if (!words) { words = add(make("div", { className: "vo-say md" })); steps = null; } words.replaceChildren(...window.markdown(e.text, { lines: true, link: follow1 })); down(); },
     step(e) {
       words = null; status();
       const before = nodes.get(e.id)?.state, n = put(e.id, e);
+      if (!n.row && calling) { n.row = calling.row; n.call = calling; }
       if (!n.row) { steps ??= add(make("div", { className: "vo-steps" })); n.row = make("button", { type: "button", onclick: () => pick(e.id) }); steps.append(n.row); }
-      n.row.replaceChildren(icon(n.kind), make("b", { textContent: `${said(n)} ${n.title}` }), make("span", { textContent: n.sub }));
+      if (n.call) { if (calling === n.call) { n.call.step = e.id; n.call.say = n.sub; drawCall(n.call); } }
+      else n.row.replaceChildren(icon(n.kind), make("b", { textContent: `${said(n)} ${n.title}` }), make("span", { textContent: n.sub }));
       draw(); down(); follow(e.id);
       if (n.state !== "run" && (n.kind === "change" || n.kind === "check" || n.kind === "commit")) stale();
       if (isDoc(n) && n.state !== before) wrote(n);
     },
-    tail(e) { const n = nodes.get(e.id); if (n?.row && n.state === "run") { n.row.querySelector("span").textContent = e.text; const s = n.el.querySelector("small"); if (s) s.textContent = e.text; } },
+    tail(e) { const n = nodes.get(e.id); if (n?.row && n.state === "run") { n.row.querySelector(n.call ? "small" : "span").textContent = e.text; const s = n.el.querySelector("small"); if (s) s.textContent = e.text; } },
     ask(e) {
       words = steps = null; status();
       const answer = v => { card.remove(); send({ op: "answer", id: e.id, value: v }); };
@@ -599,7 +790,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     },
     error(e) { status(); add(make("div", { className: "vo-say vo-err", textContent: e.message })); words = steps = null; },
     idle() {
-      status(); setBusy(false); words = steps = null; draw(); stale();
+      status(); setBusy(false); words = steps = null; draw(); stale(); showPics();
       if (!next.length) return;
       starters?.remove();
       starters = add(make("div", { className: "eu-chips vo-next" }, ...next.map(h => make("button", { type: "button", textContent: h, title: "Send this to Volta", onclick: () => { const own = text.value; text.value = h; box.requestSubmit(); if (own.trim() && own !== h) text.value = own; } }))));
@@ -609,13 +800,15 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
   };
   box.addEventListener("submit", e => {
     e.preventDefault();
-    const t = text.value.trim();
+    const t = text.value.trim() || (pics.length && !busy ? "Look at this picture and tell me what you see." : "");
     if (busy && !(notes && t)) return send({ op: "stop" });
     if (busy) { text.value = ""; text.style.height = ""; face(); return send({ op: "note", text: t }); }
     if (!t) return text.focus();
+    if (pics.length && model.item?.sees === false) return showPics();
     if (start && !start(t)) return;
+    const with1 = pics; pics = []; showPics();
     text.value = ""; text.style.height = "";
-    send({ op: "task", text: t, model: model.value, mode: mode.value, think: LEVELS[wave.level].v });
+    send({ op: "task", text: t, model: model.value, mode: mode.value, think: LEVELS[wave.level].v, ...(with1.length ? { pictures: with1 } : {}) });
   });
   text.addEventListener("input", () => { text.style.height = "auto"; text.style.height = text.scrollHeight + "px"; face(); look1(); });
   text.addEventListener("blur", closeOffer);
@@ -632,5 +825,5 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
   new ResizeObserver(() => { if (atEnd) down(); }).observe(log);
   listDocs(); stale();
   if (hints.length) starters = add(make("div", { className: "eu-chips" }, ...hints.map(h => make("button", { type: "button", textContent: h, onclick: () => { text.value = h; box.requestSubmit(); } }))));
-  return { on: e => on[e.event]?.(e), pick, setModels: (list, best) => { model.set(list, best); thinkable(); }, use: name => { model.value = name; thinkable(); }, focus: () => text.focus(), get busy() { return busy; } };
+  return { on: e => on[e.event]?.(e), leave: unpile, left: unpiled, pick, setModels: (list, best) => { model.set(list, best); thinkable(); }, use: name => { model.value = name; thinkable(); }, focus: () => text.focus(), get busy() { return busy; } };
 };

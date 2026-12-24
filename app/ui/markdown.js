@@ -7,17 +7,21 @@ window.markdown = (source, opt = {}) => {
   const used = new Map();
   const slug = t => { const s = t.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").trim().replace(/\s/g, "-"), n = used.get(s) ?? 0; used.set(s, n + 1); return n ? `${s}-${n}` : s; };
   const URL_ = String.raw`\(\s*<?((?:[^()\s<>]|\([^()\s]*\))*)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)`;
+  // Formulas: $$…$$, \\[…\\], \\(…\\) and $…$. A single $ is mostly money or a variable of the shell, so it must look like mathematics.
+  const formula = (tex, block, whole) => { const m = window.latex?.(tex, block); return m ?? make("code", { textContent: whole, title: "This formula cannot be drawn" }); };
+  const isMath = t => /[\\^_=<>]|^[-+]?[\w.]$|^[-+]?[a-zA-Z](?:\s*[-+*/,]\s*\w)+$|^\w+\(\w+(?:, ?\w+)*\)$|^\d+(?:\.\d+)?\s*[-+*/]\s*\w/.test(t) && !/^[A-Z_]{2,}\b/.test(t);
   const INLINE = new RegExp([
-    String.raw`\\([\\\`*_{}\[\]()#+\-.!|>~<])`, // 1 escaped
-    "(`+)(?!`)([\\s\\S]*?[^`])\\2(?!`)", // 2 3 code
-    String.raw`!\[([^\]]*)\]` + URL_, // 4 5 picture
-    String.raw`\[((?:[^\[\]]|\[[^\[\]]*\])*)\]` + URL_, // 6 7 link
-    String.raw`\*\*(?=\S)([\s\S]*?\S\**)\*\*`, String.raw`(?<!\w)__(?=\S)([\s\S]*?\S)__(?!\w)`, // 8 9 bold
-    String.raw`~~(?=\S)([\s\S]*?\S)~~`, // 10
-    String.raw`\*(?=[^\s*])([^*]*?[^\s*])\*(?!\*)`, String.raw`(?<!\w)_(?=[^\s_])([^_]*?[^\s_])_(?!\w)`, // 11 12 italic
-    String.raw`<?(https?:\/\/[^\s<>()]+(?:\([^\s<>()]*\)[^\s<>()]*)*)>?`, // 13 bare link
-    String.raw`<img\b[^>]*?\bsrc=["']([^"']+)["'][^>]*>`, // 14
-    String.raw`(<br\s*\/?>|(?: {2,}|\\)\n)`, // 15 break
+    String.raw`(?<!\\)\$\$([\s\S]+?)\$\$`, String.raw`\\\[([\s\S]+?)\\\]`, String.raw`\\\(([\s\S]+?)\\\)`, String.raw`(?<![\\$\w])\$(?=[^\s$])((?:\\[\s\S]|[^$\x60\\\n]|\n(?!\n))*?[^\s\\])\$(?![\d$])`, // 1 to 4 formulas
+    String.raw`\\([\\\`*_{}\[\]()#+\-.!|>~<$])`, // 5 escaped
+    "(`+)(?!`)([\\s\\S]*?[^`])\\6(?!`)", // 6 7 code
+    String.raw`!\[([^\]]*)\]` + URL_, // 8 9 picture
+    String.raw`\[((?:[^\[\]]|\[[^\[\]]*\])*)\]` + URL_, // 10 11 link
+    String.raw`\*\*(?=\S)([\s\S]*?\S\**)\*\*`, String.raw`(?<!\w)__(?=\S)([\s\S]*?\S)__(?!\w)`, // 12 13 bold
+    String.raw`~~(?=\S)([\s\S]*?\S)~~`, // 14
+    String.raw`\*(?=[^\s*])([^*]*?[^\s*])\*(?!\*)`, String.raw`(?<!\w)_(?=[^\s_])([^_]*?[^\s_])_(?!\w)`, // 15 16 italic
+    String.raw`<?(https?:\/\/[^\s<>()]+(?:\([^\s<>()]*\)[^\s<>()]*)*)>?`, // 17 bare link
+    String.raw`<img\b[^>]*?\bsrc=["']([^"']+)["'][^>]*>`, // 18
+    String.raw`(<br\s*\/?>|(?: {2,}|\\)\n)`, // 19 break
     String.raw`<\/?[a-zA-Z][\w-]*(?:\s[^<>]*)?\/?>`, // other HTML
   ].join("|"), "g");
   const picture = (src, alt) => {
@@ -34,26 +38,32 @@ window.markdown = (source, opt = {}) => {
     const out = [];
     let at = 0;
     const plain = s => { if (s) out.push(...(opt.lines ? s.split("\n").flatMap((x, i) => i ? [make("br"), x] : [x]) : [s.replace(/\n/g, " ")])); };
-    for (const m of t.matchAll(INLINE)) {
+    const find = new RegExp(INLINE.source, "g");
+    for (let m; (m = find.exec(t));) {
+      if (m[4] && !isMath(m[4])) { plain(t.slice(at, m.index + 1)); at = find.lastIndex = m.index + 1; continue; } // only a dollar
       plain(t.slice(at, m.index));
       at = m.index + m[0].length;
-      if (m[1]) out.push(m[1]);
-      else if (m[3] !== undefined) out.push(make("code", { textContent: m[3].replace(/\n/g, " ").replace(/^ (.*[^ ].*) $/, "$1") }));
-      else if (m[5] !== undefined) out.push(picture(m[5], m[4]));
-      else if (m[7] !== undefined) out.push(anchor(m[7], inline(m[6], deep + 1)));
-      else if (m[8] ?? m[9]) out.push(make("strong", {}, ...inline(m[8] ?? m[9], deep + 1)));
-      else if (m[10]) out.push(make("del", {}, ...inline(m[10], deep + 1)));
-      else if (m[11] ?? m[12]) out.push(make("em", {}, ...inline(m[11] ?? m[12], deep + 1)));
-      else if (m[13]) { const tail = m[13].match(/[.,;:!?'"*_]+$/)?.[0] ?? "", url = m[13].slice(0, m[13].length - tail.length); out.push(anchor(url, [url]), tail); }
-      else if (m[14]) out.push(picture(m[14], m[0].match(/\balt=["']([^"']*)/)?.[1] ?? ""));
-      else if (m[15]) out.push(make("br"));
+      if (m[1] ?? m[2]) out.push(formula(m[1] ?? m[2], true, m[0]));
+      else if (m[3]) out.push(formula(m[3], false, m[0]));
+      else if (m[4]) out.push(formula(m[4], false, m[0]));
+      else if (m[5]) out.push(m[5]);
+      else if (m[7] !== undefined) out.push(make("code", { textContent: m[7].replace(/\n/g, " ").replace(/^ (.*[^ ].*) $/, "$1") }));
+      else if (m[9] !== undefined) out.push(picture(m[9], m[8]));
+      else if (m[11] !== undefined) out.push(anchor(m[11], inline(m[10], deep + 1)));
+      else if (m[12] ?? m[13]) out.push(make("strong", {}, ...inline(m[12] ?? m[13], deep + 1)));
+      else if (m[14]) out.push(make("del", {}, ...inline(m[14], deep + 1)));
+      else if (m[15] ?? m[16]) out.push(make("em", {}, ...inline(m[15] ?? m[16], deep + 1)));
+      else if (m[17]) { const tail = m[17].match(/[.,;:!?'"*_]+$/)?.[0] ?? "", url = m[17].slice(0, m[17].length - tail.length); out.push(anchor(url, [url]), tail); }
+      else if (m[18]) out.push(picture(m[18], m[0].match(/\balt=["']([^"']*)/)?.[1] ?? ""));
+      else if (m[19]) out.push(make("br"));
     }
     plain(t.slice(at));
     return out;
   }
   const FENCE = /^ {0,3}(`{3,}|~{3,})\s*([\w+#.-]*)[^`]*$/, HEAD = /^ {0,3}(#{1,6})(?:\s+(.*?))?\s*#*\s*$/, RULE = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/, QUOTE = /^ {0,3}> ?/,
     ITEM = /^( *)([-*+]|\d{1,9}[.)])( +|$)/, COLS = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/;
-  const starts = l => FENCE.test(l) || HEAD.test(l) || RULE.test(l) || QUOTE.test(l) || ITEM.test(l);
+  const MATH = /^ {0,3}(\$\$|\\\[|\\begin\{(?:align|equation|gather|cases|[pbvBV]?matrix)\*?\})/;
+  const starts = l => MATH.test(l) || FENCE.test(l) || HEAD.test(l) || RULE.test(l) || QUOTE.test(l) || ITEM.test(l);
   const cells = l => l.trim().replace(/^\||(?<!\\)\|$/g, "").split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, "|"));
   function blocks(lines, deep = 0) {
     const out = [];
@@ -61,10 +71,23 @@ window.markdown = (source, opt = {}) => {
       const l = lines[i];
       let m;
       if (!l.trim()) { i++; continue; }
+      if ((m = l.match(MATH))) {
+        const open = m[1], end = open === "$$" ? "$$" : open === "\\[" ? "\\]" : open.replace("begin", "end");
+        const rest = [l.slice(l.indexOf(open) + open.length), ...lines.slice(i + 1, i + 200)], k = rest.findIndex(x => x.includes(end));
+        if (k >= 0 && !rest[k].slice(rest[k].indexOf(end) + end.length).trim().replace(/^[.,;]$/, "")) {
+          const inner = [...rest.slice(0, k), rest[k].slice(0, rest[k].indexOf(end))].join("\n"), tex = open.startsWith("\\begin") ? open + inner + end : inner;
+          const f = window.latex?.(tex, true);
+          out.push(f ? make("div", { className: "md-math" }, f) : make("pre", {}, make("code", { textContent: tex.trim() })));
+          i += k + 1;
+          continue;
+        }
+      }
       if ((m = l.match(FENCE))) {
         const end = new RegExp(`^ {0,3}${m[1][0]}{${m[1].length},}\\s*$`), body = [];
         for (i++; i < lines.length && !end.test(lines[i]); i++) body.push(lines[i]);
         i++;
+        const f = /^(?:math|latex|tex)$/i.test(m[2]) && window.latex?.(body.join("\n").replace(/^\s*(?:\$\$|\\\[)|(?:\$\$|\\\])\s*$/g, ""), true);
+        if (f) { out.push(make("div", { className: "md-math" }, f)); continue; }
         const pre = make("pre", {}, make("code", { textContent: body.join("\n") }));
         if (m[2]) pre.dataset.lang = m[2];
         out.push(pre);

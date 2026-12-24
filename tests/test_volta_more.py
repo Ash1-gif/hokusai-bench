@@ -40,8 +40,68 @@ def test_replace_every_place(project, tmp_path):  # noqa: F811
 
 
 @unix
+def test_two_servers_at_once_and_pkill(project, tmp_path):  # noqa: F811
+    both = GET + " && " + GET.replace("8765", "8767")
+    a, _, _ = agent(project, tmp_path, [
+        turn(call("run", command=both, server=[f"python3 -m http.server {p} --bind 127.0.0.1" for p in (8765, 8767)])),
+        turn(call("run", command="echo 5 fine; kill -TERM $$ # pkill")), turn(text="Done.")])
+    out = [m["content"] for m in a.msgs if m["role"] == "tool"]
+    assert out[0].startswith("exit code 0") and out[0].count("GET /app.py") == 2 and "server 2 ---" in out[0]
+    assert "itself" not in out[0] and T.run(project, GET)[0] != 0
+    if T.boxed():
+        assert "results above still count" in out[1] and list(a.steps.values())[-1]["sub"] == "Ended early: it stopped itself with pkill"
+
+
+@unix
 def test_a_server_started_by_hand_gets_a_hint(project, tmp_path, monkeypatch):  # noqa: F811
     monkeypatch.setattr(T, "TIMEOUT", 1)
     a, _, _ = agent(project, tmp_path, [turn(call("run", command="sleep 30 & echo hi; wait")), turn(call("run", command="echo a 2>&1 && sleep 30")), turn(text="Done.")])
     out = [m["content"] for m in a.msgs if m["role"] == "tool"]
     assert "in the field server" in out[0] and "in the field server" not in out[1]
+
+
+def test_outline(project):  # noqa: F811
+    (project / "a.py").write_text("class A:\n    def f(self):\n        pass\n\nasync def g(): ...\n")
+    (project / "b.rs").write_text("pub struct S;\nimpl S {\n    pub(crate) async fn go(&self) {}\n}\n")
+    (project / "c.js").write_text("export const add = (a, b) => a + b;\nconst x = 3;\nfunction* gen() {}\n")
+    assert T.outline(project, "a.py") == "1: class A:\n2:     def f(self):\n5: async def g(): ..."
+    assert T.outline(project, "b.rs").count("\n") == 2 and "x = 3" not in T.outline(project, "c.js") and "gen" in T.outline(project, "c.js")
+    assert "b.rs, 4 lines" in T.outline(project, "")
+
+
+def test_unknown_names_in_python():
+    assert T.undefined("import os\ndef f(a):\n    return os.path.join(a, nme)\n") == ["nme (line 3)"]
+    fine = "from x import *\nfoo()", "try:\n    pass\nexcept OSError as e:\n    print(e)", "match 1:\n    case {'a': b, **r}:\n        print(b, r)", "[i for i in range(3)]\nlambda q: q", "class A:\n    x = 1\n    y = x\nprint(__file__, __name__)"
+    assert not any(T.undefined(t) for t in fine)
+
+
+@pytest.mark.skipif(not T.boxed(), reason="needs the sandbox")
+def test_the_compiler_looks_after_changes(project, tmp_path, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(T, "checker", lambda root, changed: "grep -q good new.txt || { echo 'new.txt:1: error: not good'; exit 1; }" if "new.txt" in changed else "")
+    write = lambda text: turn(call("write_file", path="new.txt", content=text))  # noqa: E731
+    a, events, _ = agent(project, tmp_path, [write("early"), turn(call("run", command="true")), write("bad"), write("good"), turn(text="Done.")], "always")
+    out = [m["content"] for m in a.msgs if m["role"] == "tool"]
+    assert "Checked by itself" not in out[0]  # commands were not allowed yet
+    assert "not good" in out[2] and "it compiles" in out[3]
+    assert [e["result"] for e in events if e["event"] == "used" and e["name"] == "auto_check"] == ["bad", "ok"]
+    ids = [e["id"] for e in events if e["event"] == "call"]
+    assert len(ids) == len(set(ids)) == 6 and ids == [e["id"] for e in events if e["event"] == "used"]
+    steps = list(a.steps.values())
+    assert steps[-1]["kind"] == "change" and steps[-2]["id"] in steps[-1]["from"]
+
+
+def test_an_old_chat_gets_the_new_rules(project, tmp_path):  # noqa: F811
+    from atelier.volta.agent import SYSTEM
+    a, _, _ = agent(project, tmp_path, [turn(text="Done.")])
+    a.msgs[0]["content"] = "You are Volta. Old rules. NEXT: a"
+    a.work("again", lambda msgs, **k: turn(text="Done."), 8192)
+    assert a.msgs[0]["content"].startswith(SYSTEM)
+
+
+@pytest.mark.skipif(not T.boxed(), reason="needs the sandbox")
+def test_pkill_is_answered_with_the_right_way(project, tmp_path):  # noqa: F811
+    a, events, asked = agent(project, tmp_path, [turn(call("run", command="(python3 app.py &) && sleep 1; pkill -9 -f app.py; true")),
+                                                 turn(call("run", command="grep -c pkill app.py || true")), turn(text="Done.")])
+    out = [m["content"] for m in a.msgs if m["role"] == "tool"]
+    assert out[0].startswith("error: not run") and "field server" in out[0] and out[1].startswith("exit code 0")
+    assert len(asked) == 1  # the first one was never put to the user

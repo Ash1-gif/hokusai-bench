@@ -135,6 +135,9 @@ class Studio:
     ctx = CTX
     space = "euler"  # folder below the data folder
 
+    eyes = False  # the next load needs the part that sees pictures. It costs memory, so it stays away until then
+    sees = False  # the running model has it
+
     def __init__(self, cfg: dict):
         self.cfg = cfg
         self.root = data_dir() / self.space
@@ -170,7 +173,7 @@ class Studio:
             if not m.get("cpu_tensor_bytes") and memstore.measured_mb(m, max(self.ctx, self.cfg["server"]["ctx_size"])) is None:
                 need -= max(0.0, float(self.cfg["server"].get("overhead_mb", 2048)) - OVERHEAD)
             # The reserve for the desktop decides between comfortable and tight, only the model itself decides whether it runs.
-            out.append({"name": m["name"], "need_mb": round(need), "fits": loaded or need <= free, "tight": not loaded and need <= free < need + reserve, "rank": rank, "tested": rank < len(RANKED), "thinks": m.get("thinks", "no")})
+            out.append({"name": m["name"], "need_mb": round(need), "fits": loaded or need <= free, "tight": not loaded and need <= free < need + reserve, "rank": rank, "tested": rank < len(RANKED), "thinks": m.get("thinks", "no"), "sees": bool(m.get("mmproj"))})
         return sorted(out, key=lambda m: (m["rank"], m["need_mb"], m["name"]))
 
     def hello(self) -> None:
@@ -196,7 +199,7 @@ class Studio:
 
     # -- model and Blender ------------------------------------------------------------------
     def load(self, name: str) -> None:
-        if self.model == name and self.server and self.server.proc and self.server.proc.poll() is None:
+        if self.model == name and self.server and self.server.proc and self.server.proc.poll() is None and (self.sees or not self.eyes):
             return
         self.unload()  # never two models at the same time
         from atelier.detect import llama_cpp
@@ -214,11 +217,19 @@ class Studio:
         binary = (llama_cpp(self.cfg) or {}).get("server")
         if not binary:
             raise Refused(tr("llama.cpp fehlt: bench llama install", "The AI engine is not installed yet. Install it under My PC."))
-        emit("status", phase="load", model=name)
-        server = self.started(name, lambda: LlamaServer(binary, server_args(model, self.cfg, self.tuned(model), self.ctx, False), self.root / "server.log",
+        times = self.root / "loads.json"  # seconds each model took last time, for the display
+        try:
+            took = dict(json.loads(times.read_text(encoding="utf-8")))
+        except (OSError, ValueError, TypeError):
+            took = {}
+        emit("status", phase="load", model=name, **({"last": round(took[name])} if isinstance(took.get(name), int | float) else {}))
+        server = self.started(name, lambda: LlamaServer(binary, server_args(model, self.cfg, self.tuned(model), self.ctx, self.eyes), self.root / "server.log",
                                                         env=(self.tuned(model) or {}).get("env")))
-        self.server, self.model = server, name
-        memstore.record(model, self.ctx, server.memory_report())
+        self.server, self.model, self.sees = server, name, bool(self.eyes and model.get("mmproj"))
+        if getattr(server, "load_seconds", None):
+            times.write_text(json.dumps({**took, name: round(server.load_seconds, 1)}), encoding="utf-8")
+        if not self.sees:  # the measured value counts for the model alone
+            memstore.record(model, self.ctx, server.memory_report())
         self.client = ChatClient(server.base_url, server.api_key, timeout_s=600)
 
     def started(self, name: str, new: Callable[[], Any]) -> Any:
@@ -253,6 +264,7 @@ class Studio:
         if self.server:
             self.server.stop()
         self.server = self.client = self.model = None
+        self.sees = False
 
     def close(self) -> None:
         self.unload()

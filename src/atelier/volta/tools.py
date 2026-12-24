@@ -5,6 +5,8 @@ Nothing here asks the user; agent.py does that before it calls a changing tool. 
 
 from __future__ import annotations
 
+import ast
+import builtins
 import difflib
 import json
 import os
@@ -45,13 +47,14 @@ TOOLS = [
           pattern=("string", "Regular expression"), path=("string", "Only this file or folder")),
     _tool("read_file", f"Read a file, at most {LINES} lines at once. The number before each line is not part of the file.", ("path",),
           path=("string", "File"), first=("integer", "First line, default 1"), last=("integer", "Last line")),
+    _tool("outline", "Show only the functions, classes and headings of a file or folder, with line numbers. Use it before reading a large file.", ("path",), path=("string", "File or folder")),
     _tool("edit_file", "Replace a text that occurs exactly once in a file, or with all every place, for example to rename.", ("path", "old", "new"),
           path=("string", "File"), old=("string", "Exact text to replace, with its indentation"), new=("string", "New text"), all=("boolean", "Replace every place. Default false")),
     _tool("write_file", "Create a new file, or replace a whole file.", ("path", "content"),
           path=("string", "File"), content=("string", "Whole content")),
     _tool("run", "Run a command in the project folder, for example a build, the tests or the program. It must end by itself.", ("command",),
           command=("string", "Command line"), minutes=("integer", f"Time limit, default 2, at most {LONGEST}. More for large builds"),
-          server=("string", "Command of a server that this command needs, for example python3 app.py. It is started first, runs meanwhile and is stopped afterwards, its output comes back too"),
+          server=("array", "Commands of the servers that this command needs, for example python3 app.py. All start first, run meanwhile and are stopped afterwards, their output comes back too"),
           network=("boolean", "Only true to download packages, for example cargo fetch or npm install. The user is asked. Default false")),
     _tool("web_search", "Look something up on the web: an error message, how a library is used, facts you are not sure of, or the newest version of a package. Returns titles and addresses, then read one with web_fetch.", ("query",),
           query=("string", "Few English search words, no text or secrets from the project"), where=("string", "docs (default) for questions and documentation, packages for names and newest versions of packages")),
@@ -211,11 +214,84 @@ def count(d: str) -> str:
     return f"{plus} line{'s' * (plus != 1)} added, {minus} removed"
 
 
+def undefined(text: str) -> list[str]:
+    """Names in a Python file that nothing in it defines, with their line. Careful: a name bound anywhere in the file counts as defined."""
+    known, used = {*dir(builtins), "__file__", "__path__", "__class__", "__annotations__", "WindowsError"}, []
+    for n in ast.walk(ast.parse(text)):
+        if isinstance(n, ast.ImportFrom | ast.Import):
+            if any(a.name == "*" for a in n.names):
+                return []
+            known |= {(a.asname or a.name).split(".")[0] for a in n.names}
+        elif isinstance(n, ast.Name):
+            if n.id in ("exec", "globals", "vars", "locals"):
+                return []
+            if isinstance(n.ctx, ast.Load):
+                used.append((n.lineno, n.id))
+            else:
+                known.add(n.id)
+        elif isinstance(n, ast.arg):
+            known.add(n.arg)
+        else:  # functions, classes, except … as, match, type parameters
+            known |= {v for f in ("name", "rest") if isinstance(v := getattr(n, f, None), str)}
+            if isinstance(n, ast.Global | ast.Nonlocal):
+                known |= set(n.names)
+    return list(dict.fromkeys(f"{name} (line {line})" for line, name in sorted(used) if name not in known))
+
+
+MARKS = re.compile(r"""^\s*(?:(?:export|default|declare|pub(?:\([^)]*\))?|async|static|public|private|protected|internal|abstract|final|unsafe|const|extern(?:\s+"\w+")?)\s+)*
+    (?:(?:fn|function\*?|class|struct|enum|trait|impl|interface|func|def|module|namespace|mod|type|union|macro_rules!)[\s<(]
+    |(?:const|let|var)\s+\w+\s*=\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*(?::[^=]+)?=>|\w+\s*=>))""", re.X)
+CLIKE = re.compile(r"^(?!\s|#|//|/\*|\*|(?:return|else|if|for|while|switch|typedef)\b)[\w:<>,*&~\s\[\]]+\([^;]*$")
+
+
+def marks(p: Path, text: str) -> list[str]:
+    """The lines of a file that define something."""
+    lines = text.splitlines()
+    if p.suffix == ".py":
+        try:
+            found = sorted(n.lineno for n in ast.walk(ast.parse(text)) if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef))
+            return [f"{i}: {lines[i - 1].rstrip()[:160]}" for i in found]
+        except (SyntaxError, ValueError):
+            pass
+    if p.suffix in (".md", ".markdown"):
+        return [f"{i}: {x[:160]}" for i, x in enumerate(lines, 1) if re.match(r"#{1,4} ", x)]
+    c = p.suffix in (".c", ".h", ".cc", ".cpp", ".hpp", ".cxx")
+    return [f"{i}: {x.rstrip()[:160]}" for i, x in enumerate(lines, 1) if len(x) < 400 and (MARKS.match(x) or c and CLIKE.match(x))]
+
+
+def outline(root: Path, path: str) -> str:
+    p = inside(root, path)
+    if not p.is_dir():
+        text = existing(root, path)[1]
+        return "\n".join(marks(p, text)[:200]) or f"no functions or headings found, {len(text.splitlines())} lines"
+    out: list[str] = []
+    for f in files(root, p):
+        if (text := text_of(f)) and (found := marks(f, text)):
+            out += [f"{rel(root, f)}, {len(text.splitlines())} lines", *("  " + x for x in found[:25]), *([f"  … {len(found) - 25} more"] if len(found) > 25 else [])]
+            if len(out) > 200:
+                return "\n".join(out) + "\n… more files, name a smaller folder"
+    return "\n".join(out) or "no functions or headings found"
+
+
+def checker(root: Path, changed: list[str]) -> str:
+    """A command that finds mistakes in these files without running the program, or nothing. Builds may still run code of the project."""
+    kinds = {Path(c).suffix for c in changed}
+    if kinds & {".rs", ".toml"} and (root / "Cargo.toml").is_file() and shutil.which("cargo", path=search_path()):
+        return "cargo check --offline --quiet --message-format short"
+    if kinds & {".ts", ".tsx"} and (root / "tsconfig.json").is_file() and (root / "node_modules/.bin/tsc").exists():
+        return "node_modules/.bin/tsc --noEmit --pretty false"
+    if ".go" in kinds and (root / "go.mod").is_file() and shutil.which("go", path=search_path()):
+        return "go vet ./..."
+    return ""
+
+
 def syntax(p: Path, text: str) -> str:
     """A mistake that makes the file unusable, found without running it."""
     try:
         if p.suffix == ".py":
             compile(text, p.name, "exec", dont_inherit=True)
+            if names := undefined(text):
+                return "nothing defines " + ", ".join(names[:5])
         elif p.suffix == ".json":
             json.loads(text)
     except (SyntaxError, ValueError) as exc:
@@ -302,18 +378,22 @@ def shell(command: str) -> list[str]:
     return [bash, "-o", "pipefail", "-c", command] if bash else ["/bin/sh", "-c", command]
 
 
-def with_server(server: str, command: str) -> str:
-    """One script for both, because every command has a network of its own. Waits until something new listens (Linux), else three seconds."""
-    return f"""log=$(mktemp); ports() {{ cat /proc/net/tcp /proc/net/tcp6 2>/dev/null | awk '$4 == "0A"' | wc -l; }}
-had=$(ports)
-( {{ {server}
-}} ) >"$log" 2>&1 & srv=$!
-if [ -r /proc/net/tcp ]; then for i in $(seq 100); do [ "$(ports)" -gt "$had" ] && break; kill -0 $srv 2>/dev/null || break; sleep 0.2; done; else sleep 3; fi
-if kill -0 $srv 2>/dev/null; then ( {command}
-); code=$?; else echo "The server ended before the command ran."; code=1; fi
+def with_server(servers: list[str], command: str) -> str:
+    """One script for all, because every command has a network of its own. Waits until each server listens (Linux), else three seconds."""
+    start = "\n".join(f"""( {{ {x}
+}} ) >"$log.{i}" 2>&1 & srv="$srv $!" """ for i, x in enumerate(servers))
+    show = "\n".join(f"""echo; echo "--- output of the server{f' {i + 1}' if len(servers) > 1 else ''} ---"; tail -n {40 // len(servers)} "$log.{i}" """ for i in range(len(servers)))
+    return f"""log=$(mktemp); srv=; ports() {{ cat /proc/net/tcp /proc/net/tcp6 2>/dev/null | awk '$4 == "0A"' | wc -l; }}
+alive() {{ for s in $srv; do kill -0 $s 2>/dev/null || return 1; done; }}
+want=$(( $(ports) + {len(servers)} ))
+{start}
+if [ -r /proc/net/tcp ]; then for i in $(seq 100); do [ "$(ports)" -ge "$want" ] && break; alive || break; sleep 0.2; done; else sleep 3; fi
+if alive; then ( {command}
+); code=$?; else echo "A server ended before the command ran."; code=1; fi
 kids() {{ for k in $(pgrep -P "$1" 2>/dev/null); do kids "$k"; done; kill "$1" 2>/dev/null; }}
-kids $srv; wait $srv 2>/dev/null
-echo; echo "--- output of the server ---"; tail -n 40 "$log"; rm -f "$log"; exit $code"""
+for s in $srv; do kids $s; wait $s 2>/dev/null; done
+{show}
+rm -f "$log" "$log".*; exit $code"""
 
 
 def box(root: Path, command: str, window: bool = False, home_dir: Path | None = None, net: bool = False, git: bool = False) -> list[str]:

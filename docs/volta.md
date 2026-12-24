@@ -91,16 +91,21 @@ Dauert ein Auftrag länger als eine Minute, schlägt Volta über dem Textfeld ei
 
 ## Werkzeuge anderer Programme: MCP (`mcp.py`)
 
-Volta nutzt Werkzeuge von MCP-Servern, die auf diesem PC als Programm starten. Sie stehen in `<Datenordner>/volta/mcp.json` in der üblichen Form:
+Volta nutzt Werkzeuge von MCP-Servern: Programme auf diesem PC und Server mit Webadresse. In der App stehen sie in der Fläche „Tools“. „Connect a tool“ nimmt einen Befehl, eine Webadresse oder das JSON aus einer README. Dort lassen sie sich auch ausschalten und entfernen, und man sieht ihre Werkzeuge oder den Grund, warum ein Server nicht startet.
+
+Unter „found on this PC“ bietet Volta Server an, die Claude Code, Claude Desktop, Cursor, LM Studio oder VS Code schon nutzen. Schlüssel übernimmt es nie, nur deren Namen: Man trägt sie selbst neu ein. Server mit einem möglichen Schlüssel im Befehl oder in der Adresse zeigt es nicht an. Von allein startet nichts davon.
+
+Gespeichert wird in `<Datenordner>/volta/mcp.json`, nur für den Nutzer lesbar, in der üblichen Form:
 
 ```json
-{"mcpServers": {"name": {"command": "npx", "args": ["-y", "paket"], "env": {"KEY": "…"}}}}
+{"mcpServers": {"name": {"command": "npx", "args": ["-y", "paket"], "env": {"KEY": "…"}}, "web": {"url": "https://…/mcp", "headers": {"Authorization": "Bearer …"}}}}
 ```
 
+- Webadressen brauchen https. Einfaches http geht nur im eigenen Netz. Eine Anmeldung über den Browser (OAuth) geht noch nicht, nur feste Schlüssel.
 - Nur diese Datei zählt. Ein Projekt kann keine Server mitbringen, denn sie laufen außerhalb der Sandbox mit allen Rechten des Nutzers.
 - Volta fragt vor der ersten Nutzung jedes Servers und zeigt, was es ihm schickt. „Allow for this session“ gilt nur für diesen einen Server.
 - Jeder Aufruf ist eine Karte in der Landkarte. Dateien, die er im Projekt ändert, gehen mit „Undo this order“ zurück.
-- Höchstens 24 Werkzeuge, weil jede Beschreibung Kontext kostet. Server mit Webadresse gehen noch nicht. In der App gibt es dafür noch keine Einstellungsseite.
+- Höchstens 24 Werkzeuge, weil jede Beschreibung Kontext kostet.
 
 ## Im Web nachsehen (`web.py`)
 
@@ -111,11 +116,36 @@ Volta hat zwei Werkzeuge dafür. Der System-Prompt sagt dem Modell, wann es sie 
 - Volta fragt vor der ersten Suche und zeigt die Wörter, die den PC verlassen. „Allow for this session“ gilt für die Suche und ihre Treffer. Jede andere Adresse braucht ein eigenes Ja je Webseite, denn in einer Adresse könnte Text aus dem Projekt stecken.
 - Adressen im eigenen Netz sind gesperrt, auch nach einer Weiterleitung.
 
+## Werkzeuge sichtbar machen
+
+Jeder Aufruf steht im Gespräch, wo er passiert: „Calling web_search …“, solange er läuft, danach „Called web_search …“ und darunter das Ergebnis. Schon während das Modell den Aufruf schreibt, steht unten „Preparing …“. Ein Klick zeigt die Karte in der Landkarte.
+
+Rechts oben gibt es „Tools“: alle Werkzeuge, wie oft das Modell sie in diesem Gespräch benutzt hat, womit und mit welchem Ergebnis (Worked, Failed, You said no). Alles kommt aus den Ereignissen `call` und `used`, die der Kern bei jedem Aufruf schreibt, nicht aus dem Text des Modells.
+
+## Bilder und Screenshots (`pictures.py`)
+
+Mit Strg+V, Ziehen oder dem Bild-Knopf kommen bis zu vier Bilder in eine Nachricht. Die App verkleinert sie auf höchstens 1536 Pixel. Sie liegen im Ordner des Chats und verlassen den PC nicht.
+
+- Nur Modelle mit Bild-Teil (`mmproj`) sehen Bilder. Im Modellmenü steht dort „sees pictures“. Bei anderen sagt Volta das, bevor etwas geladen wird.
+- Der Bild-Teil kostet rund 1 GB Speicher. Darum lädt Volta ihn erst beim ersten Bild und startet das Modell dafür einmal neu.
+- Wird der Kontext voll, vergisst Volta alte Bilder zuerst.
+- Unter Linux gibt die Oberfläche ein Bild aus der Zwischenablage nicht immer weiter. Dann liest der Kern es mit `wl-paste` oder `xclip`, nur nach Strg+V.
+
+## Formeln
+
+Antworten und Dokumente zeigen LaTeX: `$…$`, `$$…$$`, `\(…\)`, `\[…\]` und Blöcke mit `latex`. `app/ui/math.js` übersetzt es in MathML, das jeder Browser-Kern selbst zeichnet, ohne Bibliothek. Kennt es einen Befehl nicht, zeigt es den Quelltext und rät nicht. Geldbeträge und Shell-Variablen wie `$HOME` bleiben Text.
+
+## Laden: Voltas Säule
+
+Während das Modell lädt, stapeln sich im Gespräch Scheiben aus Kupfer, Zink und nassem Tuch wie in Voltas Batterie von 1800. Am Ende springt ein Funke. Wie schnell der Stapel wächst, richtet sich nach der letzten Ladezeit dieses Modells (`loads.json` im Datenordner). Das ist eine Schätzung, darum steht dort keine Prozentzahl. Wer im System weniger Bewegung eingestellt hat, sieht den Stapel ohne Animation. Bei „Unload“ geht der Stapel Scheibe für Scheibe wieder ab.
+
 ## Kleine Hilfen für das Modell
 
-- `run` mit `server`: startet einen Server, wartet, bis er antwortet, führt den Befehl aus und beendet den Server. Nötig, weil jeder Befehl sein eigenes Netz hat. Unter Windows noch nicht.
+- `run` mit `server`: startet einen oder mehrere Server, wartet, bis sie lauschen, führt den Befehl aus und beendet sie. Nötig, weil jeder Befehl sein eigenes Netz hat. Unter Windows noch nicht.
 - `ask_user`: eine Frage mit zwei bis vier Antworten oder freiem Text.
 - `remember`: eine Notiz für spätere Gespräche in `AGENTS.md`. Fragt immer, weil sie in jedem Gespräch gilt.
+- `outline`: nur Funktionen, Klassen und Überschriften mit Zeilennummern, für eine Datei oder einen Ordner. Spart Kontext vor dem Lesen großer Dateien.
+- Prüfung nach Änderungen (`auto_check`, kein Werkzeug des Modells): `cargo check`, `tsc` oder `go vet` läuft von selbst, höchstens 30 Sekunden. Nur in der Sandbox und erst, wenn der Nutzer Befehle für die Sitzung erlaubt hat, denn ein Build kann Code des Projekts ausführen. Fehler bekommt das Modell sofort, sie stehen auch in der Landkarte. In Python sucht Volta ohne Befehl nach Syntaxfehlern und Namen, die nirgends definiert sind.
 - `edit_file` mit `all`: alle Stellen auf einmal, zum Beispiel zum Umbenennen.
 
 ## Arbeitsspeicher
@@ -134,4 +164,4 @@ Ein echter Lauf an `experiments/lens/demo/kasse_kaputt`: richtige Zeile gefunden
 
 ## Offen
 
-MCP über Webadressen und eine Einstellungsseite dafür, `bench serve` als Knopf in der App, Test auf Windows, Sandbox für Windows und macOS.
+Anmeldung bei MCP-Servern über den Browser (OAuth), `bench serve` als Knopf in der App, Test auf Windows, Sandbox für Windows und macOS.

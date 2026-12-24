@@ -5,6 +5,7 @@ Events (also what the app draws, see app/ui/volta.js):
   note {id, text, state: wait | read | left}: a message sent during an order; left means the order ended before the model read it
   plan {id, parts, done}: the parts of a long order
   changed {id, files}: files this order changed, so it can be taken back · undone {id, files}
+  call {id, name, about}: a tool starts · used {id, name, about, result: ok | bad | no | stop, say, step}: it ended · chose {question, text}
   ideas {items}: up to three messages the user may want to send next
   tail {id, text}: newest line of a command that is still running
   step {id, kind: look | change | check | commit, title, sub, state: run | ok | bad | back, from: [ids], body, diff}
@@ -30,6 +31,8 @@ from typing import Any, Callable
 from atelier.client import ChatError, Completion
 from atelier.volta import git as G
 from atelier.volta import tools as T
+from atelier.volta.pictures import seen as seen_by
+from atelier.volta.pictures import store
 from atelier.volta import web
 from atelier.volta.shadow import Shadow
 
@@ -39,13 +42,13 @@ THINK = {"off": 0, "short": 1000, "long": 2500, "max": 6000}  # tokens per turn;
 ENOUGH = "\n\nThat is enough thinking. I act now.\n"
 RULES = ("AGENTS.md", "CLAUDE.md")
 SYSTEM = """You are Volta, a coding agent. You work in the user's project folder with your tools.
-- Look before you change: find the place with search, read it, then edit. Never guess what a file contains.
+- Look before you change: find the place with search or outline, read it, then edit. Never guess what a file contains.
 - If a wrong text or number stands in a file that the program writes, repair the program, not that file.
 - The project folder is the project: create files directly in it, not in a new subfolder (cargo init, not cargo new).
 - In an empty folder, start with the simplest thing that works, in few files, with packages only if the user wants them or they save a lot of work. Say how to start it.
 - Make the smallest change that does what the user asks. Keep the style of the code.
 - After a change, run the program or its tests to see whether it works. If it fails, fix it.
-- A server never ends by itself, so never start one with & in command. To test it, call run with server="python3 app.py" and command="curl …".
+- A server never ends by itself, so never start one with & in command. To test it, call run with server=["python3 app.py"] and command="curl …". Several servers can run at once. They are stopped for you, never use pkill.
 - Commands have no network. Packages are the exception: run the download alone, with network true.
 - For work with many parts, build a small version that runs first, then add part by part and check each.
 - For an order with three or more parts, call plan first and keep it up to date.
@@ -129,7 +132,8 @@ def gist(out: str) -> str:
     done = {w: sum(int(n) for n in re.findall(rf"\b(\d+) {w}\b", out)) for w in ("passed", "failed")}
     if done["passed"] or done["failed"]:
         return f"{done['passed']} passed, {done['failed']} failed"
-    return next((x.strip() for x in reversed(out.split("\n")) if x.strip()), "No output")
+    lines = [x.strip() for x in reversed(out.split("\n")) if x.strip()]
+    return next((x for x in lines if re.search(r"[^\W\d_]{3}", x)), lines[0] if lines else "No output")  # a line with words says more than "404" or "}"
 
 
 def circles(text: str) -> bool:
@@ -152,9 +156,14 @@ class Agent:
         self.msgs: list[dict[str, Any]] = []
         self.order = ""
         self.free = {"change": False, "check": False}  # allowed for this session
+        self.calls = len([e for e in self.events() if e["event"] == "call"])
+        self.last = ""  # newest step, to join a call with its card
+        self.fresh: list[str] = []  # changed since the last look over
         self.pages: dict[str, tuple[str, str]] = {}  # read in this session
         self.found: dict[str, str] = {}  # address: step of the search that found it
         self.others: Any = None  # tools over MCP (mcp.py)
+        self.images: list[str] = []  # pictures of the current order
+        self.eyes = False  # the loaded model sees pictures
         self.shadow = Shadow(self.root, self.home.parent)
         self.load()
 
@@ -200,6 +209,7 @@ class Agent:
         return f"{prefix}{len(self.steps) + 1}"
 
     def step(self, id: str, **data: Any) -> None:
+        self.last = id
         self.steps[id] = {**self.steps.get(id, {}), "id": id, **data}
         self.emit("step", id=id, **data)
 
@@ -265,6 +275,11 @@ class Agent:
             self.step(self.new("s"), kind="look", title=f"“{pattern[:40]}”", sub=f"{n} places" if n != 1 else "1 place", state="ok",
                       **{"from": [self.order]}, body=out)
             return out
+        if name == "outline":
+            out, path = T.outline(self.root, str(a["path"])), T.rel(self.root, T.inside(self.root, str(a["path"])))
+            n = len(re.findall(r"(?m)^\s*\d+: ", out))
+            self.step(self.new("s"), kind="look", title=f"Outline of {path if path != '.' else 'the project'}", sub=f"{n} part{'' if n == 1 else 's'}", state="ok", **{"from": self.named_by(path)}, body=out)
+            return out
         if name == "read_file":
             out, part = T.read_file(self.root, str(a["path"]), a.get("first") or 1, a.get("last"))
             path = T.rel(self.root, T.inside(self.root, str(a["path"])))
@@ -278,7 +293,7 @@ class Agent:
         if name in ("edit_file", "write_file"):
             return self.change(name, a)
         if name == "run":
-            return self.check(str(a["command"]), a.get("minutes"), a.get("network") in (True, "true", "True"), str(a.get("server") or "").strip())
+            return self.check(str(a["command"]), a.get("minutes"), a.get("network") in (True, "true", "True"), a.get("server"))
         if name == "web_search":
             return self.look_up(str(a["query"]), "packages" if a.get("where") == "packages" else "docs")
         if name == "web_fetch":
@@ -318,9 +333,51 @@ class Agent:
         id, causes = self.new("s"), self.causes(path)
         (self.home / f"{id}.json").write_text(json.dumps({"path": path, "before": before, "after": after}), encoding="utf-8")
         T.save(p, after)
+        self.fresh.append(path)
         self.step(id, kind="change", title=path, path=path, sub="New file" if before is None else T.count(d), state="ok", **{"from": causes}, diff=d)
         wrong = T.syntax(p, after)
         return "changed" + (f", but the file is broken now: {wrong}" if wrong else "")
+
+    @staticmethod
+    def about(raw: str) -> str:
+        """What a call is about, in one line."""
+        a = json.loads(raw)
+        known = next((a[k] for k in ("path", "command", "query", "url", "pattern", "question", "note", "message") if a.get(k)), "") if isinstance(a, dict) else ""
+        return " ".join(str(known).split())[:160]
+
+    def used(self, name: str, raw: str, out: str) -> None:
+        """How a call ended, for the user to see."""
+        no = out.startswith(("The user did not allow", "The user does not want"))
+        bad = out.startswith("error:") or name == "run" and not out.startswith("exit code 0")
+        lines = [x for x in out.split("\n") if x.strip()]
+        say = "You said no" if no else out[7:] if out.startswith("error:") else f"Changed, but {out.split(': ', 1)[-1]}" if out.startswith("changed, but") else self.steps[self.last].get("sub") if self.last else (
+            f"{len(lines)} entries" if name == "list_files" else lines[0] if lines else "")
+        self.emit("used", id=f"c{self.calls}", name=name[:80], about=self.about(raw), result="no" if no else "bad" if bad else "ok", say=" ".join(str(say or "").split())[:200], step=self.last)
+
+    def look_over(self) -> str:
+        """After changes: let the compiler look for mistakes. Only once the user allowed commands for this session, and only locked in."""
+        changed, self.fresh = self.fresh, []
+        command = T.checker(self.root, changed) if changed and self.free.get("check") and T.boxed() else ""
+        if not command:
+            return ""
+        self.calls += 1
+        call = {"id": f"c{self.calls}", "name": "auto_check", "about": command}
+        self.emit("call", **call)
+        causes = self.unchecked()
+        code, out = T.run(self.root, command, self.stopped, 30, self.home.parent / "box")
+        if self.stopped():
+            self.emit("used", **call, result="stop", say="Stopped", step="")
+            raise Stopped
+        if code is None or T.OFFLINE.search(out) or code == 127:  # too slow here, or packages are missing: that says nothing about the change
+            self.emit("used", **call, result="ok", say="No result, it needs a full build first", step="")
+            return ""
+        if code == 0:
+            self.emit("used", **call, result="ok", say="No mistakes found", step="")
+            return "\n\n(Checked by itself after the change: it compiles. The tests still have to run.)"
+        id, first = self.new("s"), next((x.strip() for x in out.split("\n") if "error" in x.lower()), out.strip().split("\n")[0])
+        self.step(id, kind="check", title=command, sub=first[:120], state="bad", body=out, **{"from": causes or [self.order]})
+        self.emit("used", **call, result="bad", say=first[:200], step=id)
+        return f"\n\n(Checked by itself after the change, {command} found mistakes. If other files are still to come, go on, else repair them:)\n{out[:3000]}"
 
     def question(self, text: str, choices: Any = None) -> str:
         text = text.strip()[:600]
@@ -374,13 +431,18 @@ class Agent:
         rest = [f for f in dirty if f not in want]
         return f"committed as {done}: {', '.join(want[:30])}" + (f"\nStill not committed: {', '.join(rest[:30])}" if rest else "")
 
-    def check(self, command: str, minutes: Any = None, net: bool = False, server: str = "") -> str:
+    def check(self, command: str, minutes: Any = None, net: bool = False, server: Any = None) -> str:
         try:
             limit = min(T.LONGEST, max(1, int(minutes))) * 60 if minutes else T.TIMEOUT
         except (TypeError, ValueError):
             limit = T.TIMEOUT
         net = net and T.boxed()
-        shown, title = command + (f"\n\nServer that runs meanwhile:\n{server}" if server else ""), command[:80]
+        server = [x for s in (server if isinstance(server, list) else [server or ""]) if (x := str(s).strip())][:5]
+        shown, title = command + (f"\n\nRuns meanwhile:\n{chr(10).join(server)}" if server else ""), command[:80]
+        if T.boxed() and re.search(r"(?:^|[;&|(\n])\s*(?:pkill|killall)\b", command):
+            # A model copies its old way from the talk, whatever the rules say. Here it can only hit the command itself.
+            raise T.ToolError("not run: pkill would stop this command itself, and nothing from earlier commands is still running. "
+                              "Leave pkill out. Put servers into the field server, for example server=[\"python3 app.py\", \"./other-server\"], and only the test into command. They start before it and are stopped after it")
         if server and sys.platform == "win32":
             raise T.ToolError("server does not work on Windows yet")
         if net and not self.allow("check", "Run this command with internet? It can download, and it can also send files of this project.", shown, once=True):
@@ -395,7 +457,10 @@ class Agent:
             for g in T.repos(self.root) if T.boxed() else []:
                 if g not in had:
                     G.tame(g)
-            last = gist(out.split("\n--- output of the server ---")[0] if server else out)
+            last = gist(out.split("\n--- output of the server")[0] if server else out)
+            if code in (143, 137) and re.search(r"\b(pkill|killall)\b", command):
+                last = "it stopped itself with pkill"
+                out += "\n(pkill also stopped this command, because its own text matches. The results above still count. There is nothing to clean up.)"
             if code is None and not server and "not finished after" in out and re.search(r"(?<![&>])&(?![&>\d])", command):
                 out += "\n(If you started a server with &: it never ends. Call run again with the server in the field server and only the test in command.)"
             if code and not net and T.boxed() and T.OFFLINE.search(out):
@@ -405,7 +470,7 @@ class Agent:
             last = out
         after = T.stamps(self.root)
         touched = sorted(f for f in after.keys() | before.keys() if after.get(f) != before.get(f))
-        self.step(id, kind="check", title=title, sub=("" if code == 0 else f"Failed with code {code}: " if code is not None else "") + last[:120],
+        self.step(id, kind="check", title=title, sub=("" if code == 0 else "Ended early: " if last == "it stopped itself with pkill" else f"Failed with code {code}: " if code is not None else "") + last[:120],
                   state="ok" if code == 0 else "bad", body=out + (f"\n\nFiles this command changed: {', '.join(touched[:20])}" if touched else ""), **({"touched": touched[:200]} if touched else {}))
         if self.stopped():
             raise Stopped
@@ -461,7 +526,7 @@ class Agent:
         """A tool of another program. It runs outside the sandbox, so the user is asked, once per server and session at least."""
         server, tool = self.others.where[name]
         shown = json.dumps(a, ensure_ascii=False, indent=1)
-        if not self.allow(f"mcp {server}", f"Use {tool} from {server}? This program is not locked in.", shown[:4000]):
+        if not self.allow(f"mcp {server}", f"Use {tool} from {server}? " + ("What you see here leaves this PC." if self.others.web(server) else "This program is not locked in."), shown[:4000]):
             return "The user did not allow this. Ask what they want instead, or stop."
         id, causes, before = self.new("s"), self.tested(), T.stamps(self.root)
         self.step(id, kind="tool", title=f"{server}: {tool}", sub="Running", state="run", **{"from": causes})
@@ -601,6 +666,8 @@ class Agent:
         for m in self.msgs[1:-6]:
             if size() <= goal:
                 break
+            if m.pop("images", None):  # one picture is as long as a page of text
+                m["content"] += "\n\n(There was a picture here. Ask for it again if you need it.)"
             if m["role"] == "tool" and len(m["content"]) > 200:
                 m["content"] = GONE
             for c in m.get("tool_calls") or []:  # long texts of old changes are in the files now
@@ -626,7 +693,9 @@ class Agent:
                 told[0] = now
                 rate = (len(came) - 1) / (now - came[0]) if len(came) > 5 and now > came[0] else 0
                 phase = "write" if c.content.strip() or not c.reasoning else "think"
-                self.emit("pace", keep=False, phase=phase, seconds=round(now - t0), tokens=self.spent[0] + n, rate=round(rate, 1))
+                if c.tool_calls:
+                    phase = "call"
+                self.emit("pace", keep=False, phase=phase, name=c.tool_calls[-1]["function"].get("name", "") if c.tool_calls else "", seconds=round(now - t0), tokens=self.spent[0] + n, rate=round(rate, 1))
                 if phase == "think" and level != "off" and circles(c.reasoning):
                     self.emit("notice", keep=False, message="The model was thinking in circles. Volta ended that and asked for the answer.")
                     raise Enough
@@ -641,10 +710,10 @@ class Agent:
         level = "off" if self.hurry else self.think
         most = max(ANSWER, THINK[level] + 3500)
         try:
-            c = chat(self.msgs, tools=T.TOOLS + (self.others.tools if self.others else []), max_tokens=most, temperature=0.6, seed=seed, on_piece=piece, **thinking(level, self.thinks))
+            c = chat(seen_by(self.msgs, self.home / "pictures", self.eyes), tools=T.TOOLS + (self.others.tools if self.others else []), max_tokens=most, temperature=0.6, seed=seed, on_piece=piece, **thinking(level, self.thinks))
         except Enough:
             self.hurry, level = True, "off"
-            c = chat(self.msgs, tools=T.TOOLS + (self.others.tools if self.others else []), max_tokens=ANSWER, temperature=0.6, seed=seed, on_piece=piece, **thinking("off", self.thinks))
+            c = chat(seen_by(self.msgs, self.home / "pictures", self.eyes), tools=T.TOOLS + (self.others.tools if self.others else []), max_tokens=ANSWER, temperature=0.6, seed=seed, on_piece=piece, **thinking("off", self.thinks))
         tokens = max(n, c.output_tokens or 0)
         self.spent[0] += tokens
         if c.output_tokens and c.decode_tps:  # measured by the server
@@ -652,11 +721,12 @@ class Agent:
             self.spent[2] += c.output_tokens / c.decode_tps
         return c
 
-    def begin(self, text: str) -> None:
+    def begin(self, text: str, pictures: list[dict[str, Any]] | None = None) -> None:
         """Show the order at once, before the model is loaded."""
         self.order, self.hurry, self.spent = self.new("t"), False, [0, 0, 0.0]
+        self.images, small = store(self.home / "pictures", self.order, pictures) if pictures else ([], [])
         self.steps[self.order] = {"id": self.order, "kind": "ask", "title": text, "state": "ok"}
-        self.emit("task", id=self.order, text=text)
+        self.emit("task", id=self.order, text=text, **({"pictures": small} if small else {}))
 
     def work(self, text: str | None, chat: Callable[..., Completion], ctx: int) -> None:
         """One order from the user until the model has nothing more to do. None: the order given to begin()."""
@@ -665,10 +735,10 @@ class Agent:
         text = self.steps[self.order]["title"]
         if not self.msgs:
             self.msgs = [{"role": "system", "content": self.system()}]
-        elif self.msgs[0]["role"] == "system" and "NEXT:" not in self.msgs[0]["content"]:  # a chat from before the ideas
+        elif self.msgs[0]["role"] == "system" and not self.msgs[0]["content"].startswith(SYSTEM):  # a chat from before an update keeps no old rules
             self.msgs[0]["content"] = self.system()
         self.mark("before")
-        self.msgs.append({"role": "user", "content": text + self.named_files(text)})
+        self.msgs.append({"role": "user", "content": text + self.named_files(text), **({"images": self.images} if self.images else {})})
         same: dict[str, int] = {}
         broken, reminded = 0, False
         try:
@@ -720,6 +790,9 @@ class Agent:
                 for i, t in enumerate(calls):
                     name, raw = t["function"]["name"], t["function"]["arguments"]
                     same[name + raw] = same.get(name + raw, 0) + 1
+                    self.calls += 1
+                    self.last = ""
+                    self.emit("call", id=f"c{self.calls}", name=name[:80], about=self.about(raw))
                     try:
                         if t["bad"]:
                             raise T.ToolError("the arguments were not valid JSON")
@@ -733,9 +806,13 @@ class Agent:
                     except (TypeError, ValueError, OSError) as exc:
                         out = f"error: {exc}"
                     except Stopped:  # every call needs an answer, else the next order fails
+                        self.emit("used", id=f"c{self.calls}", name=name[:80], about=self.about(raw), result="stop", say="Stopped", step=self.last)
                         self.msgs += [{"role": "tool", "tool_call_id": x["id"], "content": "stopped by the user"} for x in calls[i:]]
                         raise
+                    self.used(name, raw, out)
                     self.msgs.append({"role": "tool", "tool_call_id": t["id"], "content": out[:12000]})
+                if found := self.look_over():
+                    self.msgs[-1]["content"] += found
                 self.shorten((c.prompt_tokens or 0) + (c.output_tokens or 0) + sum(len(m["content"]) for m in self.msgs[-len(calls):]) // 3, ctx)
                 self.keep()
             self.emit("say", text=f"I stopped after {STEPS} steps without finishing. Tell me how to go on.")

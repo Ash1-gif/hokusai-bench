@@ -42,6 +42,8 @@ def test_search_read_and_ask(project, tmp_path, monkeypatch):  # noqa: F811
     texts = [q["text"] for q in asked]
     # one yes covers the search and what it found, a foreign address asks again
     assert sum("Search the web" in t for t in texts) == 1 and sum("docs.example" in t for t in texts) == 0 and sum("evil.example" in t for t in texts) == 1
+    used = [(e["name"], e["result"]) for e in events if e["event"] == "used"]
+    assert used[:2] == [("run", "bad"), ("web_search", "ok")] and len(used) == 5 and used[-1] == ("web_fetch", "ok")
     out = [m["content"] for m in a.msgs if m["role"] == "tool"]
     assert "No answer from MDN" in out[1] and "Part 1 of 3" in out[2] and "Part 3 of 3" in out[3]
 

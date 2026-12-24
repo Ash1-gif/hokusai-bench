@@ -125,6 +125,7 @@ def test_commit_takes_files_that_commands_made(repo, tmp_path):
 def test_gist():
     assert gist("test result: ok. 6 passed; 0 failed\ntest result: ok. 0 passed; 0 failed") == "6 passed, 0 failed"
     assert gist("a\nb\n") == "b" and gist("") == "No output"
+    assert gist('{"time": "13:20"}\n404') == '{"time": "13:20"}' and gist("404") == "404"
 
 
 def test_a_whole_order_goes_back(project, tmp_path):  # noqa: F811

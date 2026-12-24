@@ -1,6 +1,6 @@
 """Volta as a running process for the app (JSON lines), and in the terminal.
 
-Commands: hello · attach (at once, also during an order: the page was loaded again) · browse {path} · open {project, new, chat} · create {name, path} · task {text, model, mode: ask | edit, think: off | short | long | max} · answer {id, value: yes | always | no} · undo {id} · unload · stop
+Commands: hello · attach (at once, also during an order: the page was loaded again) · browse {path} · open {project, new, chat} · create {name, path} · task {text, model, mode: ask | edit, think: off | short | long | max} · answer {id, value: yes | always | no} · undo {id} · unload · mcp_list (at once) · mcp {do: add | switch | remove | check, name, text, keys, on} · stop
           At once, also during an order (start.py): start {name} · type {text} · end · reveal · hurry (stop thinking, answer) · note {text} (a message for the running order)
 Events:   hello · folder {path, parent, folders} · project {path, name, boxed, empty, chat, chats, working} · error · done (ends every command) · and those of agent.py
 
@@ -26,7 +26,9 @@ from atelier.euler.studio import Stopped
 from atelier.server import ServerError
 from atelier.volta import tools as T
 from atelier.volta.agent import THINK, Agent
-from atelier.volta.mcp import Servers
+from atelier.volta.mcp import Servers, found
+from atelier.volta.tools import ToolError
+from atelier.volta.pictures import clipboard
 from atelier.volta.start import Starter, show_folder, starts
 
 
@@ -182,23 +184,27 @@ class Volta(Studio):
         self.asked = None
         return "" if open else "no"
 
-    def task(self, text: str, model: str | None, mode: str, think: str = "short") -> None:
+    def task(self, text: str, model: str | None, mode: str, think: str = "short", pictures: list[dict[str, Any]] | None = None) -> None:
         if not self.agent:
             raise Refused(tr("Zuerst einen Projektordner öffnen.", "Open a project folder first."))
         name = model or self.model or self.best()
         if not name:
             raise Refused(tr("Kein Modell passt in den freien Speicher.", "No model fits into the free memory."))
+        can = next((bool(m.get("mmproj")) for m in self.models() if m["name"] == name), False)
+        if pictures and not can:
+            raise Refused(tr("Dieses Modell sieht keine Bilder. Wähle eines mit dem Hinweis „sees pictures“.", "This model cannot see pictures. Choose one marked “sees pictures”."))
+        self.eyes = can and bool(pictures or any(m.get("images") for m in self.agent.msgs))
         self.agent.free["change"] = mode == "edit" or self.agent.free["change"]
         self.agent.think = think if think in THINK else "short"
         self.agent.thinks = next((m.get("thinks", "no") for m in self.models() if m["name"] == name), "no")
         self.working = True
         try:
-            self.agent.begin(text)
+            self.agent.begin(text, pictures)
             if not self.ready(name):
                 self.agent.emit("say", text="Stopped before the model was ready.")
                 return self.agent.emit("idle")
             self.others.start()
-            self.agent.others = self.others
+            self.agent.others, self.agent.eyes = self.others, self.sees
             self.agent.work(None, self.client.chat, self.ctx)
         except Exception:
             self.agent.emit("idle")
@@ -239,7 +245,8 @@ class Volta(Studio):
         elif op == "open":
             self.open_project(str(cmd.get("project") or "."), bool(cmd.get("new")), str(cmd.get("chat") or ""))
         elif op == "task" and str(cmd.get("text") or "").strip():
-            self.task(str(cmd["text"]).strip(), cmd.get("model"), str(cmd.get("mode") or "ask"), str(cmd.get("think") or "short"))
+            self.task(str(cmd["text"]).strip(), cmd.get("model"), str(cmd.get("mode") or "ask"), str(cmd.get("think") or "short"),
+                      [p for p in cmd.get("pictures") or [] if isinstance(p, dict)])
         elif op == "undo" and self.agent:
             if problem := self.agent.undo(str(cmd.get("id"))):
                 raise Refused(problem)
@@ -248,14 +255,46 @@ class Volta(Studio):
                 raise Refused(problem)
         elif op == "unload":
             self.unload()
+            from atelier.detect import system
+            self.say("tide", free_mb=system.mem_available_mb(), total_mb=system.mem_total_mb(), last=True)
+        elif op == "mcp":
+            self.mcp(cmd)
         if op in ("task", "undo", "undo_order") and self.agent:
             self.say("starts", items=starts(self.agent.root))
             self.names()
 
+    def mcp(self, cmd: dict[str, Any]) -> None:
+        """Add, switch or remove a server, then start what is on. Problems go to the form and not into the chat."""
+        problem, does, name = "", cmd.get("do"), str(cmd.get("name") or "")
+        try:
+            if does == "add":
+                self.others.add(str(cmd.get("text") or ""), name, str(cmd.get("keys") or ""))
+            elif does == "switch":
+                self.others.switch(name, bool(cmd.get("on")))
+            elif does == "remove":
+                self.others.remove(name)
+            elif does == "check":
+                self.others.seen = None
+            self.others.start()
+        except ToolError as exc:
+            problem = str(exc)
+        self.servers(does or "", problem)
+
+    def servers(self, does: str = "", problem: str = "") -> None:
+        try:
+            shown = self.others.shown()
+            self.say("mcp", servers=shown, found=found({s["name"]: s for s in shown}), does=does, problem=problem)
+        except ToolError as exc:
+            self.say("mcp", servers=[], found=[], does=does, problem=str(exc))
+
     def at_once(self, cmd: dict[str, Any]) -> None:
         """What has nothing to do with the model and does not wait for it."""
         op = cmd["op"]
-        if op == "type":
+        if op == "mcp_list":
+            self.servers()
+        elif op == "clipboard":
+            self.say("pasted", data=clipboard())
+        elif op == "type":
             self.starter.type(str(cmd.get("text") or ""))
         elif op == "end":
             with self.starter.lock:
@@ -297,7 +336,7 @@ def serve(cfg: dict) -> int:
                         volta.show()
                 except Exception as exc:  # noqa: BLE001 - this thread must go on reading
                     emit("error", message=f"{type(exc).__name__}: {str(exc)[:200]}")
-            elif cmd.get("op") in ("start", "type", "end", "reveal", "hurry", "note"):
+            elif cmd.get("op") in ("start", "type", "end", "reveal", "hurry", "note", "mcp_list", "clipboard"):
                 try:
                     volta.at_once(cmd)
                 except Exception as exc:  # noqa: BLE001 - this thread must go on reading

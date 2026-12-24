@@ -170,6 +170,7 @@ class ChatClient:
                             slot["function"]["arguments"] += fn.get("arguments") or ""
                         if got:
                             if on_piece:
+                                out.tool_calls = [calls[i] for i in sorted(calls)]
                                 on_piece(out)
                             now = time.perf_counter() - t0
                             if out.ttft_s is None:

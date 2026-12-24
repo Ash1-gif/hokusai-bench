@@ -48,7 +48,8 @@ An AI can tell you that it is done. The **map** lets you check. Every file it re
 - **You stay in the talk.** Write to it while it works. It reads your message before the next step.
 - **Quick to steer.** Type `@` to hand it a file and `/` for ready-made orders such as `/review` or `/test`.
 - **It can look things up.** Stack Overflow, MDN, Wikipedia and the package registries, without an account. It shows you the search words first.
-- **Open to other tools.** Volta can use local [MCP](https://modelcontextprotocol.io) servers and asks before the first use of each.
+- **Sees screenshots.** Paste a picture of an error or a design. Models with a vision part look at it, on your PC.
+- **Open to other tools.** Volta uses [MCP](https://modelcontextprotocol.io) servers, on your PC or on the web. It finds the ones your other programs already have, and asks before the first use of each.
 - **You choose how long it thinks,** from Still to The Great Wave.
 - **Locked in on Linux.** Commands see only your project and have no network unless you say yes. On Windows and macOS there is no such sandbox yet, so Volta tells you and asks before each command.
 
@@ -173,7 +174,8 @@ CLI output and most docs are in German. The app is in English.
 - [ ] Release with Volta and Darwin, tested on Windows
 - [x] `bench serve`: a local OpenAI-compatible API with your measured settings
 - [x] Volta uses tools of local MCP servers
-- [ ] MCP over the web, and a settings page for it
+- [x] MCP over the web, and connecting servers in the app
+- [ ] Signing in to MCP servers through the browser
 - [ ] Volta calls Euler: one sentence becomes a small game
 - [ ] Public leaderboard, opt-in and without personal data
 - [ ] Code signing

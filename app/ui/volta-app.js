@@ -29,6 +29,7 @@ window.volta = (() => {
         ...(open ? now.chats.slice(0, 5).map(c => row("vo-chat" + (c.id === now.chat ? " on" : ""), c.title, `${c.title}\n${ago(c.at)}`, () => (c.id === now.chat ? window.show?.("volta") : go({ op: "open", project: p.path, chat: c.id })))) : [])];
     }), row("vo-proj add", "+ New project", "New project, or a folder you already have", () => { if (working) return go(); window.show?.("volta"); choose(); sidebar(); }));
   }
+  let leaving = false; // the user pressed Unload
   let next = null, free = 0; // the model that is loading, free memory in MB
   const unloadB = make("button", { type: "button", className: "vo-act", hidden: true, title: "Take the model out of the memory. The next order loads it again.", onclick: () => window.volta.unload() }, window.voltaSign("unload"), make("span", { textContent: "Unload" }));
   const stat = () => { unloadB.hidden = !loaded; window.showStat?.(loaded, free, "volta"); };
@@ -62,8 +63,8 @@ window.volta = (() => {
   let wanted = null; // chosen by Darwin, taken over once
   const setModels = () => { view?.setModels((info?.models ?? []).map(m => {
     const { name, build } = window.modelName(m.name), gb = Math.max(1, Math.round(m.need_mb / 1024));
-    return { value: m.name, name, short: name, logo: m.name, off: !m.fits, thinks: m.thinks,
-      note: [build, m.fits ? `${gb} GB` : `${build ? "needs" : "Needs"} ${Math.ceil(m.need_mb / 1024)} GB free`, m.fits && m.tight ? "memory gets tight" : ""].filter(Boolean).join(" · "),
+    return { value: m.name, name, short: name, logo: m.name, off: !m.fits, thinks: m.thinks, sees: m.sees,
+      note: [build, m.fits ? `${gb} GB` : `${build ? "needs" : "Needs"} ${Math.ceil(m.need_mb / 1024)} GB free`, m.sees ? "sees pictures" : "", m.fits && m.tight ? "memory gets tight" : ""].filter(Boolean).join(" · "),
       darwin: m.name === info.darwin,
       tag: m.name === info.darwin ? `Darwin's choice${m.name === loaded ? ", loaded" : ""}` : m.name === loaded ? "Loaded" : m.name === info.best ? "Best fit" : "" };
   }), info?.best); if (wanted && view && info?.models?.some(m => m.name === wanted && m.fits)) { view.use(wanted); wanted = null; } };
@@ -93,7 +94,7 @@ window.volta = (() => {
     error(e) { fail(e.message); },
     done(e) {
       if (e.op === "task") { working = false; view?.on({ event: "idle" }); send({ op: "hello" }); }
-      if (e.op === "unload") { loaded = null; stat(); gone?.(); if (e.why) window.toast?.(window.leftMemory(e.why)); }
+      if (e.op === "unload") { loaded = null; stat(); gone?.(); if (view && leaving) view.left(free); else if (!e.why && leaving) window.toast?.("Unloaded. The memory is free again."); leaving = false; if (e.why) window.toast?.(window.leftMemory(e.why)); }
     },
   };
   /** Only one model at a time, in the whole app. */
@@ -129,7 +130,7 @@ window.volta = (() => {
     get working() { return working; },
     holds: () => !!loaded,
     prefer(name) { wanted = name; if (info) { info.darwin = name; setModels(); } },
-    unload() { if (working) return fail("Volta is still working. Stop it first, then unload."); if (running) send({ op: "unload" }); },
+    unload() { if (working) return fail("Volta is still working. Stop it first, then unload."); if (running && loaded && !leaving) { leaving = true; unloadB.hidden = true; view?.leave(window.modelName(loaded).name); send({ op: "unload" }); } },
     /** Give the memory back. False while Volta works. */
     async release() {
       if (working) return false;
