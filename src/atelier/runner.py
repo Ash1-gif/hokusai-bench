@@ -386,6 +386,14 @@ class Session:
             self.caps_cache.put(artist.cache_key, caps)
         caps = capmod.apply_overrides(caps, self.cfg, artist.name)
         meta["capabilities"] = caps
+        # The architecture can handle images, but no image file (mmproj) is loaded: the run then
+        # shows "not supported" although the model could see (issue 9). Only for local files,
+        # because the architecture of a server model is unknown here.
+        arch = (artist.gguf or {}).get("architecture")
+        meta["vision_possible"] = bool(arch and not artist.gguf.get("mmproj")
+                                        and any(w in arch.lower() for w in ("vl", "llava", "clip")))
+        if meta["vision_possible"] and any("vision" in t.needs for t in self.tasks):
+            meta["image_part"] = False
         self.save_meta()
         if caps.get("error"):
             self.console.print(f"[red]{caps['error']}[/]")
@@ -534,6 +542,7 @@ class Session:
                            prefill_tps=comp.prefill_tps, decode_tps=comp.decode_tps,
                            finish_reason=comp.finish_reason, used_response_format=bool(fmt))
             row["total_s"] = round(time.perf_counter() - t0, 2)
+            row["timeout_s"] = timeout  # the limit that actually applied (own limits per task, issue 4)
             grade = get_grader(task)(task, outcome)
             row.update(status="ok", score=grade.score, passed=grade.passed, grader_details=grade.details,
                        response=outcome.content, reasoning_content=outcome.reasoning[:20000],
@@ -553,6 +562,7 @@ class Session:
                     row.setdefault("artifacts", {})[name] = str(rel)
         except TimeoutError as exc:
             row.update(status="timeout", score=0.0, passed=False, total_s=round(time.perf_counter() - t0, 2),
+                       timeout_s=timeout,
                        grader_details=f"Zeitlimit {timeout:.0f} s überschritten: gilt als nicht gelöst",
                        errors=["timeout"])
             partial = getattr(exc, "partial", None)

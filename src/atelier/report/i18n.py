@@ -268,9 +268,16 @@ EN = {
         "That is why the tasks run slower than with everything on the GPU.",
     "Sprache": "Language",
     "unbekannt": "unknown",
+    "Energieprofil {p}": "power profile {p}",
     "–": "–",
     "Nur ein Durchgang pro Auftrag. Abstände unter {n} Punkten sind nicht belastbar.":
         "Only one pass per task. Gaps below {n} points are not reliable.",
+    "Statt der festen Jury {j} hat {m} bewertet. Referenz-Jury fehlt: bench models pull {j}.":
+        "{m} judged instead of the fixed jury {j}. The reference jury is missing: bench models pull {j}.",
+    "Zu {m} fehlt die Bilddatei (mmproj). Bild-Aufträge konnten nicht laufen.":
+        "{m} has no image file (mmproj). Image tasks could not run.",
+    "Eigenes Zeitlimit: {p}. Sonst gelten {d} s.":
+        "Own time limit: {p}. Otherwise {d} s apply.",
     "nicht abschaltbar": "cannot be turned off",
     "vorläufig": "preliminary",
     "Stufe beruht nur auf einem Bereich": "Tier is based on one area only",

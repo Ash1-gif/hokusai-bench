@@ -156,3 +156,19 @@ def test_replaced_template_probes_the_model_again():
     from atelier.runner import Artist
     key = lambda **kw: Artist(name="p", kind="gguf", provider="llama.cpp", quant=None, gguf={"path": "a.gguf", "file_size": 1, **kw}).cache_key
     assert key() == "gguf|a.gguf|1" and key(template_fix="phi-4-mini.jinja").startswith("gguf|a.gguf|1|")
+
+
+def test_unknown_type_falls_back_to_bits_per_weight(tmp_path):
+    """A file type the mapping does not know: the report shows ~bpw from the file instead of nothing."""
+    kv = _s("general.architecture") + struct.pack("<I", 8) + _s("qwen3")
+    kv += _s("general.file_type") + struct.pack("<I", 4) + struct.pack("<I", 999)  # unknown type
+    tensors = [("token_embd.weight", [100])]
+    body = b"GGUF" + struct.pack("<I", 3) + struct.pack("<Q", len(tensors)) + struct.pack("<Q", 2) + kv
+    for name, dims in tensors:
+        body += _s(name) + struct.pack("<I", len(dims)) + b"".join(struct.pack("<Q", d) for d in dims)
+        body += struct.pack("<I", 0) + struct.pack("<Q", 0)
+    f = tmp_path / "m" / "bonsai-2-27b.gguf"
+    f.parent.mkdir()
+    f.write_bytes(body + b"\0" * 800)  # 800 bytes for 100 params, plus the header
+    info = gguf.inspect(f)
+    assert info.quant == f"~{f.stat().st_size * 8 / 100:.1f} bpw"

@@ -19,11 +19,13 @@ FILE_TYPES = {
     0: "F32", 1: "F16", 2: "Q4_0", 3: "Q4_1", 7: "Q8_0", 8: "Q5_0", 9: "Q5_1",
     10: "Q2_K", 11: "Q3_K_S", 12: "Q3_K_M", 13: "Q3_K_L", 14: "Q4_K_S", 15: "Q4_K_M",
     16: "Q5_K_S", 17: "Q5_K_M", 18: "Q6_K", 19: "IQ2_XXS", 20: "IQ2_XS", 23: "IQ3_XXS",
-    25: "IQ4_NL", 26: "IQ3_S", 30: "IQ4_XS", 32: "BF16", 38: "MXFP4",
+    21: "Q2_K_S", 22: "IQ3_XS", 24: "IQ1_S", 25: "IQ4_NL", 26: "IQ3_S", 27: "IQ3_M", 28: "IQ2_S",
+    29: "IQ2_M", 30: "IQ4_XS", 31: "IQ1_M", 32: "BF16", 36: "TQ1_0", 37: "TQ2_0", 38: "MXFP4",
+    39: "NVFP4", 40: "Q1_0", 41: "Q2_0",
 }
 
 QUANT_RE = re.compile(
-    r"(UD-)?(IQ\d_[A-Z0-9]+(?:_[A-Z0-9]+)?|Q\d_K(?:_[SMLX]{1,2})?|Q\d_\d|MXFP4|BF16|F16|F32)",
+    r"(UD-)?(TQ\d_[A-Z0-9]+|IQ\d_[A-Z0-9]+(?:_[A-Z0-9]+)?|Q\d_K(?:_[SMLX]{1,2})?|Q\d_\d|NVFP4|MXFP4|BF16|F16|F32)",
     re.IGNORECASE,
 )
 SPLIT_RE = re.compile(r"-(\d{5})-of-(\d{5})\.gguf$")
@@ -150,7 +152,7 @@ def quant_from_name(filename: str) -> str | None:
     m = QUANT_RE.search(filename)
     if not m:
         return None
-    return ((m.group(1) or "") + m.group(2)).upper().replace("UD-", "UD-")
+    return ((m.group(1) or "") + m.group(2)).upper()
 
 
 def is_aux_file(path: Path) -> bool:
@@ -241,6 +243,9 @@ def inspect(path: Path) -> GGUFInfo:
     quant = quant_from_name(path.name)
     if quant is None and isinstance(meta.get("general.file_type"), int):
         quant = FILE_TYPES.get(meta["general.file_type"])
+    size = sum(p.stat().st_size for p in parts if p.exists())
+    if quant is None and params and size:
+        quant = f"~{size * 8 / params:.1f} bpw"  # file size over parameter count, honest when the type is unknown
 
     mmproj = None
     for cand in sorted(path.parent.glob("*.gguf")):
@@ -261,7 +266,7 @@ def inspect(path: Path) -> GGUFInfo:
         expert_used=expert_used,
         block_count=meta.get(f"{arch}.block_count"),
         base_name=_base_name(meta),
-        file_size=sum(p.stat().st_size for p in parts if p.exists()),
+        file_size=size,
         split_files=[str(p) for p in parts] if len(parts) > 1 else [],
         mmproj=mmproj,
         chat_template="tokenizer.chat_template" in meta,
