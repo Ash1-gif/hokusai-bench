@@ -139,9 +139,9 @@ def thinking(level: str, thinks: str) -> dict[str, Any]:
 
 def gist(out: str) -> str:
     """One line that says how a command went. Test programs often end with a line about something else."""
-    done = {w: sum(int(n) for n in re.findall(rf"\b(\d+) {w}\b", out)) for w in ("passed", "failed")}
-    if done["passed"] or done["failed"]:
-        return f"{done['passed']} passed, {done['failed']} failed"
+    done = {w: sum(int(n) for n in re.findall(rf"\b(\d+) {w}s?\b", out)) for w in ("passed", "failed", "error")}
+    if done["passed"] or done["failed"] or done["error"]:
+        return f"{done['passed']} passed, {done['failed']} failed" + (f", {done['error']} error{'s' if done['error'] != 1 else ''}" if done["error"] else "")
     lines = [x.strip() for x in reversed(out.split("\n")) if x.strip()]
     return next((x for x in lines if re.search(r"[^\W\d_]{3}", x)), lines[0] if lines else "No output")  # a line with words says more than "404" or "}"
 

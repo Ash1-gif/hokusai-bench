@@ -152,13 +152,15 @@ def read_file(root: Path, path: str, first: int = 1, last: int | None = None) ->
     """Numbered lines for the model, and which part it was."""
     lines = existing(root, path)[1].splitlines()
     first = max(1, int(first or 1))
+    if last is not None and int(last) < first:
+        raise ToolError(f"last ({last}) is before first ({first})")
     end = min(len(lines), int(last or first + LINES - 1), first + LINES - 1)
     if not lines:
         return "(empty file)", "Empty file"
     if first > len(lines):
         raise ToolError(f"{path} has only {len(lines)} lines")
     body = "\n".join(f"{i}: {lines[i - 1][:500]}" for i in range(first, end + 1))
-    part = f"Lines {first} to {end} of {len(lines)}" if (first, end) != (1, len(lines)) else f"All {end} lines"
+    part = f"Lines {first} to {end} of {len(lines)}" if (first, end) != (1, len(lines)) else f"All {end} line" + ("" if end == 1 else "s")
     return body + (f"\n… {len(lines) - end} more lines" if end < len(lines) else ""), part
 
 

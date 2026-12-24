@@ -290,3 +290,18 @@ def test_finds_tool_chains_of_the_home_folder(project, tmp_path, monkeypatch):
     assert str(tool.parent) in T.clean_env()["PATH"]
     if T.sys.platform != "win32":
         assert T.run(project, "lean-test") == (0, "found")
+
+
+def test_gist_shows_errors():
+    from atelier.volta.agent import gist
+    assert gist("10 passed, 2 errors") == "10 passed, 0 failed, 2 errors"
+    assert gist("1 passed, 1 error") == "1 passed, 0 failed, 1 error"
+    assert gist("10 passed, 0 failed") == "10 passed, 0 failed"
+
+
+def test_read_file_part_and_bad_range(project):
+    (project / "one.txt").write_text("x\n")
+    assert T.read_file(project, "money.py")[1] == "All 2 lines"
+    assert T.read_file(project, "one.txt")[1] == "All 1 line"
+    with pytest.raises(T.ToolError, match="before first"):
+        T.read_file(project, "money.py", first=2, last=1)
