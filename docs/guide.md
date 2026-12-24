@@ -5,8 +5,8 @@
 ## 1. Start
 
 1. [Install the app](../README.md#install) and open it.
-2. Open **My PC**. The first time, the app offers to install the AI engine (llama.cpp, about 100 MB). It picks the right build for your PC.
-3. Open **Darwin** and let it find a model for you, or choose one yourself under **Models**.
+2. **My PC** suggests a model that fits your PC, and a smaller one for a quick start. **Download and set up** gets the AI engine (llama.cpp) and the model.
+3. Press **Open Volta** and give it a folder. With several models, let **Darwin** find the best one. More models are under **Models**.
 
 A model needs between 2 and 25 GB on your disk. Plug in the charger before anything is measured.
 
