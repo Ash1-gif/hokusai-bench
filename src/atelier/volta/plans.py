@@ -15,7 +15,7 @@ from atelier.volta import tools as T
 
 MOST = 12  # parts
 TRIES = 3  # how often a part may repair itself after a failed check
-READING = {"list_files", "search", "read_file", "outline", "web_search", "web_fetch", "ask_user"}
+READING = {"list_files", "search", "read_file", "outline", "web_search", "web_fetch", "ask_user", "note"}
 SUBMIT = {"type": "function", "function": {"name": "submit_plan", "description": "Hand in the finished plan. The user reads it, can change it, and starts it.", "parameters": {
     "type": "object", "required": ["parts"], "properties": {"parts": {"type": "array", "description": f"Two to {MOST} parts in order", "items": {"type": "object", "required": ["title", "todo", "check"], "properties": {
         "title": {"type": "string", "description": "What stands at the end of this part, at most 8 words"},
@@ -77,8 +77,8 @@ class Plan:
         new.write_text(json.dumps(self.data, ensure_ascii=False, indent=1), encoding="utf-8")
         new.replace(self.path)
 
-    def start(self, id: str, goal: str, parts: Any) -> None:
-        self.data = {"id": id, "goal": goal, "state": "wait", "parts": clean(parts), "said": []}
+    def start(self, id: str, goal: str, parts: Any, found: list[str] | None = None) -> None:
+        self.data = {"id": id, "goal": goal, "state": "wait", "parts": clean(parts), "said": [], "found": list(found or [])}
         self.write()
 
     def change(self, parts: Any) -> None:
@@ -99,7 +99,8 @@ class Plan:
             lines.append(f"{n}. {x['title']} ({state})" + (f"\n   Result: {x['note']}" if x["note"] and x["state"] == "done" else ""))
         last = not any(x["state"] == "open" for x in self.parts[i + 1:])
         said = "".join(f"\n- {x}" for x in self.data.get("said") or [])
-        return (f"The goal of the user:\n{self.data['goal']}\n\nThe plan, agreed with the user:\n" + "\n".join(lines) + (f"\n\nThe user said meanwhile:{said}" if said else "")
+        found = "".join(f"\n- {x}" for x in self.data.get("found") or [])
+        return (f"The goal of the user:\n{self.data['goal']}\n\nThe plan, agreed with the user:\n" + "\n".join(lines) + (f"\n\nThe user said meanwhile:{said}" if said else "") + (f"\n\nYour notes so far:{found}" if found else "")
                 + f"\n\nDo part {i + 1} now, and only this part: {p['title']}\n{p['todo']}"
                 + (f"\n\nAt the end Volta runs this check, it has to pass: {p['check']}" if p["check"] else "")
                 + ("\n\nNothing comes after this part. Before you end, go through the goal of the user point by point and try each one the way the user would, for example start the program with real arguments. "

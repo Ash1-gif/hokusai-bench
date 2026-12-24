@@ -233,6 +233,15 @@ Volta hat drei kleine Fehler in sich selbst behoben, mit Plan und einem Skill f�
 - Der letzte Teil probiert das ganze Ziel wie ein Nutzer aus. Vorher endete ein Plan mit 27 grünen Tests und einem Programm ohne Befehle.
 - Befehle, die außerhalb des Projekts schreiben, lehnt Volta mit Sandbox sofort ab und nennt den Projektordner. Ein Ja des Nutzers hätte dort nichts bewirkt.
 
+## 1.3: Lange Aufträge mit viel Lesen
+
+Anlass: Die Analyse von 14 Issues endete nach 100 Schritten ohne eine Zeile Ergebnis. Rund zwei Drittel der Zeit gingen in Wiederholungen und in die Suche nach einem fehlenden Paket.
+
+- **Warnung vor dem Vergessen:** Ab der Hälfte des Kontexts erfährt das Modell, dass alte Ergebnisse bald wegfallen (`FULL`). 15 und 5 Schritte vor dem Ende soll es das Ergebnis schreiben (`LATE`).
+- **Notizen:** Das Werkzeug `note` hält Funde des laufenden Auftrags fest. Sie bleiben beim Kürzen stehen und gehen bei Plänen an alle folgenden Teile, auch aus der Planung. `remember` ist etwas anderes: Regeln für spätere Chats in AGENTS.md.
+- **Nichts doppelt lesen:** Steht derselbe unveränderte Text noch im Gespräch, kommt nur ein Verweis. Fragt das Modell danach noch einmal, bekommt es ihn.
+- **Fehlende Pakete:** Volta nennt jedes einmal, mit dem einzigen Weg (Download mit Erlaubnis). Nach einem Nein fragt es im selben Auftrag nicht noch einmal, außer der Nutzer schreibt dazwischen.
+
 ## 1.3: Eigene Seiten öffnen (`browser.py`)
 
 - Werkzeug `open_page(path, steps, phone)`: öffnet eine HTML-Datei des Projekts in einem echten Browser ohne Fenster, führt Schritte aus (`click`, `type`, `press`, `hold`, `wait`, `scroll`) und meldet Fehler, fehlende Dateien, Konsole, sichtbaren Text und Bedienelemente. Modelle mit Bild-Teil bekommen dazu das Bild, dafür lädt das Modell beim ersten Mal neu.

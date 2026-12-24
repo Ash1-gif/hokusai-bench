@@ -67,6 +67,8 @@ TOOLS = [
           parts=("array", "All parts in order, each a few words"), done=("integer", "How many of them are finished, counted from the first")),
     _tool("ask_user", "Ask the user one question when only they can decide. Not for permission, that is asked by itself.", ("question",),
           question=("string", "One short question"), choices=("array", "Two to four short possible answers, the best one first")),
+    _tool("note", "Keep a finding of this order, for example what a file does or why something fails. Old tool results are removed when the talk gets long, notes stay. Use it in orders where you read a lot.", ("text",),
+          text=("string", "One or two sentences with file and line")),
     _tool("remember", "Note a rule or fact for later chats in this project, in its AGENTS.md. Only when the user asks for it or corrects you on something that stays true.", ("note",),
           note=("string", "One sentence")),
     _tool("git_commit", "Save the state of files as a Git commit. Only when the user asked for a commit. It is never pushed.", ("message",),

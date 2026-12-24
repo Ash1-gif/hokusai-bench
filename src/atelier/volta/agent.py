@@ -71,7 +71,10 @@ LOOK = "(The picture your tool returned. The user did not write this. Look close
 STUCK = "\n\n(Most of your last commands failed. Do not try more variants of the same thing. If something is missing on this PC, ask with ask_user how it is done here, or say what is missing and end.)"
 CHECK = "You changed files after your last run. Run the program or its tests now to check the change. If that is not possible here, say so."
 FULL = ("\n\n(The space for this talk is nearly used up, and older tool results will be removed soon. Before your next look, keep what you found: put finished results into the file "
-        "the user wants, or if there is none, write the facts with file and line as text next to your next tool call. Do not read the same things again later.)")
+        "the user wants, and the other facts with file and line into the tool note. Do not read the same things again later.)")
+MISSING = re.compile(r"No module named ['\"]([\w-]+)|Cannot find (?:module|package) ['\"](?![./])((?:@[\w.-]+/)?[\w.-]+)")
+LACKS = ("\n\n({0} is not installed for this project. There is one way: download it once with network true, the user is asked. Do not look for it elsewhere on this PC. "
+         "If that is not possible, go on without running this, and say at the end that {0} is missing and what could not be checked.)")
 LATE = "\n\n(Only {n} steps are left. Finish now: write the result with what you know, say what is still open, and end.)"
 GONE = "(removed to save space, call the tool again if you need it)"
 
@@ -185,6 +188,10 @@ class Agent:
         self.eyes = False  # the loaded model sees pictures
         self.open_eyes: Callable[[str], bool] = lambda server: False  # loads the part of the model that sees, if it has one
         self.warned = False  # the model knows that old results will go
+        self.findings: list[str] = []  # notes of the current order, a plan keeps its own
+        self.read: dict[str, str] = {}  # what was read in this order
+        self.lacks: set[str] = set()  # packages that are missing, each is named once
+        self.no_net = False  # the user said no to a download in this order
         self.shown: list[str] = []  # pictures from tools, the model gets them after the results
         self.small: list[str] = []  # the same for the talk
         self.skills = Skills(self.home.parent.parent / "skills", self.root)
@@ -300,7 +307,7 @@ class Agent:
     def use(self, name: str, a: dict[str, Any]) -> str:
         if self.mode == "plan":
             if name == "submit_plan":
-                self.plan.start(self.order, self.steps[self.order]["title"], a.get("parts"))
+                self.plan.start(self.order, self.steps[self.order]["title"], a.get("parts"), self.findings)
                 self.show_plan()
                 return "The user has the plan now."
             if name not in N.READING and name != "skill":
@@ -327,6 +334,15 @@ class Agent:
         if name == "read_file":
             out, part = T.read_file(self.root, str(a["path"]), a.get("first") or 1, a.get("last"))
             path = T.rel(self.root, T.inside(self.root, str(a["path"])))
+            if len(out) > 400:  # the same text twice only fills the talk
+                there = any(m["role"] == "tool" and m["content"].startswith(out[:12000]) for m in self.msgs)
+                before = self.read.get(path + part)
+                self.read[path + part] = out
+                if there and before == out:
+                    self.read.pop(path + part)  # asked once more, it gets the text
+                    return f"You have read this already and it did not change: {part[0].lower() + part[1:]} of {path}. The text is further up in this talk."
+                if before == out:
+                    out += "\n\n(You read this before, and it did not change. Keep what you need from it with the tool note this time.)"
             old = next((s for s in self.recent() if s["kind"] == "look" and s.get("path") == path), None)
             after = any(s["kind"] == "change" and s.get("path") == path for s in self.recent())
             if old and not after:  # another part of the same file: the same dot in the map
@@ -353,6 +369,15 @@ class Agent:
             return "shown" + (f". Next: {parts[done]}" if done < len(parts) else ". All parts are finished")
         if name == "ask_user":
             return self.question(str(a["question"]), a.get("choices"))
+        if name == "note":
+            text = " ".join(str(a["text"]).split())[:600]
+            if not text:
+                raise T.ToolError("text is empty")
+            kept = self.findings if self.part is None else self.plan.data.setdefault("found", [])
+            if text not in kept:
+                kept.append(text)
+                del kept[:-40]
+            return "kept"
         if name == "remember":
             return self.remember(str(a["note"]))
         if name == "git_commit":
@@ -388,7 +413,7 @@ class Agent:
     def about(raw: str) -> str:
         """What a call is about, in one line."""
         a = json.loads(raw)
-        known = next((a[k] for k in ("path", "command", "query", "url", "pattern", "question", "note", "message", "name") if a.get(k)), "") if isinstance(a, dict) else ""
+        known = next((a[k] for k in ("path", "command", "query", "url", "pattern", "question", "note", "text", "message", "name") if a.get(k)), "") if isinstance(a, dict) else ""
         return " ".join(str(known).split())[:160]
 
     def used(self, name: str, raw: str, out: str) -> None:
@@ -537,8 +562,11 @@ class Agent:
                               "Leave pkill out. Put servers into the field server, for example server=[\"python3 app.py\", \"./other-server\"], and only the test into command. They start before it and are stopped after it")
         if server and sys.platform == "win32":
             raise T.ToolError("server does not work on Windows yet")
+        if net and self.no_net:
+            raise T.ToolError("not run: the user already said no to a download in this order. Do not ask again. Go on without it, and say at the end what is missing")
         if net and not self.allow("check", "Run this command with internet? It can download, and it can also send files of this project.", shown, once=True):
-            return "The user did not allow this command. Ask what they want instead, or stop."
+            self.no_net = True
+            return "The user did not allow this download. Go on without it if you can, and say at the end what is missing."
         why = next((w for c in (*server, command) if (w := risk(c, self.root, T.boxed()))), "") if self.mode == "auto" and not net else ""
         if T.boxed() and why.endswith("outside the project."):  # the sandbox would stop it anyway, and a yes of the user would mean nothing
             raise T.ToolError(f"not run: {why[:-1]}. Only {self.root} can be changed. Commands already start there, so use paths like src/main.py without the folders before them")
@@ -564,6 +592,9 @@ class Agent:
                 out += f"\n(Outside of {self.root} nothing can be changed. Commands already start there, use paths without the folders before them.)"
             if code and not net and T.boxed() and T.OFFLINE.search(out):
                 out += "\n(This command had no network. If it must download packages, run only the download again with network true.)"
+            if code and (m := MISSING.search(out)) and (name := m[1] or m[2]) not in self.lacks and not any(self.root.glob(f"{name}*")) and not any(self.root.glob(f"*/{name}*")):
+                self.lacks.add(name)
+                out = out[:10000] + LACKS.format(name)
         except OSError as exc:
             code, out = None, f"could not start: {exc}"
             last = out
@@ -758,6 +789,7 @@ class Agent:
         """Hand the waiting messages to the model."""
         while self.notes:
             n = self.notes.pop(0)
+            self.no_net = False  # the user may have changed their mind
             self.emit("note", state="read", **n)
             if self.part is not None:  # the later parts start with a fresh talk
                 self.plan.data.setdefault("said", []).append(n["text"])
@@ -811,7 +843,7 @@ class Agent:
                 m["content"] += "\n\n(There was a picture here. Ask for it again if you need it.)"
             if m["role"] == "tool" and len(m["content"]) > 200:
                 m["content"] = GONE
-            for c in m.get("tool_calls") or []:  # long texts of old changes are in the files now
+            for c in m.get("tool_calls") or []:  # notes are short enough to stay. Long texts of old changes are in the files now
                 if len(c["function"]["arguments"]) > 1500:
                     a = json.loads(c["function"]["arguments"])
                     c["function"]["arguments"] = json.dumps({k: GONE if isinstance(v, str) and len(v) > 400 else v for k, v in a.items()})
@@ -925,6 +957,10 @@ class Agent:
     def begin(self, text: str, pictures: list[dict[str, Any]] | None = None, part: list[int] | None = None) -> None:
         """Show the order at once, before the model is loaded."""
         self.order, self.hurry, self.spent = self.new("t"), False, [0, 0, 0.0]
+        if not part or part[0] == 1:
+            self.lacks, self.no_net = set(), False
+        if not part:
+            self.findings = []
         self.images, small = store(self.home / "pictures", self.order, pictures) if pictures else ([], [])
         self.steps[self.order] = {"id": self.order, "kind": "ask", "title": text, "state": "ok"}
         self.emit("task", id=self.order, text=text, **({"pictures": small} if small else {}), **({"part": part} if part else {}))
@@ -933,7 +969,7 @@ class Agent:
         """One order from the user until the model has nothing more to do. None: the order given to begin(). True: it came to its end."""
         if text is not None:
             self.begin(text)
-        self.warned = False
+        self.warned, self.read = False, {}
         text, inside, self.said, self.loaded = self.steps[self.order]["title"], self.part is not None, "", set()
         runs: list[bool] = []  # how the last commands went
         if not self.msgs:

@@ -116,3 +116,50 @@ def test_the_model_hears_before_it_forgets(project, tmp_path, monkeypatch):  # n
     b.work("look", lambda msgs, **k: turn(call("list_files")), 80_000)
     late = [m["content"] for m in b.msgs if "steps are left" in str(m["content"])]
     assert ["Only 15" in late[0], "Only 5" in late[1], len(late)] == [True, True, 2]
+
+
+def test_notes_stay_and_nothing_is_read_twice(project, tmp_path):  # noqa: F811
+    from atelier.volta import agent as A
+    a = A.Agent(project, tmp_path / "x", lambda event, **d: None, lambda **q: "yes")
+    (project / "long.py").write_text("\n".join(f"value_{i} = {i}" for i in range(100)))
+    look = call("read_file", path="long.py")
+    turns = iter([turn(look), turn(look), turn(look), turn(call("write_file", path="new.txt", content="x")), turn(text="Done.")])
+    a.work("look", lambda msgs, **k: next(turns), 80_000)
+    out = [m["content"] for m in a.msgs if m["role"] == "tool"]
+    assert "value_7 = 7" in out[0] and "read this already" in out[1] and "value_7" not in out[1] and "value_7 = 7" in out[2]
+    a.msgs = [m for m in a.msgs if m["role"] != "tool"]
+    a.read = {"long.pyAll 100 lines": out[0]}
+    assert "with the tool note" in a.use("read_file", {"path": "long.py"})
+
+    said = iter([turn(call("note", text="long.py:7 holds the seven")), turn(call("submit_plan", parts=[{"title": "One", "todo": "do it"}, {"title": "Two", "todo": "do more"}]))])
+    a.mode = "plan"
+    a.work("plan it", lambda msgs, **k: next(said), 80_000)
+    assert a.plan.data["found"] == ["long.py:7 holds the seven"]
+    a.mode, briefs, work = "edit", [], iter([turn(call("note", text="part one is odd")), turn(text="ok"), turn(text="ok")])
+
+    def chat(msgs, **k):
+        briefs.append(msgs[1]["content"])
+        return next(work)
+    a.follow(chat, 80_000)
+    assert "- long.py:7 holds the seven" in briefs[0] and "part one is odd" not in briefs[0] and "- part one is odd" in briefs[-1]
+
+
+def test_a_missing_package_is_named_once_and_downloads_asked_once(project, tmp_path, monkeypatch):  # noqa: F811
+    from atelier.volta import agent as A
+    asked = []
+    a = A.Agent(project, tmp_path / "x", lambda event, **d: None, lambda **q: asked.append(q["text"]) or ("no" if "internet" in q["text"] else "yes"))
+    monkeypatch.setattr(A.T, "boxed", lambda: True)
+    monkeypatch.setattr(A.T, "run", lambda *x, **k: (1, "ModuleNotFoundError: No module named 'PIL'"))
+    a.begin("test it")
+    first, again = a.check("python3 x.py"), a.check("python3 y.py")
+    assert "PIL is not installed for this project" in first and "not installed" not in again
+    (project / "helper.py").write_text("")
+    monkeypatch.setattr(A.T, "run", lambda *x, **k: (1, "ModuleNotFoundError: No module named 'helper'"))
+    assert "not installed" not in a.check("python3 z.py")
+    assert "did not allow this download" in a.check("pip install pillow", net=True)
+    with pytest.raises(A.T.ToolError, match="already said no"):
+        a.check("uv pip install pillow", net=True)
+    assert sum("internet" in t for t in asked) == 1
+    a.begin("next order")
+    a.check("pip install pillow", net=True)
+    assert sum("internet" in t for t in asked) == 2

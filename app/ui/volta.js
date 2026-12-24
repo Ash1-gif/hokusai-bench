@@ -365,7 +365,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     outline: ["look", "Outline", "Shows the functions of a file without its whole text"], edit_file: ["change", "Edit files", "Changes a place in a file"], write_file: ["change", "Write files", "Creates a new file"], run: ["check", "Run commands", "Builds, tests, and starts servers beside a test"],
     open_page: ["check", "Open web pages", "Opens a page of the project in your browser, unseen, clicks through it and looks at it"],
     web_search: ["web", "Search the web", "Stack Overflow, MDN, Wikipedia, and packages"], web_fetch: ["web", "Read web pages", "Opens one page and reads its text"],
-    ask_user: ["ask", "Ask you", "When only you can decide"], plan: ["look", "Plan", "Lists the parts of a long order"], remember: ["change", "Remember", "Notes a rule in AGENTS.md for later chats"], git_commit: ["commit", "Commit", "Saves a state with Git, never pushes"],
+    ask_user: ["ask", "Ask you", "When only you can decide"], plan: ["look", "Plan", "Lists the parts of a long order"], note: ["look", "Notes", "Keeps what it found during a long order"], remember: ["change", "Remember", "Notes a rule in AGENTS.md for later chats"], git_commit: ["commit", "Commit", "Saves a state with Git, never pushes"],
     skill: ["look", "Skills", "Loads instructions for work that comes again"],
     hook: ["check", "Your hooks", "Your own commands, they run by themselves"],
     auto_check: ["check", "Check after changes", "Rust, TypeScript, and Go, once you allow commands for the session"] };
