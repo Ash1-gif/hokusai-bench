@@ -17,6 +17,7 @@ import shlex
 import shutil
 import sys
 import threading
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Callable
@@ -26,7 +27,8 @@ from atelier.mcp_bridge import result_text, to_openai_tool
 from atelier.volta import tools as T
 
 MOST = 24  # tools in all; every description costs context
-START, CALL = 60, 180  # seconds
+START, CALL = 60, 600  # seconds
+QUIET, DOUBT = 15, 60  # after this the display says that nothing came yet, and after that the user decides
 
 
 def config(path: Path, all: bool = False) -> dict[str, dict[str, Any]]:
@@ -295,20 +297,39 @@ class Servers:
             self.where[name] = (server, tool.name)
             self.tools.append(t)
 
-    def call(self, name: str, args: dict[str, Any], stopped: Callable[[], bool]) -> tuple[bool, str]:
+    def call(self, name: str, args: dict[str, Any], stopped: Callable[[], bool], quiet: Callable[[int], None] = lambda s: None,
+             patient: Callable[[Callable[[], bool]], bool] = lambda done: True) -> tuple[bool, str]:
+        """quiet hears once a second how long nothing came. patient asks the user whether to wait on; its argument tells it that the answer came."""
         server, tool = self.where[name]
         session = self.sessions.get(server)
         if session is None or self.loop is None:
             raise T.ToolError(f"the MCP server {server} is not running")
         going = asyncio.run_coroutine_threadsafe(session.call_tool(tool, args), self.loop)
-        for _ in range(CALL * 5):
+        t0, told, asked = time.monotonic(), 0, False
+
+        def came() -> bool:
+            """Whether the answer is there. Tells the time on the way, also while the question is open."""
+            nonlocal told
+            if (now := int(time.monotonic() - t0)) != told and now >= QUIET and not going.done():
+                told = now
+                quiet(now)
+            return going.done()
+        while (waited := time.monotonic() - t0) < CALL:
             try:
                 res = going.result(0.2)
                 break
-            except concurrent.futures.TimeoutError:
+            except concurrent.futures.TimeoutError as exc:
+                if going.done():  # the tool itself ran out of time
+                    return False, str(exc)[:500] or "the tool ran out of time"
                 if stopped():
                     going.cancel()
                     return False, "stopped by the user"
+                came()
+                if waited >= DOUBT and not asked:
+                    asked = True
+                    if not patient(came) and not going.done():
+                        going.cancel()
+                        return False, "stopped by the user" if stopped() else f"no answer after {time.monotonic() - t0:.0f} seconds, the user did not want to wait longer. {server} may still be working on it. Do not call it again by yourself"
             except Exception as exc:  # noqa: BLE001 - whatever the other program raises
                 return False, str(exc)[:500] or type(exc).__name__
         else:

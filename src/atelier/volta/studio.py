@@ -167,13 +167,18 @@ class Volta(Studio):
         self.say("folder", path=str(here), parent="" if here == Path(here.anchor) else str(here.parent),
                  folders=[{"name": str(p), "path": str(p)} for p in drives if p != here] + [{"name": p.name, "path": str(p)} for p in names[:400]])
 
-    def ask(self, id: str, text: str, diff: str = "", once: bool = False, choices: list[str] | None = None, open: bool = False) -> str:
-        """open: a question with free answers, else a permission."""
+    def ask(self, id: str, text: str, diff: str = "", once: bool = False, choices: list[str] | None = None, open: bool = False,
+            wait: bool = False, until: Callable[[], bool] = lambda: False) -> str:
+        """open: a question with free answers, else a permission. wait: whether to go on waiting. until: the question is settled without the user."""
         while not self.answers.empty():
             self.answers.get()
-        self.asked = {"id": id, "text": text, "diff": diff, "once": once, "choices": choices or [], "open": open}
+        self.asked = {"id": id, "text": text, "diff": diff, "once": once, "choices": choices or [], "open": open, "wait": wait}
         self.say("ask", **self.asked)
         while not self.stop.is_set():
+            if until():
+                self.asked = None
+                self.say("settled", id=id)
+                return ""
             try:
                 a = self.answers.get(timeout=0.2)
             except queue.Empty:

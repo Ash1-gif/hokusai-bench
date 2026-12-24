@@ -536,7 +536,10 @@ class Agent:
             return "The user did not allow this. Ask what they want instead, or stop."
         id, causes, before = self.new("s"), self.tested(), T.stamps(self.root)
         self.step(id, kind="tool", title=f"{server}: {tool}", sub="Running", state="run", **{"from": causes})
-        ok, out = self.others.call(name, a, self.stopped)
+
+        def patient(done: Callable[[], bool]) -> bool:
+            return self._ask(id=self.new("q"), text=f"{server} has not answered for a minute. Keep waiting?", diff="", once=True, wait=True, until=done) != "no"
+        ok, out = self.others.call(name, a, self.stopped, lambda s: self.emit("tail", keep=False, id=id, text=f"No answer from {server} yet, {s} s"), patient)
         after = T.stamps(self.root)
         touched = sorted(f for f in after.keys() | before.keys() if after.get(f) != before.get(f))
         first = next((x.strip() for x in out.splitlines() if x.strip(" {}[]")), "")

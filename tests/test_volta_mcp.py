@@ -28,6 +28,11 @@ def note(path: str) -> str:
     "Write a file"
     open(path, "w").write("x"); return "written"
 @s.tool()
+def slow(seconds: float) -> str:
+    "Takes its time"
+    import time
+    time.sleep(seconds); return "late"
+@s.tool()
 def fail() -> str:
     "Fails"
     raise ValueError("broken on purpose")
@@ -49,7 +54,7 @@ def test_tools_of_another_program(project, tmp_path):  # noqa: F811
     s = servers(tmp_path, said)
     try:
         s.start()
-        assert set(s.where) == {"demo__add", "demo__note", "demo__fail"} and len(said) == 2
+        assert set(s.where) == {"demo__add", "demo__note", "demo__fail", "demo__slow"} and len(said) == 2
         a = Agent(project, tmp_path / "home", lambda event, **d: events.append({"event": event, **d}), lambda **q: asked.append(q) or "always")
         a.others, seen = s, []
         it = iter([turn(call("demo__add", a=2, b=40)), turn(call("demo__note", path=str(project / "made.txt"))), turn(call("demo__fail")), turn(text="Done.")])
@@ -150,3 +155,33 @@ def test_a_server_with_a_web_address(tmp_path):
         s.close()
         p.kill()
         p.wait()
+
+
+def test_a_silent_server_does_not_hold_the_user(project, tmp_path, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(M, "QUIET", 0.3)
+    monkeypatch.setattr(M, "DOUBT", 0.6)
+    s = servers(tmp_path, [])
+    try:
+        s.start()
+        for seconds, reply, want in ((1.5, lambda q: "yes", "late"), (30, lambda q: "no", "did not want to wait"), (1.5, lambda q: [time.sleep(0.05) for _ in iter(q["until"], True)] and "", "late")):
+            events, asked = [], []
+            a = Agent(project, tmp_path / "home", lambda event, **d: events.append((event, d)), lambda **q: asked.append(q) or (reply(q) if q.get("wait") else "always"))
+            a.others = s
+            a.begin("x")
+            assert want in a.use("demo__slow", {"seconds": seconds})
+            assert [bool(q.get("wait")) for q in asked] == [False, True]
+            if seconds < 2:
+                assert any(e == "tail" and "No answer from demo yet" in d["text"] for e, d in events)
+    finally:
+        s.close()
+
+
+def test_a_question_that_settles_itself(tmp_path):
+    from atelier.config import load_config
+    from atelier.volta.studio import Volta
+    said = []
+    v = Volta(load_config(), lambda e, **d: said.append((e, d)))
+    t0 = time.monotonic()
+    assert v.ask(id="q1", text="?", wait=True, until=lambda: time.monotonic() - t0 > 0.3) == ""
+    assert said[-1] == ("settled", {"id": "q1"}) and v.asked is None
+    v.close()

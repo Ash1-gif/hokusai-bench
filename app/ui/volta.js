@@ -784,7 +784,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     },
     undone(e) { orders.get(e.id)?.replaceChildren(`Taken back: ${e.files.length} file${e.files.length === 1 ? " is" : "s are"} as before this order`); listDocs(); stale(); },
     call(e) {
-      words = null; status();
+      words = null; status(); flowing(e.name.includes("__") ? `Waiting for ${e.name.split("__")[0]}` : "Working", [about1(e.name)[1]]);
       steps ??= add(make("div", { className: "vo-steps" }));
       const c = { ...e, row: make("button", { type: "button", onclick: () => c.step && pick(c.step) }) };
       calls.set(e.id, c); calling = c; steps.append(c.row); drawCall(c); down();
@@ -821,12 +821,18 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
           make("div", {}, own, make("button", { type: "submit", className: "primary", textContent: "Answer" }), make("button", { type: "button", className: "ghost", textContent: "You decide", onclick: () => answer("") })));
         return add(card);
       }
+      if (e.wait) {
+        card = make("div", { className: "vo-ask" }, make("p", { textContent: e.text }), make("div", {}, make("button", { type: "button", className: "primary", textContent: "Keep waiting", onclick: () => answer("yes") }), make("button", { type: "button", className: "ghost", textContent: "Give up", onclick: () => answer("no") })));
+        card.dataset.ask = e.id;
+        return add(card);
+      }
       card = make("div", { className: "vo-ask" }, make("p", { textContent: e.text }), ...(e.diff ? [diff(e.diff)] : []),
         make("div", {}, make("button", { type: "button", className: "primary", textContent: "Allow", onclick: () => answer("yes") }),
           ...(e.once ? [] : [make("button", { type: "button", textContent: "Allow for this session", onclick: () => answer("always") })]),
           make("button", { type: "button", className: "ghost", textContent: "No", onclick: () => answer("no") })));
       add(card);
     },
+    settled(e) { log.querySelector(`[data-ask="${e.id}"]`)?.remove(); },
     error(e) { status(); add(make("div", { className: "vo-say vo-err", textContent: e.message })); words = steps = null; },
     idle() {
       status(); setBusy(false); words = steps = null; draw(); stale(); showPics();

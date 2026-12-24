@@ -105,6 +105,7 @@ Gespeichert wird in `<Datenordner>/volta/mcp.json`, nur für den Nutzer lesbar, 
 - Nur diese Datei zählt. Ein Projekt kann keine Server mitbringen, denn sie laufen außerhalb der Sandbox mit allen Rechten des Nutzers.
 - Volta fragt vor der ersten Nutzung jedes Servers und zeigt, was es ihm schickt. „Allow for this session“ gilt nur für diesen einen Server.
 - Jeder Aufruf ist eine Karte in der Landkarte. Dateien, die er im Projekt ändert, gehen mit „Undo this order“ zurück.
+- Antwortet ein Server nicht, steht nach 15 Sekunden die Wartezeit da. Nach einer Minute fragt Volta, ob es weiter warten soll. Kommt die Antwort inzwischen, verschwindet die Frage. Nach 10 Minuten ist Schluss.
 - Höchstens 24 Werkzeuge, weil jede Beschreibung Kontext kostet.
 
 ## Im Web nachsehen (`web.py`)
