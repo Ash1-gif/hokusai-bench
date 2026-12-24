@@ -1,0 +1,3 @@
+#!/bin/sh
+# Volta in the terminal, from the installed app.
+exec "/usr/lib/Hokusai Bench/core/bench" hokusai "$@"

@@ -937,6 +937,13 @@ def cmd_volta(args, cfg) -> int:
     return studio.terminal(cfg, args.project, args.text, args.model, args.mode, args.think)
 
 
+def cmd_shortcut(args, cfg) -> int:
+    from atelier import shortcut
+
+    _jsonl({"event": "shortcut", **shortcut.make()})
+    return 0
+
+
 def cmd_update(args, cfg) -> int:
     from atelier import update
 
@@ -1126,6 +1133,10 @@ def build_parser() -> argparse.ArgumentParser:
     vo.add_argument("--file", action="append", metavar="DATEI", help="Datei für --commit, mehrfach möglich")
     vo.set_defaults(fn=cmd_volta)
 
+    sc = sub.add_parser("shortcut", help="für die App: den Befehl hokusai einrichten")
+    sc.add_argument("--json", action="store_true")
+    sc.set_defaults(fn=cmd_shortcut)
+
     up = sub.add_parser("update", help="Neueste Version von GitHub installieren")
     up.add_argument("--check", action="store_true", help="nur nachsehen")
     up.add_argument("--json", action="store_true", help="für die App")
@@ -1148,9 +1159,9 @@ def _on_sigterm(signum, frame) -> None:
     raise KeyboardInterrupt
 
 
-def hokusai() -> None:
+def hokusai(argv: list[str] | None = None) -> None:
     """The command `hokusai`: Volta in this folder. `hokusai darwin` and the other commands work as well."""
-    argv = sys.argv[1:]
+    argv = sys.argv[1:] if argv is None else argv
     known = next(a for a in build_parser()._actions if isinstance(a, argparse._SubParsersAction)).choices
     main(argv if argv and (argv[0] in known or argv[0] in ("-h", "--help", "--version", "--config")) else ["volta", *argv])
 
@@ -1165,6 +1176,10 @@ def main(argv: list[str] | None = None) -> None:
             stream.reconfigure(encoding="utf-8", errors="replace")
         except (AttributeError, ValueError):
             pass
+
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["hokusai"]:  # from the installed app, whose core has only one program
+        return hokusai(argv[1:])
 
     from atelier.server import stop_all
 

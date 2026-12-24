@@ -85,6 +85,22 @@ fn command(core: &Core, args: &[String]) -> Command {
     cmd
 }
 
+/// `Hokusai.AppImage terminal …`: the command `hokusai` from inside the AppImage, without a window.
+#[cfg(target_os = "linux")]
+fn terminal() -> ! {
+    use std::os::unix::process::CommandExt;
+    let me = std::env::current_exe().unwrap_or_default();
+    let core = me.parent().and_then(Path::parent).unwrap_or(Path::new("/usr")).join("lib/Hokusai Bench/core/bench");
+    let mut cmd = Command::new(&core);
+    cmd.arg("hokusai").args(std::env::args().skip(2));
+    if let Ok(dir) = std::env::var("OWD") {
+        cmd.current_dir(dir); // the folder in which the user typed the command
+    }
+    let e = cmd.exec(); // comes back only when it could not start
+    eprintln!("{}: {e}", core.display());
+    std::process::exit(1)
+}
+
 fn start_error(core: &Core, e: std::io::Error) -> String {
     format!(
         "Could not start the Hokusai Bench core ({}): {}. Set its path with ATELIER_BENCH.",
@@ -304,6 +320,10 @@ fn app_info(core: State<'_, Core>) -> Value {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(target_os = "linux")]
+    if std::env::args().nth(1).as_deref() == Some("terminal") {
+        terminal();
+    }
     tauri::Builder::default()
         .manage(Jobs::default())
         .setup(|app| {

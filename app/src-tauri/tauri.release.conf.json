@@ -15,6 +15,18 @@
       "nsis": {
         "installMode": "currentUser"
       }
+    },
+    "linux": {
+      "deb": {
+        "files": {
+          "/usr/bin/hokusai": "../../packaging/hokusai"
+        }
+      },
+      "rpm": {
+        "files": {
+          "/usr/bin/hokusai": "../../packaging/hokusai"
+        }
+      }
     }
   }
 }

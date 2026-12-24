@@ -83,7 +83,7 @@ Download installers only from the release page of this repository. GitHub shows 
 
 </details>
 
-For the terminal, with [uv](https://docs.astral.sh/uv/):
+The installer also brings the command `hokusai` for the terminal. On Windows and macOS, and with the AppImage, open the app once first. Only the terminal, without the app, with [uv](https://docs.astral.sh/uv/):
 
 ```bash
 uv tool install git+https://github.com/Script-hpp/hokusai-bench

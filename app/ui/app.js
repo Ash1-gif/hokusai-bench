@@ -1255,6 +1255,12 @@ async function lookForUpdate() {
 }
 setTimeout(lookForUpdate, 4000);
 
+// The installed app brings the command `hokusai` for the terminal along.
+invoke("bench_json", { args: ["shortcut", "--json"] }).then(all => {
+  const e = all.at(-1);
+  if (e?.new) toast(e.known ? "New: type hokusai in a terminal to use Volta there." : `Volta also runs in the terminal: ${e.path}. Add its folder to your PATH to type only hokusai.`);
+}).catch(() => {});
+
 // -- Start ---------------------------------------------------------------------------------
 invoke("app_info").then(i => {
   const el = $("#core-info");

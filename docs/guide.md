@@ -46,7 +46,7 @@ When a tool returns a picture, a model that can see gets it too. For the first o
 
 ![Volta in the terminal](images/terminal.webp)
 
-`hokusai` opens Volta in the folder you are in, `hokusai --continue` goes on with the last talk. The commands are the same. Esc stops an order, Ctrl+D leaves.
+The command comes with the app. On Windows and macOS, and with the AppImage, open the app once, then open a new terminal. `hokusai` opens Volta in the folder you are in, `hokusai --continue` goes on with the last talk. The commands are the same. Esc stops an order, Ctrl+D leaves.
 
 ## 4. Euler: 3D objects from a sentence
 
