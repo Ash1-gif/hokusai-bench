@@ -28,6 +28,10 @@ def note(path: str) -> str:
     "Write a file"
     open(path, "w").write("x"); return "written"
 @s.tool()
+def says_error() -> str:
+    "Fails, but only in words"
+    return "Error executing code: no\\nline two"
+@s.tool()
 def slow(seconds: float) -> str:
     "Takes its time"
     import time
@@ -54,7 +58,7 @@ def test_tools_of_another_program(project, tmp_path):  # noqa: F811
     s = servers(tmp_path, said)
     try:
         s.start()
-        assert set(s.where) == {"demo__add", "demo__note", "demo__fail", "demo__slow"} and len(said) == 2
+        assert set(s.where) == {"demo__add", "demo__note", "demo__fail", "demo__slow", "demo__says_error"} and len(said) == 2
         a = Agent(project, tmp_path / "home", lambda event, **d: events.append({"event": event, **d}), lambda **q: asked.append(q) or "always")
         a.others, seen = s, []
         it = iter([turn(call("demo__add", a=2, b=40)), turn(call("demo__note", path=str(project / "made.txt"))), turn(call("demo__fail")), turn(text="Done.")])
@@ -63,6 +67,7 @@ def test_tools_of_another_program(project, tmp_path):  # noqa: F811
         answers = [m["content"] for m in a.msgs if m["role"] == "tool"]
         assert "42" in answers[0] and answers[2].startswith("error: ")
         assert len(asked) == 1 and "not locked in" in asked[0]["text"]  # once per server and session
+        assert s.call("demo__says_error", {}, lambda: False) == (False, "Error executing code: no\nline two")
         steps = [x for x in a.steps.values() if x["kind"] == "tool"]
         assert [x["state"] for x in steps] == ["ok", "ok", "bad"] and steps[1]["touched"] == ["made.txt"]
         assert a.undo_order(a.order) == "" and not (project / "made.txt").exists()

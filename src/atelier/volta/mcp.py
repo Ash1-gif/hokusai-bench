@@ -170,6 +170,14 @@ def found(have: dict[str, Any]) -> list[dict[str, Any]]:
     return list(out.values())[:30]
 
 
+def plain(res: Any) -> str:
+    """The result as text. A result that is only one string stays readable, without quotes and \\n."""
+    data = getattr(res, "structuredContent", None) or getattr(res, "structured_content", None)
+    if isinstance(data, dict) and set(data) == {"result"} and isinstance(data["result"], str):
+        return data["result"] or "(empty)"
+    return result_text(res).replace("[Bild-Vorschau erzeugt]", "(a picture, Volta cannot hand it on yet)")
+
+
 @asynccontextmanager
 async def connect(s: dict[str, Any], log: Any):
     """The two streams to a server, whichever kind it is."""
@@ -336,7 +344,8 @@ class Servers:
             going.cancel()
             return False, f"no answer after {CALL} seconds"
         bad = getattr(res, "isError", None) or getattr(res, "is_error", None)
-        return not bad, result_text(res)
+        text = plain(res)
+        return not bad and not re.match(r"\W*error\b", text, re.I), text  # some servers only write that it failed
 
     def close(self) -> None:
         for r in self.running:

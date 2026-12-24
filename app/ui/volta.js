@@ -662,7 +662,11 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     setTimeout(() => { if (pile && sparks) { sparks = 0; status("Reading"); } }, 1100);
     return true;
   };
-  const status = t => { if (!t) clearInterval(wait); if (t && Date.now() < sparks) return; pile = null; sparks = 0; live.className = "vo-live"; live.hidden = !t; live.replaceChildren(make("i", { className: "eu-ripple", innerHTML: '<svg viewBox="0 0 68 14"><path d="M0 9c5 0 6-6 11-6s7 6 12 6 6-6 11-6 7 6 12 6 6-6 11-6 7 6 11 6"/></svg>' }), t || ""); log.append(live); if (t) down(); };
+  const line1 = make("span");
+  const status = t => { if (!t) clearInterval(wait); if (t && Date.now() < sparks) return; pile = null; sparks = 0;
+    // Twice a second only the words change. A new element would fade in again and start its wave from the beginning.
+    if (t && !live.hidden && live.className === "vo-live" && line1.isConnected && log.lastChild === live) { line1.textContent = t; return; }
+    live.className = "vo-live"; live.hidden = !t; line1.textContent = t || ""; live.replaceChildren(make("i", { className: "eu-ripple", innerHTML: '<svg viewBox="0 0 68 14"><path d="M0 9c5 0 6-6 11-6s7 6 12 6 6-6 11-6 7 6 12 6 6-6 11-6 7 6 11 6"/></svg>' }), line1); if (log.lastChild !== live) log.append(live); if (t) down(); };
   const add = e => { log.append(e, live); down(); return e; };
   // A long order: what the user could do meanwhile. Small things first, longer ones only when it really takes long.
   const PAUSE = [[60, ["Good moment to stretch your back.", "Look out of the window for a bit, your eyes will like it.", "A glass of water, maybe?"]],
@@ -764,7 +768,9 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
       flowing(what, [e.rate ? `${e.rate.toFixed(1)} tok/s` : "", `${count(e.tokens)} tokens`]);
       if (e.phase === "write" && words) return;
       status(e.seconds > 2 ? `${what}, ${e.seconds} s` + (e.phase === "think" && e.seconds > 45 ? ". That is long for one step, it may be overthinking." : "") : what);
-      if (e.phase === "think" && e.seconds > 8) live.append(make("button", { type: "button", className: "small", textContent: "Answer now", title: "Ends the thinking for this order", onclick: () => { status("Answering"); send({ op: "hurry" }); } }));
+      const early = live.querySelector("button"); // stays the same button, else a click between two updates is lost
+      if (e.phase !== "think") early?.remove();
+      else if (e.seconds > 8 && !early) live.append(make("button", { type: "button", className: "small", textContent: "Answer now", title: "Ends the thinking for this order", onclick: v => { v.target.remove(); status("Answering"); send({ op: "hurry" }); } }));
     },
     chose(e) { words = steps = null; add(make("div", { className: "vo-chose" }, make("span", { textContent: e.question }), make("b", { textContent: e.text }))); },
     plan(e) {
