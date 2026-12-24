@@ -6,6 +6,7 @@ a plain dict, so the CLI can draw a progress bar and the app gets JSON lines.
 
 from __future__ import annotations
 
+import math
 import hashlib
 import time
 import tomllib
@@ -252,6 +253,27 @@ def crowded(model: dict, ctx: int, fresh: bool = False) -> bool:
     from atelier import memstore
     vram = dedicated_vram_mb(fresh)
     return bool(vram) and gpu_bytes(model) / 2**20 * 1.05 + memstore.context_mb(model, ctx) + 1024 > vram
+
+
+def split_by_hand(model: dict, ctx: int, careful: bool = False) -> list[str]:
+    """How a model with an n-gram table is divided between card and RAM.
+
+    llama.cpp's own --fit gives up as soon as a tensor is placed by hand (cpu_tensor_args does that with the table) and then puts
+    everything on the card. So the experts of as many layers as needed stay in RAM. careful: the card was full, keep all of them there.
+    """
+    from atelier import memstore
+    blocks = int(model.get("block_count") or 0)
+    if not blocks:
+        return ["-ngl", "0"] if careful else ["-ngl", "999"]
+    over = gpu_bytes(model) / 2**20 * 1.05 + memstore.context_mb(model, ctx) + 1536 - dedicated_vram_mb(fresh=True)
+    experts = int(model.get("expert_bytes") or 0) / 2**20
+    if experts >= over and experts:
+        n = blocks if careful else min(blocks, max(0, math.ceil(over / (experts / blocks))))
+        return ["-ngl", "999", "--n-cpu-moe", str(n)]
+    rest = max(0.0, over - experts)  # not even that is enough: whole layers leave the card as well
+    core = max(1.0, gpu_bytes(model) / 2**20 - experts)
+    keep = 0 if careful else max(0, math.floor(blocks * (1 - rest / core)))
+    return ["-ngl", str(keep), *(["--n-cpu-moe", str(blocks)] if experts else [])]
 
 
 def fit(size_bytes: int, cfg: dict, total_mb: int | None = None,

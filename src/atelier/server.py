@@ -142,13 +142,14 @@ def server_args(model: GGUFInfo | dict, cfg: dict, tuned: dict | None, ctx: int,
     """careful: the graphics card was full at the last try. Leave more room there, the rest of the model goes to RAM."""
     info = model if isinstance(model, dict) else model.to_dict()
     scfg = cfg["server"]
-    from atelier.models import cpu_tensor_args, crowded, lazy_safe
+    from atelier.models import cpu_tensor_args, crowded, has_cpu_tensors, lazy_safe, split_by_hand
 
     # A model larger than the graphics card's own memory: let llama.cpp's --fit (on by default)
     # choose how many layers stay on the GPU, the rest runs from RAM. Unified memory: all on GPU.
     split = careful or crowded(info, ctx, fresh=True)
-    ngl = "auto" if split else str(scfg["ngl"])
-    args = ["-m", info["path"], "-ngl", ngl, *cpu_tensor_args(info), "-fa", scfg["flash_attn"],
+    by_hand = split_by_hand(info, ctx, careful) if split and has_cpu_tensors(info) else []
+    layers = by_hand or ["-ngl", "auto" if split else str(scfg["ngl"])]
+    args = ["-m", info["path"], *layers, *cpu_tensor_args(info), "-fa", scfg["flash_attn"],
             "-c", str(ctx), "-np", "1", "--no-webui", "--jinja"]
     if scfg.get("cache_ram_mb") is not None:
         args += ["--cache-ram", str(int(scfg["cache_ram_mb"]))]
@@ -163,7 +164,7 @@ def server_args(model: GGUFInfo | dict, cfg: dict, tuned: dict | None, ctx: int,
     override = cfg.get("models", {}).get(info["name"], {})
     extra += list(override.get("server_args", []))
     extra += list(scfg.get("extra_args", []))
-    if careful:
+    if careful and not by_hand:
         extra += ["-fitt", "2560"]
     # n-gram table: tuned or configured load modes must not switch lazy mode off again.
     return args + lazy_safe(info, extra)

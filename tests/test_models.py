@@ -322,3 +322,24 @@ def test_a_full_card_gets_a_second_try(monkeypatch, tmp_path):
     s = studio.Studio.__new__(studio.Studio)
     s.stop, s.root, s.loading = __import__("threading").Event(), tmp_path, None
     assert s.started("m", Server).careful and tries == [False, True]
+
+
+def test_a_model_with_a_table_is_divided_by_hand(monkeypatch):
+    """Qwen4 on a card with 12 GB: --fit does nothing beside the -ot for its table."""
+    from atelier import server
+    from atelier.config import load_config
+    gb = 2**30
+    qwen4 = {"name": "q", "path": "/x/none.gguf", "file_size": int(23.8 * gb), "cpu_tensor_bytes": int(10.7 * gb), "expert_bytes": int(11.5 * gb), "block_count": 41, "is_moe": True}
+
+    def args(vram, **k):
+        monkeypatch.setattr(models, "memory", lambda: {"unified": not vram, "gpus": [{"vram_total_mb": vram, "vram_free_mb": vram}] if vram else []})
+        monkeypatch.setattr(models, "_MEM_CACHE", {})
+        a = server.server_args(qwen4, load_config(), {"server_args": ["--n-cpu-moe", "0"]}, 32768, vision=False, **k)
+        assert "-ot" in a and a.count("-ngl") == 1 and a.count("--n-cpu-moe") <= 1
+        return a[a.index("-ngl") + 1], int(a[a.index("--n-cpu-moe") + 1])
+    layers, off = args(11500)
+    assert layers == "999" and 15 <= off <= 30
+    assert args(11500, careful=True) == ("999", 41) and args(24000) == ("99", 0)
+    layers, off = args(3000)
+    assert off == 41 and int(layers) < 41
+    assert args(0)[1] == 0

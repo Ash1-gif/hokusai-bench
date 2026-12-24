@@ -59,6 +59,7 @@ class GGUFInfo:
     template_fix: str | None = None   # file in atelier/templates that replaces a template unable to show tools
     thinks: str = "no"   # no | switch (can be turned off) | effort (only less or more) | always
     context_bytes: int = 0   # memory for one token of context, 0 when the header does not tell (context_bytes())
+    expert_bytes: int = 0   # bytes of the experts, the part that may stay in RAM at the lowest price
     cpu_tensor_bytes: int = 0   # bytes of CPU_TENSORS, they stay off the GPU (server_args: -ot)
 
     @property
@@ -267,6 +268,7 @@ def inspect(path: Path) -> GGUFInfo:
         template_fix=template_fix(meta.get("tokenizer.chat_template")),
         thinks=thinks(meta.get("tokenizer.chat_template")),
         context_bytes=context_bytes(meta),
+        expert_bytes=sum(n for name, n in sizes.items() if "_exps" in name),
         cpu_tensor_bytes=sum(n for name, n in sizes.items()
                              if any(name.startswith(c + ".") for c in CPU_TENSORS)),
     )

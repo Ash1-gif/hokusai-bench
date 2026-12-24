@@ -51,3 +51,10 @@ Seite „Optimize“ (`app/ui/darwin.js`, `darwin.css`), gespeist von `bench dar
 5. Startoptionen, dann das Ergebnis. „Use it in Volta“ speichert die Wahl in `<data_dir>/darwin.json`.
 
 Während der Messung zeigen zwei Anzeigen den echten RAM und die echte CPU-Last (Linux je Kern, Windows gesamt, macOS keine CPU-Anzeige).
+
+### Kontext und Qwen4 auf Karten mit eigenem Speicher (ab 1.2.1)
+
+- **Kontext zählt mit** (`models.crowded`). Seine Größe kommt aus einer früheren Messung, sonst aus dem Dateikopf (`gguf.context_bytes`), sonst 64 KB pro Token. Beispiel Qwen3 14B: 8,6 GB Datei und 5 GB für 32k Token, zusammen zu viel für 12 GB. Bis 1.2.0 kam alles auf die Karte.
+- **Modelle mit Tabelle** (Qwen4): `--fit` von llama.cpp bricht ab, sobald `-ot` gesetzt ist („tensor_buft_overrides already set by user“), und legt dann alles auf die Karte. Darum rechnet `models.split_by_hand` selbst aus, für wie viele Schichten die Experten im RAM bleiben.
+- Gemessen mit Qwen4 35B IQ2_S, 32k Kontext, vorgetäuschte 11,2 GB frei (Arc B390, Vulkan): 8,6 GB auf der Karte, vorher 13,6 GB. Auf einer echten Karte mit 12 GB noch nicht geprüft.
+- **Karte trotzdem voll:** ein zweiter Versuch mit mehr Reserve.

@@ -145,9 +145,9 @@ def split_flags(split: tuple[int, int] | None, ctx: int = 0) -> list[str]:
 def stale(entry: dict | None, llama: dict, model: dict | None = None) -> bool:
     """Stored tuning from before the thread stage, on a PC where the CPU does the work, or from before
     the split search, for a model that does not fit on the graphics card."""
-    from atelier.models import crowded
+    from atelier.models import crowded, has_cpu_tensors
     c = (entry or {}).get("chosen")
-    if c and model and not cpu_only(llama) and crowded(model, 32768) and "split" not in c:
+    if c and model and not cpu_only(llama) and not has_cpu_tensors(model) and crowded(model, 32768) and "split" not in c:
         return True
     return bool(c) and "threads" not in c and needs_thread_stage(llama, c)
 
@@ -184,7 +184,7 @@ def tune(model: dict, cfg: dict, llama: dict, log_dir: Path, gpu_total_mb: int |
     lazy = has_cpu_tensors(model)
     load_modes = ["mmap"] if lazy else list(tcfg["load_modes"])
     ctx = int(cfg["server"]["ctx_size"])
-    splits = not cpu_only(llama) and crowded(model, ctx)
+    splits = not cpu_only(llama) and not lazy and crowded(model, ctx)  # with a table --fit does not work, see models.split_by_hand
     trials: list[dict[str, Any]] = []
     t0 = time.perf_counter()
     heaps, notes = heap_candidates(model, cfg, llama)
