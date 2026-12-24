@@ -30,6 +30,13 @@ def fmt(v: Any, nd: int = 1, unit: str = "") -> str:
     return escape(str(v))
 
 
+def quant_cell(quant: Any) -> str:
+    """The quantisation of a model; says so honestly when the run does not know it."""
+    if quant:
+        return escape(str(quant))
+    return t("unbekannt")
+
+
 def pm(mean: Any, sd: Any, nd: int = 1) -> str:
     if mean is None:
         return "–"
@@ -103,7 +110,7 @@ def _quant_section(rows: list[dict[str, Any]], models: list[dict[str, Any]]) -> 
                    + "</tr></thead><tbody>")
         for r in grp:
             if r["status"] != "ok":
-                out.append(f"<tr><td>{escape(r['model'])}</td><td>{escape(str(r.get('quant') or ''))}</td>"
+                out.append(f"<tr><td>{escape(r['model'])}</td><td>{quant_cell(r.get('quant'))}</td>"
                            f"<td colspan='6' class='det'>{escape(str(r.get('grader_details') or ''))[:160]}</td></tr>")
                 continue
             ref = " " + t("(Referenz)") if r.get("quant_is_reference") else ""
@@ -111,7 +118,7 @@ def _quant_section(rows: list[dict[str, Any]], models: list[dict[str, Any]]) -> 
             ppl = r.get("ppl")  # judged here too: older runs have no ppl_reliable field
             ppl_cell = (t("nicht verlässlich ({ppl})", ppl=fmt(ppl, 0))
                         if ppl is not None and ppl > PPL_PLAUSIBLE_MAX else fmt(ppl, 2))
-            out.append(f"<tr><td>{escape(r['model'])}{ref}</td><td>{escape(str(r.get('quant') or ''))}</td>"
+            out.append(f"<tr><td>{escape(r['model'])}{ref}</td><td>{quant_cell(r.get('quant'))}</td>"
                        f"<td>{fmt(size)}</td><td>{fmt(r.get('kld'), 4) if r.get('kld') is not None else '–'}</td>"
                        f"<td>{fmt(r.get('same_top'))} %</td><td>{ppl_cell}</td>"
                        f"<td>{fmt(quality.get(r['model']), 0) if quality.get(r['model']) is not None else '–'}</td>"
@@ -384,9 +391,11 @@ def _score_cards(runs: list[dict[str, Any]], rows: list[dict[str, Any]], models:
         mem = (e_run["artists"].get(e["model"]) or {}).get("memory")
         if split_warning(mem):
             warn += f'<div class="caution small" title="{escape(memory_line(mem))}">{escape(split_warning(mem))}</div>'
+        q = quant_cell(e.get("quant"))
+        q_html = f'<span class="sd">{q}{think}</span>' if e.get("quant") else f'<span class="sd">{q}</span><span class="sd">{think}</span>'
         out.append(
             f'<details class="card"{" open" if rank == 1 else ""}><summary>{thumb}'
-            f'<span class="who"><b>{escape(e["model"])}</b><span class="sd">{escape(e.get("quant") or "")}{think}</span>{dev}</span>'
+            f'<span class="who"><b>{escape(e["model"])}</b>{q_html}{dev}</span>'
             f'<span class="track"><span class="fill" style="width:{a["score"] or 0:.0f}%"></span></span>'
             f'<span class="scoreline"><span class="big">{score_txt}</span>{tier_html}</span></summary>'
             f'<div class="parts"><div class="bars">{"".join(bars)}</div>'
@@ -550,7 +559,7 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
             rs = f' · {t("Denken")} {escape(t(entry["reasoning"]))}' if entry["reasoning"] not in ("-",) else ""
             dev = f'<div class="dev">{escape(entry["device"])}</div>' if multi_device else ""
             out.append(f'<article class="artist"><h3>{escape(entry["model"])}</h3>'
-                       f'<div class="meta">{escape(entry.get("provider") or "")} · {escape(entry.get("quant") or "")}{rs}</div>{dev}'
+                       f'<div class="meta">{escape(entry.get("provider") or "")} · {quant_cell(entry.get("quant"))}{rs}</div>{dev}'
                        f'<div class="frames">{"".join(frames)}</div>{_plate(entry)}</article>')
         out.append("</div></section>")
 
