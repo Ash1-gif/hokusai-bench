@@ -272,6 +272,8 @@ EN = {
     "–": "–",
     "Nur ein Durchgang pro Auftrag. Abstände unter {n} Punkten sind nicht belastbar.":
         "Only one pass per task. Gaps below {n} points are not reliable.",
+    "Eigenes Zeitlimit: {p}. Sonst gelten {d} s.":
+        "Own time limit: {p}. Otherwise {d} s apply.",
     "nicht abschaltbar": "cannot be turned off",
     "vorläufig": "preliminary",
     "Stufe beruht nur auf einem Bereich": "Tier is based on one area only",

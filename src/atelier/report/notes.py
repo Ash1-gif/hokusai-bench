@@ -51,3 +51,20 @@ def power_profile_is_known(run: dict[str, Any], cfg: dict[str, Any]) -> list[str
     if profile is None or profile == "":
         return [t("Energieprofil {p}", p=known(None))]
     return []
+
+
+@rule
+def own_time_limits_are_named(run: dict[str, Any], cfg: dict[str, Any]) -> list[str]:
+    """The protocol timeout is not the limit for every task: single tasks may have their own (issue 4)."""
+    default = (run.get("plan") or {}).get("protocol", {}).get("task_timeout_s")
+    if default is None:
+        return []
+    own: dict[str, float] = {}
+    for r in run["rows"]:
+        limit = r.get("timeout_s")
+        if limit and limit != default:
+            own.setdefault(r["task_id"], float(limit))
+    if not own:
+        return []
+    parts = [f"{task_id} {limit:g} s" for task_id, limit in sorted(own.items())]
+    return [t("Eigenes Zeitlimit: {p}. Sonst gelten {d} s.", p=", ".join(parts), d=f"{default:g}")]

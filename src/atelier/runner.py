@@ -534,6 +534,7 @@ class Session:
                            prefill_tps=comp.prefill_tps, decode_tps=comp.decode_tps,
                            finish_reason=comp.finish_reason, used_response_format=bool(fmt))
             row["total_s"] = round(time.perf_counter() - t0, 2)
+            row["timeout_s"] = timeout  # the limit that actually applied (own limits per task, issue 4)
             grade = get_grader(task)(task, outcome)
             row.update(status="ok", score=grade.score, passed=grade.passed, grader_details=grade.details,
                        response=outcome.content, reasoning_content=outcome.reasoning[:20000],
@@ -553,6 +554,7 @@ class Session:
                     row.setdefault("artifacts", {})[name] = str(rel)
         except TimeoutError as exc:
             row.update(status="timeout", score=0.0, passed=False, total_s=round(time.perf_counter() - t0, 2),
+                       timeout_s=timeout,
                        grader_details=f"Zeitlimit {timeout:.0f} s überschritten: gilt als nicht gelöst",
                        errors=["timeout"])
             partial = getattr(exc, "partial", None)
