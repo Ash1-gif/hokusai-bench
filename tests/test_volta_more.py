@@ -82,7 +82,7 @@ def test_the_compiler_looks_after_changes(project, tmp_path, monkeypatch):  # no
     a, events, _ = agent(project, tmp_path, [write("early"), turn(call("run", command="true")), write("bad"), write("good"), turn(text="Done.")], "always")
     out = [m["content"] for m in a.msgs if m["role"] == "tool"]
     assert "Checked by itself" not in out[0]  # commands were not allowed yet
-    assert "not good" in out[2] and "it compiles" in out[3]
+    assert "not good" in out[2] and "no mistakes found" in out[3]
     assert [e["result"] for e in events if e["event"] == "used" and e["name"] == "auto_check"] == ["bad", "ok"]
     ids = [e["id"] for e in events if e["event"] == "call"]
     assert len(ids) == len(set(ids)) == 6 and ids == [e["id"] for e in events if e["event"] == "used"]
@@ -115,3 +115,50 @@ def test_the_model_knows_that_it_is_on_windows(project, tmp_path, monkeypatch): 
     assert "cmd.exe" not in a.system()
     monkeypatch.setattr(A.sys, "platform", "win32")
     assert "cmd.exe" in a.system() and a.system().startswith(A.SYSTEM)
+
+
+def _order(project, tmp_path, text, turns, mode="auto"):
+    from atelier.volta.agent import Agent
+    heard, it = [], iter(turns)
+    a = Agent(project, tmp_path / "home", lambda *x, **k: None, lambda **q: "yes")
+    a.mode = mode
+
+    def chat(msgs, **k):
+        heard.append([m["content"] for m in msgs if m["role"] == "user"])
+        return next(it)
+    a.work(text, chat, 8192)
+    return a, heard
+
+
+def test_larger_changes_are_read_once_more(project, tmp_path):
+    big = "".join(f"line_{i} = {i}\n" for i in range(12))
+    turns = [turn(call("write_file", path="new.py", content=big)), turn(call("run", command="python3 new.py")), turn(text="Done."),
+             turn(call("edit_file", path="new.py", old="line_3 = 3\n", new="")), turn(call("run", command="python3 new.py")), turn(text="Really done.")]
+    a, heard = _order(project, tmp_path, "add a file", turns)
+    asked = [x for x in heard[-1] if "everything you changed" in x]
+    assert len(asked) == 1 and "new.py:\n" in asked[0] and "+line_3 = 3" in asked[0] and a.said == "Really done."
+    assert "line_3" not in a.own_work()  # the state on the disk counts, not the first try
+
+
+def test_small_changes_end_at_once(project, tmp_path):
+    turns = [turn(call("write_file", path="new.py", content="x = 1\n")), turn(call("run", command="python3 new.py")), turn(text="Done.")]
+    _, heard = _order(project, tmp_path, "add a file", turns)
+    assert len(heard) == 3
+
+
+@pytest.mark.parametrize("text, wanted", [
+    ("fix issue 4", True), ("Behebe den Fehler in der Kasse", True), ("die App ist abgestürzt", True), ("it doesn't work", True),
+    ("add a dark mode", False), ("baue ein Spiel mit festen Preisen", False), ("add a prefix to the names", False)])
+def test_a_repair_comes_with_the_method(project, tmp_path, text, wanted):
+    _, heard = _order(project, tmp_path, text, [turn(text="Ok.")])
+    assert ("See it fail first" in heard[0][0]) is wanted
+
+
+def test_ruff_only_where_the_project_uses_it(tmp_path, monkeypatch):
+    from atelier.volta import tools as T
+    (tmp_path / "a b.py").write_text("x = 1\n")
+    monkeypatch.setattr(T.shutil, "which", lambda name, path=None: f"/usr/bin/{name}")
+    assert T.checker(tmp_path, ["a b.py"]) == ""
+    (tmp_path / "pyproject.toml").write_text("[tool.ruff.lint]\nselect = ['F']\n")
+    assert T.checker(tmp_path, ["a b.py", "gone.py"]).endswith("concise 'a b.py'")
+    assert T.checker(tmp_path, ["gone.py"]) == ""

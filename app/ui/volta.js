@@ -368,7 +368,8 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     ask_user: ["ask", "Ask you", "When only you can decide"], plan: ["look", "Plan", "Lists the parts of a long order"], note: ["look", "Notes", "Keeps what it found during a long order"], remember: ["change", "Remember", "Notes a rule in AGENTS.md for later chats"], git_commit: ["commit", "Commit", "Saves a state with Git, never pushes"],
     skill: ["look", "Skills", "Loads instructions for work that comes again"],
     hook: ["check", "Your hooks", "Your own commands, they run by themselves"],
-    auto_check: ["check", "Check after changes", "Rust, TypeScript, and Go, once you allow commands for the session"] };
+    auto_check: ["check", "Check after changes", "Rust, TypeScript, Go, and Python with ruff, once you allow commands for the session"],
+    auto_review: ["look", "Look at its own work", "After larger changes, before it says that it is done"] };
   const about1 = name => TOOLS[name] ?? ["tool", name.replace("__", ": "), "From another program, over MCP"];
   const RESULT = { ok: "Worked", bad: "Failed", no: "You said no", stop: "Stopped" };
   let uses = [];

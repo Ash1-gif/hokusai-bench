@@ -73,6 +73,20 @@ STUCK = "\n\n(Most of your last commands failed. Do not try more variants of the
 CHECK = "You changed files after your last run. Run the program or its tests now to check the change. If that is not possible here, say so."
 FULL = ("\n\n(The space for this talk is nearly used up, and older tool results will be removed soon. Before your next look, keep what you found: put finished results into the file "
         "the user wants, and the other facts with file and line into the tool note. Do not read the same things again later.)")
+BUG = re.compile(r"\b(?:bug\w*|fix(?:e[sdn]?|ing|t)?|repair\w*|broken|crash\w*|issues?|fehler\w*|repar\w*|beheb\w*|kaputt\w*|(?:ab)?gest[uü]rzt|abst[uü]rz\w*|st[uü]rzt|geht nicht|funktioniert nicht|does ?n[o']t work|not working)\b", re.I)
+REPAIR = ("\n\n(How to repair a mistake here, unless the user wants it otherwise:\n"
+          "1. See it fail first: run the program, or write a small test that fails because of it. If you cannot make it fail, say so and do not guess.\n"
+          "2. Follow the wrong value back to the place where it becomes wrong. Repair that place, not the place where it shows.\n"
+          "3. Search for the same mistake in other places, and for everything that uses what you change.\n"
+          "4. Run the test again, then the other tests of the files you changed. If the project has tests, the new test stays there.\n"
+          "Decide small things yourself and finish the work. Do not end with a proposal.)")
+REVIEW = ("(Before you end: this is everything you changed. The user did not write this. Read it like someone who has to approve the work of a stranger, and check:\n"
+          "- Does it do all of what the user asked, also for empty, missing and unusual values?\n"
+          "- Is the cause repaired, or only what was visible? Do the callers still fit?\n"
+          "- Does the project already have a function for this? Is anything left that nobody needs: old code, debug output, comments that only repeat the code, files for trying out?\n"
+          "- Do names, style and language match the lines around it?\n"
+          "Repair what is wrong and run the tests again. Do not add anything the user did not ask for. When it is right, write your last answer for the user, without mentioning this check.)\n\n")
+LARGE = 8  # changed lines from which on the model looks at its own work once more
 MISSING = re.compile(r"No module named ['\"]([\w-]+)|Cannot find (?:module|package) ['\"](?![./])((?:@[\w.-]+/)?[\w.-]+)")
 LACKS = ("\n\n({0} is not installed for this project. There is one way: download it once with network true, the user is asked. Do not look for it elsewhere on this PC. "
          "If that is not possible, go on without running this, and say at the end that {0} is missing and what could not be checked.)")
@@ -492,7 +506,7 @@ class Agent:
             return ""
         if code == 0:
             self.emit("used", **call, result="ok", say="No mistakes found", step="")
-            return "\n\n(Checked by itself after the change: it compiles. The tests still have to run.)"
+            return "\n\n(Checked by itself after the change: no mistakes found. The tests still have to run.)"
         id, first = self.new("s"), next((x.strip() for x in out.split("\n") if "error" in x.lower()), out.strip().split("\n")[0])
         self.step(id, kind="check", title=command, sub=first[:120], state="bad", body=out, **{"from": causes or [self.order]})
         self.emit("used", **call, result="bad", say=first[:200], step=id)
@@ -935,6 +949,23 @@ class Agent:
             self.keep()
             self.emit("idle")
 
+    def own_work(self) -> str:
+        """Everything this order changed in code, as one diff per file. Nothing when it is only a few lines."""
+        first: dict[str, Any] = {}
+        for s in self.recent():  # newest first
+            if s["kind"] == "change" and s["state"] == "ok" and not str(s.get("path")).lower().endswith((".md", ".txt")):
+                try:
+                    first[s["path"]] = json.loads((self.home / f"{s['id']}.json").read_text(encoding="utf-8"))["before"]
+                except (OSError, ValueError, KeyError):
+                    continue
+        out, lines = [], 0
+        for path, before in reversed(first.items()):
+            p = self.root / path
+            if d := T.diff(before, T.text_of(p) if p.is_file() else ""):
+                lines += sum(x.startswith(("+", "-")) for x in d.split("\n"))
+                out.append(f"{path}:\n{d[:6000]}" + ("\n… (cut, look at the rest with read_file)" if len(d) > 6000 else ""))
+        return "\n\n".join(out)[:16000] if lines >= LARGE else ""
+
     def passes(self, tried: int) -> str:
         """Run the check of the part. Returns what the model should repair, or nothing."""
         command = self.plan.parts[self.part]["check"] if self.part is not None else ""
@@ -979,7 +1010,7 @@ class Agent:
         elif self.msgs[0]["role"] == "system" and not self.msgs[0]["content"].startswith(SYSTEM):  # a chat from before an update keeps no old rules
             self.msgs[0]["content"] = self.system()
         self.mark("before")
-        self.msgs.append({"role": "user", "content": self.plan.brief(self.part) + self.skills.remind() if inside else text + self.named_files(text) + (self.skills.order(text) or self.skills.remind()) + (N.WANTED if self.mode == "plan" else ""), **({"images": self.images} if self.images else {})})
+        self.msgs.append({"role": "user", "content": self.plan.brief(self.part) + self.skills.remind() if inside else text + self.named_files(text) + (self.skills.order(text) or self.skills.remind()) + (N.WANTED if self.mode == "plan" else REPAIR if BUG.search(text) else ""), **({"images": self.images} if self.images else {})})
         no, more = [], []
         try:
             if not inside:
@@ -997,6 +1028,7 @@ class Agent:
         same: dict[str, int] = {}
         t0 = time.monotonic()
         broken, reminded, held, tried = 0, self.mode == "plan" or inside and bool(self.plan.parts[self.part]["check"]), 0, 0
+        reviewed = self.mode == "plan"
         try:
             for turn in range(STEPS):
                 self.hear()
@@ -1043,6 +1075,15 @@ class Agent:
                         reminded = True
                         self.msgs.append({"role": "user", "content": CHECK})
                         continue
+                    if not reviewed:
+                        reviewed = True
+                        if (work := self.own_work()) and "?" not in said[-3:]:
+                            self.msgs.append({"role": "user", "content": REVIEW + work})
+                            self.calls += 1
+                            seen = {"id": f"c{self.calls}", "name": "auto_review", "about": "its own changes"}
+                            self.emit("call", **seen)
+                            self.emit("used", **seen, result="ok", say="Reads them once more before it ends", step="")
+                            continue
                     if self.mode == "plan" and held < 1 and len(said) > 200 and "?" not in said[-3:]:  # the plan stands only in the text
                         held += 1
                         self.msgs.append({"role": "user", "content": N.AGAIN})

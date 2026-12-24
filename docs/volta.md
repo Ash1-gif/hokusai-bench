@@ -250,3 +250,15 @@ Anlass: Die Analyse von 14 Issues endete nach 100 Schritten ohne eine Zeile Erge
 - Tasten und Klicks sind nachgemacht (`isTrusted` ist falsch). Vollbild, Zwischenablage und Ton lassen sich so nicht prüfen. Seiten mit eigenem Server (Flask, Vite) gehen noch nicht.
 - Höchstens 12 Schritte und 40 Sekunden. Eine Endlosschleife wird als solche gemeldet.
 - Geprüft unter Linux mit Firefox und Chrome 159. Edge unter Windows und macOS noch nicht.
+
+## 1.3: Bessere Reparaturen mit kurzem Auftrag
+
+Ziel: „Fix das“ reicht als Auftrag. Drei Dinge gibt das Gerüst vor, statt auf das Modell zu hoffen:
+
+- **Vorgehen bei Fehlern** (`REPAIR`): Klingt der Auftrag nach einem Fehler, bekommt das Modell die Schritte dazu. Zuerst den
+  Fehler nachstellen, dann der falschen Angabe bis zur Ursache folgen, nach demselben Fehler an anderen Stellen suchen und einen Test dalassen.
+- **Linter nach jeder Änderung**: Nutzt das Projekt selbst ruff, läuft es nach Änderungen an Python-Dateien von allein mit.
+- **Blick auf die eigene Arbeit** (`REVIEW`): Ab acht geänderten Zeilen Code legt Volta dem Modell vor dem Ende den ganzen
+  Unterschied vor, mit Fragen wie „Ursache oder nur Sichtbares repariert?“. Einmal pro Auftrag, beim Plan einmal pro Teil.
+
+Ob die Reparaturen dadurch besser werden, ist noch nicht gemessen.

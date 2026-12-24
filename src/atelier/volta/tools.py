@@ -11,6 +11,7 @@ import difflib
 import json
 import os
 import re
+import shlex
 import shutil
 import signal
 import subprocess
@@ -310,7 +311,19 @@ def checker(root: Path, changed: list[str]) -> str:
         return "node_modules/.bin/tsc --noEmit --pretty false"
     if ".go" in kinds and (root / "go.mod").is_file() and shutil.which("go", path=search_path()):
         return "go vet ./..."
+    if ".py" in kinds and wants_ruff(root):
+        local = next((p for p in (".venv/bin/ruff", "venv/bin/ruff") if (root / p).exists()), "")
+        if local or shutil.which("ruff", path=search_path()):
+            there = [c for c in dict.fromkeys(changed) if c.endswith(".py") and (root / c).is_file()]
+            return " ".join([local or "ruff", "check", "--no-cache", "--quiet", "--output-format", "concise", *map(shlex.quote, there)]) if there else ""
     return ""
+
+
+def wants_ruff(root: Path) -> bool:
+    """Only for a project that uses this linter itself: elsewhere its remarks would be news to the user."""
+    if (root / "ruff.toml").is_file() or (root / ".ruff.toml").is_file():
+        return True
+    return "[tool.ruff" in (text_of(root / "pyproject.toml") or "") if (root / "pyproject.toml").is_file() else False
 
 
 def syntax(p: Path, text: str) -> str:
