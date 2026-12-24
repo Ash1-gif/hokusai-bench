@@ -34,7 +34,7 @@ A coding agent. Give it a folder and an order, and it reads, changes, builds and
 
 The picture is a real order: a small Rust program with tests, written by Qwen4 35B on a laptop without a graphics card of its own in four and a half minutes. Models of this size are good at small and medium orders and get lost in very large ones.
 
-Volta uses Git, reads screenshots, looks things up on the web when you allow it, and connects to [MCP](https://modelcontextprotocol.io) servers such as Blender.
+Volta opens the web pages it builds and checks them, uses Git, reads screenshots, looks things up on the web when you allow it, and connects to [MCP](https://modelcontextprotocol.io) servers such as Blender.
 
 In the mode **Auto** it also runs commands by itself and asks only when one looks dangerous, for example when it deletes files. **Hooks** run your own commands at fixed moments, such as a formatter after every change.
 

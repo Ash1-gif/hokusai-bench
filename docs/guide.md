@@ -40,6 +40,8 @@ Volta marks Darwin's choice in its list of models.
 | connect Blender or another program | `/mcp`. Volta finds the MCP servers your other programs already use |
 | see all commands | `/help` |
 
+Volta opens the web pages and browser games it builds by itself, clicks through them, reads the errors and looks at the picture. For that it uses your Chrome, Edge, Brave, Chromium or Firefox without a window. The page gets no internet and none of your logins.
+
 When a tool returns a picture, a model that can see gets it too. For the first one the model loads once more.
 
 ### In the terminal

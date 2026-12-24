@@ -20,6 +20,7 @@ The links in `from` are facts, not guesses:
 from __future__ import annotations
 
 import collections
+import base64
 import json
 import re
 import sys
@@ -29,7 +30,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from atelier.client import ChatError, Completion
-from atelier.volta import git as G
+from atelier.volta import browser, git as G
 from atelier.volta import tools as T
 from atelier.volta.danger import risk
 from atelier.volta.hooks import given as given_to, named
@@ -50,7 +51,7 @@ SYSTEM = """You are Volta, a coding agent. You work in the user's project folder
 - The project folder is the project: create files directly in it, not in a new subfolder (cargo init, not cargo new).
 - In an empty folder, start with the simplest thing that works, in few files, with packages only if the user wants them or they save a lot of work. Say how to start it.
 - Make the smallest change that does what the user asks. Keep the style of the code.
-- After a change, run the program or its tests to see whether it works. If it fails, fix it.
+- After a change, run the program or its tests to see whether it works. If it fails, fix it. A web page or browser game: open it with open_page, click through what the user will do, and look at the picture.
 - A server never ends by itself, so never start one with & in command. To test it, call run with server=["python3 app.py"] and command="curl …". Several servers can run at once. They are stopped for you, never use pkill.
 - Commands have no network. Packages are the exception: run the download alone, with network true.
 - For work with many parts, build a small version that runs first, then add part by part and check each.
@@ -288,7 +289,8 @@ class Agent:
         skill = [SKILL] if self.skills.all() else []
         if self.mode == "plan":
             return [t for t in T.TOOLS if t["function"]["name"] in N.READING] + skill + [N.SUBMIT]
-        some = [t for t in T.TOOLS if self.part is None or t["function"]["name"] != "plan"]  # a part does not plan again
+        some = [t for t in T.TOOLS if t["function"]["name"] != "open_page" or browser.browser()]
+        some = [t for t in some if self.part is None or t["function"]["name"] != "plan"]  # a part does not plan again
         return some + skill + (self.others.tools if self.others else [])
 
     def use(self, name: str, a: dict[str, Any]) -> str:
@@ -332,6 +334,8 @@ class Agent:
             return self.change(name, a)
         if name == "run":
             return self.check(str(a["command"]), a.get("minutes"), a.get("network") in (True, "true", "True"), a.get("server"))
+        if name == "open_page":
+            return self.open_page(str(a["path"]), a.get("steps"), a.get("phone") in (True, "true", "True"))
         if name == "web_search":
             return self.look_up(str(a["query"]), "packages" if a.get("where") == "packages" else "docs")
         if name == "web_fetch":
@@ -612,6 +616,30 @@ class Agent:
         except (TypeError, ValueError):
             n = 1
         return f"{title}\n\n{text[(n - 1) * web.PART:n * web.PART]}" + (f"\n\n(Part {n} of {many})" if many > 1 else "") if text else "the page holds no text, it may need a browser"
+
+    def open_page(self, path: str, steps: Any = None, phone: bool = False) -> str:
+        """The page runs in a browser of its own without logins, files or network (browser.py), so nobody is asked."""
+        steps = [x for s in (steps if isinstance(steps, list) else str(steps or "").split("\n")) if (x := str(s).strip()[:300])]
+        if len(steps) > browser.STEPS:
+            raise T.ToolError(f"at most {browser.STEPS} steps at once")
+        id, causes, title = self.new("s"), self.tested(), f"Open {path}" + (" on a phone" if phone else "")
+        self.step(id, kind="check", title=title, sub="Running", state="run", **{"from": causes})
+        try:
+            data, shot = browser.visit(self.root, path, steps, phone, self.stopped)
+        except T.ToolError as exc:
+            self.step(id, kind="check", title=title, sub=str(exc)[:120], state="bad", body=str(exc))
+            raise
+        if self.stopped():
+            self.step(id, kind="check", title=title, sub="Stopped", state="bad")
+            raise Stopped
+        ok, short, out = browser.report(data)
+        names, self.small = given(self.home / "pictures", id, [base64.b64encode(shot).decode()]) if shot else ([], [])
+        self.step(id, kind="check", title=title, sub=short, state="ok" if ok else "bad", body=out)
+        if names:
+            self.eyes = self.eyes or self.open_eyes("open_page")
+            if self.eyes:
+                self.shown += names
+        return out[:11000] + ("\n\n(The picture follows.)" if names and self.eyes else "\n\n(You cannot see the page, so do not say how it looks.)")
 
     def other(self, name: str, a: dict[str, Any]) -> str:
         """A tool of another program. It runs outside the sandbox, so the user is asked, once per server and session at least."""

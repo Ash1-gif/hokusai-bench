@@ -363,6 +363,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
   // -- Tools: what Volta can use, and what it really used in this chat ----------------------------
   const TOOLS = { list_files: ["look", "List files", "Sees which files the project has"], search: ["look", "Search the code", "Finds a word or pattern in all files"], read_file: ["look", "Read files", "Reads a file before it changes it"],
     outline: ["look", "Outline", "Shows the functions of a file without its whole text"], edit_file: ["change", "Edit files", "Changes a place in a file"], write_file: ["change", "Write files", "Creates a new file"], run: ["check", "Run commands", "Builds, tests, and starts servers beside a test"],
+    open_page: ["check", "Open web pages", "Opens a page of the project in your browser, unseen, clicks through it and looks at it"],
     web_search: ["web", "Search the web", "Stack Overflow, MDN, Wikipedia, and packages"], web_fetch: ["web", "Read web pages", "Opens one page and reads its text"],
     ask_user: ["ask", "Ask you", "When only you can decide"], plan: ["look", "Plan", "Lists the parts of a long order"], remember: ["change", "Remember", "Notes a rule in AGENTS.md for later chats"], git_commit: ["commit", "Commit", "Saves a state with Git, never pushes"],
     skill: ["look", "Skills", "Loads instructions for work that comes again"],

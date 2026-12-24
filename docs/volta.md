@@ -232,3 +232,12 @@ Volta hat drei kleine Fehler in sich selbst behoben, mit Plan und einem Skill f�
 - Schlagen sechs von acht Befehlen fehl, soll das Modell nachfragen oder aufhören.
 - Der letzte Teil probiert das ganze Ziel wie ein Nutzer aus. Vorher endete ein Plan mit 27 grünen Tests und einem Programm ohne Befehle.
 - Befehle, die außerhalb des Projekts schreiben, lehnt Volta mit Sandbox sofort ab und nennt den Projektordner. Ein Ja des Nutzers hätte dort nichts bewirkt.
+
+## 1.3: Eigene Seiten öffnen (`browser.py`)
+
+- Werkzeug `open_page(path, steps, phone)`: öffnet eine HTML-Datei des Projekts in einem echten Browser ohne Fenster, führt Schritte aus (`click`, `type`, `press`, `hold`, `wait`, `scroll`) und meldet Fehler, fehlende Dateien, Konsole, sichtbaren Text und Bedienelemente. Modelle mit Bild-Teil bekommen dazu das Bild, dafür lädt das Modell beim ersten Mal neu.
+- **Ohne neue Abhängigkeit.** Chrome, Edge, Brave, Chromium und Firefox können selbst ein Bild speichern, sobald eine Seite geladen ist. Unser Server setzt ein Skript in die Seite, das das Laden mit einem spät beantworteten Bild anhält. In dieser Zeit laufen die Schritte. Ohne Browser gibt es das Werkzeug nicht.
+- **Sicherheit:** leeres Profil, also keine Anmeldungen. Alle Adressen außer unserem Server werden über die Proxy-Einstellung abgelehnt, auch andere Programme auf demselben PC. Darum fragt Volta nicht nach.
+- Tasten und Klicks sind nachgemacht (`isTrusted` ist falsch). Vollbild, Zwischenablage und Ton lassen sich so nicht prüfen. Seiten mit eigenem Server (Flask, Vite) gehen noch nicht.
+- Höchstens 12 Schritte und 40 Sekunden. Eine Endlosschleife wird als solche gemeldet.
+- Geprüft unter Linux mit Firefox und Chrome 159. Edge unter Windows und macOS noch nicht.

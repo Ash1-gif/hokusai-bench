@@ -86,6 +86,8 @@ def argv(root: Path, item: dict[str, Any]) -> list[str]:
 
 class _Pages(SimpleHTTPRequestHandler):
     key = ""
+    # On Windows another program may have changed what .js means, and then browsers refuse modules.
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".svg": "image/svg+xml"}
 
     def do_GET(self) -> None:  # noqa: N802
         url, jar = urlsplit(self.path), f"volta{self.server.server_address[1]}"
