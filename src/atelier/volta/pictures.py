@@ -18,6 +18,7 @@ from typing import Any
 from atelier.volta.tools import ToolError
 
 MOST, BYTES, THUMB, SIDE = 4, 8 * 2**20, 90_000, 4096
+WIDE, SMALL = 1024, 480  # longest side of a picture from a tool: for the model, and in the talk
 DATA = re.compile(r"data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)")
 
 
@@ -43,6 +44,35 @@ def store(folder: Path, order: str, pictures: list[dict[str, Any]]) -> tuple[lis
         names.append(name)
         small = str(p.get("thumb") or "")
         thumbs.append(small if len(small) < THUMB and DATA.fullmatch(small) else "")
+    return names, thumbs
+
+
+def given(folder: Path, step: str, pictures: list[str]) -> tuple[list[str], list[str]]:
+    """Pictures a tool returned (base64), made smaller, because each one costs context. What cannot be read is left out."""
+    from PIL import Image
+    names, thumbs = [], []
+    for i, data in enumerate(pictures[:MOST]):
+        try:
+            raw = base64.b64decode(data, validate=True)
+            if len(raw) > 4 * BYTES:
+                continue
+            with Image.open(io.BytesIO(raw), formats=["PNG", "JPEG", "WEBP"]) as im:
+                if max(im.size) > 2 * SIDE:
+                    continue
+                im = im.convert("RGBA")
+                flat = Image.new("RGB", im.size, "white")
+                flat.paste(im, mask=im.getchannel("A"))
+        except (ValueError, OSError, SyntaxError, binascii.Error, Image.DecompressionBombError):
+            continue
+        flat.thumbnail((WIDE, WIDE))
+        folder.mkdir(parents=True, exist_ok=True)
+        name = f"{step}-{i}.jpeg"
+        flat.save(folder / name, "JPEG", quality=88)
+        flat.thumbnail((SMALL, SMALL))
+        small = io.BytesIO()
+        flat.save(small, "JPEG", quality=76)
+        names.append(name)
+        thumbs.append("data:image/jpeg;base64," + base64.b64encode(small.getvalue()).decode())
     return names, thumbs
 
 

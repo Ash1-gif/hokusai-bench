@@ -175,7 +175,11 @@ def plain(res: Any) -> str:
     data = getattr(res, "structuredContent", None) or getattr(res, "structured_content", None)
     if isinstance(data, dict) and set(data) == {"result"} and isinstance(data["result"], str):
         return data["result"] or "(empty)"
-    return result_text(res).replace("[Bild-Vorschau erzeugt]", "(a picture, Volta cannot hand it on yet)")
+    return result_text(res).replace("[Bild-Vorschau erzeugt]", "").strip() or "done"
+
+
+def pictures(res: Any) -> list[str]:
+    return [i.data for i in getattr(res, "content", None) or [] if getattr(i, "type", "") == "image" and isinstance(getattr(i, "data", None), str)]
 
 
 @asynccontextmanager
@@ -309,6 +313,7 @@ class Servers:
              patient: Callable[[Callable[[], bool]], bool] = lambda done: True) -> tuple[bool, str]:
         """quiet hears once a second how long nothing came. patient asks the user whether to wait on; its argument tells it that the answer came."""
         server, tool = self.where[name]
+        self.pictures = []  # what this call returns beside its text
         session = self.sessions.get(server)
         if session is None or self.loop is None:
             raise T.ToolError(f"the MCP server {server} is not running")
@@ -344,7 +349,7 @@ class Servers:
             going.cancel()
             return False, f"no answer after {CALL} seconds"
         bad = getattr(res, "isError", None) or getattr(res, "is_error", None)
-        text = plain(res)
+        text, self.pictures = plain(res), pictures(res)
         return not bad and not re.match(r"\W*error\b", text, re.I), text  # some servers only write that it failed
 
     def close(self) -> None:

@@ -32,6 +32,15 @@ def says_error() -> str:
     "Fails, but only in words"
     return "Error executing code: no\\nline two"
 @s.tool()
+def look():
+    "A picture"
+    import io
+    from PIL import Image as P
+    from mcp.types import ImageContent, TextContent
+    import base64
+    b = io.BytesIO(); P.new("RGBA", (2000, 1000), (255, 0, 0, 255)).save(b, "PNG")
+    return [TextContent(type="text", text="frame 1"), ImageContent(type="image", data=base64.b64encode(b.getvalue()).decode(), mimeType="image/png")]
+@s.tool()
 def slow(seconds: float) -> str:
     "Takes its time"
     import time
@@ -58,7 +67,7 @@ def test_tools_of_another_program(project, tmp_path):  # noqa: F811
     s = servers(tmp_path, said)
     try:
         s.start()
-        assert set(s.where) == {"demo__add", "demo__note", "demo__fail", "demo__slow", "demo__says_error"} and len(said) == 2
+        assert set(s.where) == {"demo__add", "demo__note", "demo__fail", "demo__slow", "demo__says_error", "demo__look"} and len(said) == 2
         a = Agent(project, tmp_path / "home", lambda event, **d: events.append({"event": event, **d}), lambda **q: asked.append(q) or "always")
         a.others, seen = s, []
         it = iter([turn(call("demo__add", a=2, b=40)), turn(call("demo__note", path=str(project / "made.txt"))), turn(call("demo__fail")), turn(text="Done.")])
@@ -190,3 +199,29 @@ def test_a_question_that_settles_itself(tmp_path):
     assert v.ask(id="q1", text="?", wait=True, until=lambda: time.monotonic() - t0 > 0.3) == ""
     assert said[-1] == ("settled", {"id": "q1"}) and v.asked is None
     v.close()
+
+
+@pytest.mark.parametrize("can", [True, False])
+def test_the_model_gets_the_picture_of_a_tool(project, tmp_path, can):  # noqa: F811
+    s, events, sent, opened = servers(tmp_path, []), [], [], []
+    try:
+        s.start()
+        a = Agent(project, tmp_path / "home", lambda e, **d: events.append((e, d)), lambda **k: "always", lambda: False)
+        a.others, a.open_eyes = s, lambda server: opened.append(server) or can
+        answers = iter([turn(call("demo__look")), turn(call("demo__look")), turn(text="It is red.")])
+
+        def chat(msgs, **k):
+            sent.append(msgs)
+            return next(answers)
+        a.work("look", chat, 32768)
+        used = [d for e, d in events if e == "used"]
+        assert used[0]["result"] == "ok" and used[0]["pictures"][0].startswith("data:image/jpeg;base64,") and len(used[0]["pictures"][0]) < 90_000
+        last = sent[1][-1]
+        if can:
+            assert opened == ["demo"]  # loaded again only once
+            assert last["role"] == "user" and last["content"][0]["type"] == "image_url" and sent[1][-2]["role"] == "tool"
+            assert len(json.dumps(sent[1])) < 200_000  # made smaller
+        else:
+            assert last["role"] == "tool" and "cannot see" in last["content"]
+    finally:
+        s.close()

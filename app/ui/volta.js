@@ -798,7 +798,10 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     used(e) {
       uses.push(e); const m = toolsB.querySelector("em"); m.hidden = false; m.textContent = uses.length > 99 ? "99+" : uses.length; showTools();
       const c = calls.get(e.id);
-      if (c) { Object.assign(c, e); drawCall(c); down(); }
+      if (c) { Object.assign(c, e); drawCall(c); }
+      const shots = (e.pictures ?? []).filter(Boolean);
+      if (shots.length) { add(make("div", { className: "vo-shots" }, ...shots.map(p => make("img", { src: p, alt: `Picture from ${e.name}`, onload: down })))); steps = null; }
+      down();
       calling = null;
     },
     spent(e) { status(); total.orders++; total.tokens += e.tokens; total.seconds += e.seconds ?? 0; total.full = e.full ?? total.full; if (e.rate) { total.wrote += e.tokens; total.timed += e.tokens / e.rate; } add(make("p", { className: "vo-spent", textContent: (e.rate ? `${e.rate.toFixed(1)} tok/s · ` : "") + `${count(e.tokens)} tokens` })); words = steps = null; },

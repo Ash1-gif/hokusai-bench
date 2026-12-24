@@ -31,7 +31,7 @@ from typing import Any, Callable
 from atelier.client import ChatError, Completion
 from atelier.volta import git as G
 from atelier.volta import tools as T
-from atelier.volta.pictures import seen as seen_by
+from atelier.volta.pictures import MOST, given, seen as seen_by, store
 from atelier.volta.pictures import store
 from atelier.volta import web
 from atelier.volta.shadow import Shadow
@@ -60,9 +60,10 @@ SYSTEM = """You are Volta, a coding agent. You work in the user's project folder
 - If the order can be meant in two very different ways, ask first with ask_user. Decide small things yourself.
 - Answer in the language of the user, short and plain. At the end say what you changed and how you checked it. Say honestly what does not work.
 - End your last answer with one extra line: NEXT: first | second | third
-  These are two or three short messages the user may want to send next, in the words and language of the user, at most 8 words each, and they fit this project. If you asked a question, they are possible answers to it. Leave the line out if nothing useful comes to mind."""
+  These are two or three short messages the user may want to send next, in the language of the last message of the user, whatever language the files have, at most 8 words each, and they fit this project. If you asked a question, they are possible answers to it. Leave the line out if nothing useful comes to mind."""
 NEXT = re.compile(r"(?:^|\n)[ \t>*_`-]*NEXT[*_`]*:(.*)\Z", re.S)  # the line with ideas for the next order
 NOTE = "(A message from the user while you work. It counts from now on and can change the order.)\n"
+LOOK = "(The picture your tool returned. The user did not write this. Look closely: is it what the user wants? Name what is wrong and correct it before you say that it is done.)"
 CHECK = "You changed files after your last run. Run the program or its tests now to check the change. If that is not possible here, say so."
 GONE = "(removed to save space, call the tool again if you need it)"
 
@@ -170,6 +171,9 @@ class Agent:
         self.others: Any = None  # tools over MCP (mcp.py)
         self.images: list[str] = []  # pictures of the current order
         self.eyes = False  # the loaded model sees pictures
+        self.open_eyes: Callable[[str], bool] = lambda server: False  # loads the part of the model that sees, if it has one
+        self.shown: list[str] = []  # pictures from tools, the model gets them after the results
+        self.small: list[str] = []  # the same for the talk
         self.shadow = Shadow(self.root, self.home.parent)
         self.load()
 
@@ -358,7 +362,9 @@ class Agent:
         lines = [x for x in out.split("\n") if x.strip()]
         say = "You said no" if no else out[7:] if out.startswith("error:") else f"Changed, but {out.split(': ', 1)[-1]}" if out.startswith("changed, but") else self.steps[self.last].get("sub") if self.last else (
             f"{len(lines)} entries" if name == "list_files" else lines[0] if lines else "")
-        self.emit("used", id=f"c{self.calls}", name=name[:80], about=self.about(raw), result="no" if no else "bad" if bad else "ok", say=" ".join(str(say or "").split())[:200], step=self.last)
+        self.emit("used", id=f"c{self.calls}", name=name[:80], about=self.about(raw), result="no" if no else "bad" if bad else "ok", say=" ".join(str(say or "").split())[:200], step=self.last,
+                  **({"pictures": self.small} if self.small else {}))
+        self.small = []
 
     def look_over(self) -> str:
         """After changes: let the compiler look for mistakes. Only once the user allowed commands for this session, and only locked in."""
@@ -540,11 +546,17 @@ class Agent:
         def patient(done: Callable[[], bool]) -> bool:
             return self._ask(id=self.new("q"), text=f"{server} has not answered for a minute. Keep waiting?", diff="", once=True, wait=True, until=done) != "no"
         ok, out = self.others.call(name, a, self.stopped, lambda s: self.emit("tail", keep=False, id=id, text=f"No answer from {server} yet, {s} s"), patient)
+        names, self.small = given(self.home / "pictures", id, self.others.pictures) if self.others.pictures else ([], [])
         after = T.stamps(self.root)
         touched = sorted(f for f in after.keys() | before.keys() if after.get(f) != before.get(f))
         first = next((x.strip() for x in out.splitlines() if x.strip(" {}[]")), "")
         self.step(id, kind="tool", title=f"{server}: {tool}", sub=("" if ok else "Failed: ") + first[:120], state="ok" if ok else "bad", body=f"{shown}\n\n{out[:20000]}",
                   **({"touched": touched[:200]} if touched else {}))
+        if names and not self.stopped():
+            self.eyes = self.eyes or self.open_eyes(server)
+            if self.eyes:
+                self.shown += names
+            out = out[:11000] + ("\n\n(The picture follows.)" if self.eyes else "\n\n(The tool made a picture for the user. You cannot see it, so do not say how it looks.)")
         if self.stopped():
             raise Stopped
         return ("" if ok else "error: ") + out
@@ -826,6 +838,9 @@ class Agent:
                 if found := self.look_over():
                     self.msgs[-1]["content"] += found
                 self.shorten((c.prompt_tokens or 0) + (c.output_tokens or 0) + sum(len(m["content"]) for m in self.msgs[-len(calls):]) // 3, ctx)
+                if self.shown:
+                    self.msgs.append({"role": "user", "content": LOOK, "images": self.shown[-MOST:]})
+                    self.shown = []
                 self.keep()
             self.emit("say", text=f"I stopped after {STEPS} steps without finishing. Tell me how to go on.")
         except Stopped:

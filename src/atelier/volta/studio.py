@@ -198,7 +198,7 @@ class Volta(Studio):
         can = next((bool(m.get("mmproj")) for m in self.models() if m["name"] == name), False)
         if pictures and not can:
             raise Refused(tr("Dieses Modell sieht keine Bilder. Wähle eines mit dem Hinweis „sees pictures“.", "This model cannot see pictures. Choose one marked “sees pictures”."))
-        self.eyes = can and bool(pictures or any(m.get("images") for m in self.agent.msgs))
+        self.eyes = can and bool(pictures or any(m.get("images") for m in self.agent.msgs) or any(s.lower() in text.lower() for s in self.showing()))
         self.agent.free["change"] = mode == "edit" or self.agent.free["change"]
         self.agent.think = think if think in THINK else "short"
         self.agent.thinks = next((m.get("thinks", "no") for m in self.models() if m["name"] == name), "no")
@@ -210,13 +210,34 @@ class Volta(Studio):
                 return self.agent.emit("idle")
             self.others.start()
             self.agent.others, self.agent.eyes = self.others, self.sees
-            self.agent.work(None, self.client.chat, self.ctx)
+            self.agent.open_eyes = lambda server: can and self.look(name, server)
+            self.agent.work(None, lambda *a, **k: self.client.chat(*a, **k), self.ctx)  # the client changes when the model is loaded again
         except Exception:
             self.agent.emit("idle")
             raise
         finally:
             self.working = False
             self.agent.give_back()
+
+    def showing(self) -> list[str]:
+        """MCP servers that returned pictures before. An order that names one of them loads the model with its eyes from the start."""
+        try:
+            return [str(s) for s in json.loads((self.root / "showing.json").read_text(encoding="utf-8"))]
+        except (OSError, ValueError, TypeError):
+            return []
+
+    def look(self, name: str, server: str) -> bool:
+        """The first picture of a tool: load the model again, with the part that sees. Without that part it goes on blind."""
+        if server not in (known := self.showing()):
+            (self.root / "showing.json").write_text(json.dumps([*known, server][-20:]), encoding="utf-8")
+        self.eyes = True
+        self.say("notice", message=tr("Das Modell wird einmal neu geladen, damit es das Bild sehen kann.", "The model loads once more, so that it can see the picture."))
+        try:
+            self.ready(name)
+        except (ServerError, Refused):
+            self.eyes = False
+            self.ready(name)
+        return self.sees
 
     def ready(self, name: str) -> bool:
         """Load the model. False when the user stops it, which works at once and not after the load."""
