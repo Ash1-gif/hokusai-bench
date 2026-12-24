@@ -47,6 +47,7 @@ ENOUGH = "\n\nThat is enough thinking. I act now.\n"
 RULES = ("AGENTS.md", "CLAUDE.md")
 SYSTEM = """You are Volta, a coding agent. You work in the user's project folder with your tools.
 - Look before you change: find the place with search or outline, read it, then edit. Never guess what a file contains.
+- When you already know several things you need, call all those tools at once in one answer. That saves much time. Use search and read_file for that, not grep or sed with run.
 - If a wrong text or number stands in a file that the program writes, repair the program, not that file.
 - The project folder is the project: create files directly in it, not in a new subfolder (cargo init, not cargo new).
 - In an empty folder, start with the simplest thing that works, in few files, with packages only if the user wants them or they save a lot of work. Say how to start it.
@@ -323,6 +324,7 @@ class Agent:
             pattern = str(a["pattern"])
             out = T.search(self.root, pattern, str(a.get("path") or ""))
             n = 0 if out == "nothing found" else len(out.split("\n"))
+            out = T.around(self.root, out)
             self.step(self.new("s"), kind="look", title=f"“{pattern[:40]}”", sub=f"{n} places" if n != 1 else "1 place", state="ok",
                       **{"from": [self.order]}, body=out)
             return out

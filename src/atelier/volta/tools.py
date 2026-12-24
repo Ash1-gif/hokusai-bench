@@ -43,7 +43,7 @@ def _tool(name: str, about: str, need: tuple[str, ...] = (), **props: Any) -> di
 
 TOOLS = [
     _tool("list_files", "List the files of a folder and its subfolders.", path=("string", "Folder inside the project, empty for all")),
-    _tool("search", "Search all text files with a regular expression. Returns file:line: text.", ("pattern",),
+    _tool("search", "Search all text files with a regular expression. Returns file:line: text, and for up to six places also the lines around them.", ("pattern",),
           pattern=("string", "Regular expression"), path=("string", "Only this file or folder")),
     _tool("read_file", f"Read a file, at most {LINES} lines at once. The number before each line is not part of the file.", ("path",),
           path=("string", "File"), first=("integer", "First line, default 1"), last=("integer", "Last line")),
@@ -139,6 +139,27 @@ def search(root: Path, pattern: str, path: str = "") -> str:
                 else:
                     more += 1
     return "\n".join(hits) + (f"\n… {more} more, use a narrower pattern" if more else "") or "nothing found"
+
+
+def around(root: Path, hits: str) -> str:
+    """Few places: show the lines around each one too, so that nobody has to open the file for them."""
+    rows = [m for x in hits.split("\n") if (m := re.match(r"(.+?):(\d+): ", x))]
+    if not rows or len(rows) > 6 or len(rows) != len(hits.split("\n")):
+        return hits
+    want: dict[str, set[int]] = {}
+    for m in rows:
+        n = int(m[2])
+        want.setdefault(m[1], set()).update(range(max(1, n - 4), n + 9))
+    out = []
+    for path, lines in want.items():
+        text, last = (text_of(root / path) or "").splitlines(), 0
+        out.append(f"{path}")
+        for i in sorted(x for x in lines if x <= len(text)):
+            if last and i > last + 1:
+                out.append("…")
+            out.append(f"{i}: {text[i - 1][:300]}")
+            last = i
+    return hits + "\n\nThe lines around them:\n" + "\n".join(out)
 
 
 def existing(root: Path, path: str) -> tuple[Path, str]:

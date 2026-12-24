@@ -163,3 +163,12 @@ def test_a_missing_package_is_named_once_and_downloads_asked_once(project, tmp_p
     a.begin("next order")
     a.check("pip install pillow", net=True)
     assert sum("internet" in t for t in asked) == 2
+
+
+def test_few_hits_come_with_the_lines_around_them(project):  # noqa: F811
+    from atelier.volta import tools as T
+    (project / "big.py").write_text("\n".join(f"line_{i}" for i in range(1, 60)))
+    out = T.around(project, T.search(project, "line_(20|40)$", "big.py"))
+    assert out.startswith("big.py:20: line_20\nbig.py:40: line_40\n") and "\n16: line_16\n" in out and "\n28: line_28\n…\n36: line_36" in out and "line_30" not in out
+    many = T.search(project, "line_", "big.py")
+    assert T.around(project, many) == many and T.around(project, "nothing found") == "nothing found"
