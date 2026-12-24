@@ -111,6 +111,18 @@ CODES = {"A": "up", "B": "down", "C": "right", "D": "left", "H": "home", "F": "e
 PLAIN = {"\r": "enter", "\n": "newline", "\t": "tab", "\x7f": "back", "\x08": "back", "\x01": "home", "\x05": "end", "\x03": "stop", "\x04": "leave", "\x15": "wipe", "\x17": "word back", "\x0b": "cut"}
 
 
+LOOKING = "looking for models"
+
+
+def readable(model: str) -> tuple[str, str]:
+    """"qwen4-35b-a3b-ud-iq2_s" as ("Qwen4 35B A3B", "IQ2_S"), the same names as in the app (makers.js)."""
+    model = re.sub(r"(?i)^gptoss(?=$|-)", "gpt-oss-20b", model)  # the old folder name
+    build = re.search(r"(?i)[-_](?:ud[-_])?(i?q\d\w*|bf16|f16)$", model)
+    words = [w for w in (model[:build.start()] if build else model).split("-") if w]
+    big = re.compile(r"(?i)(\w?\d+(\.\d+)?b|gpt|glm|oss|lfm\d+(\.\d+)?|vl|\d+gb)")
+    return " ".join(w.upper() if big.fullmatch(w) else w if i else w[:1].upper() + w[1:] for i, w in enumerate(words)), build[1].upper() if build else ""
+
+
 def keys(text: str) -> Iterator[tuple[str, str]]:
     """What came from the keyboard as (name, text). A paste is one piece, so its line breaks do not send anything."""
     i = 0
@@ -255,7 +267,7 @@ class App:
         self.asked: dict[str, Any] | None = None
         self.pick, self.files, self.ideas, self.over, self.again = 0, [], [], False, 0.0
         self.total = {"orders": 0, "tokens": 0, "seconds": 0, "full": None}
-        self.best = "looking for models"
+        self.best, self.later = LOOKING, ""  # later: a command that waits for the models
         self.shown: set[str] = set()  # changes whose lines were printed
         self.menu: dict[str, Any] | None = None  # a list to choose from: title, items (label, more, what to do), pick, find
         self.hit, self.typing = 0, True  # the marked suggestion. typing: the text comes from the keyboard and not from the history
@@ -301,7 +313,7 @@ class App:
         self.put(Text.assemble(("› ", f"bold {BLUE}"), (e["text"], "bold"), "\n"))
 
     def on_status(self, e: dict) -> None:
-        self.now(f"Loading {e['model']}" if e["phase"] == "load" else "Thinking")
+        self.now(f"Loading {readable(e['model'])[0]}" if e["phase"] == "load" else "Thinking")
 
     def on_tail(self, e: dict) -> None:
         self.tail = str(e.get("text") or "").strip().splitlines()[-1:] and str(e["text"]).strip().splitlines()[-1]
@@ -402,10 +414,10 @@ class App:
         self.put(Text.assemble(("? ", f"bold {BLUE}"), (q["text"], ""), (f"  {value}\n", f"bold {BLUE}")))
         self.volta.answers.put({"id": q["id"], "value": value})
 
-    def choose(self, title: str, items: list[tuple[str, str, Callable[[], Any]]], pick: int = 0) -> None:
+    def choose(self, title: str, items: list[tuple[Any, ...]], pick: int = 0) -> None:
         self.menu = {"title": title, "items": items, "pick": pick, "find": ""}
 
-    def found(self) -> list[tuple[str, str, Callable[[], Any]]]:
+    def found(self) -> list[tuple[Any, ...]]:
         """The lines of the open list that fit what was typed."""
         return [x for x in self.menu["items"] if self.menu["find"].lower() in x[0].lower()] if self.menu else []
 
@@ -531,6 +543,9 @@ class App:
     def command(self, word: str, rest: str) -> None:
         if self.busy and word not in ("/help", "/stats", "/quit", "/diff"):
             return self.on_notice({"message": f"{word} works when Volta is done. Esc stops it."})
+        if self.best == LOOKING and word in ("/model", "/context"):
+            self.later = f"{word} {rest}".strip()
+            return None
         if word == "/quit":
             self.over = True
         elif word == "/help":
@@ -544,12 +559,21 @@ class App:
                 if not hit:
                     return self.on_error({"message": f"There is no model {rest}."})
                 if not hit["fits"]:
-                    return self.on_error({"message": f"{hit['name']} needs about {hit['need_mb'] / 1024:.0f} GB of free memory."})
+                    return self.on_error({"message": f"{readable(hit['name'])[0]} needs about {hit['need_mb'] / 1024:.0f} GB of free memory. Close other programs, or take /unload if a model is loaded."})
                 self.model = hit["name"]
-                return self.put(Text(f"  {self.model} from the next order on.\n", style="dim"))
-            now = self.model or self.volta.model or self.best
-            self.choose("Which model?", [(m["name"], " · ".join(x for x in ("now" if m["name"] == now else "", "" if m["fits"] else f"too big now, needs {m['need_mb'] / 1024:.0f} GB", "sees pictures" if m["sees"] else "") if x),
-                                          lambda n=m["name"]: self.command("/model", n)) for m in some], next((i for i, m in enumerate(some) if m["name"] == now), 0))
+                return self.put(Text(f"  {' '.join(readable(self.model)).strip()} works from the next order on.\n", style="dim"))
+            from atelier import darwin
+            now, best, tuned = self.model or self.volta.model or self.best, self.volta.best(), darwin.chosen()
+            some.sort(key=lambda m: not m["fits"])  # what runs now comes first
+            twins = [readable(m["name"])[0] for m in some]
+
+            def line(m: dict) -> tuple[str, str, Callable[[], None], bool]:
+                name, build = readable(m["name"])
+                size = f"{m['need_mb'] / 1024:>3.0f} GB" if m["fits"] else f"needs {m['need_mb'] / 1024:.0f} GB free"
+                notes = ("in the memory" if m["name"] == self.volta.model else "", "Darwin's choice" if m["name"] == tuned else "recommended" if m["name"] == best else "",
+                         "sees pictures" if m["sees"] else "", "memory gets tight" if m["fits"] and m.get("tight") else "")
+                return f"{name} {build}" if build and twins.count(name) > 1 else name, " · ".join(x for x in (size, *notes) if x), lambda: self.command("/model", m["name"]), not m["fits"]
+            self.choose("Which model should work?", [line(m) for m in some], next((i for i, m in enumerate(some) if m["name"] == now), 0))
         elif word == "/think":
             if rest:
                 level = next((v for n, v in LEVELS.items() if rest.lower() in (n, v)), None)
@@ -572,7 +596,7 @@ class App:
             else:
                 self.volta.servers()
         elif word == "/context":
-            name = self.model or self.volta.model or self.volta.best()
+            name = self.model or self.volta.model or self.best
             rooms = next((m["rooms"] for m in self.volta.usable() if m["name"] == name), [])
             if rest:
                 n = 0 if rest == "max" else next((r["size"] for r in rooms if rest.lower().rstrip("k") in (str(r["size"]), str(r["size"] // 1024))), None)
@@ -582,7 +606,7 @@ class App:
                 return self.put(Text(f"  {'As much context as fits' if not n else f'{n:,} tokens of context'}, from the next order on.\n", style="dim"))
             want, best = self.volta.wish(), max((r["size"] for r in rooms if r["fits"]), default=0)
             sizes = [0, *(r["size"] for r in rooms)]
-            self.choose(f"How much should {name} keep in mind?", [("As much as fits", f"{best:,} tokens right now", lambda: self.command("/context", "max")),
+            self.choose(f"How much should {readable(name)[0]} keep in mind?", [("As much as fits", f"{best:,} tokens right now", lambda: self.command("/context", "max")),
                         *((f"{r['size'] // 1024}k", f"{r['size']:,} tokens · about {r['need_mb'] / 1024:.1f} GB" + ("" if r["fits"] else " · too big now"), lambda n=r["size"]: self.command("/context", str(n))) for r in rooms)],
                         sizes.index(want) if want in sizes else 0)
         elif word == "/stats":
@@ -620,6 +644,10 @@ class App:
     def level(self) -> str:
         return next(n for n, v in LEVELS.items() if v == self.think).title().replace("Great", "The Great")
 
+    def shown_model(self) -> str:
+        name = self.model or self.volta.model or self.best
+        return name if " " in name else f"{readable(name)[0]} (/model)"
+
     def __rich__(self) -> Group:
         wide, rows = self.out.width, []
         if words := self.words.strip():
@@ -649,15 +677,17 @@ class App:
         lines = typed.wrap(self.out, max(10, wide - 3))
         rows += [Text.assemble(("› " if i == 0 else "  ", f"bold {BLUE}"), x) for i, x in enumerate(list(lines)[-8:])]
         rows.append(Text("─" * wide, style=BLUE))
-        if self.menu and not self.asked:
+        if self.later and self.best == LOOKING:
+            rows.append(Text("  Looking for the models on this PC", style=f"bold {FOAM}"))
+        elif self.menu and not self.asked:
             m, some = self.menu, self.found()
             high = max(4, min(10, self.out.height - 12))
             top = max(0, min(m["pick"] - high // 2, len(some) - high))
             side = min(max(20, wide - 40), max((len(x[0]) for x in some), default=0))
             rows.append(Text.assemble((f"  {m['title']}", "bold"), (f"  {m['find']}", BLUE), no_wrap=True, overflow="ellipsis"))
-            for i, (label, more, _) in list(enumerate(some))[top:top + high]:
+            for i, (label, more, _, *off) in list(enumerate(some))[top:top + high]:
                 here = i == m["pick"]
-                rows.append(Text.assemble(("› " if here else "  ", f"bold {BLUE}"), (f"{i + 1:>2}  ", "dim"), (f"{label if len(label) <= side else label[:side - 1] + '…':<{side}}", f"bold {BLUE}" if here else ""), (f"  {more}", "dim"), no_wrap=True, overflow="ellipsis"))
+                rows.append(Text.assemble(("› " if here else "  ", f"bold {BLUE}"), (f"{i + 1:>2}  ", "dim"), (f"{label if len(label) <= side else label[:side - 1] + '…':<{side}}", f"bold {BLUE}" if here else "dim" if any(off) else ""), (f"  {more}", "dim"), no_wrap=True, overflow="ellipsis"))
             rows.append(Text(f"  {'Nothing fits' if not some else f'{len(some)} in all' if len(some) > high else ''}{' · ' if not some or len(some) > high else ''}↑↓ choose · Enter takes it · type to search · Esc closes", style="dim", no_wrap=True, overflow="ellipsis"))
         elif hits := self.matches():
             at = min(self.hit, len(hits) - 1)
@@ -665,7 +695,7 @@ class App:
             rows += [Text.assemble(("› " if i == at else "  ", f"bold {BLUE}"), (f"{w:<10}", f"bold {BLUE}" if i == at else BLUE), (f" {s}", "" if i == at else "dim"), no_wrap=True, overflow="ellipsis") for i, (w, s) in list(enumerate(hits))[top:top + 8]]
         else:
             full = self.total["full"]
-            rows.append(Text("  " + " · ".join(x for x in (self.model or self.volta.model or self.best, self.level(), ("changes files" if self.mode == "edit" else "asks first") + " (shift+tab)",
+            rows.append(Text("  " + " · ".join(x for x in (self.shown_model(), self.level(), ("changes files" if self.mode == "edit" else "asks first") + " (shift+tab)",
                                                          f"{(self.volta.size or self.volta.wish()) // 1024 or 'max'}k context".replace("maxk", "max") + (f", {100 * full[0] // full[1]} % used" if full else ""), "/help") if x), style="dim", no_wrap=True, overflow="ellipsis"))
         return Group(*rows)
 
@@ -691,6 +721,8 @@ class App:
     # -- running ----------------------------------------------------------------------------
     def work(self, keeper: Any) -> None:
         self.best = self.volta.best() or "no model fits, see /model"
+        if self.later:
+            self.enter(self.later)
         while (cmd := self.todo.get()) is not None:
             if keeper.skip(cmd):
                 continue

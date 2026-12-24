@@ -46,7 +46,9 @@ class Fake:
 @pytest.fixture
 def app():
     out = Console(file=io.StringIO(), width=80, height=30, highlight=False)
-    return X.App({}, out, None, "ask", "short", make=Fake)
+    a = X.App({}, out, None, "ask", "short", make=Fake)
+    a.best = "m"
+    return a
 
 
 def typed(app, text):
@@ -147,10 +149,11 @@ def test_lists_to_choose_from(app, monkeypatch):
     app.volta.sizes = []
     app.volta.choose = app.volta.sizes.append
     app.best = "qwen"
+    app.volta.best = lambda: "qwen"
     typed(app, "/mo")
     assert "› /model" in seen(app)
     typed(app, "\r\x1b[B")  # Enter takes the marked command, down goes to the next model
-    assert "›  2  gemma" in seen(app)
+    assert "›  2  Gemma" in seen(app) and "recommended" in seen(app)
     typed(app, "\r")
     assert app.model == "gemma" and not app.menu
     typed(app, "/model\rorn\r")  # typing searches
@@ -190,3 +193,24 @@ def test_clear_leaves_nothing(app):
     assert app.wipe["new"]
     app.say("project", name="p")
     assert not app.ideas and app.total == {"orders": 0, "tokens": 0, "seconds": 0, "full": None}
+
+
+def test_readable_names_and_what_fits_first(app):
+    assert X.readable("qwen4-35b-a3b-ud-iq2_s") == ("Qwen4 35B A3B", "IQ2_S") and X.readable("gptoss")[0] == "GPT OSS 20B"
+    app.volta.usable = lambda: [{"name": n, "fits": f, "sees": False, "need_mb": 20480, "rooms": []} for n, f in (("qwen4-35b-ud-q2_k", False), ("qwen4-35b-ud-q3_k", False), ("lfm2.5-8b", True))]
+    app.volta.best = lambda: "lfm2.5-8b"
+    app.best = "lfm2.5-8b"
+    typed(app, "/model\r")
+    assert [x[0] for x in app.menu["items"]] == ["LFM2.5 8B", "Qwen4 35B Q2_K", "Qwen4 35B Q3_K"] and app.menu["pick"] == 0
+    typed(app, "2")
+    assert app.model is None and "needs about 20 GB" in seen(app)
+
+
+def test_a_list_waits_for_the_models(app):
+    app.best = X.LOOKING
+    typed(app, "/model\r")
+    assert app.later == "/model" and "Looking for the models" in seen(app)
+    app.volta.best, app.volta.usable = lambda: "qwen", lambda: [{"name": "qwen", "fits": True, "sees": False, "need_mb": 1, "rooms": []}]
+    app.todo.put(None)
+    app.work(None)
+    assert app.menu["items"][0][0] == "Qwen"
