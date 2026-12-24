@@ -1,6 +1,6 @@
 [package]
 name = "hokusai-bench"
-version = "0.4.2"
+version = "1.0.0"
 description = "Hokusai Bench: local AI models and PC performance"
 edition = "2021"
 license = "MIT"

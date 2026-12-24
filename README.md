@@ -102,7 +102,7 @@ The **PC score** uses the same model files, checked by SHA-256, and the same set
 
 ## Install
 
-Get the installer from the [latest release](https://github.com/Script-hpp/hokusai-bench/releases/latest). It contains Kepler and Euler, still under the name Hokusai Bench. For Volta and Darwin, [start the app from source](#build-with-us) until the next release.
+Get the installer from the [latest release](https://github.com/Script-hpp/hokusai-bench/releases/latest). It contains Volta, Darwin, Euler and Kepler. The files are still called Hokusai Bench.
 
 | System | File |
 |---|---|
@@ -172,7 +172,8 @@ CLI output and most docs are in German. The app is in English.
 - [x] Euler in the app: build and change objects by sentence
 - [x] Volta: agent with map, Git, sandbox on Linux
 - [x] Darwin: model, version and memory split for your PC
-- [ ] Release with Volta and Darwin, tested on Windows
+- [x] 1.0: all four in one installer
+- [ ] Volta used by hand on Windows, so far only the automatic tests ran there
 - [x] `bench serve`: a local OpenAI-compatible API with your measured settings
 - [x] Volta uses tools of local MCP servers
 - [x] MCP over the web, and connecting servers in the app
