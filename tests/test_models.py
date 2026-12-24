@@ -276,3 +276,49 @@ def test_cpu_tensor_args():
     assert models.cpu_tensor_args(big) == ["-ot", "per_layer_token_embd=CPU", "-lm", "mmap", "-lzm", "on"]
     assert models.gpu_bytes(big) == 16 * 2**30
     assert models.cpu_tensor_args({"file_size": 1}) == [] and models.gpu_bytes({"file_size": 7}) == 7
+
+
+def test_the_context_counts_on_the_graphics_card(monkeypatch):
+    """Qwen3 14B with 32k tokens on a card with 12 GB: the file fits, the file with the context does not."""
+    from atelier import server
+    from atelier.config import load_config
+    from atelier.detect.gguf import context_bytes
+    meta = {"general.architecture": "qwen3", "qwen3.block_count": 40, "qwen3.embedding_length": 5120, "qwen3.attention.head_count": 40,
+            "qwen3.attention.head_count_kv": 8, "qwen3.attention.key_length": 128, "qwen3.attention.value_length": 128}
+    per = context_bytes(meta)
+    assert per * 32768 == 5 * 2**30 and context_bytes({**meta, "general.architecture": "gemma4"}) == 0
+    monkeypatch.setattr(models, "memory", lambda: {"unified": False, "gpus": [{"vram_total_mb": 12288, "vram_free_mb": None}]})
+    monkeypatch.setattr(models, "_MEM_CACHE", {})
+    m = {"name": "m", "path": "/x/none.gguf", "file_size": int(8.6 * 2**30), "context_bytes": per}
+    old = {"server_args": ["-lm", "mlock", "--n-cpu-moe", "0"]}
+    args = server.server_args(m, load_config(), old, 32768, vision=False)
+    assert args[args.index("-ngl") + 1] == "auto" and "--n-cpu-moe" not in args and "mlock" in args
+    small = server.server_args(m, load_config(), old, 4096, vision=False)
+    assert small[small.index("-ngl") + 1] != "auto" and "--n-cpu-moe" in small
+    assert "2560" in server.server_args(m, load_config(), old, 4096, vision=False, careful=True)
+
+
+def test_a_full_card_gets_a_second_try(monkeypatch, tmp_path):
+    from atelier.euler import studio
+    from atelier.server import CardFull
+    monkeypatch.setattr(models, "dedicated_vram_mb", lambda fresh=False: 12288)
+    monkeypatch.setattr(studio, "emit", lambda *a, **k: None)
+    tries = []
+
+    class Server:
+        proc = type("P", (), {"poll": lambda self: None, "pid": 0})()
+
+        def __init__(self, careful=False):
+            self.careful = careful
+            self.log_path = tmp_path / "log"
+
+        def start(self):
+            tries.append(self.careful)
+            if not self.careful:
+                raise CardFull("full")
+
+        def stop(self):
+            pass
+    s = studio.Studio.__new__(studio.Studio)
+    s.stop, s.root, s.loading = __import__("threading").Event(), tmp_path, None
+    assert s.started("m", Server).careful and tries == [False, True]

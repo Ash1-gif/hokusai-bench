@@ -49,9 +49,10 @@ def record(model: dict, ctx: int, report: dict[str, Any] | None) -> None:
 
 
 def context_mb(model: dict, tokens: int) -> float:
-    """What so many more tokens of context cost: from an earlier load, else a careful guess of 64 KB each."""
-    m = _load().get(_key(model) + "|context") if model.get("path") else None
-    return tokens * (m["kv_mb"] / m["ctx"] if m else 1 / 16)
+    """What so many more tokens of context cost: from an earlier load, else from the header of the file, else a careful guess of 64 KB each."""
+    data = _load() if model.get("path") else {}
+    m = data.get(_key(model) + "|context") or data.get(_key(model)) if data else None
+    return tokens * (m["kv_mb"] / m["ctx"] if m else (model.get("context_bytes") or 0) / 2**20 or 1 / 16)
 
 
 def measured_mb(model: dict, ctx: int) -> float | None:

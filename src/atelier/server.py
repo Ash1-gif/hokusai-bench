@@ -21,6 +21,10 @@ class ServerError(RuntimeError):
     pass
 
 
+class CardFull(ServerError):
+    """The graphics card ran out of memory while the model was loaded."""
+
+
 # Servers started by this process; stopped on exit and on SIGTERM (see stop_all).
 _RUNNING: set["LlamaServer"] = set()
 _JOB: Any = None
@@ -134,14 +138,16 @@ def free_port() -> int:
 
 
 def server_args(model: GGUFInfo | dict, cfg: dict, tuned: dict | None, ctx: int,
-                vision: bool) -> list[str]:
+                vision: bool, careful: bool = False) -> list[str]:
+    """careful: the graphics card was full at the last try. Leave more room there, the rest of the model goes to RAM."""
     info = model if isinstance(model, dict) else model.to_dict()
     scfg = cfg["server"]
-    from atelier.models import cpu_tensor_args, gpu_bytes, lazy_safe, needs_split
+    from atelier.models import cpu_tensor_args, crowded, lazy_safe
 
     # A model larger than the graphics card's own memory: let llama.cpp's --fit (on by default)
     # choose how many layers stay on the GPU, the rest runs from RAM. Unified memory: all on GPU.
-    ngl = "auto" if needs_split(gpu_bytes(info)) else str(scfg["ngl"])
+    split = careful or crowded(info, ctx, fresh=True)
+    ngl = "auto" if split else str(scfg["ngl"])
     args = ["-m", info["path"], "-ngl", ngl, *cpu_tensor_args(info), "-fa", scfg["flash_attn"],
             "-c", str(ctx), "-np", "1", "--no-webui", "--jinja"]
     if scfg.get("cache_ram_mb") is not None:
@@ -151,9 +157,14 @@ def server_args(model: GGUFInfo | dict, cfg: dict, tuned: dict | None, ctx: int,
     if vision and info.get("mmproj"):
         args += ["--mmproj", info["mmproj"]]
     extra = list((tuned or {}).get("server_args", []))
+    if split and "--n-cpu-moe" in extra:  # measured while there was more room; --fit only works when it is not set by hand
+        i = extra.index("--n-cpu-moe")
+        del extra[i:i + 2]
     override = cfg.get("models", {}).get(info["name"], {})
     extra += list(override.get("server_args", []))
     extra += list(scfg.get("extra_args", []))
+    if careful:
+        extra += ["-fitt", "2560"]
     # n-gram table: tuned or configured load modes must not switch lazy mode off again.
     return args + lazy_safe(info, extra)
 
@@ -222,7 +233,7 @@ class LlamaServer:
         with httpx.Client(timeout=2.0) as http:
             while time.perf_counter() < deadline:
                 if self.proc.poll() is not None:
-                    raise ServerError(self._failure_hint())
+                    raise self._failure()
                 try:
                     if http.get(f"{self.base_url}/health").status_code == 200:
                         self.load_seconds = time.perf_counter() - t0
@@ -239,20 +250,24 @@ class LlamaServer:
         except OSError:
             return None
 
-    def _failure_hint(self) -> str:
+    def _failure(self) -> ServerError:
         try:
             tail = self.log_path.read_text(errors="replace", encoding="utf-8").splitlines()[-15:]
         except OSError:
             tail = []
         text = "\n".join(tail)
-        hint = "llama-server beendet sich beim Start"
+        from atelier.hub import tr
+        hint = tr("llama-server beendet sich beim Start", "The AI engine stopped while it started")
         low = text.lower()
         if "out of memory" in low or "failed to allocate" in low or "erroroutofdevicememory" in low:
-            hint += " (zu wenig GPU-Speicher)"
+            return CardFull(tr("Die Grafikkarte hat nicht genug freien Speicher für dieses Modell mit diesem Kontext. Wähle weniger Kontext oder ein kleineres Modell. "
+                      "Läuft daneben Ollama oder LM Studio, beende es: Es hält Modelle im Speicher der Karte.",
+                      "The graphics card has not enough free memory for this model with this much context. Choose less context or a smaller model. "
+                      "If Ollama or LM Studio is running, quit it: it keeps models in the memory of the card."))
         elif self.proc is not None and self.proc.returncode == -9:
             # SIGKILL without a message in the log: on Linux usually the kernel's OOM killer.
-            hint += " (vom System beendet, vermutlich zu wenig Arbeitsspeicher)"
-        return f"{hint}. Letzte Zeilen:\n{text}"
+            hint += tr(" (vom System beendet, vermutlich zu wenig Arbeitsspeicher)", " (ended by the system, probably not enough memory)")
+        return ServerError(f"{hint}. {tr('Letzte Zeilen', 'Last lines')}:\n{text}")
 
     def stop(self) -> None:
         _RUNNING.discard(self)

@@ -243,6 +243,17 @@ def needs_split(size_bytes: int, extra_mb: float = 1536) -> bool:
     return bool(vram) and size_bytes / 2**20 * 1.05 + extra_mb > vram
 
 
+def crowded(model: dict, ctx: int, fresh: bool = False) -> bool:
+    """True when the model together with this context does not fit completely onto the graphics card.
+
+    A 14B model of 8.6 GB needs 5 GB more for 32k tokens of context: too much for a card with 12 GB, although the file fits.
+    fresh: ask for the free memory now. Another program, such as Ollama, may hold a model there.
+    """
+    from atelier import memstore
+    vram = dedicated_vram_mb(fresh)
+    return bool(vram) and gpu_bytes(model) / 2**20 * 1.05 + memstore.context_mb(model, ctx) + 1024 > vram
+
+
 def fit(size_bytes: int, cfg: dict, total_mb: int | None = None,
         unified: bool | None = None, cpu_tensor_bytes: int = 0) -> dict[str, Any]:
     """Does a model of this size fit into this PC? Estimate like the check before loading.

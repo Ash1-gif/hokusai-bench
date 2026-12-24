@@ -58,6 +58,7 @@ class GGUFInfo:
     chat_template: bool = False
     template_fix: str | None = None   # file in atelier/templates that replaces a template unable to show tools
     thinks: str = "no"   # no | switch (can be turned off) | effort (only less or more) | always
+    context_bytes: int = 0   # memory for one token of context, 0 when the header does not tell (context_bytes())
     cpu_tensor_bytes: int = 0   # bytes of CPU_TENSORS, they stay off the GPU (server_args: -ot)
 
     @property
@@ -191,6 +192,21 @@ def thinks(template: str | None) -> str:
     return "switch" if "enable_thinking" in t else "effort" if "reasoning_effort" in t else "always" if "<think>" in t else "no"
 
 
+PLAIN = {"llama", "qwen2", "qwen2vl", "qwen3", "qwen3vl", "qwen3moe", "qwen3vlmoe", "phi3", "granite", "mistral3"}  # every layer remembers every token
+
+
+def context_bytes(meta: dict[str, Any]) -> int:
+    """What one token of context costs. Only for models without shortcuts such as a sliding window, the others need much less."""
+    arch = meta.get("general.architecture")
+    get = lambda k: meta.get(f"{arch}.{k}")  # noqa: E731
+    heads, blocks, width = get("attention.head_count"), get("block_count"), get("embedding_length")
+    kv = get("attention.head_count_kv") or heads
+    if arch not in PLAIN or not all(isinstance(x, int) and x > 0 for x in (heads, blocks, width, kv)):
+        return 0
+    size = width // heads
+    return blocks * kv * ((get("attention.key_length") or size) + (get("attention.value_length") or size)) * 2  # two bytes each
+
+
 def inspect(path: Path) -> GGUFInfo:
     path = Path(path)
     sizes: dict[str, int] = {}
@@ -250,6 +266,7 @@ def inspect(path: Path) -> GGUFInfo:
         chat_template="tokenizer.chat_template" in meta,
         template_fix=template_fix(meta.get("tokenizer.chat_template")),
         thinks=thinks(meta.get("tokenizer.chat_template")),
+        context_bytes=context_bytes(meta),
         cpu_tensor_bytes=sum(n for name, n in sizes.items()
                              if any(name.startswith(c + ".") for c in CPU_TENSORS)),
     )

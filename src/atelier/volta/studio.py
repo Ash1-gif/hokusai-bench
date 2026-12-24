@@ -462,7 +462,7 @@ def serve(cfg: dict) -> int:
             except Refused as exc:
                 emit("error", message=str(exc))
             except Exception as exc:  # noqa: BLE001 - one failed order must not end Volta
-                emit("error", message=f"{type(exc).__name__}: {str(exc)[:300]}")
+                emit("error", message=str(exc)[:600] if isinstance(exc, ServerError) else f"{type(exc).__name__}: {str(exc)[:300]}")
             emit("done", op=cmd.get("op"), **({"why": cmd["why"]} if cmd.get("why") else {}))
     finally:
         keeper.stop()

@@ -174,10 +174,16 @@ class Studio:
         most = m.get("context_length") or self.ctx
         return [{"size": s, "need_mb": round(n := self.need_mb(m, s)), "fits": n <= free} for s in sorted({x for x in SIZES if x <= most} or {most})]
 
-    def usable(self) -> list[dict]:
+    @staticmethod
+    def free_mb() -> float:
+        """Free memory for a model: RAM, and with a graphics card of its own also the memory there, because llama.cpp divides the model."""
         from atelier.detect import system
+        from atelier.models import dedicated_vram_mb
+        return (system.mem_available_mb() or 0) + max(0, dedicated_vram_mb(fresh=True) - 1024)
+
+    def usable(self) -> list[dict]:
         from atelier.runner import ram_need_mb
-        free, out, reserve = system.mem_available_mb() or 0, [], float(self.cfg["tuning"].get("ram_reserve_mb", 1536))
+        free, out, reserve = self.free_mb(), [], float(self.cfg["tuning"].get("ram_reserve_mb", 1536))
         if current := next((m for m in self.models() if m["name"] == self.model), None):  # leaves before another one loads
             free += ram_need_mb(current, False, self.cfg, self.size or self.ctx) - reserve
         for m in self.models():
@@ -223,10 +229,9 @@ class Studio:
             raise Refused(tr(f"Modell {name} gibt es nicht.", f"There is no model called {name}."))
         fit = next((m for m in self.usable() if m["name"] == name), None)
         if fit and not fit["fits"]:
-            from atelier.detect import system
-            raise Refused(tr(f"{name} braucht etwa {fit['need_mb'] / 1024:.0f} GB freien Speicher, frei sind {(system.mem_available_mb() or 0) / 1024:.0f} GB. "
+            raise Refused(tr(f"{name} braucht etwa {fit['need_mb'] / 1024:.0f} GB freien Speicher, frei sind {self.free_mb() / 1024:.0f} GB. "
                              "Schließe andere Programme oder nimm ein kleineres Modell.",
-                             f"{name} needs about {fit['need_mb'] / 1024:.0f} GB of free memory, {(system.mem_available_mb() or 0) / 1024:.0f} GB are free. "
+                             f"{name} needs about {fit['need_mb'] / 1024:.0f} GB of free memory, {self.free_mb() / 1024:.0f} GB are free. "
                              "Close other programs or choose a smaller model."))
         binary = (llama_cpp(self.cfg) or {}).get("server")
         if not binary:
@@ -237,7 +242,7 @@ class Studio:
         except (OSError, ValueError, TypeError):
             took = {}
         emit("status", phase="load", model=name, **({"last": round(took[name])} if isinstance(took.get(name), int | float) else {}))
-        server = self.started(name, lambda: LlamaServer(binary, server_args(model, self.cfg, self.tuned(model), self.ctx, self.eyes), self.root / "server.log",
+        server = self.started(name, lambda careful=False: LlamaServer(binary, server_args(model, self.cfg, self.tuned(model), self.ctx, self.eyes, careful), self.root / "server.log",
                                                         env=(self.tuned(model) or {}).get("env")))
         self.size = self.ctx
         self.server, self.model, self.sees = server, name, bool(self.eyes and model.get("mmproj"))
@@ -247,24 +252,29 @@ class Studio:
             memstore.record(model, self.ctx, server.memory_report())
         self.client = ChatClient(server.base_url, server.api_key, timeout_s=600)
 
-    def started(self, name: str, new: Callable[[], Any]) -> Any:
-        """A running server. When the load gets stuck: make room and try once more (loading.py)."""
+    def started(self, name: str, new: Callable[..., Any]) -> Any:
+        """A running server. When the load gets stuck: make room and try once more (loading.py).
+        When the graphics card is full: once more with less of the model on it."""
         from atelier import loading
-        from atelier.server import ServerError
+        from atelier.models import dedicated_vram_mb
+        from atelier.server import CardFull, ServerError
+        full = False
         for again in (False, True):
             if again:
                 emit("status", phase="load", model=name, again=True)
-                loading.make_room(self.stop.is_set)
+                if not full:
+                    loading.make_room(self.stop.is_set)
                 if self.stop.is_set():
                     raise Stopped
-            self.loading = server = new()  # Volta stops it when the user does not want to wait
+            self.loading = server = new(True) if full else new()  # Volta stops it when the user does not want to wait
             watch, t0, ready = loading.Watch(server, may_stop=not again), time.monotonic(), False
             try:
                 with watch, tide():
                     server.start()
                 ready = True
-            except ServerError:
-                if again or not watch.stuck or self.stop.is_set():
+            except ServerError as exc:
+                full = isinstance(exc, CardFull) and dedicated_vram_mb() > 0
+                if again or not (watch.stuck or full) or self.stop.is_set():
                     raise
             finally:
                 self.loading = None

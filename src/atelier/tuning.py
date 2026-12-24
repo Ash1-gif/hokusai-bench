@@ -145,9 +145,9 @@ def split_flags(split: tuple[int, int] | None, ctx: int = 0) -> list[str]:
 def stale(entry: dict | None, llama: dict, model: dict | None = None) -> bool:
     """Stored tuning from before the thread stage, on a PC where the CPU does the work, or from before
     the split search, for a model that does not fit on the graphics card."""
-    from atelier.models import gpu_bytes, needs_split
+    from atelier.models import crowded
     c = (entry or {}).get("chosen")
-    if c and model and not cpu_only(llama) and needs_split(gpu_bytes(model)) and "split" not in c:
+    if c and model and not cpu_only(llama) and crowded(model, 32768) and "split" not in c:
         return True
     return bool(c) and "threads" not in c and needs_thread_stage(llama, c)
 
@@ -178,13 +178,13 @@ def tune(model: dict, cfg: dict, llama: dict, log_dir: Path, gpu_total_mb: int |
          progress: Callable[[str], None] = lambda s: None,
          on_trial: Callable[[dict[str, Any], bool], None] = lambda t, done: None) -> dict[str, Any]:
     """on_trial: called before (done=False) and after (done=True) every measurement."""
-    from atelier.models import gpu_bytes, has_cpu_tensors, needs_split
+    from atelier.models import crowded, has_cpu_tensors
     tcfg = cfg["tuning"]
     is_moe = bool(model.get("is_moe"))
     lazy = has_cpu_tensors(model)
     load_modes = ["mmap"] if lazy else list(tcfg["load_modes"])
-    splits = not cpu_only(llama) and needs_split(gpu_bytes(model))
     ctx = int(cfg["server"]["ctx_size"])
+    splits = not cpu_only(llama) and crowded(model, ctx)
     trials: list[dict[str, Any]] = []
     t0 = time.perf_counter()
     heaps, notes = heap_candidates(model, cfg, llama)

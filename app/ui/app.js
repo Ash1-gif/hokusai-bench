@@ -203,14 +203,15 @@ function renderProfile() {
 /** The memory that decides which model fits: graphics memory if the card has its own, else RAM. */
 function memoryOf(p) {
   const m = p.memory || {}, g = m.gpus?.[0], own = !m.unified && g?.vram_total_mb;
-  return { own, ram: m.ram_total_mb, total: own ? g.vram_total_mb : m.ram_total_mb, free: own ? g.vram_free_mb : m.ram_available_mb };
+  return { own, ram: m.ram_total_mb, total: own ? g.vram_total_mb : m.ram_total_mb, free: own ? g.vram_free_mb : m.ram_available_mb,
+    room: own ? (g.vram_free_mb ?? g.vram_total_mb) + (m.ram_available_mb || 0) : m.ram_available_mb }; // a model too big for the card runs from both
 }
 
 /** The six largest models that run right now, then those that need more free memory. */
 function renderFits() {
   const p = state.profile, box = $("#pc-models");
   if (!p) return;
-  const mem = memoryOf(p), all = p.models || [], fits = m => !mem.free || m.file_size / 2 ** 20 < mem.free;
+  const mem = memoryOf(p), all = p.models || [], fits = m => !mem.room || m.file_size / 2 ** 20 < mem.room;
   $("#pc-all").textContent = all.length > 6 ? `All ${all.length}` : "";
   if (!all.length) { box.innerHTML = `<div class="empty"><b>No models yet</b><button class="primary" data-goto="models">Get models</button></div>`; return; }
   const list = [...all].sort((a, b) => fits(b) - fits(a) || b.file_size - a.file_size).slice(0, 6);
