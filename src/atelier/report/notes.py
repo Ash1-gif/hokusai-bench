@@ -68,3 +68,28 @@ def own_time_limits_are_named(run: dict[str, Any], cfg: dict[str, Any]) -> list[
         return []
     parts = [f"{task_id} {limit:g} s" for task_id, limit in sorted(own.items())]
     return [t("Eigenes Zeitlimit: {p}. Sonst gelten {d} s.", p=", ".join(parts), d=f"{default:g}")]
+
+
+@rule
+def other_jury_is_named(run: dict[str, Any], cfg: dict[str, Any]) -> list[str]:
+    """The fixed jury is missing and another model judged: the reader must know (issue 9)."""
+    from atelier.jury import JURY_MODEL
+    seen: set[str] = set()
+    out: list[str] = []
+    for r in run["rows"]:
+        v = r.get("jury") or {}
+        jm = v.get("jury_model")
+        if jm and jm != JURY_MODEL and not v.get("cloud") and jm not in seen:
+            seen.add(jm)
+            out.append(t("Statt der festen Jury {j} hat {m} bewertet. Referenz-Jury fehlt: "
+                         "bench models pull {j}.", j=JURY_MODEL, m=jm))
+    return out
+
+
+@rule
+def missing_image_part_is_named(run: dict[str, Any], cfg: dict[str, Any]) -> list[str]:
+    """An artist that could see images but has no image file (mmproj): image tasks could not run (issue 9)."""
+    for name, meta in (run.get("artists") or {}).items():
+        if meta.get("image_part") is False:
+            return [t("Zu {m} fehlt die Bilddatei (mmproj). Bild-Aufträge konnten nicht laufen.", m=name)]
+    return []
