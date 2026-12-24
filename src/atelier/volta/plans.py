@@ -26,6 +26,7 @@ WANTED = """
 (The user wants a plan first. Do not change anything yet, you can only read now. Look at what you need, ask with ask_user only if the answer changes the plan, then call submit_plan.
 - Every part leaves the project in a state that runs, and can be checked alone.
 - A part is small enough for a few files. Small orders need only two or three parts.
+- Together the parts reach the whole goal. The last one makes it usable for the user, and its check uses it the way the user would, for example the commands of the program.
 - Later parts are done without this talk. So write into todo everything they need: names, formats, decisions.
 - The check proves what the part does: real tests, or the program itself with an example. An import or a print of OK proves nothing. If a test is the check, writing it belongs into todo.
 - The check uses only what exists after its part. It has no network and starts no server that keeps running.
@@ -94,11 +95,14 @@ class Plan:
         for n, x in enumerate(self.parts, 1):
             state = "finished" if x["state"] == "done" else "left out by the user" if x["state"] == "skipped" else "this is your part" if n == i + 1 else "comes later, not now"
             lines.append(f"{n}. {x['title']} ({state})" + (f"\n   Result: {x['note']}" if x["note"] and x["state"] == "done" else ""))
+        last = not any(x["state"] == "open" for x in self.parts[i + 1:])
         said = "".join(f"\n- {x}" for x in self.data.get("said") or [])
         return (f"The goal of the user:\n{self.data['goal']}\n\nThe plan, agreed with the user:\n" + "\n".join(lines) + (f"\n\nThe user said meanwhile:{said}" if said else "")
                 + f"\n\nDo part {i + 1} now, and only this part: {p['title']}\n{p['todo']}"
                 + (f"\n\nAt the end Volta runs this check, it has to pass: {p['check']}" if p["check"] else "")
-                + "\n\nWhen it is done, say in two or three sentences what stands now and what the next parts must know, such as names, formats and commands. No NEXT line.")
+                + ("\n\nNothing comes after this part. Before you end, go through the goal of the user point by point and try each one the way the user would, for example start the program with real arguments. "
+                   "Tests of single functions are not enough. Build what is missing. Then say in a few sentences what works and how to use it. No NEXT line." if last else
+                   "\n\nWhen it is done, say in two or three sentences what stands now and what the next parts must know, such as names, formats and commands. No NEXT line."))
 
     def report(self) -> str:
         return "\n".join(f"{'✓' if p['state'] == 'done' else '–' if p['state'] == 'skipped' else '·'} {p['title']}" + (f": {p['note']}" if p["note"] else "") for p in self.parts)

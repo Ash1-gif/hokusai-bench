@@ -55,6 +55,7 @@ def test_every_part_starts_fresh_and_is_checked(project, tmp_path):  # noqa: F81
     assert "does not pass yet" in seen[1][0][-1]["content"] and (project / "notes.txt").exists()
     second = seen[4][0]
     assert len(second) == 2 and "Result: cents() reads the whole number." in second[1]["content"] and "Do part 2 now" in second[1]["content"]
+    assert "Nothing comes after this part" in second[1]["content"] and "Nothing comes after" not in seen[0][0][1]["content"]
     assert [e["part"] for e in events if e["event"] == "task"] == [[1, 2], [2, 2]] and [e["event"] for e in events].count("idle") == 1
     assert [e for e in events if e["event"] == "proposal"][-1]["state"] == "done" and "notes.txt is there" in a.msgs[-1]["content"]
 
