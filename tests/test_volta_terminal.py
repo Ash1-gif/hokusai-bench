@@ -130,12 +130,63 @@ def test_every_event_can_be_shown(app):
     for e, d in [("project", {"name": "p"}), ("task", {"id": "t1", "text": "do it"}), ("status", {"phase": "load", "model": "m"}), ("status", {"phase": "think"}), ("say", {"text": "It **writes** " * 40}), ("pace", {"phase": "write", "rate": 20.0}), ("tail", {"id": "s1", "text": "a\nb"}), ("tail", {"text": ""}),
                  ("call", {"id": "c1", "name": "x__y", "about": ""}), ("used", {"id": "c1", "name": "x__y", "about": "", "result": "ok", "say": "", "step": "s1", "pictures": ["p"]}),
                  ("plan", {"parts": ["a", "b"], "done": 1}), ("notice", {"message": "n"}), ("error", {"message": "[/] e"}), ("changed", {"id": "t1", "files": ["a"], "count": 1}), ("ideas", {"items": ["one"]}),
-                 ("spent", {"tokens": 5, "rate": None}), ("mcp", {"servers": [{"name": "b", "where": "uvx", "state": "bad", "say": "gone", "tools": []}], "found": [{"name": "f"}], "problem": "p"}),
+                 ("spent", {"tokens": 5, "rate": None}), ("mcp", {"servers": [{"name": "b", "where": "uvx", "state": "bad", "say": "gone", "tools": []}], "found": [{"name": "f"}], "problem": "p", "does": "add"}),
                  ("ask", {"id": "q", "text": "?", "diff": "+x", "choices": [], "once": False, "wait": True}), ("settled", {"id": "q"}), ("idle", {}), ("memory", {"free_mb": 1})]:
         app.say(e, **d)
         for app.busy in ("task", ""):
             app.out.print(app)
     text = app.out.file.getvalue()
     assert "› do it" in text and "x: y" in text and "[/] e" in text and "+b" in text
-    typed(app, "/help\r/stats\r/think\r")
+    typed(app, "/help\r/stats\r")
     assert "/update" in app.out.file.getvalue()
+
+
+def test_lists_to_choose_from(app, monkeypatch):
+    models = [{"name": n, "fits": True, "sees": False, "need_mb": 1000, "rooms": [{"size": 16384, "need_mb": 1, "fits": True}, {"size": 65536, "need_mb": 2, "fits": True}]} for n in ("qwen", "gemma", "ornith")]
+    app.volta.usable = lambda: models
+    app.volta.sizes = []
+    app.volta.choose = app.volta.sizes.append
+    app.best = "qwen"
+    typed(app, "/mo")
+    assert "› /model" in seen(app)
+    typed(app, "\r\x1b[B")  # Enter takes the marked command, down goes to the next model
+    assert "›  2  gemma" in seen(app)
+    typed(app, "\r")
+    assert app.model == "gemma" and not app.menu
+    typed(app, "/model\rorn\r")  # typing searches
+    assert app.model == "ornith"
+    typed(app, "/think\r3")
+    assert app.think == "long"
+    typed(app, "/context\r\x1b[A\r")  # from the first line up: the last one
+    typed(app, "/context\r1")
+    assert app.volta.sizes == [65536, 0]
+    typed(app, "/model\r\x1b")
+    assert not app.menu and not app.over
+    app.say("mcp", servers=[{"name": "blender", "where": "uvx", "state": "off", "say": "", "tools": []}], found=[])
+    typed(app, "\r")
+    assert app.todo.get_nowait() == {"op": "mcp", "do": "switch", "name": "blender", "on": True}
+
+
+def test_suggestions(app):
+    typed(app, "/\x1b[B\x1b[B\t")
+    assert app.line.text == list(X.COMMANDS)[2] + " "
+    typed(app, "\x03")
+    app.say("files", items=["a.py", "ab.py"])
+    typed(app, "see @a\x1b[B\r")
+    assert app.line.text == "see @ab.py " and app.todo.empty()
+    typed(app, "\r\x1b[A\r")  # from the history, Enter sends it as it is
+    assert [app.todo.get_nowait()["text"] for _ in "12"] == ["see @ab.py"] * 2
+    app.say("ideas", items=["one", "two"])
+    typed(app, "\t\t")
+    assert app.line.text == "two"
+    typed(app, "\x1b[Z")
+    assert app.mode == "edit" and app.volta.agent.free["change"] and app.line.text == "two"
+
+
+def test_clear_leaves_nothing(app):
+    app.say("spent", tokens=5, rate=None, full=(10, 100))
+    app.say("ideas", items=["one"])
+    typed(app, "/clear\r")
+    assert app.wipe["new"]
+    app.say("project", name="p")
+    assert not app.ideas and app.total == {"orders": 0, "tokens": 0, "seconds": 0, "full": None}

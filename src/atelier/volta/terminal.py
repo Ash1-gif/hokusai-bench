@@ -99,15 +99,15 @@ def sea(wide: int, t: float, high: float) -> Text:
 
 LEVELS = {"still": "off", "ripple": "short", "wave": "long", "great wave": "max"}
 COMMANDS = {
-    "/help": "List all commands", "/model": "Show the models, or choose one: /model 2", "/think": "How long it thinks: still, ripple, wave, great wave",
-    "/ask": "Ask before each change", "/edit": "Change files without asking", "/mcp": "Tools of other programs: /mcp on NAME, /mcp off NAME",
-    "/context": "How many tokens it can keep in mind: /context 64k, /context max", "/stats": "Tokens, speed and working time", "/diff": "What changed since the last commit", "/undo": "Take back the last change, /undo all the whole order",
-    "/chats": "Earlier chats of this project: /chats 2 opens one", "/clear": "Start a new chat", "/unload": "Take the model out of the memory",
+    "/help": "List all commands", "/model": "Choose the model", "/think": "Choose how long it thinks",
+    "/ask": "Ask before each change", "/edit": "Change files without asking", "/mcp": "Connect tools of other programs",
+    "/context": "Choose how much it can keep in mind", "/stats": "Tokens, speed and working time", "/diff": "What changed since the last commit", "/undo": "Take back the last change, /undo all the whole order",
+    "/chats": "Open an earlier chat of this project", "/clear": "Start a new chat with an empty screen", "/unload": "Take the model out of the memory",
     "/review": "Look for mistakes in what changed", "/test": "Run the tests and repair what fails", "/update": "Install the latest version", "/quit": "Leave, also Ctrl+D"}
 SAME = {"/new": "/clear", "/reset": "/clear", "/exit": "/quit", "/models": "/model", "/effort": "/think", "/cost": "/stats", "/usage": "/stats", "/tokens": "/context", "/max": "/context", "/resume": "/chats", "/git": "/diff"}
 ORDERS = {"/review": "Review the changes that are not committed yet. Look for mistakes, missing tests and leftovers. Do not change anything, list what you find with file and line.",
           "/test": "Run the tests of this project. If something fails, find the cause and repair it."}
-CODES = {"A": "up", "B": "down", "C": "right", "D": "left", "H": "home", "F": "end", "1~": "home", "4~": "end", "3~": "delete", "7~": "home", "8~": "end", "1;5C": "word right", "1;5D": "word left"}
+CODES = {"A": "up", "B": "down", "C": "right", "D": "left", "H": "home", "F": "end", "1~": "home", "4~": "end", "3~": "delete", "7~": "home", "8~": "end", "1;5C": "word right", "1;5D": "word left", "Z": "mode"}
 PLAIN = {"\r": "enter", "\n": "newline", "\t": "tab", "\x7f": "back", "\x08": "back", "\x01": "home", "\x05": "end", "\x03": "stop", "\x04": "leave", "\x15": "wipe", "\x17": "word back", "\x0b": "cut"}
 
 
@@ -233,7 +233,7 @@ class Keys:
         end, text = time.monotonic() + wait, ""
         while time.monotonic() < end and not msvcrt.kbhit():
             time.sleep(0.01)
-        special = {"H": "\x1b[A", "P": "\x1b[B", "M": "\x1b[C", "K": "\x1b[D", "G": "\x1b[H", "O": "\x1b[F", "S": "\x1b[3~", "s": "\x1b[1;5D", "t": "\x1b[1;5C"}
+        special = {"H": "\x1b[A", "P": "\x1b[B", "M": "\x1b[C", "K": "\x1b[D", "G": "\x1b[H", "O": "\x1b[F", "S": "\x1b[3~", "s": "\x1b[1;5D", "t": "\x1b[1;5C", "\x0f": "\x1b[Z"}
         while msvcrt.kbhit():
             c = msvcrt.getwch()
             text += special.get(msvcrt.getwch(), "") if c in "\x00\xe0" else c
@@ -257,6 +257,9 @@ class App:
         self.total = {"orders": 0, "tokens": 0, "seconds": 0, "full": None}
         self.best = "looking for models"
         self.shown: set[str] = set()  # changes whose lines were printed
+        self.menu: dict[str, Any] | None = None  # a list to choose from: title, items (label, more, what to do), pick, find
+        self.hit, self.typing = 0, True  # the marked suggestion. typing: the text comes from the keyboard and not from the history
+        self.wipe: dict[str, Any] | None = None  # empty the screen, then do this
 
     # -- what Volta says --------------------------------------------------------------------
     def put(self, what: Any) -> None:
@@ -287,7 +290,8 @@ class App:
 
     def on_project(self, e: dict) -> None:
         self.shown.clear()
-        self.ideas = []
+        self.ideas, self.words = [], ""
+        self.total = {"orders": 0, "tokens": 0, "seconds": 0, "full": None}  # an earlier chat brings its own numbers
 
     def on_files(self, e: dict) -> None:
         self.files = e["items"]
@@ -363,15 +367,24 @@ class App:
     def on_mcp(self, e: dict) -> None:
         if e.get("problem"):
             self.on_error({"message": e["problem"]})
-        for s in e["servers"]:
-            state = {"ok": "running", "bad": "does not run", "off": "off", "idle": "starts with the next order"}.get(s["state"], s["state"])
-            self.put(Text.assemble((f"  {s['name']}", "bold"), (f"  {s['where']} · {state}" + (f" · {len(s['tools'])} tools" if s["tools"] else "") + (f" · {s['say']}" if s["say"] else ""), "dim")))
-        others = [f["name"] for f in e.get("found") or [] if f.get("name")]
-        if not e["servers"]:
-            self.put(Text("  No server connected yet.", style="dim"))
-        if others:
-            self.put(Text(f"  Your other programs know: {', '.join(others)}", style="dim"))
-        self.put(Text("  Add one with /mcp add and its command, address or JSON.\n", style="dim"))
+        states = {"ok": "running", "bad": "does not run", "off": "off", "idle": "starts with the next order"}
+        about = {s["name"]: states.get(s["state"], s["state"]) + (f" · {len(s['tools'])} tools" if s["tools"] else "") + (f" · {s['say']}" if s["say"] else "") for s in e["servers"]}
+        if e.get("does"):  # the answer to a choice
+            for name, more in about.items():
+                self.put(Text.assemble((f"  {name}", "bold"), (f"  {more}", "dim")))
+            return self.put(Text(""))
+
+        def switch(s: dict) -> Callable[[], None]:
+            return lambda: self.send({"op": "mcp", "do": "switch", "name": s["name"], "on": s["state"] == "off"})
+
+        def connect(f: dict) -> Callable[[], None]:
+            if f.get("needs"):
+                return lambda: self.on_notice({"message": f"{f['name']} needs {', '.join(f['needs'])}. Connect it in the app, or with /mcp add and its JSON."})
+            return lambda: self.send({"op": "mcp", "do": "add", "name": f["name"], "text": f["text"]})
+        self.choose("Tools of other programs. Enter switches on or off", [
+            *((s["name"], about[s["name"]], switch(s)) for s in e["servers"]),
+            *((f"Connect {f['name']}", f"found in {f.get('from', 'another program')}", connect(f)) for f in e.get("found") or []),
+            ("Add another", "a command, an address or JSON", lambda: self.line.set("/mcp add "))])
 
     # -- what the user does -----------------------------------------------------------------
     def options(self) -> list[tuple[str, str]]:
@@ -389,9 +402,37 @@ class App:
         self.put(Text.assemble(("? ", f"bold {BLUE}"), (q["text"], ""), (f"  {value}\n", f"bold {BLUE}")))
         self.volta.answers.put({"id": q["id"], "value": value})
 
+    def choose(self, title: str, items: list[tuple[str, str, Callable[[], Any]]], pick: int = 0) -> None:
+        self.menu = {"title": title, "items": items, "pick": pick, "find": ""}
+
+    def found(self) -> list[tuple[str, str, Callable[[], Any]]]:
+        """The lines of the open list that fit what was typed."""
+        return [x for x in self.menu["items"] if self.menu["find"].lower() in x[0].lower()] if self.menu else []
+
+    def in_menu(self, name: str, text: str) -> None:
+        m, some = self.menu, self.found()
+        if name in ("up", "down") and some:
+            m["pick"] = (m["pick"] + (1 if name == "down" else -1)) % len(some)
+        elif name in ("escape", "stop"):
+            self.menu = None
+        elif name == "enter" or name == "text" and not m["find"] and text.isdigit() and 0 < int(text) <= min(9, len(some)):
+            if some:
+                self.menu = None
+                some[int(text) - 1 if name == "text" else m["pick"]][2]()
+        elif name in ("text", "back"):
+            m["find"], m["pick"] = m["find"] + text if name == "text" else m["find"][:-1], 0
+
+    def turn(self, mode: str) -> None:
+        """Ask before changes or not. Counts at once, also during an order."""
+        self.mode = mode
+        if self.volta.agent:
+            self.volta.agent.free["change"] = mode == "edit"
+
     def matches(self) -> list[tuple[str, str]]:
-        """What Tab can complete: a command, or a file after an @."""
+        """What fits the text so far: commands, or files after an @."""
         t = self.line.text
+        if not self.typing or self.asked:
+            return []
         if t.startswith("/") and " " not in t:
             return [(c, s) for c, s in COMMANDS.items() if c.startswith(t)]
         if m := re.search(r"(?:^|\s)@([^\s]*)\Z", t[:self.line.at]):
@@ -401,6 +442,25 @@ class App:
         return []
 
     def press(self, name: str, text: str = "") -> None:
+        if name == "mode":
+            return self.turn("ask" if self.mode == "edit" else "edit")
+        if self.menu and not self.asked and name != "leave":
+            return self.in_menu(name, text)
+        hits = self.matches()
+        self.hit = min(self.hit, max(0, len(hits) - 1))
+        if hits and name in ("up", "down"):
+            self.hit = (self.hit + (1 if name == "down" else -1)) % len(hits)
+            return
+        if hits and name == "escape" and not self.busy:
+            self.typing = False  # closes the suggestions, the text stays
+            return
+        if hits and name == "enter":
+            if not hits[self.hit][0].startswith("/"):
+                name = "tab"
+            else:
+                self.line.set(hits[self.hit][0])
+        elif name not in ("tab", "enter"):
+            self.hit, self.typing = 0, name not in ("up", "down")
         if name == "stop" or name == "escape" and self.busy:
             if self.busy:
                 self.volta.stop.set()
@@ -430,13 +490,14 @@ class App:
             if name == "text" and not self.asked.get("open"):
                 return
         if name == "tab":
-            if hits := self.matches():
-                word = hits[0][0]
+            if hits:
+                word = hits[self.hit][0]
+                self.hit = 0
                 head = "" if word.startswith("/") else re.sub(r"@\S*\Z", "", self.line.text[:self.line.at])
                 rest = self.line.text[self.line.at:]
                 self.line.text, self.line.at = head + word + " " + rest, len(head + word) + 1
-            elif not self.line.text and self.ideas:
-                self.line.set(self.ideas[0])
+            elif self.ideas and self.line.text in ("", *self.ideas):  # again: the next one
+                self.line.set(self.ideas[(self.ideas.index(self.line.text) + 1) % len(self.ideas) if self.line.text else 0])
             return
         if name != "enter":
             return self.line.key(name, text)
@@ -475,31 +536,32 @@ class App:
         elif word == "/help":
             for c, s in COMMANDS.items():
                 self.put(Text.assemble((f"  {c:<9}", f"bold {BLUE}"), (s, "")))
-            self.put(Text("  @ names a file · Tab completes · Esc stops · \\ and Enter starts a new line\n  Write while Volta works, and it reads that before its next step.\n", style="dim"))
+            self.put(Text("  @ names a file · Tab completes · Esc stops · Shift+Tab: ask first or change files\n  \\ and Enter starts a new line\n  Write while Volta works, and it reads that before its next step.\n", style="dim"))
         elif word == "/model":
             some = [m for m in self.volta.usable()]
             if rest:
-                hit = some[int(rest) - 1] if rest.isdigit() and 0 < int(rest) <= len(some) else next((m for m in some if rest.lower() in m["name"].lower()), None)
+                hit = some[int(rest) - 1] if rest.isdigit() and 0 < int(rest) <= len(some) else next((m for m in some if rest == m["name"]), None) or next((m for m in some if rest.lower() in m["name"].lower()), None)
                 if not hit:
                     return self.on_error({"message": f"There is no model {rest}."})
                 if not hit["fits"]:
                     return self.on_error({"message": f"{hit['name']} needs about {hit['need_mb'] / 1024:.0f} GB of free memory."})
                 self.model = hit["name"]
-            for i, m in enumerate(some, 1):
-                here = m["name"] == (self.model or self.volta.model or self.best)
-                self.put(Text(f"  {'●' if here else ' '} {i:>2}  {m['name']}  " + ("" if m["fits"] else "too big now  ") + ("sees pictures" if m["sees"] else ""), style=f"bold {BLUE}" if here else "" if m["fits"] else "dim"))
-            self.put(Text(""))
+                return self.put(Text(f"  {self.model} from the next order on.\n", style="dim"))
+            now = self.model or self.volta.model or self.best
+            self.choose("Which model?", [(m["name"], " · ".join(x for x in ("now" if m["name"] == now else "", "" if m["fits"] else f"too big now, needs {m['need_mb'] / 1024:.0f} GB", "sees pictures" if m["sees"] else "") if x),
+                                          lambda n=m["name"]: self.command("/model", n)) for m in some], next((i for i, m in enumerate(some) if m["name"] == now), 0))
         elif word == "/think":
             if rest:
                 level = next((v for n, v in LEVELS.items() if rest.lower() in (n, v)), None)
                 if not level:
                     return self.on_error({"message": "Choose still, ripple, wave or great wave."})
                 self.think = level
+            else:
+                about = {"still": "answers at once", "ripple": "a short thought before each step", "wave": "takes its time", "great wave": "only for hard problems, each step can take minutes"}
+                return self.choose("How long should it think?", [(n.title(), about[n], lambda n=n: self.command("/think", n)) for n in LEVELS], list(LEVELS.values()).index(self.think))
             self.put(Text(f"  Thinks: {self.level()}" + ("  Only for hard problems, each step can take minutes." if self.think == "max" else "") + "\n", style="dim"))
         elif word in ("/ask", "/edit"):
-            self.mode = word[1:]
-            if word == "/ask":
-                self.volta.agent.free["change"] = False
+            self.turn(word[1:])
             self.put(Text(f"  {COMMANDS[word]}.\n", style="dim"))
         elif word == "/mcp":
             does, _, what = rest.partition(" ")
@@ -517,11 +579,12 @@ class App:
                 if n is None:
                     return self.on_error({"message": "Choose one of the sizes that /context shows, or max."})
                 self.volta.choose(n)
+                return self.put(Text(f"  {'As much context as fits' if not n else f'{n:,} tokens of context'}, from the next order on.\n", style="dim"))
             want, best = self.volta.wish(), max((r["size"] for r in rooms if r["fits"]), default=0)
-            for r in rooms:
-                here = r["size"] == (want or best)
-                self.put(Text(f"  {'●' if here else ' '} {r['size'] // 1024:>4}k  {r['size']:>7,} tokens · about {r['need_mb'] / 1024:.1f} GB" + ("" if r["fits"] else " · too big now"), style=f"bold {BLUE}" if here else "" if r["fits"] else "dim"))
-            self.put(Text(f"  {name}: at most {best:,} tokens fit right now. /context max always takes that.\n  Counts from the next order on.\n", style="dim"))
+            sizes = [0, *(r["size"] for r in rooms)]
+            self.choose(f"How much should {name} keep in mind?", [("As much as fits", f"{best:,} tokens right now", lambda: self.command("/context", "max")),
+                        *((f"{r['size'] // 1024}k", f"{r['size']:,} tokens · about {r['need_mb'] / 1024:.1f} GB" + ("" if r["fits"] else " · too big now"), lambda n=r["size"]: self.command("/context", str(n))) for r in rooms)],
+                        sizes.index(want) if want in sizes else 0)
         elif word == "/stats":
             t = self.total
             full = f" · context {t['full'][0]:,} of {t['full'][1]:,}" if t["full"] else ""
@@ -538,16 +601,15 @@ class App:
             problem = a.undo_order(a.order) if rest == "all" else a.undo(last)
             self.on_error({"message": problem}) if problem else self.put(Text("  Taken back.\n", style="dim"))
         elif word == "/chats":
-            some = self.volta.chats(self.volta.agent.root)
+            some, root = self.volta.chats(self.volta.agent.root), str(self.volta.agent.root)
             if rest.isdigit() and 0 < int(rest) <= len(some):
-                return self.send({"op": "open", "project": str(self.volta.agent.root), "chat": some[int(rest) - 1]["id"]})
-            for i, c in enumerate(some[:15], 1):
-                self.put(Text(f"  {i:>2}  {time.strftime('%d %b %H:%M', time.localtime(c['at']))}  {' '.join(c['title'].split())}", no_wrap=True, overflow="ellipsis"))
-            self.put(Text("" if some else "  No earlier chats here.\n", style="dim"))
+                self.wipe = {"op": "open", "project": root, "chat": some[int(rest) - 1]["id"]}
+            elif some:
+                self.choose("Which chat?", [(" ".join(c["title"].split())[:90], time.strftime("%d %b %H:%M", time.localtime(c["at"])), lambda i=i: self.command("/chats", str(i))) for i, c in enumerate(some, 1)])
+            else:
+                self.put(Text("  No earlier chats here.\n", style="dim"))
         elif word == "/clear":
-            self.total = {"orders": 0, "tokens": 0, "seconds": 0, "full": None}
-            self.send({"op": "open", "project": str(self.volta.agent.root), "new": True})
-            self.put(Text("  A new chat.\n", style="dim"))
+            self.wipe = {"op": "open", "project": str(self.volta.agent.root), "new": True}
         elif word == "/update":
             self.send({"op": "update"})
         elif word == "/unload":
@@ -587,11 +649,23 @@ class App:
         lines = typed.wrap(self.out, max(10, wide - 3))
         rows += [Text.assemble(("› " if i == 0 else "  ", f"bold {BLUE}"), x) for i, x in enumerate(list(lines)[-8:])]
         rows.append(Text("─" * wide, style=BLUE))
-        if hits := self.matches():
-            rows += [Text.assemble((f"  {w:<10}", BLUE), (s, "dim"), no_wrap=True, overflow="ellipsis") for w, s in hits[:8]]
+        if self.menu and not self.asked:
+            m, some = self.menu, self.found()
+            high = max(4, min(10, self.out.height - 12))
+            top = max(0, min(m["pick"] - high // 2, len(some) - high))
+            side = min(max(20, wide - 40), max((len(x[0]) for x in some), default=0))
+            rows.append(Text.assemble((f"  {m['title']}", "bold"), (f"  {m['find']}", BLUE), no_wrap=True, overflow="ellipsis"))
+            for i, (label, more, _) in list(enumerate(some))[top:top + high]:
+                here = i == m["pick"]
+                rows.append(Text.assemble(("› " if here else "  ", f"bold {BLUE}"), (f"{i + 1:>2}  ", "dim"), (f"{label if len(label) <= side else label[:side - 1] + '…':<{side}}", f"bold {BLUE}" if here else ""), (f"  {more}", "dim"), no_wrap=True, overflow="ellipsis"))
+            rows.append(Text(f"  {'Nothing fits' if not some else f'{len(some)} in all' if len(some) > high else ''}{' · ' if not some or len(some) > high else ''}↑↓ choose · Enter takes it · type to search · Esc closes", style="dim", no_wrap=True, overflow="ellipsis"))
+        elif hits := self.matches():
+            at = min(self.hit, len(hits) - 1)
+            top = max(0, min(at - 4, len(hits) - 8))
+            rows += [Text.assemble(("› " if i == at else "  ", f"bold {BLUE}"), (f"{w:<10}", f"bold {BLUE}" if i == at else BLUE), (f" {s}", "" if i == at else "dim"), no_wrap=True, overflow="ellipsis") for i, (w, s) in list(enumerate(hits))[top:top + 8]]
         else:
             full = self.total["full"]
-            rows.append(Text("  " + " · ".join(x for x in (self.model or self.volta.model or self.best, self.level(), "changes files" if self.mode == "edit" else "asks first",
+            rows.append(Text("  " + " · ".join(x for x in (self.model or self.volta.model or self.best, self.level(), ("changes files" if self.mode == "edit" else "asks first") + " (shift+tab)",
                                                          f"{(self.volta.size or self.volta.wish()) // 1024 or 'max'}k context".replace("maxk", "max") + (f", {100 * full[0] // full[1]} % used" if full else ""), "/help") if x), style="dim", no_wrap=True, overflow="ellipsis"))
         return Group(*rows)
 
@@ -600,7 +674,7 @@ class App:
         lines = [Text.assemble((" Volta ", f"bold #0a1728 on {FOAM}"), (f"  Hokusai {__version__}", "dim")), Text(""),
                  Text(root if len(root) < 44 else "…" + root[-42:], style="bold"),
                  Text(""),
-                 Text.assemble(("/help", BLUE), (" lists the commands", "dim")), Text.assemble(("@", BLUE), (" names a file", "dim"))]
+                 Text.assemble(("/", BLUE), (" opens the commands", "dim")), Text.assemble(("@", BLUE), (" names a file", "dim"))]
         self.put(Text(""))
         for x in welcome(self.out.width, lines):
             self.put(Text(" ") + x if self.out.width > 112 else x)
@@ -656,11 +730,19 @@ class App:
         worker.start()
         threading.Thread(target=self.news, daemon=True).start()
         try:
-            with Live(self, console=self.out, auto_refresh=False, transient=True) as live:
-                while not self.over:
-                    for name, text in board.read(0.1):
-                        self.press(name, text)
-                    live.refresh()  # here and not in a thread of rich, where an error would only stop the picture
+            while not self.over:
+                if self.wipe:
+                    if self.out.is_terminal and not self.out.legacy_windows:
+                        self.out.file.write("\x1b[3J")  # also what has scrolled up
+                    self.out.clear()
+                    self.greet(project)
+                    self.send(self.wipe)
+                    self.wipe = None
+                with Live(self, console=self.out, auto_refresh=False, transient=True) as live:  # a new one, the old one would erase its lines again
+                    while not self.over and not self.wipe:
+                        for name, text in board.read(0.1):
+                            self.press(name, text)
+                        live.refresh()  # here and not in a thread of rich, where an error would only stop the picture
         except (EOFError, KeyboardInterrupt):
             pass
         finally:
