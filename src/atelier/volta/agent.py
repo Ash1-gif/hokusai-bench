@@ -95,7 +95,7 @@ TRY = ("\n\n(You have looked {n} times in a row without trying anything. You kno
 LARGE = 8  # changed lines from which on the model looks at its own work once more
 MISSING = re.compile(r"No module named ['\"]([\w-]+)|Cannot find (?:module|package) ['\"](?![./])((?:@[\w.-]+/)?[\w.-]+)")
 LACKS = ("\n\n({0} is not installed for this project. There is one way: download it once with network true, the user is asked. Do not look for it elsewhere on this PC. "
-         "If that is not possible, go on without running this, and say at the end that {0} is missing and what could not be checked.)")
+         "If that is not possible, do not build a stand-in for it. Check only what runs without it, and say at the end that {0} is missing and what could not be checked.)")
 LATE = "\n\n(Only {n} steps are left. Finish now: write the result with what you know, say what is still open, and end.)"
 GONE = "(removed to save space, call the tool again if you need it)"
 
@@ -585,10 +585,10 @@ class Agent:
         if server and sys.platform == "win32":
             raise T.ToolError("server does not work on Windows yet")
         if net and self.no_net:
-            raise T.ToolError("not run: the user already said no to a download in this order. Do not ask again. Go on without it, and say at the end what is missing")
+            raise T.ToolError("not run: the user already said no to a download in this order. Do not ask again. Go on without it, do not build stand-ins for missing packages, and say at the end what could not be checked")
         if net and not self.allow("check", "Run this command with internet? It can download, and it can also send files of this project.", shown, once=True):
             self.no_net = True
-            return "The user did not allow this download. Go on without it if you can, and say at the end what is missing."
+            return "The user did not allow this download. Go on without it if you can. Do not build stand-ins for missing packages, that costs much time and proves little. Say at the end what could not be checked."
         why = next((w for c in (*server, command) if (w := risk(c, self.root, T.boxed()))), "") if self.mode == "auto" and not net else ""
         if T.boxed() and why.endswith("outside the project."):  # the sandbox would stop it anyway, and a yes of the user would mean nothing
             raise T.ToolError(f"not run: {why[:-1]}. Only {self.root} can be changed. Commands already start there, so use paths like src/main.py without the folders before them")
