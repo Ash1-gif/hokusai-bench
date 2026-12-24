@@ -95,7 +95,8 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     room.value = rooms.some(r => r.size === context) || !context ? context : rooms.at(-1).size;
   };
   const mode = window.voltaMenu("What Volta may do", [{ value: "ask", name: "Asks first", note: "Shows you every change and command. You say yes or no." },
-    { value: "edit", name: "Edits freely", note: "Changes files right away. You can undo each change. It still asks before it runs commands." }]);
+    { value: "edit", name: "Edits freely", note: "Changes files right away. You can undo each change. It still asks before it runs commands." },
+    { value: "auto", name: "Auto", note: "Also runs commands. It checks each one first and asks when it looks dangerous or needs the internet." }]);
   // How long it thinks before each step: the wave slider of Euler. While Volta works, the same water moves.
   const LEVELS = [, { n: "Still", s: "No thinking. Fastest, good for small, clear changes.", p: 1, v: "off" }, { n: "Ripple", s: "Thinks briefly. Right for most work.", p: 2, v: "short" },
     { n: "Wave", s: "Thinks longer. For harder problems.", p: 3, v: "long" }, { n: "The Great Wave", s: "Thinks as long as it can.", p: 4, v: "max" }];

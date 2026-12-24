@@ -197,3 +197,11 @@ Anmeldung bei MCP-Servern über den Browser (OAuth), `bench serve` als Knopf in 
 - Ändert ein Hook die Datei nach Volta noch einmal (Formatierer), steht der endgültige Text in der Karte und „Rückgängig“ geht weiter.
 - Ein Hook, der abstürzt oder zu lange braucht, hält die Arbeit nicht auf. Er wird rot angezeigt. Als Schutz taugt darum nur ein Hook, der funktioniert.
 - Hooks laufen mit allen Rechten des Nutzers außerhalb der Sandbox und ohne Rückfrage. Darum zählt nur die Datei des Nutzers. Ein Projekt kann keine eigenen Hooks mitbringen, auch `.claude/settings.json` wird nicht gelesen.
+
+### Modus „Auto“
+
+`danger.py`. Dateien ändert Volta direkt, Befehle prüft es vorher mit festen Regeln. Harmloses läuft sofort, sonst fragt Volta und nennt den Grund. Gefragt wird bei Löschen (außer Build-Ordnern), Überschreiben mit `>`, Git-Befehlen, die Arbeit verwerfen können, `push` und `publish`, Administratorrechten, Systembefehlen, Schlüsseldateien, eingebettetem Code, den man nicht lesen kann, und immer bei Internet. Skripte des Projekts (`.sh`, `.py`, `.js`) liest die Prüfung mit.
+
+- Regeln statt Modell: keine Wartezeit, und eine Webseite kann sie nicht überreden.
+- Die Prüfung ist ein Filter und keine Mauer. Unter Linux ist die Sandbox die Mauer. Unter Windows und macOS gibt es keine, dort laufen nur bekannte Programme von selbst (lesen, bauen, testen). Bauen und Testen führt Code des Projekts aus, auch solchen, den Volta gerade geschrieben hat.
+- Ein früheres „immer“ gilt im Modus Auto nicht für Gefährliches.

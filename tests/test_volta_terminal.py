@@ -184,6 +184,10 @@ def test_suggestions(app):
     assert app.line.text == "two"
     typed(app, "\x1b[Z")
     assert app.mode == "edit" and app.volta.agent.free["change"] and app.line.text == "two"
+    typed(app, "\x1b[Z")
+    assert app.mode == app.volta.agent.mode == "auto"
+    typed(app, "\x1b[Z")
+    assert app.mode == "ask" and not app.volta.agent.free["change"]
 
 
 def test_clear_leaves_nothing(app):

@@ -31,6 +31,7 @@ from typing import Any, Callable
 from atelier.client import ChatError, Completion
 from atelier.volta import git as G
 from atelier.volta import tools as T
+from atelier.volta.danger import risk
 from atelier.volta.hooks import given as given_to, named
 from atelier.volta.pictures import MOST, given, seen as seen_by, store
 from atelier.volta.pictures import store
@@ -164,6 +165,7 @@ class Agent:
         self.msgs: list[dict[str, Any]] = []
         self.order = ""
         self.free = {"change": False, "check": False}  # allowed for this session
+        self.mode = "ask"  # ask, edit, or auto: commands run without asking unless danger.py finds a reason
         self.calls = len([e for e in self.events() if e["event"] == "call"])
         self.last = ""  # newest step, to join a call with its card
         self.fresh: list[str] = []  # changed since the last look over
@@ -415,7 +417,7 @@ class Agent:
     def look_over(self) -> str:
         """After changes: let the compiler look for mistakes. Only once the user allowed commands for this session, and only locked in."""
         changed, self.fresh = self.fresh, []
-        command = T.checker(self.root, changed) if changed and self.free.get("check") and T.boxed() else ""
+        command = T.checker(self.root, changed) if changed and (self.free.get("check") or self.mode == "auto") and T.boxed() else ""
         if not command:
             return ""
         self.calls += 1
@@ -505,7 +507,10 @@ class Agent:
             raise T.ToolError("server does not work on Windows yet")
         if net and not self.allow("check", "Run this command with internet? It can download, and it can also send files of this project.", shown, once=True):
             return "The user did not allow this command. Ask what they want instead, or stop."
-        if not net and not self.allow("check", "Run this command?" + ("" if T.boxed() else " On this system it is not locked in: it can reach your files and the network."), shown):
+        why = next((w for c in (*server, command) if (w := risk(c, self.root, T.boxed()))), "") if self.mode == "auto" and not net else ""
+        if why and not self.allow("check", f"Run this command? {why}", shown, once=True):
+            return f"The user did not allow this command. {why} Ask what they want instead, or stop."
+        if self.mode != "auto" and not net and not self.allow("check", "Run this command?" + ("" if T.boxed() else " On this system it is not locked in: it can reach your files and the network."), shown):
             return "The user did not allow this command. Ask what they want instead, or stop."
         id, causes, before = self.new("s"), self.tested(), T.stamps(self.root)
         self.step(id, kind="check", title=title, sub="Running", state="run", **{"from": causes})

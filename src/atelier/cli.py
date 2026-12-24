@@ -1121,7 +1121,7 @@ def build_parser() -> argparse.ArgumentParser:
     vo.add_argument("project", nargs="?", default=".", help="Projektordner (Standard: dieser Ordner)")
     vo.add_argument("text", nargs="?", help="Auftrag; ohne Angabe fragt Volta danach")
     vo.add_argument("--model", help="Name des Modells (Standard: das beste, das in den Speicher passt)")
-    vo.add_argument("--mode", choices=["ask", "edit"], default="ask", help="ask: vor jeder Änderung fragen · edit: Dateien ohne Nachfrage ändern")
+    vo.add_argument("--mode", choices=["ask", "edit", "auto"], default="ask", help="ask: vor jeder Änderung fragen · edit: Dateien ohne Nachfrage ändern · auto: auch Befehle, Rückfrage nur bei gefährlichen")
     vo.add_argument("--think", choices=["off", "short", "long", "max"], default="short", help="Denken vor jedem Schritt: aus, kurz, lang oder max (lang und max sind deutlich langsamer)")
     vo.add_argument("--continue", dest="resume", action="store_true", help="das letzte Gespräch in diesem Ordner fortsetzen")
     vo.add_argument("--json", action="store_true", help="für die App: Befehle als JSON-Zeilen auf stdin, Ereignisse auf stdout")

@@ -100,7 +100,7 @@ def sea(wide: int, t: float, high: float) -> Text:
 LEVELS = {"still": "off", "ripple": "short", "wave": "long", "great wave": "max"}
 COMMANDS = {
     "/help": "List all commands", "/model": "Choose the model", "/think": "Choose how long it thinks",
-    "/ask": "Ask before each change", "/edit": "Change files without asking", "/mcp": "Connect tools of other programs", "/hooks": "Commands that run by themselves, for example after every change",
+    "/ask": "Ask before each change", "/edit": "Change files without asking", "/auto": "Also run commands, and ask only when one looks dangerous", "/mcp": "Connect tools of other programs", "/hooks": "Commands that run by themselves, for example after every change",
     "/context": "Choose how much it can keep in mind", "/stats": "Tokens, speed and working time", "/diff": "What changed since the last commit", "/undo": "Take back the last change, /undo all the whole order",
     "/chats": "Open an earlier chat of this project", "/clear": "Start a new chat with an empty screen", "/unload": "Take the model out of the memory",
     "/review": "Look for mistakes in what changed", "/test": "Run the tests and repair what fails", "/update": "Install the latest version", "/quit": "Leave, also Ctrl+D"}
@@ -455,7 +455,7 @@ class App:
         """Ask before changes or not. Counts at once, also during an order."""
         self.mode = mode
         if self.volta.agent:
-            self.volta.agent.free["change"] = mode == "edit"
+            self.volta.agent.free["change"], self.volta.agent.mode = mode != "ask", mode
 
     def matches(self) -> list[tuple[str, str]]:
         """What fits the text so far: commands, or files after an @."""
@@ -472,7 +472,7 @@ class App:
 
     def press(self, name: str, text: str = "") -> None:
         if name == "mode":
-            return self.turn("ask" if self.mode == "edit" else "edit")
+            return self.turn({"ask": "edit", "edit": "auto"}.get(self.mode, "ask"))
         if self.menu and not self.asked and name != "leave":
             return self.in_menu(name, text)
         hits = self.matches()
@@ -568,7 +568,7 @@ class App:
         elif word == "/help":
             for c, s in COMMANDS.items():
                 self.put(Text.assemble((f"  {c:<9}", f"bold {BLUE}"), (s, "")))
-            self.put(Text("  @ names a file · Tab completes · Esc stops · Shift+Tab: ask first or change files\n  \\ and Enter starts a new line\n  Write while Volta works, and it reads that before its next step.\n", style="dim"))
+            self.put(Text("  @ names a file · Tab completes · Esc stops · Shift+Tab: ask first, change files, or auto\n  \\ and Enter starts a new line\n  Write while Volta works, and it reads that before its next step.\n", style="dim"))
         elif word == "/model":
             some = [m for m in self.volta.usable()]
             if rest:
@@ -601,7 +601,7 @@ class App:
                 about = {"still": "answers at once", "ripple": "a short thought before each step", "wave": "takes its time", "great wave": "only for hard problems, each step can take minutes"}
                 return self.choose("How long should it think?", [(n.title(), about[n], lambda n=n: self.command("/think", n)) for n in LEVELS], list(LEVELS.values()).index(self.think))
             self.put(Text(f"  Thinks: {self.level()}" + ("  Only for hard problems, each step can take minutes." if self.think == "max" else "") + "\n", style="dim"))
-        elif word in ("/ask", "/edit"):
+        elif word in ("/ask", "/edit", "/auto"):
             self.turn(word[1:])
             self.put(Text(f"  {COMMANDS[word]}.\n", style="dim"))
         elif word == "/mcp":
@@ -715,7 +715,7 @@ class App:
             rows += [Text.assemble(("› " if i == at else "  ", f"bold {BLUE}"), (f"{w:<10}", f"bold {BLUE}" if i == at else BLUE), (f" {s}", "" if i == at else "dim"), no_wrap=True, overflow="ellipsis") for i, (w, s) in list(enumerate(hits))[top:top + 8]]
         else:
             full = self.total["full"]
-            rows.append(Text("  " + " · ".join(x for x in (self.shown_model(), self.level(), ("changes files" if self.mode == "edit" else "asks first") + " (shift+tab)",
+            rows.append(Text("  " + " · ".join(x for x in (self.shown_model(), self.level(), {"edit": "changes files", "auto": "auto"}.get(self.mode, "asks first") + " (shift+tab)",
                                                          f"{(self.volta.size or self.volta.wish()) // 1024 or 'max'}k context".replace("maxk", "max") + (f", {100 * full[0] // full[1]} % used" if full else ""), "/help") if x), style="dim", no_wrap=True, overflow="ellipsis"))
         return Group(*rows)
 

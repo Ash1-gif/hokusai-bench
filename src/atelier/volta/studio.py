@@ -1,6 +1,6 @@
 """Volta as a running process for the app (JSON lines), and in the terminal.
 
-Commands: hello · attach (at once, also during an order: the page was loaded again) · browse {path} · open {project, new, chat} · create {name, path} · task {text, model, mode: ask | edit, think: off | short | long | max} · answer {id, value: yes | always | no} · undo {id} · unload · context {size} (at once, 0: as much as fits) · mcp_list (at once) · hooks {do: add | switch | remove, when, command, here, id, on} (at once) · mcp {do: add | switch | remove | check, name, text, keys, on} · stop
+Commands: hello · attach (at once, also during an order: the page was loaded again) · browse {path} · open {project, new, chat} · create {name, path} · task {text, model, mode: ask | edit | auto, think: off | short | long | max} · answer {id, value: yes | always | no} · undo {id} · unload · context {size} (at once, 0: as much as fits) · mcp_list (at once) · hooks {do: add | switch | remove, when, command, here, id, on} (at once) · mcp {do: add | switch | remove | check, name, text, keys, on} · stop
           At once, also during an order (start.py): start {name} · type {text} · end · reveal · hurry (stop thinking, answer) · note {text} (a message for the running order)
 Events:   hello · folder {path, parent, folders} · project {path, name, boxed, empty, chat, chats, working} · error · done (ends every command) · and those of agent.py
 
@@ -237,7 +237,8 @@ class Volta(Studio):
         if pictures and not can:
             raise Refused(tr("Dieses Modell sieht keine Bilder. Wähle eines mit dem Hinweis „sees pictures“.", "This model cannot see pictures. Choose one marked “sees pictures”."))
         self.eyes = can and bool(pictures or any(m.get("images") for m in self.agent.msgs) or any(s.lower() in text.lower() for s in self.showing()))
-        self.agent.free["change"] = mode == "edit" or self.agent.free["change"]
+        self.agent.free["change"] = mode != "ask" or self.agent.free["change"] and self.agent.mode == "ask"  # an "always" stays, the mode of the last order does not
+        self.agent.mode = mode if mode in ("ask", "edit", "auto") else "ask"
         self.agent.think = think if think in THINK else "short"
         self.agent.thinks = next((m.get("thinks", "no") for m in self.models() if m["name"] == name), "no")
         self.working = True

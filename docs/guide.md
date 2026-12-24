@@ -69,6 +69,14 @@ The pictures hang in the **Vernissage**, the points stand in the **Leaderboard**
 
 The **PC score** under *My PC* uses the same files and settings on every PC. 100 points are about 10 tokens per second. What was not measured says so and never counts as 0.
 
+## What Volta may do
+
+Choose it next to the model, or press Shift+Tab in the terminal.
+
+- **Asks first**: you see every change and every command before it happens.
+- **Edits freely**: changes files right away and asks before commands.
+- **Auto**: also runs commands. It checks each one first and asks when one deletes files, throws away work in Git, needs the internet, or cannot be read. On Windows and macOS commands are not locked in, so there it asks more often.
+
 ## Hooks
 
 A hook is a command of your own that runs by itself at a fixed moment, for example `cargo fmt` after every change. Add one in the app under *Tools*, or in the terminal with `/hooks after-edit cargo fmt`. `/hooks` alone lists them.
