@@ -68,16 +68,6 @@ one click apart.
 
 ![Vernissage report: overall score and works](images/app-report.png)
 
-## 6. Live link: share your run with a friend
-
-Got an invite link? Open **Leaderboard**, paste the link, enter a name and click **Connect**. From then on your
-downloads, progress and results are sent live to your friend's server, so they can watch along.
-
-![Leaderboard page: live link form](images/app-live.png)
-
-Sent: hardware (CPU, GPU, RAM), model names, progress, results and reports. Never: your user name, host name, file
-paths or keys. Click **Disconnect** to stop sending.
-
 ## If something goes wrong
 
 | Message | What to do |

@@ -217,10 +217,6 @@
         <div>
           <h1>Leaderboard</h1>
         </div>
-        <div class="tabs" id="board-tabs">
-          <button class="tab active" data-board="local">This PC</button>
-          <button class="tab" data-board="live">Live link</button>
-        </div>
       </header>
 
       <div id="board-local">
@@ -240,28 +236,6 @@
           </div>
         </div>
         <div id="board-table"></div>
-      </div>
-
-      <div id="board-live" hidden>
-        <div class="panel live-panel">
-          <div class="panel-head"><div><h2>Live link</h2>
-            <p class="desc">Got an invite link from a friend? Connect, and your downloads, benchmark progress and
-              results are sent live to their server. Sent: hardware (CPU, GPU, RAM), model names, progress, results and
-              reports. Never: your user name, host name, file paths or keys.</p></div></div>
-          <div id="live-off" class="live-form">
-            <input id="live-link" type="url" placeholder="https://…/j/…" spellcheck="false">
-            <input id="live-name" type="text" placeholder="Your name (shown to the server owner)" maxlength="40">
-            <button id="live-join" class="primary">Connect</button>
-          </div>
-          <div id="live-on" class="live-on" hidden>
-            <span id="live-text"></span>
-            <button id="live-leave" class="ghost">Disconnect</button>
-          </div>
-        </div>
-        <div class="panel muted-panel">
-          <p class="desc">A public online leaderboard is planned. Uploads will be opt-in per click, without user
-            name, host name, IP address or file paths.</p>
-        </div>
       </div>
     </section>
   </main>

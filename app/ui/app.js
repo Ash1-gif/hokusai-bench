@@ -1122,11 +1122,6 @@ $("#duel-go").addEventListener("click", async () => {
 
 // -- Leaderboard ---------------------------------------------------------------------------
 const board = { depth: "deep", area: "all" };
-$$("#board-tabs .tab").forEach(b => b.addEventListener("click", () => {
-  $$("#board-tabs .tab").forEach(x => x.classList.toggle("active", x === b));
-  $("#board-local").hidden = b.dataset.board !== "local";
-  $("#board-live").hidden = b.dataset.board !== "live";
-}));
 for (const [id, key] of [["#board-depth", "depth"], ["#board-area", "area"]]) {
   $(id).addEventListener("click", e => {
     const b = e.target.closest("button");
@@ -1268,33 +1263,6 @@ invoke("app_info").then(i => {
 renderFiles();
 loadProfile();
 
-// -- Live link (invite from a friend's server) ------------------------------------------------
-function renderLive(st) {
-  $("#live-off").hidden = !!st?.active;
-  $("#live-on").hidden = !st?.active;
-  if (st?.active) $("#live-text").textContent =
-    `Connected to ${new URL(st.server).host} as “${st.name}”. Progress and results are sent live.`;
-}
-async function loadLive() {
-  try { renderLive((await invoke("bench_json", { args: ["live", "--json", "status"] })).at(-1)); } catch { renderLive(null); }
-}
-$("#live-join").addEventListener("click", async () => {
-  const link = $("#live-link").value.trim(), name = $("#live-name").value.trim();
-  if (!link) return toast("Paste the invite link first.", true);
-  const b = $("#live-join");
-  b.disabled = true; b.textContent = "Connecting …";
-  try {
-    const st = (await invoke("bench_json", { args: ["live", "--json", "join", link, ...(name ? ["--name", name] : [])] })).at(-1);
-    renderLive(st);
-    toast("Connected. Your progress is now shared live.");
-  } catch (e) { toast(String(e), true); }
-  b.disabled = false; b.textContent = "Connect";
-});
-$("#live-leave").addEventListener("click", async () => {
-  try { renderLive((await invoke("bench_json", { args: ["live", "--json", "leave"] })).at(-1)); toast("Disconnected. Nothing is sent any more."); }
-  catch (e) { toast(String(e), true); }
-});
-loadLive();
 loadLogos();
 
 // -- The names: a short story behind each part, only when somebody asks --------------------------

@@ -195,7 +195,7 @@ Laptops an der Uni: meist Windows und macOS, oft nur integrierte GPU, 8–16 GB 
 - **Installation ohne Adminrechte** (Windows per-user, macOS in `~/Applications`).
 - **Schwache Hardware zuerst:** Referenz-Set und Voreinstellungen für 8 GB RAM ohne dGPU testen. Klare Meldung statt Absturz, wenn ein Modell nicht passt.
 - **Umbenennung** `atelier` → `hokusai` (Paket, CLI, Datenordner mit Migration). Davor die Markenprüfung abschließen (siehe plan-app-baukasten.md, Teil 6).
-- **Rechtliches:** Lizenz festlegen, Datenschutzerklärung (keine Daten verlassen den Laptop, außer Downloads und optional Live-Link), Lizenzhinweise der Modelle beim Download anzeigen.
+- **Rechtliches:** Lizenz festlegen, Datenschutzerklärung (keine Daten verlassen den Laptop, außer Downloads und dem, was man Volta erlaubt), Lizenzhinweise der Modelle beim Download anzeigen.
 - **Doku:** Einsteiger-Anleitung mit Screenshots, FAQ „Warum ist mein Laptop langsam?“, Seite zu Paketen.
 - **Fehlerberichte:** keine Telemetrie. Stattdessen ein Knopf „Diagnose exportieren“, der eine bereinigte Datei erzeugt (ohne Pfade, Hostnamen, Benutzernamen).
 - **Barrierefreiheit:** Tastaturbedienung, Kontraste, Screenreader-Labels.

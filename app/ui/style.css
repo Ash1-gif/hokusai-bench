@@ -405,13 +405,6 @@ tr.group .muted { font-weight: 400; }
 .duel-pick { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: end; }
 .duel-pick .vs { font-weight: 800; color: var(--muted); padding-bottom: 8px; letter-spacing: .05em; }
 
-/* -- Live link ----------------------------------------------------------------------------- */
-.live-form { display: flex; gap: 8px; flex-wrap: wrap; }
-.live-form #live-link { flex: 2 1 320px; }
-.live-form #live-name { flex: 1 1 200px; }
-.live-on { display: flex; gap: 12px; align-items: center; }
-.live-on::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 4px var(--good-soft); }
-
 .toast { position: fixed; right: 20px; bottom: 20px; max-width: 420px; background: var(--ink); color: var(--bg);
   padding: 11px 16px; border-radius: 10px; box-shadow: var(--shadow-lg); font-weight: 500; z-index: 10; }
 .toast.err { background: var(--bad); color: #fff; }

@@ -198,13 +198,6 @@ def cmd_run(args, cfg) -> int:
                       f"{reps} Wdh. · Denken {reasoning}{' · OFFLINE' if args.offline else ''}")
         console.print(f"[dim]Ordner: {out}[/]")
 
-    from atelier import live
-
-    live.profile(profile)
-    live.send("session_start", out.name, type="benchmark",
-              plan={k: v for k, v in plan.items() if k not in ("system_prompt", "protocol")})
-    live.rows_from(out / "runs.jsonl", out.name)  # resumed session: what is already done
-    live.state("benchmark", "starting", 0, None, session=out.name, force=True)
     session = Session(cfg, profile, tasks, artists, settings, out, console)
     try:
         session.run()
@@ -212,9 +205,6 @@ def cmd_run(args, cfg) -> int:
         console.print("\n[yellow]Abgebrochen.[/] Fertige Versuche sind gespeichert. Weiter mit: bench run --resume")
         plan["offline_proof"] = offline_mod.report() if settings.offline else None
         (out / "plan.json").write_text(json.dumps(plan, indent=1, ensure_ascii=False), encoding="utf-8")
-        live.send("session_end", out.name, type="benchmark", finished=False)
-        live.state("stopped", "benchmark stopped", session=out.name, force=True)
-        live.flush(5)
         return 130
     if any(t.grader_args.get("jury") for t in tasks) and not args.no_jury:
         from atelier.jury import run_jury
@@ -226,15 +216,7 @@ def cmd_run(args, cfg) -> int:
     if settings.offline:
         plan["offline_proof"] = offline_mod.report()
     (out / "plan.json").write_text(json.dumps(plan, indent=1, ensure_ascii=False), encoding="utf-8")
-    code = finish_report([out], cfg, out / "report.html", open_browser=not args.no_open)
-    if live.active():
-        live.state("upload", "sending report", session=out.name, force=True)
-        live.rows_from(out / "runs.jsonl", out.name)
-        live.upload(out.name, *sorted(out.glob("report*.html")), out / "summary.csv")
-        live.send("session_end", out.name, type="benchmark", finished=True)
-        live.state("idle", "benchmark finished", session=out.name, force=True)
-        live.flush(120)
-    return code
+    return finish_report([out], cfg, out / "report.html", open_browser=not args.no_open)
 
 
 def finish_report(dirs: list[Path], cfg: dict, target: Path, open_browser: bool, lang: str | None = None) -> int:
@@ -655,32 +637,18 @@ def _models_pull(args, cfg) -> int:
             continue
         if code == 130:
             return code
-    from atelier import live
-
-    live.state("idle", "downloads finished" + (f" ({failed} failed)" if failed else ""), force=True)
-    live.flush(10)
     return 1 if failed else 0
 
 
 def _models_pull_one(args, cfg, source: str) -> int:
     from rich.progress import BarColumn, DownloadColumn, Progress, TextColumn, TimeRemainingColumn, TransferSpeedColumn
 
-    from atelier import live, models
-
-    def tee(e: dict, show=None) -> None:
-        if e["event"] == "progress" and e.get("phase") == "download":
-            live.state("download", f"downloading {source}", e["done"], e["total"], unit="bytes", rate=e.get("rate"))
-        elif e["event"] == "progress" and e.get("phase") == "hash":
-            live.state("download", f"checking {source}")
-        elif e["event"] == "done":
-            live.send("download_done", None, model=source)
-        if show:
-            show(e)
+    from atelier import models
 
     if args.json:
         try:
             rec = models.pull(cfg, source, args.file, args.revision, not args.no_mmproj,
-                              emit=lambda e: tee(e, _jsonl), offline=args.offline)
+                              emit=_jsonl, offline=args.offline)
         except models.Cancelled as exc:
             _jsonl({"event": "cancelled", "message": str(exc)})
             return 130
@@ -704,7 +672,7 @@ def _models_pull_one(args, cfg, source: str) -> int:
 
         try:
             rec = models.pull(cfg, source, args.file, args.revision, not args.no_mmproj,
-                              emit=lambda e: tee(e, emit), offline=args.offline)
+                              emit=emit, offline=args.offline)
         except (models.Cancelled, KeyboardInterrupt):
             console.print("[yellow]Abgebrochen. Erneut `bench models pull` setzt den Download fort.[/]")
             return 130
@@ -861,12 +829,8 @@ def cmd_score(args, cfg) -> int:
             console.print("Noch kein PC-Score gemessen: bench score")
         return 0
     ids = [x.strip() for x in args.models.split(",")] if args.models else None
-    from atelier import live
-
-    sess = {"id": None, "count": 0, "cfg": cfg}
 
     def emit(e: dict) -> None:
-        _score_live(e, sess)
         if args.json:
             _jsonl(e)
             return
@@ -888,85 +852,10 @@ def cmd_score(args, cfg) -> int:
         s = score.run(cfg, ids, quick=args.quick, emit=emit, cooldown_s=args.cooldown, own=args.own)
     except RuntimeError as exc:
         _jsonl({"event": "error", "message": str(exc)}) if args.json else console.print(f"[red]{exc}[/]")
-        live.state("error", str(exc), force=True)
-        live.flush(5)
         return 1
-    except KeyboardInterrupt:
-        live.state("stopped", "PC score stopped", session=sess["id"], force=True)
-        if sess["id"]:
-            live.send("session_end", sess["id"], type="score", finished=False)
-        live.flush(5)
-        raise
-    if live.active() and sess["id"]:
-        out = results_dir(cfg) / sess["id"]
-        live.rows_from(out / "runs.jsonl", sess["id"])
-        live.upload(sess["id"], out / "score.json")
-        live.send("session_end", sess["id"], type="score", finished=True)
-        live.state("idle", "PC score finished", session=sess["id"], force=True)
-        live.flush(60)
     if not args.json:
         show_score(s)
     return 0
-
-
-def cmd_live(args, cfg) -> int:
-    """Live link to a Hokusai Bench Live server: join with an invite link, show, leave."""
-    from atelier import live
-
-    action = args.live_cmd or "status"
-    try:
-        if action == "join":
-            st = live.join(args.link, args.name or "")
-            from atelier.detect import detect
-
-            live.profile(detect(cfg))
-            live.state("idle", "connected", force=True)
-            live.flush(15)
-        elif action == "leave":
-            live.leave()
-            st = live.status()
-        else:
-            st = live.status()
-    except live.LiveError as exc:
-        _jsonl({"event": "error", "message": str(exc)}) if args.json else console.print(f"[red]{exc}[/]")
-        return 1
-    if args.json:
-        _jsonl({"event": "live", **st})
-    elif st["active"]:
-        console.print(f"[green]Live-Link aktiv[/]: {st['server']} als „{st['name']}“ (seit {st['joined']}). "
-                      "Fortschritt und Ergebnisse gehen live an diesen Server.\n"
-                      "[dim]Beenden: bench live leave[/]")
-    else:
-        console.print("Kein Live-Link. Verbinden: bench live join <Einladungslink> --name <Name>")
-    return 0
-
-
-def _score_live(e: dict, sess: dict) -> None:
-    from atelier import live
-
-    if not live.active():
-        return
-    ev = e["event"]
-    if ev == "plan":
-        sess["id"], sess["count"] = e["folder"], len(e["models"])
-        live.send("session_start", e["folder"], type="score", plan={"models": e["models"], "skipped": e["skipped"]})
-        try:
-            prof = json.loads((results_dir(sess["cfg"]) / e["folder"] / "profile.json").read_text(encoding="utf-8"))
-            live.profile(prof)
-        except (OSError, ValueError):
-            pass
-        live.state("score", "PC score: starting", 0, sess["count"], session=e["folder"], force=True)
-    elif ev == "model":
-        live.state("score", f"PC score · {e['id']} · llama-bench", e["index"], e["count"], session=sess["id"])
-    elif ev == "result":
-        live.send("progress", sess["id"], text=f"{e['id']} {e['case']}: {e['tps']:.1f} t/s", id=e["id"],
-                  case=e["case"], tps=e["tps"])
-    elif ev == "model_error":
-        live.send("error", sess["id"], id=e["id"], message=e["message"])
-    elif ev == "cooldown":
-        live.state("score", f"PC score · pause {e['seconds']} s", session=sess["id"])
-    elif ev == "score":
-        live.send("score", sess["id"], **{k: v for k, v in e.items() if k != "event"})
 
 
 def cmd_euler(args, cfg) -> int:
@@ -1165,16 +1054,6 @@ def build_parser() -> argparse.ArgumentParser:
     mt_g.add_argument("--set", action="store_true", help="Token eingeben (Abfrage oder stdin, nie als Argument)")
     mt_g.add_argument("--remove", action="store_true", help="gespeicherten Token löschen")
     mo.set_defaults(fn=cmd_models)
-
-    lv = sub.add_parser("live", help="Live-Link: Fortschritt und Ergebnisse an einen Server senden (Einladung)")
-    lv.add_argument("--json", action="store_true", help="Ausgabe als JSON-Zeilen (für die App)")
-    lsub = lv.add_subparsers(dest="live_cmd")
-    lj = lsub.add_parser("join", help="Mit Einladungslink verbinden")
-    lj.add_argument("link", help="https://…/j/<code>")
-    lj.add_argument("--name", help="Name, den der Server-Betreiber sieht")
-    lsub.add_parser("status", help="Stand anzeigen")
-    lsub.add_parser("leave", help="Verbindung lösen (nichts wird mehr gesendet)")
-    lv.set_defaults(fn=cmd_live)
 
     ap = sub.add_parser("apps", help="Andere Programme anzeigen und auf Wunsch schließen (vor einer Messung)")
     ap.add_argument("--json", action="store_true", help="Ausgabe als JSON-Zeilen (für die App)")

@@ -141,7 +141,7 @@ Download installers only from the release page of this repository. GitHub shows 
 
 - **Fair.** One pinned llama.cpp build, fixed files, temperature and seed. Power, free memory and background load are recorded with every run.
 - **Honest.** "Not supported" is never 0 points. Estimates and aborted runs are labelled. Every number leads back to its raw log.
-- **Private.** No telemetry, no account. `--offline` allows only localhost. Results leave your PC only if you connect a live link yourself, and Volta goes online only after you allow it. MCP servers you connect are programs of others and follow their own rules.
+- **Private.** No telemetry, no account. `--offline` allows only localhost. Your results stay on your PC, there is nothing built in to send them. Volta goes online only after you allow it. MCP servers you connect are programs of others and follow their own rules.
 - **Safe.** Code written by a model in the benchmark runs in a sandbox with time and memory limits, on Linux also without network. Only one model is loaded at a time.
 
 ## Command line
@@ -200,7 +200,7 @@ uv venv && uv pip install -e ".[dev]"
 cd app && npm install && npx tauri dev     # the app, using the repo's .venv
 ```
 
-Your results from another laptop help too, above all from Windows and small graphics cards. Read on (in German): [requirements](docs/PRD.md), [platform plan](docs/plan-plattform.md), [Volta](docs/volta.md), [Darwin](docs/darwin.md), [Blender experiment](docs/blender-experiment.md). The server for live links is in [server/](server/), one Python file with no dependencies. Run it with Docker and set `ADMIN_TOKEN` to a long random value.
+Your results from another laptop help too, above all from Windows and small graphics cards. Read on (in German): [requirements](docs/PRD.md), [platform plan](docs/plan-plattform.md), [Volta](docs/volta.md), [Darwin](docs/darwin.md), [Blender experiment](docs/blender-experiment.md).
 
 ## License
 
