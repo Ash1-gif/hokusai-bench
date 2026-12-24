@@ -1373,11 +1373,17 @@ invoke("app_info").then(i => {
   window.showStat = (mine, free, who = "euler") => {
     held[who] = mine;
     const model = held.volta || held.euler;
-    el.replaceChildren();
-    if (model) el.append(Object.assign(document.createElement("b"), { textContent: model }));
-    el.append(model && free ? `${(free / 1024).toFixed(1)} GB free` : `Version ${i.version}`);
-    if (model) el.append(Object.assign(document.createElement("button"), { type: "button", className: "link small unload", textContent: "Unload",
-      title: "Take the model out of the memory. The next order loads it again.", onclick: () => (held.volta ? window.volta : window.euler).unload() }));
+    el.classList.toggle("held", !!model);
+    if (!model) return void (el.textContent = `Version ${i.version}`);
+    // The model as a small card: name, build, and how full the memory is.
+    const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+    const { name, build } = window.modelName(model), total = state.profile?.memory?.ram_total_mb;
+    const bar = make("i", { className: "held-bar" + (free && free < 1500 ? " low" : "") }, make("i"));
+    if (free && total) bar.firstChild.style.width = `${Math.min(100, Math.max(2, (1 - free / total) * 100))}%`;
+    el.replaceChildren(make("span", { className: "held-top" }, window.makerLogo(model), make("span", {}, make("b", { textContent: name, title: model }), make("span", { className: "held-build", textContent: build ? `${build}, loaded` : "Loaded" }))),
+      ...(free && total ? [bar] : []),
+      make("span", { className: "held-row" }, make("span", { textContent: free ? `${(free / 1024).toFixed(1)} GB free` : "" }),
+        make("button", { type: "button", className: "unload", textContent: "Unload", title: "Take the model out of the memory. The next order loads it again.", onclick: () => (held.volta ? window.volta : window.euler).unload() })));
   };
   window.showStat(null);
   el.title = `Core: ${i.bench}\nWorking folder: ${i.workdir}`;

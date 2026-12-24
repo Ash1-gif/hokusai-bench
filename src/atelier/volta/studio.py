@@ -1,6 +1,7 @@
 """Volta as a running process for the app (JSON lines), and in the terminal.
 
-Commands: hello · attach (at once, also during an order: the page was loaded again) · browse {path} · open {project, new, chat} · create {name, path} · task {text, model, mode: ask | edit} · answer {id, value: yes | always | no} · undo {id} · unload · stop
+Commands: hello · attach (at once, also during an order: the page was loaded again) · browse {path} · open {project, new, chat} · create {name, path} · task {text, model, mode: ask | edit, think: off | short | long | max} · answer {id, value: yes | always | no} · undo {id} · unload · stop
+          At once, also during an order (start.py): start {name} · type {text} · end · reveal · hurry (stop thinking, answer) · note {text} (a message for the running order)
 Events:   hello · folder {path, parent, folders} · project {path, name, boxed, empty, chat, chats, working} · error · done (ends every command) · and those of agent.py
 
 A conversation lies in <data_dir>/volta/<project>/<time>/: events.jsonl, messages.json and one file per change for undo.
@@ -24,7 +25,8 @@ from atelier.hub import tr
 from atelier.euler.studio import Stopped
 from atelier.server import ServerError
 from atelier.volta import tools as T
-from atelier.volta.agent import Agent
+from atelier.volta.agent import THINK, Agent
+from atelier.volta.start import Starter, show_folder, starts
 
 
 def HOME() -> Path:  # noqa: N802 - new projects start here
@@ -41,6 +43,7 @@ class Volta(Studio):
         self.root.mkdir(parents=True, exist_ok=True)
         self.say, self.agent, self.answers = say, None, queue.Queue()
         self.working, self.asked = False, None
+        self.starter = Starter(say)
 
     def tuned(self, model: dict) -> dict | None:
         """The newest settings measured for this file with this llama.cpp."""
@@ -98,6 +101,8 @@ class Volta(Studio):
         home = self.folder(root) / old if old else self.folder(root) / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
         (self.folder(root) / "project.json").parent.mkdir(parents=True, exist_ok=True)
         (self.folder(root) / "project.json").write_text(json.dumps({"path": str(root), "name": root.name, "at": time.time()}), encoding="utf-8")
+        if self.agent and self.agent.root != root:
+            self.starter.close()
         self.agent = Agent(root, home, self.say, self.ask, self.stop.is_set)
         self.show()
 
@@ -106,9 +111,17 @@ class Volta(Studio):
         root, chats = self.agent.root, self.chats(self.agent.root)
         old = self.agent.home.name
         self.say("project", path=str(root), name=root.name, boxed=T.boxed(), empty=not T.files(root),
-                 chat=old if any(c["id"] == old for c in chats) else "", chats=chats, working=self.working)
-        for e in self.agent.events():
+                 chat=old if any(c["id"] == old for c in chats) else "", chats=chats, working=self.working, notes=True)
+        self.say("starts", items=starts(root))
+        self.starter.again()
+        events = self.agent.events()
+        cut = bool(events) and events[-1]["event"] != "idle" and not self.working
+        for e in events:
             self.say(e.pop("event"), **{k: v for k, v in e.items() if k != "at"})
+        if cut:
+            self.say("error", message="This order was cut off when the app closed. Write “go on” and Volta continues.")
+        for n in list(self.agent.notes):
+            self.say("note", state="wait", **n)
         if not self.working:
             self.say("idle")  # also when the last order ended with a crash
         elif self.loading:
@@ -158,13 +171,15 @@ class Volta(Studio):
         self.asked = None
         return "no"
 
-    def task(self, text: str, model: str | None, mode: str) -> None:
+    def task(self, text: str, model: str | None, mode: str, think: str = "short") -> None:
         if not self.agent:
             raise Refused(tr("Zuerst einen Projektordner öffnen.", "Open a project folder first."))
         name = model or self.model or self.best()
         if not name:
             raise Refused(tr("Kein Modell passt in den freien Speicher.", "No model fits into the free memory."))
         self.agent.free["change"] = mode == "edit" or self.agent.free["change"]
+        self.agent.think = think if think in THINK else "short"
+        self.agent.thinks = next((m.get("thinks", "no") for m in self.models() if m["name"] == name), "no")
         self.working = True
         try:
             self.agent.begin(text)
@@ -177,6 +192,7 @@ class Volta(Studio):
             raise
         finally:
             self.working = False
+            self.agent.give_back()
 
     def ready(self, name: str) -> bool:
         """Load the model. False when the user stops it, which works at once and not after the load."""
@@ -209,12 +225,37 @@ class Volta(Studio):
         elif op == "open":
             self.open_project(str(cmd.get("project") or "."), bool(cmd.get("new")), str(cmd.get("chat") or ""))
         elif op == "task" and str(cmd.get("text") or "").strip():
-            self.task(str(cmd["text"]).strip(), cmd.get("model"), str(cmd.get("mode") or "ask"))
+            self.task(str(cmd["text"]).strip(), cmd.get("model"), str(cmd.get("mode") or "ask"), str(cmd.get("think") or "short"))
         elif op == "undo" and self.agent:
             if problem := self.agent.undo(str(cmd.get("id"))):
                 raise Refused(problem)
         elif op == "unload":
             self.unload()
+        if op in ("task", "undo") and self.agent:
+            self.say("starts", items=starts(self.agent.root))
+
+    def at_once(self, cmd: dict[str, Any]) -> None:
+        """What has nothing to do with the model and does not wait for it."""
+        op = cmd["op"]
+        if op == "type":
+            self.starter.type(str(cmd.get("text") or ""))
+        elif op == "end":
+            with self.starter.lock:
+                self.starter.end()
+        elif self.agent and op == "hurry":
+            self.agent.hurry = True
+        elif self.agent and op == "note" and (text := str(cmd.get("text") or "").strip()):
+            self.agent.note(text)
+            if not self.working:  # the order ended in this moment
+                self.agent.give_back()
+        elif self.agent and op == "start":
+            self.starter.start(self.agent.root, str(cmd.get("name")))
+        elif self.agent and op == "reveal":
+            show_folder(self.agent.root)
+
+    def close(self) -> None:
+        self.starter.close()
+        super().close()
 
 
 def serve(cfg: dict) -> int:
@@ -237,6 +278,11 @@ def serve(cfg: dict) -> int:
                         volta.show()
                 except Exception as exc:  # noqa: BLE001 - this thread must go on reading
                     emit("error", message=f"{type(exc).__name__}: {str(exc)[:200]}")
+            elif cmd.get("op") in ("start", "type", "end", "reveal", "hurry", "note"):
+                try:
+                    volta.at_once(cmd)
+                except Exception as exc:  # noqa: BLE001 - this thread must go on reading
+                    emit("notice", message=str(exc)[:300])
             else:
                 todo.put(cmd)
         volta.stop.set()
@@ -263,7 +309,7 @@ def serve(cfg: dict) -> int:
     return 0
 
 
-def terminal(cfg: dict, project: str, text: str | None, model: str | None, mode: str) -> int:
+def terminal(cfg: dict, project: str, text: str | None, model: str | None, mode: str, think: str = "short") -> int:
     from rich.console import Console
     from rich.text import Text
     out = Console(highlight=False)
@@ -307,7 +353,7 @@ def terminal(cfg: dict, project: str, text: str | None, model: str | None, mode:
                 c = next((s["id"] for s in reversed(volta.agent.steps.values()) if s["kind"] == "change" and s["state"] == "ok"), "")
                 out.print(volta.agent.undo(c) or "Letzte Änderung zurückgenommen.")
             elif order:
-                volta.task(order, model, mode)
+                volta.task(order, model, mode, think)
             if text:
                 return 0
     except Refused as exc:

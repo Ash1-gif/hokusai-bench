@@ -6,7 +6,7 @@ import pytest
 
 from atelier.client import Completion
 from atelier.volta import tools as T
-from atelier.volta.agent import Agent, loose_calls
+from atelier.volta.agent import Agent, ideas, loose_calls
 
 
 def call(name, **a):
@@ -148,3 +148,145 @@ def test_stop_while_loading(project, tmp_path, monkeypatch):
     monkeypatch.setattr(v, "load", load)
     v.task("hello", "m", "ask")
     assert said == ["task", "say", "idle"] and not v.working and not v.agent.msgs
+
+
+def test_what_can_be_started(project):
+    from atelier.volta.start import starts
+    for name, text in {"test_app.py": "if __name__ == '__main__': pass", "game.py": "import pygame\n", "web.py": "import flask\nif __name__ == '__main__': 1", "index.html": "x", "site/other.html": "x", "main.js": "1"}.items():
+        (project / name).parent.mkdir(exist_ok=True)
+        (project / name).write_text(text)
+    assert [(s["name"], s["kind"]) for s in starts(project)] == [("app.py", "program"), ("game.py", "window"), ("index.html", "page"), ("web.py", "serves"), ("site/other.html", "page")]
+
+
+def test_program_talks(project):
+    import time
+    from atelier.volta.start import Starter
+    said = []
+    s = Starter(lambda event, **d: said.append((event, d)))
+
+    def until(ok):
+        end = time.monotonic() + 10
+        while not ok() and time.monotonic() < end:
+            time.sleep(0.02)
+        assert ok(), said
+    text = lambda: "".join(d["text"] for e, d in said if e == "out")  # noqa: E731
+    (project / "app.py").write_text("n = input('Name? ')\nprint('Hallo', n, 'ü')\nraise SystemExit(3)\n")
+    s.start(project, "app.py")
+    until(lambda: "Name? " in text())
+    s.type("Ada")
+    until(lambda: said[-1] == ("ended", {"code": 3}))
+    assert "Hallo Ada ü" in text()
+    (project / "app.py").write_text("while True: print('x' * 50)\n")
+    s.start(project, "app.py")
+    until(lambda: "xxx" in text())
+    s.close()
+    assert said[-1] == ("ended", {"code": None}) and s.proc is None
+
+
+def test_page_needs_the_key(project, monkeypatch):
+    import httpx
+    from atelier.volta import start
+    opened = []
+    monkeypatch.setattr(start.webbrowser, "open", opened.append)
+    (project / "index.html").write_text("<h1>hi</h1>")
+    (project / ".env").write_text("secret")
+    (project.parent / "outside.txt").write_text("secret")
+    (project / "link.txt").symlink_to(project.parent / "outside.txt")
+    s = start.Starter(lambda *a, **k: None)
+    s.start(project, "index.html")
+    base = opened[0].split("/index.html")[0]
+    try:
+        assert httpx.get(base + "/index.html").status_code == 403 and httpx.get(base + "/index.html?volta-key=x").status_code == 403
+        with httpx.Client(follow_redirects=True) as c:
+            assert c.get(opened[0]).text == "<h1>hi</h1>"
+            assert [c.get(base + p).status_code for p in ("/.env", "/%2eenv", "/link.txt", "/../outside.txt", "/")] == [404, 404, 404, 404, 200]
+    finally:
+        s.close()
+
+
+def test_thinking(project, tmp_path):
+    from atelier.volta.agent import circles, thinking
+    assert thinking("off", "switch") == {"reasoning": "off"} and thinking("long", "no") == {}
+    assert thinking("short", "switch")["extra"]["thinking_budget_tokens"] == 1000 and thinking("off", "effort")["extra"] == {"reasoning_effort": "low"}
+    assert circles("start " * 300) and not circles("".join(f"{i} different " for i in range(400)))
+    a = Agent(project, tmp_path / "home", lambda *x, **k: None, lambda **q: "no")
+    a.think, asked = "long", []
+
+    def chat(msgs, on_piece, reasoning, **k):
+        asked.append(reasoning)
+        if reasoning == "on":
+            a.hurry = True  # the user presses "Answer now" while it thinks
+            on_piece(Completion(reasoning="hm"))
+        return turn(text="done")
+    a.work("x", chat, 8192)
+    assert a.spent[0] > 0 and asked == ["on", "off"] and a.msgs[-1]["content"] == "done"
+    a.begin("y")
+    assert not a.hurry and a.spent[0] == 0
+
+
+def test_says_when_an_order_was_cut_off(project, tmp_path, monkeypatch):
+    from atelier.config import DEFAULTS
+    from atelier.volta import studio
+    monkeypatch.setattr("atelier.euler.studio.data_dir", lambda: tmp_path / "data")
+    said = []
+    v = studio.Volta(DEFAULTS, lambda event, **d: said.append(event))
+    v.open_project(str(project))
+    v.agent.begin("first")  # the app closes here
+    said.clear()
+    v.open_project(str(project))
+    assert said[-2:] == ["error", "idle"]
+    v.agent.emit("idle")
+    said.clear()
+    v.open_project(str(project))
+    assert "error" not in said
+
+
+def test_ideas_for_the_next_order(project, tmp_path):
+    text = "Fertig.\n\nNEXT: Füge Tests hinzu | **Mach es bunt** | Füge Tests hinzu"
+    a, events, _ = agent(project, tmp_path, [turn(text=text)])
+    assert [e["text"] for e in events if e["event"] == "say"] == ["Fertig."]
+    assert [e["event"] for e in events][-2:] == ["spent", "idle"]
+    assert [e["items"] for e in events if e["event"] == "ideas"] == [["Füge Tests hinzu", "Mach es bunt"]]
+    assert a.msgs[-1]["content"] == text and "NEXT:" in a.msgs[0]["content"]
+    assert ideas("Gut.\n**NEXT:**\n1. Eins machen\n2. Zwei machen") == ("Gut.", ["Eins machen", "Zwei machen"])
+    assert ideas("Gut.\nNEX") == ("Gut.", []) and ideas("What is NEXT: a word") == ("What is NEXT: a word", [])
+
+
+def test_messages_during_an_order(project, tmp_path):
+    events, sent = [], []
+    a = Agent(project, tmp_path / "home", lambda event, **d: events.append({"event": event, **d}), lambda **q: "yes")
+
+    def chat(msgs, on_piece, **k):
+        sent.append([dict(m) for m in msgs])
+        if len(sent) == 1:
+            a.note("use tabs")
+            on_piece(Completion(content="", reasoning="hmm"))  # only thoughts: starts again at once
+            raise AssertionError("must have been interrupted")
+        if len(sent) == 2:
+            a.note("and be quick")
+            return turn(call("read_file", path="money.py"))
+        if len(sent) == 3:
+            a.note("one more thing")
+            return turn(text="Done.\nNEXT: a thing | b thing")
+        return turn(text="Really done.")
+    a.work("repair it", chat, 8192)
+    assert "use tabs" in sent[1][-1]["content"] and sent[1][-1]["content"].startswith("repair it")
+    assert [m["role"] for m in sent[2][-2:]] == ["tool", "user"] and "and be quick" in sent[2][-1]["content"]
+    assert "one more thing" in sent[3][-1]["content"] and events[-1]["event"] == "idle"
+    assert [e["state"] for e in events if e["event"] == "note"] == ["wait", "read"] * 3
+    assert not any(e["event"] == "ideas" for e in events)
+    a.note("too late")
+    a.give_back()
+    assert events[-1]["state"] == "left" and not a.notes
+    assert [e["state"] for e in a.events() if e["event"] == "note"] == ["read"] * 3
+
+
+def test_finds_tool_chains_of_the_home_folder(project, tmp_path, monkeypatch):
+    tool = tmp_path / "home" / ".elan" / "bin" / "lean-test"
+    tool.parent.mkdir(parents=True)
+    tool.write_text("#!/bin/sh\necho found\n")
+    tool.chmod(0o755)
+    monkeypatch.setattr(T.Path, "home", lambda: tmp_path / "home")
+    assert str(tool.parent) in T.clean_env()["PATH"]
+    if T.sys.platform != "win32":
+        assert T.run(project, "lean-test") == (0, "found")

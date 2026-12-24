@@ -59,8 +59,12 @@ window.volta = (() => {
             ...(dirs && !dirs.folders.length ? [make("p", { textContent: "No folders in here." })] : []))]))));
     if (had) { name.focus(); name.setSelectionRange(typed.length, typed.length); }
   }
-  const setModels = () => view?.setModels((info?.models ?? []).map(m => ({ value: m.name, name: m.name, short: m.name.replace(/-(ud-)?i?q\d.*$/i, ""), off: !m.fits,
-    note: m.fits ? (m.tight ? "Fits, but close other programs first" : "Fits into your memory") : `Needs ${Math.ceil(m.need_mb / 1024)} GB of free memory` })), info?.best);
+  const setModels = () => view?.setModels((info?.models ?? []).map(m => {
+    const { name, build } = window.modelName(m.name), gb = Math.max(1, Math.round(m.need_mb / 1024));
+    return { value: m.name, name, short: name, logo: m.name, off: !m.fits, thinks: m.thinks,
+      note: [build, m.fits ? `${gb} GB` : `${build ? "needs" : "Needs"} ${Math.ceil(m.need_mb / 1024)} GB free`, m.fits && m.tight ? "memory gets tight" : ""].filter(Boolean).join(" · "),
+      tag: m.name === loaded ? "Loaded" : m.name === info.best ? "Best fit" : "" };
+  }), info?.best);
 
   // -- events ---------------------------------------------------------------------------------
   const on = {
@@ -77,12 +81,13 @@ window.volta = (() => {
       working = !!e.working;
       typed = "";
       now = e;
-      view = window.voltaView(root, { project: e.name, send, start: allowed, ask: e.empty ? "What should we build?" : undefined, hints: e.chat ? [] : e.empty ? FRESH : KNOWN,
-        actions: [unloadB, make("button", { type: "button", textContent: "New chat", onclick: () => go({ op: "open", project: e.path, new: true }) })] });
+      view = window.voltaView(root, { notes: !!e.notes, project: e.name, path: e.path, ask1: args => invoke("bench_json", { args: ["volta", e.path, "--json", ...args] }), send, start: allowed, ask: e.empty ? "What should we build?" : undefined, hints: e.chat ? [] : e.empty ? FRESH : KNOWN,
+        actions: [make("button", { type: "button", textContent: "Folder", title: `Show ${e.path}`, onclick: () => send({ op: "reveal" }) }), unloadB, make("button", { type: "button", textContent: "New chat", onclick: () => go({ op: "open", project: e.path, new: true }) })] });
       setModels();
       sidebar();
       view.focus();
     },
+    notice(e) { window.toast?.(e.message, true); },
     error(e) { fail(e.message); },
     done(e) {
       if (e.op === "task") { working = false; view?.on({ event: "idle" }); send({ op: "hello" }); }

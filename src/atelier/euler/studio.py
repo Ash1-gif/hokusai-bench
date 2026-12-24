@@ -170,7 +170,7 @@ class Studio:
             if not m.get("cpu_tensor_bytes") and memstore.measured_mb(m, max(self.ctx, self.cfg["server"]["ctx_size"])) is None:
                 need -= max(0.0, float(self.cfg["server"].get("overhead_mb", 2048)) - OVERHEAD)
             # The reserve for the desktop decides between comfortable and tight, only the model itself decides whether it runs.
-            out.append({"name": m["name"], "need_mb": round(need), "fits": loaded or need <= free, "tight": not loaded and need <= free < need + reserve, "rank": rank, "tested": rank < len(RANKED)})
+            out.append({"name": m["name"], "need_mb": round(need), "fits": loaded or need <= free, "tight": not loaded and need <= free < need + reserve, "rank": rank, "tested": rank < len(RANKED), "thinks": m.get("thinks", "no")})
         return sorted(out, key=lambda m: (m["rank"], m["need_mb"], m["name"]))
 
     def hello(self) -> None:

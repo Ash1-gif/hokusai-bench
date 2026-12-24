@@ -57,6 +57,7 @@ class GGUFInfo:
     mmproj: str | None = None
     chat_template: bool = False
     template_fix: str | None = None   # file in atelier/templates that replaces a template unable to show tools
+    thinks: str = "no"   # no | switch (can be turned off) | effort (only less or more) | always
     cpu_tensor_bytes: int = 0   # bytes of CPU_TENSORS, they stay off the GPU (server_args: -ot)
 
     @property
@@ -184,6 +185,12 @@ def template_fix(template: str | None) -> str | None:
     return None
 
 
+def thinks(template: str | None) -> str:
+    """How the thinking of a model can be set, read from its chat template."""
+    t = template or ""
+    return "switch" if "enable_thinking" in t else "effort" if "reasoning_effort" in t else "always" if "<think>" in t else "no"
+
+
 def inspect(path: Path) -> GGUFInfo:
     path = Path(path)
     sizes: dict[str, int] = {}
@@ -242,6 +249,7 @@ def inspect(path: Path) -> GGUFInfo:
         mmproj=mmproj,
         chat_template="tokenizer.chat_template" in meta,
         template_fix=template_fix(meta.get("tokenizer.chat_template")),
+        thinks=thinks(meta.get("tokenizer.chat_template")),
         cpu_tensor_bytes=sum(n for name, n in sizes.items()
                              if any(name.startswith(c + ".") for c in CPU_TENSORS)),
     )

@@ -24,5 +24,5 @@ html = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Volta workspace, draft</title>
 <style>{read("style.css")}\n{read("volta.css")}</style></head>
 <body>{nav}<main><section id="page-volta" class="page active"></section></main>
-<script>{read("volta.js")}</script><script>{(HERE / "demo.js").read_text(encoding="utf-8")}</script></body></html>"""
+<script>{read("wave.js")}</script><script>{read("markdown.js")}</script><script>{read("volta.js")}</script><script>{(HERE / "demo.js").read_text(encoding="utf-8")}</script></body></html>"""
 (HERE / "volta.html").write_text(html, encoding="utf-8")

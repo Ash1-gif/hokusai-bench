@@ -1091,9 +1091,12 @@ def cmd_euler(args, cfg) -> int:
 def cmd_volta(args, cfg) -> int:
     from atelier.volta import studio
 
+    if args.docs or args.read or args.link:
+        from atelier.volta import docs
+        return docs.answer(args.project, args)
     if args.json:
         return studio.serve(cfg)
-    return studio.terminal(cfg, args.project, args.text, args.model, args.mode)
+    return studio.terminal(cfg, args.project, args.text, args.model, args.mode, args.think)
 
 
 def cmd_later(name: str, milestone: str):
@@ -1280,7 +1283,11 @@ def build_parser() -> argparse.ArgumentParser:
     vo.add_argument("text", nargs="?", help="Auftrag; ohne Angabe fragt Volta danach")
     vo.add_argument("--model", help="Name des Modells (Standard: das beste, das in den Speicher passt)")
     vo.add_argument("--mode", choices=["ask", "edit"], default="ask", help="ask: vor jeder Änderung fragen · edit: Dateien ohne Nachfrage ändern")
+    vo.add_argument("--think", choices=["off", "short", "long", "max"], default="short", help="Denken vor jedem Schritt: aus, kurz, lang oder max (lang und max sind deutlich langsamer)")
     vo.add_argument("--json", action="store_true", help="für die App: Befehle als JSON-Zeilen auf stdin, Ereignisse auf stdout")
+    vo.add_argument("--docs", action="store_true", help="für die App: Markdown-Dateien des Projekts als JSON")
+    vo.add_argument("--read", metavar="DATEI", help="für die App: eine Markdown-Datei mit ihren Bildern als JSON")
+    vo.add_argument("--link", metavar="URL", help="für die App: Weblink im Browser öffnen")
     vo.set_defaults(fn=cmd_volta)
 
     sub.add_parser("export", help="Lauf als .benchpack teilen (M3)").set_defaults(fn=cmd_later("export", "3"))

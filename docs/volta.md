@@ -41,6 +41,33 @@ Zuerst steht in einfachen Worten, wozu die Karte da ist und wie man sie liest. D
 - Linux mit `bwrap`: Befehle ohne Netz, schreibbar ist nur der Projektordner (ohne `.git`), der übrige Heimordner ist unsichtbar. Sonst fragt Volta bei jedem Befehl und sagt, dass er nicht abgeschottet ist.
 - Rückgängig gilt für Änderungen von Volta. Dateien, die ein Befehl schreibt, werden genannt, aber nicht zurückgesetzt.
 
+## Starten (`start.py`)
+
+- „Run“ startet das Programm des Projekts mit Ausgabe und Eingabezeile in der App. Unter Linux läuft es in derselben Sandbox wie Voltas Befehle: ohne Netz, Schreiben nur im Projekt. Programme mit eigenem Fenster (tkinter, pygame und ähnliche) bekommen zusätzlich Zugang zum Bildschirm. Ohne Sandbox (Windows, macOS) laufen sie mit den Rechten des Nutzers.
+- Webseiten öffnen im Browser des Nutzers, nicht im App-Fenster: Code eines Modells soll nicht in die Nähe der App-Befehle kommen. Der kleine Server lauscht nur auf 127.0.0.1 und verlangt einen zufälligen Schlüssel.
+- „Let Volta fix it“ schickt nach einem Fehler das Ende der Ausgabe als Auftrag.
+- Programme mit eigenem Webserver (Flask, FastAPI und ähnliche) startet Volta noch nicht.
+
+## Dokumente (`docs.py`, `app/ui/markdown.js`)
+
+- Markdown-Dateien erscheinen lesbar neben dem Chat, mit Umschalter auf den Quelltext. Schreibt Volta eine, öffnet sie sich von selbst und wird bei jeder Änderung aktualisiert. „Docs“ zeigt alle Dokumente des Projekts.
+- Eigener kleiner Umsetzer ohne Bibliothek. Text wird nur als Text eingesetzt, HTML aus Dokumenten wird verworfen. Bilder nur aus dem Projekt, aus dem Internet wird nichts geladen. Weblinks öffnen im Browser.
+- Gelesen wird über einen eigenen kurzen Aufruf (`bench volta <projekt> --docs | --read | --link`), darum geht es auch während eines Auftrags.
+
+## Nachrichten während eines Auftrags
+
+Während Volta arbeitet, bleibt das Textfeld offen. Eine Nachricht geht in den laufenden Auftrag: Denkt das Modell gerade nur nach, beginnt es mit der Nachricht neu zu denken. Sonst liest es sie nach dem aktuellen Schritt. Bis dahin ist die Blase nur umrandet. Endet der Auftrag vorher, kommt der Text zurück ins Feld. Mit leerem Feld ist der Knopf „Stop“.
+
+## Vorschläge für den nächsten Auftrag
+
+Am Ende einer Antwort schreibt das Modell eine Zeile `NEXT: … | … | …` mit zwei oder drei kurzen Nachrichten, die der Nutzer als Nächstes schicken könnte. Bei einer Rückfrage sind es mögliche Antworten. Volta nimmt die Zeile aus der Antwort und die App zeigt sie als Knöpfe. Es gibt dafür keinen zweiten Aufruf des Modells. Fehlt die Zeile, fehlen die Knöpfe.
+
+## Denken
+
+Vier Stufen pro Schritt, gewählt mit dem Wellen-Schieber aus Euler: Still (aus), Ripple (1000 Token, Standard), Wave (2500), The Great Wave (6000, mit Warnung vor zu langem Denken). Beim Arbeiten bewegt sich die Welle und zeigt Token und Token pro Sekunde, laufend gezählt. Die Zeile am Ende eines Auftrags nutzt die Messung des Servers. llama.cpp beendet das Denken beim Limit (`thinking_budget_tokens`). Vorher gab es kein Limit. gpt-oss kann nur weniger oder mehr denken, Modelle ohne Denken zeigen keine Auswahl (`thinks` aus der Chat-Vorlage). „Answer now“ beendet das Denken für den Rest des Auftrags. Wiederholt ein Modell dieselbe Stelle viermal, macht Volta das selbst.
+
+Dauert ein Auftrag länger als eine Minute, schlägt Volta über dem Textfeld eine Pause vor, auch bei geschlossener Welle (strecken, nach 3 Minuten Tee oder Katze, nach 8 Minuten ein Spaziergang), höchstens alle 2 Minuten eine neue. Wartet Volta auf eine Antwort des Nutzers, kommt kein Vorschlag.
+
 ## Arbeitsspeicher
 
 `keeper.py` schaut alle 2 Sekunden nach, für Volta und Euler:

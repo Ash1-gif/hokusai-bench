@@ -23,7 +23,8 @@ MAX_FILE = 2_000_000
 LINES = 250
 TIMEOUT = 120
 # Tool chains in the home folder. The rest of it (keys, mail, browser) stays invisible to commands.
-CHAINS = (".local/bin", ".local/share/uv", ".cargo/bin", ".rustup", ".nvm", ".pyenv", ".bun/bin", ".deno/bin", "go/bin")
+CHAINS = (".local/bin", ".local/share/uv", ".cargo/bin", ".rustup", ".nvm", ".pyenv", ".bun/bin", ".deno/bin", "go/bin", ".elan")
+BINS = (".local/bin", ".cargo/bin", ".elan/bin", ".bun/bin", ".deno/bin", "go/bin")
 
 
 class ToolError(Exception):
@@ -239,8 +240,21 @@ def boxed() -> bool:
     return _boxed
 
 
-def box(root: Path, command: str) -> list[str]:
-    home = Path.home()
+def search_path() -> str:
+    """PATH with the tool chains of the home folder. An app started from the menu often gets a PATH without them."""
+    path = os.environ.get("PATH") or os.defpath
+    known = path.split(os.pathsep)
+    return os.pathsep.join([path, *(str(d) for b in BINS if (d := Path.home() / b).is_dir() and str(d) not in known)])
+
+
+def clean_env() -> dict[str, str]:
+    """Keys in the environment are nothing a project command needs."""
+    return {**{k: v for k, v in os.environ.items() if not re.search("TOKEN|SECRET|PASSWORD|API_?KEY", k, re.I)}, "PATH": search_path(), "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+
+
+def box(root: Path, command: str, window: bool = False) -> list[str]:
+    """window: the program may open a window. It then reaches the screen, still no network and no other files."""
+    home, more = Path.home(), ["--setenv", "TERM", "xterm"]
     cmd = ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp", "--tmpfs", "/run", "--tmpfs", str(home)]
     for c in CHAINS:
         if (home / c).exists():
@@ -248,14 +262,21 @@ def box(root: Path, command: str) -> list[str]:
     cmd += ["--bind", str(root), str(root)]
     if (root / ".git").exists():
         cmd += ["--ro-bind", str(root / ".git"), str(root / ".git")]  # history stays as it is
-    return cmd + ["--unshare-all", "--die-with-parent", "--new-session", "--clearenv", "--setenv", "HOME", str(home), "--setenv", "PATH", os.environ.get("PATH", "/usr/bin:/bin"),
-                  "--setenv", "LANG", "C.UTF-8", "--setenv", "PYTHONDONTWRITEBYTECODE", "1", "--chdir", str(root), "/bin/sh", "-c", command]
+    if window:
+        display, wayland, auth, run_dir = (os.environ.get(k, "") for k in ("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR"))
+        for path in ("/dev/dri", "/tmp/.X11-unix", auth, os.path.join(run_dir, wayland) if run_dir and wayland else ""):
+            if path and os.path.exists(path):
+                cmd += ["--dev-bind" if path == "/dev/dri" else "--ro-bind", path, path]
+        for k, v in (("DISPLAY", display), ("WAYLAND_DISPLAY", wayland), ("XAUTHORITY", auth), ("XDG_RUNTIME_DIR", run_dir)):
+            if v:
+                more += ["--setenv", k, v]
+    return cmd + ["--unshare-all", "--die-with-parent", "--new-session", "--clearenv", "--setenv", "HOME", str(home), "--setenv", "PATH", search_path(),
+                  "--setenv", "LANG", "C.UTF-8", "--setenv", "PYTHONDONTWRITEBYTECODE", "1", *more, "--chdir", str(root), "/bin/sh", "-c", command]
 
 
 def run(root: Path, command: str, stopped: Callable[[], bool] = lambda: False, timeout: float = TIMEOUT) -> tuple[int | None, str]:
     """(exit code or None, output). None: stopped or out of time."""
-    # Keys in the environment are nothing a project command needs.
-    env = {**{k: v for k, v in os.environ.items() if not re.search("TOKEN|SECRET|PASSWORD|API_?KEY", k, re.I)}, "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+    env = clean_env()
     how: dict[str, Any] = {"start_new_session": True} if sys.platform != "win32" else {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | 0x0800_0000}  # no console window
     with tempfile.TemporaryFile() as out:
         args: Any = box(root, command) if boxed() else command
