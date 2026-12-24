@@ -261,4 +261,9 @@ Ziel: „Fix das“ reicht als Auftrag. Drei Dinge gibt das Gerüst vor, statt a
 - **Blick auf die eigene Arbeit** (`REVIEW`): Ab acht geänderten Zeilen Code legt Volta dem Modell vor dem Ende den ganzen
   Unterschied vor, mit Fragen wie „Ursache oder nur Sichtbares repariert?“. Einmal pro Auftrag, beim Plan einmal pro Teil.
 
-Ob die Reparaturen dadurch besser werden, ist noch nicht gemessen.
+- **Anstoß**: Nach 14 Blicken ohne einen Versuch soll das Modell bei einer Reparatur testen oder ändern.
+- **Keine Ersatzbauten**: Fehlt ein Paket und der Nutzer lehnt den Download ab, sagt Volta am Ende, was es nicht prüfen konnte.
+
+Beobachtet am 2026-12-24 mit Qwen4 35B an unseren eigenen Issues, Auftrag jeweils „Fix issue N“, je ein Versuch: Issue 4 war zuerst
+nur im Test gelöst, weil der Test den gelesenen Wert erfunden hatte. Mit der Frage „Welche Zeile schreibt diesen Wert?“ war es beim zweiten Versuch richtig. Issue 5
+wurde übernommen, 3 und 9 haben wir nachgebessert. Etwa zehn Minuten pro Issue. Das ist kein Beweis, nur ein Eindruck.

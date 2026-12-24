@@ -62,3 +62,20 @@ Während der Messung zeigen zwei Anzeigen den echten RAM und die echte CPU-Last 
 ### Erster Start
 
 Ohne Modell zeigt „My PC“ statt leerer Listen zwei Vorschläge: das stärkste Modell aus `models.STARTERS`, das in Speicher und auf die Platte passt, und das nächstkleinere. Ein Knopf installiert die AI-Engine, falls sie fehlt, lädt das Modell und führt zu Volta. Im Terminal: `bench models starter`. Die Reihenfolge stammt aus unseren eigenen Tests (`darwin.ORDER`). „free for models“ zählt bei eigener Grafikkarte Karte und RAM zusammen.
+
+### Vorausraten (ab 1.3)
+
+Volta und Euler starten llama-server mit `--spec-type ngram-simple` (`server.guess_ahead`). Die Engine schlägt Text vor, der im Gespräch schon einmal stand, und das Modell prüft ihn in einem Schritt. Es behält nur, was es selbst geschrieben hätte. Nur mit unserem festen llama.cpp-Build, andere kennen die Option vielleicht nicht. Kepler nutzt es nicht, damit Messwerte vergleichbar bleiben.
+
+Gemessen am 2026-12-24 mit Qwen4 35B IQ2_S (Arc B390, Vulkan), ein Durchgang pro Aufgabe, Token pro Sekunde:
+
+| Variante | Code ändern | Neuer Code | Text |
+|---|---|---|---|
+| ohne (am Anfang und am Ende) | 32 und 25 | 27 und 26 | 26 und 26 |
+| `ngram-simple` | 87 | 27 | 26 |
+| `ngram-mod` | 85 | 27 | 26 |
+| Hilfsmodell MTP (1,6 GB) | 45 | 35 | 29 |
+| Hilfsmodell dflash (0,4 GB) | 36 | 38 | 31 |
+| `ngram-simple` und MTP | 129 | 35 | 30 |
+
+„Code ändern“ gab viel vorhandenen Text wieder, im Alltag ist der Gewinn oft kleiner. Offen: Darwin könnte das Hilfsmodell MTP anbieten, wenn genug Speicher frei ist.
