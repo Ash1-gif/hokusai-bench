@@ -267,6 +267,10 @@ EN = {
         "Does not fully fit into GPU memory: {g} of {n} layers on the GPU, the rest runs from RAM. "
         "That is why the tasks run slower than with everything on the GPU.",
     "Sprache": "Language",
+    "unbekannt": "unknown",
+    "–": "–",
+    "Nur ein Durchgang pro Auftrag. Abstände unter {n} Punkten sind nicht belastbar.":
+        "Only one pass per task. Gaps below {n} points are not reliable.",
     "nicht abschaltbar": "cannot be turned off",
     "vorläufig": "preliminary",
     "Stufe beruht nur auf einem Bereich": "Tier is based on one area only",

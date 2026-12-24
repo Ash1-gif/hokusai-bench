@@ -10,6 +10,7 @@ from typing import Any
 
 from atelier import summary
 from atelier.quant import PPL_PLAUSIBLE_MAX
+from atelier.report.notes import collect as collect_notes
 from atelier.report.i18n import lang, set_lang, t, task_title
 from atelier.report.style import CSS
 from atelier.tasks import SUITES
@@ -513,6 +514,7 @@ def render(runs: list[dict[str, Any]], cfg: dict[str, Any], alt_href: str | None
         if run.get("hidden_old_versions"):
             notes.append(t("{n} Versuche mit älterer Auftragsversion ausgeblendet "
                            "(fortgesetzter Lauf; Rohdaten bleiben in runs.jsonl)", n=run['hidden_old_versions']))
+        notes += [escape(x) for x in collect_notes(run, cfg)]
     if notes:
         out.append('<section class="notes"><h2>' + t("Hinweise") + '</h2><ul>' + "".join(f"<li>{n}</li>" for n in notes) + "</ul></section>")
 

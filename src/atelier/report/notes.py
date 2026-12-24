@@ -1,0 +1,44 @@
+"""What the reader has to know to read the numbers right. One rule per function.
+
+A rule gets one run and the settings, and returns sentences (German source text through t(), English in
+i18n.py). A new note is a new function with @rule and a test in tests/test_report_notes.py; the report
+itself needs no change. A rule says only what the data of the run show: older runs lack fields, then it
+stays silent.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Callable
+from typing import Any
+
+from atelier.report.i18n import t
+
+Rule = Callable[[dict[str, Any], dict[str, Any]], list[str]]
+RULES: list[Rule] = []
+
+
+def rule(fn: Rule) -> Rule:
+    RULES.append(fn)
+    return fn
+
+
+def known(value: Any) -> str:
+    """A value for the reader: a missing one is called unknown, never None and never left empty."""
+    return t("unbekannt") if value is None or value == "" else str(value)
+
+
+def collect(run: dict[str, Any], cfg: dict[str, Any]) -> list[str]:
+    return [text for r in RULES for text in r(run, cfg)]
+
+
+@rule
+def one_pass(run: dict[str, Any], cfg: dict[str, Any]) -> list[str]:
+    """Every task ran once: small gaps between artists mean nothing (issue 8)."""
+    from atelier.report import TIE_POINTS
+
+    tries = Counter((r["model"], r.get("reasoning"), r["task_id"], r.get("case")) for r in run["rows"]
+                    if r.get("suite") != "A" and r.get("score") is not None)
+    if not tries or max(tries.values()) > 1:
+        return []
+    return [t("Nur ein Durchgang pro Auftrag. Abstände unter {n} Punkten sind nicht belastbar.", n=TIE_POINTS)]
