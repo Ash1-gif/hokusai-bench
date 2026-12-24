@@ -85,6 +85,7 @@ window.volta = (() => {
       typed = "";
       now = e;
       view = window.voltaView(root, { notes: !!e.notes, project: e.name, path: e.path, ask1: args => invoke("bench_json", { args: ["volta", e.path, "--json", ...args] }), send, start: allowed, ask: e.empty ? "What should we build?" : undefined, hints: e.chat ? [] : e.empty ? FRESH : KNOWN,
+        commands: { clear: () => go({ op: "open", project: e.path, new: true }), unload: () => (loaded ? window.volta.unload() : window.toast?.("No model is loaded.")), memory: () => free },
         actions: [make("button", { type: "button", className: "vo-act", title: `Open the folder ${e.path}`, onclick: () => send({ op: "reveal" }) }, window.voltaSign("folder"), make("span", { textContent: "Folder" })), unloadB, make("button", { type: "button", className: "vo-act", title: "Start a new chat in this project", onclick: () => go({ op: "open", project: e.path, new: true }) }, window.voltaSign("chat"), make("span", { textContent: "New chat" }))] });
       setModels();
       sidebar();

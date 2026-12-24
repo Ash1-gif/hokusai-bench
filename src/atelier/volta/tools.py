@@ -432,11 +432,13 @@ def box(root: Path, command: str, window: bool = False, home_dir: Path | None = 
                   "--setenv", "LANG", "C.UTF-8", "--setenv", "PYTHONDONTWRITEBYTECODE", "1", *more, "--chdir", str(root), *shell(command)]
 
 
-def _end_of(fd: int, size: int) -> str:
-    """The last output so far. Must not move the position in the file, the command writes there."""
+def _end_of(path: Path, size: int) -> str:
+    """The last output so far. Opened anew, because the running command writes at the position of the other handle."""
     try:
-        return os.pread(fd, 4000, max(0, size - 4000)).decode("utf-8", "replace")
-    except (AttributeError, OSError):  # Windows
+        with path.open("rb") as f:
+            f.seek(max(0, size - 4000))
+            return f.read(4000).decode("utf-8", "replace")
+    except OSError:
         return ""
 
 
@@ -445,7 +447,8 @@ def run(root: Path, command: str, stopped: Callable[[], bool] = lambda: False, t
     """(exit code or None, output). None: stopped or out of time. heard gets the newest output about once a second."""
     env = clean_env()
     how: dict[str, Any] = {"start_new_session": True} if sys.platform != "win32" else {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | 0x0800_0000}  # no console window
-    with tempfile.TemporaryFile() as out:
+    # ignore_cleanup_errors: on Windows a program that still runs keeps the file open
+    with tempfile.TemporaryDirectory(prefix="volta-", ignore_cleanup_errors=True) as tmp, (heard_from := Path(tmp, "out")).open("w+b") as out:
         args: Any = box(root, command, home_dir=home_dir, net=net) if boxed() else command if sys.platform == "win32" else shell(command)
         p = subprocess.Popen(args, shell=sys.platform == "win32", cwd=root, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, **how)
         t0, why, told, size = time.monotonic(), "", time.monotonic(), 0
@@ -458,7 +461,7 @@ def run(root: Path, command: str, stopped: Callable[[], bool] = lambda: False, t
                 why = "too much output, stopped"
             elif now != size and time.monotonic() - told > 1:
                 told, size = time.monotonic(), now
-                heard(_end_of(out.fileno(), now))
+                heard(_end_of(heard_from, now))
             if why:
                 if sys.platform == "win32":
                     subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)

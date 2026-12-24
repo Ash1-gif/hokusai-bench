@@ -1,3 +1,3 @@
 """Atelier: KI-Modelle als Künstler im Test."""
 
-__version__ = "0.4.1"
+__version__ = "0.4.2"

@@ -49,7 +49,7 @@ window.voltaSign = name => {
   s.setAttribute("viewBox", "0 0 16 16"); s.setAttribute("class", "vo-ic"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", D[name]); s.append(p);
   return s;
 };
-window.voltaView = (root, { send, project = "", models = [], hints = [], actions = [], ask1 = async () => [], notes = false, start, ask = "What should change?" }) => {
+window.voltaView = (root, { send, project = "", models = [], hints = [], actions = [], commands = {}, ask1 = async () => [], notes = false, start, ask = "What should change?" }) => {
   const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
   const ICON = { web: "M8 1.700a6.300 6.300 0 1 1 0 12.600a6.300 6.300 0 0 1 0-12.600zM1.700 8h12.600M8 1.700c2.200 2 2.900 4 2.900 6.300s-.7 4.300-2.900 6.300c-2.200-2-2.900-4-2.900-6.300s.7-4.300 2.900-6.300z", tool: "M5.500 1.500v3M10.500 1.500v3M3.500 4.500h9v3a4.500 4.500 0 0 1-9 0zM8 12v2.500", commit: "M8 5.200a2.800 2.800 0 1 1 0 5.600a2.800 2.800 0 0 1 0-5.600zM1.500 8h3.700M10.800 8h3.700", link: "M8 1.500a1.700 1.700 0 1 1 0 3.400a1.700 1.700 0 0 1 0-3.400zM8 11.100a1.700 1.700 0 1 1 0 3.400a1.700 1.700 0 0 1 0-3.400zM8 5v6", ask: "M2.500 3.500h11v7.500H7L4 13.500V11H2.500z", look: "M4 2h5l3 3v9H4zM9 2v3h3", change: "M3 13l.6-2.700L10.800 3a1.400 1.400 0 0 1 2.200 2.200L5.700 12.400z", check: "M2.500 3.500h11v9h-11zM5 6.500l2 1.700-2 1.700M8.500 10H11" };
   const NS = "http://www.w3.org/2000/svg";
@@ -113,12 +113,47 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     ["/test", "Run the tests and repair what fails", "Run the tests of this project. If something fails, find the cause and repair it."],
     ["/explain", "What this project does", "Explain this project: what it does, how it is built and where to start reading. Do not change anything."],
     ["/init", "Write down the rules of this project", "Look at this project and write AGENTS.md: what it is, how to build, run and test it, how the code is organised and which style it uses. Short, only what you verified."]];
+  // These act at once, without the model, also while it works.
+  const place = (what, then) => { if (shown1() !== what) show1(what); then?.(); };
+  const COMMANDS = [["/mcp", "Connect tools of other programs", () => place("tools", () => toolsBody.scrollTo?.(0, 0))],
+    ["/stats", "Tokens, speed and context of this chat", () => showStats(), "/cost /usage /context /status"],
+    ["/model", "Choose another model", () => model.el.querySelector("button").click(), "/models"],
+    ["/think", "Choose how long it thinks", () => chip.hidden ? window.toast?.("This model does not think.") : chip.click(), "/effort"],
+    ["/clear", "Start a new chat", () => commands.clear?.(), "/new /reset"],
+    ["/unload", "Take the model out of the memory", () => commands.unload?.()],
+    ["/diff", "See what changed since the last commit", () => place("git"), "/git"],
+    ["/tools", "See which tools Volta has and used", () => place("tools", () => toolsList.scrollIntoView({ block: "start" }))],
+    ["/map", "Show the map", () => place("map")], ["/docs", "Show the documents", () => place("docs")],
+    ["/help", "List all commands", () => showHelp()]];
+  const command = t => /^\/\w+$/.test(t) ? COMMANDS.find(c => c[0] === t.toLowerCase() || c[3]?.split(" ").includes(t.toLowerCase())) : null;
+  const act1 = c => { text.value = ""; text.style.height = ""; text.dispatchEvent(new Event("input")); closeOffer(); c[2](); };
+  const total = { orders: 0, tokens: 0, timed: 0, wrote: 0, seconds: 0, full: null };
+  const card1 = (head, ...kids) => { const c = add(make("section", { className: "vo-card" }, make("header", {}, make("b", { textContent: head }), make("button", { type: "button", className: "small ghost", textContent: "Close", onclick: () => { c.remove(); text.focus(); } })), ...kids)); c.setAttribute("aria-label", head); words = steps = null; return c; };
+  const showStats = () => {
+    log.querySelector(".vo-card.stats")?.remove();
+    const bad = uses.filter(u => u.result === "bad").length, files = new Set([...nodes.values()].filter(n => n.kind === "change" && n.state === "ok").map(n => n.title)).size, free = commands.memory?.(), f = total.full;
+    const row = (name, value, note) => make("div", {}, make("dt", { textContent: name }), make("dd", {}, make("b", { textContent: value }), ...(note ? [make("span", { textContent: note })] : [])));
+    const part = f ? Math.min(100, Math.round(f[0] / f[1] * 100)) : 0;
+    card1("This chat", make("dl", {}, row("Model", model.item?.name ?? "None"), row("Tokens written", count(total.tokens), `in ${total.orders} order${total.orders === 1 ? "" : "s"}`),
+      ...(total.timed ? [row("Speed", `${(total.wrote / total.timed).toFixed(1)} tok/s`, "on average")] : []),
+      ...(total.seconds ? [row("Working time", total.seconds < 90 ? `${total.seconds} s` : `${Math.round(total.seconds / 60)} min`, "without loading")] : []),
+      row("Tools", `${uses.length} use${uses.length === 1 ? "" : "s"}`, bad ? `${bad} failed` : ""), row("Files changed", String(files)), ...(free ? [row("Free memory", `${Math.round(free / 1024)} GB`)] : [])),
+      ...(f ? [make("div", { className: "vo-full" }, make("div", {}, make("span", { textContent: "Context" }), make("span", { textContent: `${count(f[0])} of ${count(f[1])} tokens, ${part} %` })), make("i", {}, make("i", { style: `width:${part}%` })), make("p", { textContent: "At about 70 % Volta forgets old tool results by itself." }))] : [])).classList.add("stats");
+    down();
+  };
+  const showHelp = () => {
+    log.querySelector(".vo-card.help")?.remove();
+    const list = (rows, go1) => make("ul", {}, ...rows.map(r => make("li", {}, make("button", { type: "button", onclick: () => go1(r) }, make("code", { textContent: r[0] }), make("span", { textContent: r[1] })))));
+    card1("Commands", list(COMMANDS.filter(c => c[0] !== "/help"), act1), make("h4", { textContent: "Orders for the model" }), list(ORDERS, o => choose1({ order: o[2] })), make("p", { textContent: "@ hands Volta a file of the project. Ctrl+V adds a screenshot." })).classList.add("help");
+    down();
+  };
   const offer = make("div", { className: "vo-offer", id: "vo-offer", hidden: true });
   offer.setAttribute("role", "listbox"); offer.setAttribute("aria-label", "Suggestions");
   text.setAttribute("aria-controls", "vo-offer"); text.setAttribute("aria-autocomplete", "list");
   let names = [], at1 = 0, found = [];
   const closeOffer = () => { offer.hidden = true; found = []; text.removeAttribute("aria-activedescendant"); };
   const choose1 = f => {
+    if (f.command) return act1(f.command);
     const end = text.selectionStart, rest = text.value.slice(end);
     const head = f.order ? f.order : text.value.slice(0, f.from) + (/\s/.test(f.name) ? `@"${f.name}" ` : `@${f.name} `);
     text.value = head + (f.order ? "" : rest); closeOffer(); text.focus(); text.setSelectionRange(head.length, head.length); text.dispatchEvent(new Event("input"));
@@ -129,7 +164,10 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
   };
   const look1 = () => {
     const before = text.value.slice(0, text.selectionStart), slash = /^\/(\w*)$/.exec(before), sign = /(?:^|\s)@([^\s"]*)$/.exec(before);
-    if (slash) found = ORDERS.filter(o => o[0].startsWith(before.toLowerCase())).map(([name, note, order]) => ({ name, note, order }));
+    if (slash) {
+      const q = before.toLowerCase(), fits = c => c[0].startsWith(q) || c[3]?.split(" ").some(a => a.startsWith(q) && q.length > 1);
+      found = [...COMMANDS.filter(fits).map(c => ({ name: c[0], note: c[1], command: c })), ...ORDERS.filter(o => o[0].startsWith(q)).map(([name, note, order]) => ({ name, note, order }))].sort((a, b) => b.name.startsWith(q) - a.name.startsWith(q));
+    }
     else if (sign) {
       const q = sign[1].toLowerCase(), base = n => n.slice(n.lastIndexOf("/") + 1).toLowerCase();
       const rank = n => base(n).startsWith(q) ? 0 : base(n).includes(q) ? 1 : 2;
@@ -757,7 +795,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
       if (c) { Object.assign(c, e); drawCall(c); down(); }
       calling = null;
     },
-    spent(e) { status(); add(make("p", { className: "vo-spent", textContent: (e.rate ? `${e.rate.toFixed(1)} tok/s · ` : "") + `${count(e.tokens)} tokens` })); words = steps = null; },
+    spent(e) { status(); total.orders++; total.tokens += e.tokens; total.seconds += e.seconds ?? 0; total.full = e.full ?? total.full; if (e.rate) { total.wrote += e.tokens; total.timed += e.tokens / e.rate; } add(make("p", { className: "vo-spent", textContent: (e.rate ? `${e.rate.toFixed(1)} tok/s · ` : "") + `${count(e.tokens)} tokens` })); words = steps = null; },
     say(e) { status(); if (!words) { words = add(make("div", { className: "vo-say md" })); steps = null; } words.replaceChildren(...window.markdown(e.text, { lines: true, link: follow1 })); down(); },
     step(e) {
       words = null; status();
@@ -802,6 +840,9 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
   box.addEventListener("submit", e => {
     e.preventDefault();
     const t = text.value.trim() || (pics.length && !busy ? "Look at this picture and tell me what you see." : "");
+    const c = command(t);
+    if (c) return act1(c);
+    if (/^\/[a-z]+$/i.test(t)) return window.toast?.(`There is no command ${t}. Type /help to see all.`);
     if (busy && !(notes && t)) return send({ op: "stop" });
     if (busy) { text.value = ""; text.style.height = ""; face(); return send({ op: "note", text: t }); }
     if (!t) return text.focus();

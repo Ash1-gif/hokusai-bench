@@ -131,6 +131,10 @@ Mit Strg+V, Ziehen oder dem Bild-Knopf kommen bis zu vier Bilder in eine Nachric
 - Wird der Kontext voll, vergisst Volta alte Bilder zuerst.
 - Unter Linux gibt die Oberfläche ein Bild aus der Zwischenablage nicht immer weiter. Dann liest der Kern es mit `wl-paste` oder `xclip`, nur nach Strg+V.
 
+## Befehle mit `/`
+
+`/mcp`, `/stats`, `/model`, `/think`, `/clear`, `/unload`, `/diff`, `/tools`, `/map`, `/docs` und `/help` wirken sofort und brauchen kein Modell, sie gehen auch während einer Arbeit. Bekannte Namen anderer Programme führen zum selben Befehl, etwa `/cost`, `/context` und `/new`. `/review`, `/commit`, `/test`, `/explain` und `/init` sind dagegen fertige Aufträge ans Modell. `/stats` zeigt nur Gemessenes: Tokens, Tempo, Arbeitszeit, Werkzeuge und wie voll der Kontext ist.
+
 ## Formeln
 
 Antworten und Dokumente zeigen LaTeX: `$…$`, `$$…$$`, `\(…\)`, `\[…\]` und Blöcke mit `latex`. `app/ui/math.js` übersetzt es in MathML, das jeder Browser-Kern selbst zeichnet, ohne Bibliothek. Kennt es einen Befehl nicht, zeigt es den Quelltext und rät nicht. Geldbeträge und Shell-Variablen wie `$HOME` bleiben Text.

@@ -153,6 +153,7 @@ class Agent:
                  stopped: Callable[[], bool] = lambda: False):
         self.root, self.home, self._emit, self._ask, self.stopped = Path(root).resolve(), home, emit, ask, stopped
         self.think, self.thinks = "short", "switch"  # chosen level, and what the model can do (detect.gguf.thinks)
+        self.full: tuple[int, int] | None = None  # tokens in the talk at the last answer, and how many fit
         self.spent = [0, 0, 0.0]  # this order: all tokens, tokens with a measured speed, seconds for those
         self.hurry = False  # for the rest of this order: no more thinking
         self.notes: list[dict[str, Any]] = []  # written by the user during this order, not read yet
@@ -745,12 +746,15 @@ class Agent:
         self.mark("before")
         self.msgs.append({"role": "user", "content": text + self.named_files(text), **({"images": self.images} if self.images else {})})
         same: dict[str, int] = {}
+        t0 = time.monotonic()
         broken, reminded = 0, False
         try:
             for turn in range(STEPS):
                 self.hear()
                 try:
                     c = self.answer(chat, 42 + turn)
+                    if c.prompt_tokens:
+                        self.full = (c.prompt_tokens + (c.output_tokens or 0), ctx)
                     broken = 0
                 except Heard:
                     continue
@@ -828,5 +832,6 @@ class Agent:
             self.keep()
             self.mark("after")
             if self.spent[0]:
-                self.emit("spent", tokens=self.spent[0], rate=round(self.spent[1] / self.spent[2], 1) if self.spent[2] else None)
+                self.emit("spent", tokens=self.spent[0], rate=round(self.spent[1] / self.spent[2], 1) if self.spent[2] else None, seconds=round(time.monotonic() - t0),
+                          **({"full": self.full} if self.full else {}))
             self.emit("idle")
