@@ -59,3 +59,14 @@ def test_started_by_the_user(project, tmp_path, make):  # noqa: F811
     assert a.msgs[1]["content"].startswith("/release 1.3") and "Step one" in a.msgs[1]["content"]
     with pytest.raises(ToolError):
         a.skills.read("nothing")
+
+
+def test_small_models_are_reminded(project, tmp_path, make):  # noqa: F811
+    make(project / ".volta" / "skills", "run-tests", "---\ndescription: How to test\n---\nmake check")
+    a = agent(project, tmp_path)
+    bad = [turn({"id": f"r{i}", "type": "function", "function": {"name": "run", "arguments": json.dumps({"command": f"exit {i + 1}"})}}) for i in range(6)]
+    it = iter([*bad, turn(text="Done.")])
+    a.work("test it", lambda msgs, **k: next(it), 8192)
+    out = [m["content"] for m in a.msgs if m["role"] == "tool"]
+    assert "- run-tests: How to test" in a.msgs[1]["content"]
+    assert ["run-tests" in o for o in out] == [False, True, False, False, False, False] and "Most of your last commands failed" in out[5]

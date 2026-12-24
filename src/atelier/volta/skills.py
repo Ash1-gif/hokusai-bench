@@ -60,6 +60,14 @@ class Skills:
         some = self.all()[:MOST]
         return "\n\nSkills (load one with the tool skill when it fits the order):\n" + "\n".join(f"- {s['name']}: {s['about'][:220]}" for s in some) if some else ""
 
+    def remind(self, loaded: set[str] = frozenset()) -> str:
+        """At the end of an order. Small models overlook the list in the rules."""
+        some = [s for s in self.all()[:MOST] if s["name"] not in loaded]
+        if not some:
+            return ""
+        few = "\n".join(f"- {s['name']}: {s['about'][:160]}" for s in some) if len(some) <= 6 else ", ".join(s["name"] for s in some)
+        return f"\n\n(Skills hold what is special about this project or this work. If one fits, load it with the tool skill before anything else:\n{few})"
+
     def find(self, name: str) -> dict[str, Any] | None:
         return next((s for s in self.all() if s["name"] == name.strip().lstrip("/").lower()), None)
 

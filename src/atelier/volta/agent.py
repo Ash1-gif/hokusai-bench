@@ -67,6 +67,7 @@ SYSTEM = """You are Volta, a coding agent. You work in the user's project folder
 NEXT = re.compile(r"(?:^|\n)[ \t>*_`-]*NEXT[*_`]*:(.*)\Z", re.S)  # the line with ideas for the next order
 NOTE = "(A message from the user while you work. It counts from now on and can change the order.)\n"
 LOOK = "(The picture your tool returned. The user did not write this. Look closely: is it what the user wants? Name what is wrong and correct it before you say that it is done.)"
+STUCK = "\n\n(Most of your last commands failed. Do not try more variants of the same thing. If something is missing on this PC, ask with ask_user how it is done here, or say what is missing and end.)"
 CHECK = "You changed files after your last run. Run the program or its tests now to check the change. If that is not possible here, say so."
 GONE = "(removed to save space, call the tool again if you need it)"
 
@@ -300,6 +301,7 @@ class Agent:
                 raise T.ToolError(f"{name} does not work while planning. Read what you need, then call submit_plan")
         if name == "skill":
             out = self.skills.read(str(a["name"]), str(a.get("file") or ""))
+            self.loaded.add(str(a["name"]).strip().lstrip("/").lower())
             self.step(self.new("s"), kind="look", title=f"Skill {a['name']}", sub=str(a.get("file") or "Loaded"), state="ok", **{"from": [self.order]}, body=out)
             return out
         if name == "list_files":
@@ -888,13 +890,14 @@ class Agent:
         """One order from the user until the model has nothing more to do. None: the order given to begin(). True: it came to its end."""
         if text is not None:
             self.begin(text)
-        text, inside, self.said = self.steps[self.order]["title"], self.part is not None, ""
+        text, inside, self.said, self.loaded = self.steps[self.order]["title"], self.part is not None, "", set()
+        runs: list[bool] = []  # how the last commands went
         if not self.msgs:
             self.msgs = [{"role": "system", "content": self.system()}]
         elif self.msgs[0]["role"] == "system" and not self.msgs[0]["content"].startswith(SYSTEM):  # a chat from before an update keeps no old rules
             self.msgs[0]["content"] = self.system()
         self.mark("before")
-        self.msgs.append({"role": "user", "content": self.plan.brief(self.part) if inside else text + self.named_files(text) + self.skills.order(text) + (N.WANTED if self.mode == "plan" else ""), **({"images": self.images} if self.images else {})})
+        self.msgs.append({"role": "user", "content": self.plan.brief(self.part) + self.skills.remind() if inside else text + self.named_files(text) + (self.skills.order(text) or self.skills.remind()) + (N.WANTED if self.mode == "plan" else ""), **({"images": self.images} if self.images else {})})
         no, more = [], []
         try:
             if not inside:
@@ -1009,6 +1012,12 @@ class Agent:
                         self.emit("used", id=f"c{self.calls}", name=name[:80], about=self.about(raw), result="stop", say="Stopped", step=self.last)
                         self.msgs += [{"role": "tool", "tool_call_id": x["id"], "content": "stopped by the user"} for x in calls[i:]]
                         raise
+                    if name == "run":
+                        runs = (runs + [out.startswith("exit code 0")])[-8:]
+                        if runs.count(False) == 2 and not runs[-1] and (tip := self.skills.remind(self.loaded)):
+                            out = out[:11000] + tip
+                        elif runs.count(False) >= 6:
+                            runs, out = [], out[:11000] + STUCK
                     if not quiet:
                         self.used(name, raw, out)
                     self.msgs.append({"role": "tool", "tool_call_id": t["id"], "content": out[:12000]})
