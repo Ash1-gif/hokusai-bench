@@ -268,6 +268,7 @@ EN = {
         "That is why the tasks run slower than with everything on the GPU.",
     "Sprache": "Language",
     "unbekannt": "unknown",
+    "Energieprofil {p}": "power profile {p}",
     "–": "–",
     "Nur ein Durchgang pro Auftrag. Abstände unter {n} Punkten sind nicht belastbar.":
         "Only one pass per task. Gaps below {n} points are not reliable.",

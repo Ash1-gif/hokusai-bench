@@ -42,3 +42,12 @@ def one_pass(run: dict[str, Any], cfg: dict[str, Any]) -> list[str]:
     if not tries or max(tries.values()) > 1:
         return []
     return [t("Nur ein Durchgang pro Auftrag. Abstände unter {n} Punkten sind nicht belastbar.", n=TIE_POINTS)]
+
+
+@rule
+def power_profile_is_known(run: dict[str, Any], cfg: dict[str, Any]) -> list[str]:
+    """The power profile decides how fast the device works; a missing one is called unknown (issue 3)."""
+    profile = (run.get("profile") or {}).get("power", {}).get("power_profile")
+    if profile is None or profile == "":
+        return [t("Energieprofil {p}", p=known(None))]
+    return []
