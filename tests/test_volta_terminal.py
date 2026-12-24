@@ -187,6 +187,8 @@ def test_suggestions(app):
     typed(app, "\x1b[Z")
     assert app.mode == app.volta.agent.mode == "auto"
     typed(app, "\x1b[Z")
+    assert app.mode == "plan"
+    typed(app, "\x1b[Z")
     assert app.mode == "ask" and not app.volta.agent.free["change"]
 
 
@@ -218,3 +220,18 @@ def test_a_list_waits_for_the_models(app):
     app.todo.put(None)
     app.work(None)
     assert app.menu["items"][0][0] == "Qwen"
+
+
+def test_a_plan_opens_a_choice(app):
+    parts = [{"title": "One", "todo": "do", "check": "true", "state": "done", "note": ""}, {"title": "Two", "todo": "", "check": "", "state": "open", "note": ""}]
+    typed(app, "/plan build it all\r")
+    assert app.todo.get_nowait()["mode"] == "plan"
+    app.say("proposal", id="t1", goal="g", parts=parts, state="wait")
+    typed(app, "\r")
+    assert app.todo.get_nowait() == {"op": "task", "text": "", "plan": {}, "model": None, "mode": "auto", "think": "short"} and app.mode == "auto"
+    app.busy = "task"
+    app.say("proposal", id="t1", goal="g", parts=parts, state="run")
+    app.say("task", id="t2", text="Two", part=[2, 2])
+    assert "part 2 of 2" in seen(app) and "Part 2 of 2  Two" in seen(app)
+    app.say("proposal", id="t1", goal="g", parts=parts, state="stopped")
+    assert not app.menu and app.later_menu[1][2][0] == "Leave out the next part"

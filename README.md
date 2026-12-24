@@ -38,6 +38,8 @@ Volta uses Git, reads screenshots, looks things up on the web when you allow it,
 
 In the mode **Auto** it also runs commands by itself and asks only when one looks dangerous, for example when it deletes files. **Hooks** run your own commands at fixed moments, such as a formatter after every change.
 
+For long orders it writes a **plan** first. You change it, then Volta works part by part and checks each one. **Skills** are short instructions for work that comes again, in the format of Claude Code.
+
 **In the terminal:** `hokusai` starts Volta in the folder you are in.
 
 ![Volta in the terminal, with a wave made of coloured blocks](docs/images/terminal.webp)

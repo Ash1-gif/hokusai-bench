@@ -205,3 +205,20 @@ Anmeldung bei MCP-Servern über den Browser (OAuth), `bench serve` als Knopf in 
 - Regeln statt Modell: keine Wartezeit, und eine Webseite kann sie nicht überreden.
 - Die Prüfung ist ein Filter und keine Mauer. Unter Linux ist die Sandbox die Mauer. Unter Windows und macOS gibt es keine, dort laufen nur bekannte Programme von selbst (lesen, bauen, testen). Bauen und Testen führt Code des Projekts aus, auch solchen, den Volta gerade geschrieben hat.
 - Ein früheres „immer“ gilt im Modus Auto nicht für Gefährliches.
+
+## 1.3: Pläne für lange Aufträge
+
+`plans.py`, `Agent.follow`. Modus „Plans first“ oder `/plan`.
+
+- **Planen:** Das Modell bekommt nur lesende Werkzeuge und `submit_plan`. Jeder Teil hat Titel, Aufgabe und einen Prüfbefehl. Der Nutzer kann alles ändern, bevor es losgeht.
+- **Arbeiten:** Jeder Teil ist ein eigener Auftrag mit frischem Gespräch: Ziel, Plan, Ergebnisse der fertigen Teile, dieser Teil. „Rückgängig“ gilt dadurch pro Teil. Hinweise des Nutzers während der Arbeit gehen auch an die späteren Teile.
+- **Prüfen:** Volta führt den Prüfbefehl selbst aus, mit denselben Rückfragen wie jeder Befehl. Schlägt er fehl, repariert das Modell bis zu dreimal, danach hält Volta an. Lehnt der Nutzer den Prüfbefehl ab oder fehlt er, zählt das Wort des Modells.
+- **Fortsetzen:** Der Stand liegt in `plan.json` im Ordner des Chats. Nach Stopp oder Absturz geht es beim ersten offenen Teil weiter.
+- Grenze: Den Prüfbefehl schreibt das Modell. Ein schwacher Prüfbefehl beweist wenig, darum steht er sichtbar im Plan.
+
+## 1.3: Skills
+
+`skills.py`. Ordner mit `SKILL.md` im Format von Claude Code. Im System-Text stehen nur Namen und Beschreibungen (höchstens 24), den Text lädt das Werkzeug `skill`. Der Nutzer startet einen mit `/name`, `/learn` schreibt einen aus dem laufenden Chat.
+
+- Reihenfolge bei gleichem Namen: eigener Ordner, `~/.claude/skills`, dann das Projekt. Ein Projekt kann einen Skill des Nutzers also nicht ersetzen.
+- Ein Skill gibt keine Rechte. Weitere Dateien eines Skills kann das Modell lesen, aber nicht ausführen.

@@ -77,6 +77,28 @@ Choose it next to the model, or press Shift+Tab in the terminal.
 - **Edits freely**: changes files right away and asks before commands.
 - **Auto**: also runs commands. It checks each one first and asks when one deletes files, throws away work in Git, needs the internet, or cannot be read. On Windows and macOS commands are not locked in, so there it asks more often.
 
+- **Plans first**: for long orders, see below.
+
+## Long orders
+
+Small models lose the thread when a chat grows long. For a bigger job choose *Plans first*, or write `/plan` and then the order. Volta only reads at first and hands you a plan of two to twelve parts. Each part has a title, what to do, and a command that checks it. Change, remove or add parts, then start.
+
+Volta works on one part at a time, each with a fresh chat that holds only the goal, the plan and the results so far. It runs the check of the part itself and repairs what fails, up to three times. If a part still does not pass, it stops and you decide: go on, change the plan, or leave the part out. The plan is saved, so it also goes on after a restart. A part without a check counts as finished when the model says so.
+
+## Skills
+
+A skill is a short instruction for work that comes again, for example how you publish a release. It is a folder with a `SKILL.md` in the format of Claude Code:
+
+```
+---
+name: release
+description: How we build, test and publish a new version
+---
+1. Run the tests …
+```
+
+Volta sees the names and descriptions and loads the text when it fits. You start one yourself with `/release`. After a job that went well, `/learn` lets Volta write down how it was done. Skills are found in `.volta/skills` and `.claude/skills` of the project, in `~/.claude/skills`, and in your own folder, which the app shows under *Tools*. A skill gives no extra rights. Skills of a project you downloaded are text written by others, so read them first.
+
 ## Hooks
 
 A hook is a command of your own that runs by itself at a fixed moment, for example `cargo fmt` after every change. Add one in the app under *Tools*, or in the terminal with `/hooks after-edit cargo fmt`. `/hooks` alone lists them.

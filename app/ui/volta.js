@@ -96,7 +96,8 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
   };
   const mode = window.voltaMenu("What Volta may do", [{ value: "ask", name: "Asks first", note: "Shows you every change and command. You say yes or no." },
     { value: "edit", name: "Edits freely", note: "Changes files right away. You can undo each change. It still asks before it runs commands." },
-    { value: "auto", name: "Auto", note: "Also runs commands. It checks each one first and asks when it looks dangerous or needs the internet." }]);
+    { value: "auto", name: "Auto", note: "Also runs commands. It checks each one first and asks when it looks dangerous or needs the internet." },
+    { value: "plan", name: "Plans first", note: "For long orders. It only reads and writes a plan. You change it, then Volta works part by part and checks each one." }]);
   // How long it thinks before each step: the wave slider of Euler. While Volta works, the same water moves.
   const LEVELS = [, { n: "Still", s: "No thinking. Fastest, good for small, clear changes.", p: 1, v: "off" }, { n: "Ripple", s: "Thinks briefly. Right for most work.", p: 2, v: "short" },
     { n: "Wave", s: "Thinks longer. For harder problems.", p: 3, v: "long" }, { n: "The Great Wave", s: "Thinks as long as it can.", p: 4, v: "max" }];
@@ -125,6 +126,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     ["/commit", "Commit the work so far", "Commit the changes that are not committed yet, with a fitting message."],
     ["/test", "Run the tests and repair what fails", "Run the tests of this project. If something fails, find the cause and repair it."],
     ["/explain", "What this project does", "Explain this project: what it does, how it is built and where to start reading. Do not change anything."],
+    ["/learn", "Write down how this was done, as a skill", "Look at what we did in this chat and write it down as a skill for next time, in .volta/skills/<short-name>/SKILL.md. It starts with these lines:\n---\nname: <short-name>\ndescription: <when to use it, one sentence>\n---\nThen the steps, short, with the exact commands and files that worked and the mistakes to avoid. No secrets. Tell me its name at the end."],
     ["/init", "Write down the rules of this project", "Look at this project and write AGENTS.md: what it is, how to build, run and test it, how the code is organised and which style it uses. Short, only what you verified."]];
   // These act at once, without the model, also while it works.
   const place = (what, then) => { if (shown1() !== what) show1(what); then?.(); };
@@ -134,6 +136,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     ["/model", "Choose another model", () => model.el.querySelector("button").click(), "/models"],
     ["/context", "Choose how much it can keep in mind", () => openRoom(), "/tokens /max"],
     ["/think", "Choose how long it thinks", () => chip.hidden ? window.toast?.("This model does not think.") : chip.click(), "/effort"],
+    ["/plan", "For long orders: first a plan, then part by part", () => { mode.value = "plan"; text.focus(); window.toast?.("Now describe the whole order. Volta plans it first."); }],
     ["/clear", "Start a new chat", () => commands.clear?.(), "/new /reset"],
     ["/unload", "Take the model out of the memory", () => commands.unload?.()],
     ["/diff", "See what changed since the last commit", () => place("git"), "/git"],
@@ -165,7 +168,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
   const offer = make("div", { className: "vo-offer", id: "vo-offer", hidden: true });
   offer.setAttribute("role", "listbox"); offer.setAttribute("aria-label", "Suggestions");
   text.setAttribute("aria-controls", "vo-offer"); text.setAttribute("aria-autocomplete", "list");
-  let names = [], at1 = 0, found = [];
+  let skills = [], names = [], at1 = 0, found = [];
   const closeOffer = () => { offer.hidden = true; found = []; text.removeAttribute("aria-activedescendant"); };
   const choose1 = f => {
     if (f.command) return act1(f.command);
@@ -178,10 +181,11 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     [...offer.children].forEach((c, k) => { c.setAttribute("aria-selected", k === at1); if (k === at1) { c.scrollIntoView({ block: "nearest" }); text.setAttribute("aria-activedescendant", c.id); } });
   };
   const look1 = () => {
-    const before = text.value.slice(0, text.selectionStart), slash = /^\/(\w*)$/.exec(before), sign = /(?:^|\s)@([^\s"]*)$/.exec(before);
+    const before = text.value.slice(0, text.selectionStart), slash = /^\/([\w-]*)$/.exec(before), sign = /(?:^|\s)@([^\s"]*)$/.exec(before);
     if (slash) {
       const q = before.toLowerCase(), fits = c => c[0].startsWith(q) || c[3]?.split(" ").some(a => a.startsWith(q) && q.length > 1);
-      found = [...COMMANDS.filter(fits).map(c => ({ name: c[0], note: c[1], command: c })), ...ORDERS.filter(o => o[0].startsWith(q)).map(([name, note, order]) => ({ name, note, order }))].sort((a, b) => b.name.startsWith(q) - a.name.startsWith(q));
+      found = [...COMMANDS.filter(fits).map(c => ({ name: c[0], note: c[1], command: c })), ...ORDERS.filter(o => o[0].startsWith(q)).map(([name, note, order]) => ({ name, note, order })),
+        ...skills.filter(s => `/${s.name}`.startsWith(q)).map(s => ({ name: `/${s.name}`, note: s.about, order: `/${s.name} ` }))].sort((a, b) => b.name.startsWith(q) - a.name.startsWith(q));
     }
     else if (sign) {
       const q = sign[1].toLowerCase(), base = n => n.slice(n.lastIndexOf("/") + 1).toLowerCase();
@@ -361,6 +365,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     outline: ["look", "Outline", "Shows the functions of a file without its whole text"], edit_file: ["change", "Edit files", "Changes a place in a file"], write_file: ["change", "Write files", "Creates a new file"], run: ["check", "Run commands", "Builds, tests, and starts servers beside a test"],
     web_search: ["web", "Search the web", "Stack Overflow, MDN, Wikipedia, and packages"], web_fetch: ["web", "Read web pages", "Opens one page and reads its text"],
     ask_user: ["ask", "Ask you", "When only you can decide"], plan: ["look", "Plan", "Lists the parts of a long order"], remember: ["change", "Remember", "Notes a rule in AGENTS.md for later chats"], git_commit: ["commit", "Commit", "Saves a state with Git, never pushes"],
+    skill: ["look", "Skills", "Loads instructions for work that comes again"],
     hook: ["check", "Your hooks", "Your own commands, they run by themselves"],
     auto_check: ["check", "Check after changes", "Rust, TypeScript, and Go, once you allow commands for the session"] };
   const about1 = name => TOOLS[name] ?? ["tool", name.replace("__", ": "), "From another program, over MCP"];
@@ -415,6 +420,13 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
           make("div", { className: "vo-connb" }, ...(s.state === "bad" ? [make("button", { type: "button", className: "small", textContent: "Try again", onclick: () => mcp("check", {}, `Starting ${s.name}`) })] : []), gone))), flip);
     }));
   };
+  // Skills: instructions for work that comes again. A click writes /name into the message.
+  const skillList = make("ul", { className: "vo-conns vo-skills" }), skillH = make("div", { className: "vo-connh vo-hookh" }, make("div", {}, make("h3", { textContent: "Skills" }), make("p", { textContent: "Instructions for work that comes again. Volta loads one when it fits, or you start it with its name." })),
+    make("button", { type: "button", textContent: "Learn from this chat", title: "Volta writes down how it was done", onclick: () => choose1({ order: ORDERS.find(o => o[0] === "/learn")[2] }) }));
+  const showSkills = place => {
+    skillList.replaceChildren(...skills.map(s => make("li", {}, make("button", { type: "button", onclick: () => choose1({ order: `/${s.name} ` }) }, make("b", { textContent: `/${s.name}` }), make("small", { textContent: s.about || "No description" })), make("span", { textContent: s.from === "yours" ? "Yours" : s.from === "this project" ? "This project" : `From ${s.from}` }))),
+      ...(skills.length ? [] : [make("li", { className: "none" }, make("small", { textContent: `None yet. Put a folder with a SKILL.md into ${place}, or into .volta/skills in the project. Skills for Claude Code work too.` }))]));
+  };
   // Hooks: commands of the user at fixed moments. They stand in the same list as the programs above.
   const hooks = make("ul", { className: "vo-conns" }), hookSay = make("p", { className: "vo-connsay bad", hidden: true });
   hookSay.setAttribute("role", "status");
@@ -440,7 +452,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
         make("div", { className: "vo-conn" }, make("p", { textContent: h.command }), make("div", { className: "vo-connb" }, gone))), flip);
     }));
   };
-  toolsBody.append(make("div", { className: "vo-connh" }, make("div", {}, make("h3", { textContent: "Tools of other programs" }), make("p", { textContent: "Over MCP, for example your notes, a database, or Blender." })), addB), connForm, connSay, conns, offers, hookH, hookForm, hookSay, hooks, make("h3", { textContent: "Built in" }), toolsList);
+  toolsBody.append(make("div", { className: "vo-connh" }, make("div", {}, make("h3", { textContent: "Tools of other programs" }), make("p", { textContent: "Over MCP, for example your notes, a database, or Blender." })), addB), connForm, connSay, conns, offers, skillH, skillList, hookH, hookForm, hookSay, hooks, make("h3", { textContent: "Built in" }), toolsList);
   const showTools = () => {
     if (toolsP.hidden) return;
     const open = new Set([...toolsList.querySelectorAll("details[open]")].map(d => d.dataset.name));
@@ -742,6 +754,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     if (!b) wave.set(wave.level);
     leveled(wave.level);
   };
+  const routes = new Map(); // long orders, by the order that asked for the plan
   const plans = new Map(), orders = new Map(); // by order
   const count = n => Math.round(n).toLocaleString("en-US");
   // Each use of a tool stands in the talk: "Calling …" while it runs, then the result below it.
@@ -755,6 +768,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
 
   const on = {
     files(e) { names = e.items; },
+    skills(e) { skills = e.items; showSkills(e.place); },
     starts(e) {
       const best = e.items[0];
       runB.hidden = !best;
@@ -795,7 +809,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
     hooks(e) { showHooks(e); },
     pasted(e) { if (e.data) addPic(e.data); },
     ideas(e) { next = e.items; },
-    task(e) { starters?.remove(); next = []; put(e.id, { kind: "ask", title: e.text }); add(make("div", { className: "vo-me" }, ...(e.pictures ?? []).filter(Boolean).map(p => make("img", { src: p, alt: "Picture you sent" })), e.text)); steps = words = null; setBusy(true); draw(); follows = true; follow(e.id); cardFor.clear(); waved.clear(); },
+    task(e) { starters?.remove(); next = []; put(e.id, { kind: "ask", title: e.text }); add(e.part ? make("div", { className: "vo-leg" }, make("small", { textContent: `Part ${e.part[0]} of ${e.part[1]}` }), make("b", { textContent: e.text })) : make("div", { className: "vo-me" }, ...(e.pictures ?? []).filter(Boolean).map(p => make("img", { src: p, alt: "Picture you sent" })), e.text)); steps = words = null; setBusy(true); draw(); follows = true; follow(e.id); cardFor.clear(); waved.clear(); },
     status(e) {
       clearInterval(wait);
       if (e.phase !== "load") { flowing("Reading", ["Your project and the talk so far"]); return spark() || status("Reading"); }
@@ -820,6 +834,51 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
       box.setAttribute("aria-label", "Parts of this order");
       box.replaceChildren(...e.parts.map((p, i) => make("li", { className: i < e.done ? "done" : i === e.done && busy ? "now" : "" }, p)));
       if (!old) { plans.set(e.id, box); add(box); words = steps = null; }
+    },
+    // A long order as a route on the water: every part is a buoy, the water fills up to where Volta is.
+    proposal(e) {
+      const old = routes.get(e.id), open = e.state === "wait" || e.state === "stopped", done = e.parts.filter(p => p.state === "done" || p.state === "skipped").length, n = e.parts.length;
+      const card = make("section", { className: `vo-route ${e.state}` });
+      card.setAttribute("aria-label", "Plan");
+      const says = { wait: `${n} part${n === 1 ? "" : "s"}. Change what you like, then start.`, run: `${done} of ${n} finished`, stopped: `Stopped after ${done} of ${n}`, done: "Arrived. Every part is finished." }[e.state];
+      const water = make("div", { className: "vo-water", innerHTML: `<svg viewBox="0 0 1200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M-60 7q15-8 30 0t30 0${" 30 0".repeat(40)}v6H-60z"/></svg>` });
+      water.style.setProperty("--way", `${100 * done / n}%`);
+      const list = make("ol"), field1 = (tag, label, value, props = {}) => { const f = make(tag, { value, spellcheck: false, ...props }); f.setAttribute("aria-label", label); return f; };
+      const row = (p, i) => {
+        const li = make("li", { className: p.state });
+        if (!open || p.state === "done" || p.state === "skipped") {
+          li.append(make("div", {}, make("b", { textContent: p.title }), ...(p.note ? [make("small", { textContent: p.note })] : p.state === "skipped" ? [make("small", { textContent: "Left out" })] : [])));
+          return li;
+        }
+        const title = field1("input", "Part", p.title, { type: "text", maxLength: 120, placeholder: "What stands at the end of this part" }), todo = field1("textarea", "What to do", p.todo, { rows: 4, placeholder: "What to do" });
+        const check = field1("input", "Check", p.check, { type: "text", maxLength: 500, placeholder: "No check" });
+        li.read = () => ({ title: title.value, todo: todo.value, check: check.value });
+        li.append(make("div", {}, title, make("details", { open: p.open === true }, make("summary", { textContent: p.check ? `Checked with ${p.check}` : "Without a check" }), todo, make("label", {}, "Check", check))),
+          make("button", { type: "button", className: "vo-x", title: "Remove this part", innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>', onclick: () => { li.remove(); full(); } }));
+        li.lastChild.setAttribute("aria-label", "Remove this part");
+        return li;
+      };
+      list.append(...e.parts.map(row));
+      card.append(make("header", {}, make("b", { textContent: "Plan" }), make("span", { textContent: says })), water, list);
+      const parts = () => [...list.children].filter(l => l.read).map(l => l.read()).filter(p => p.title.trim() || p.todo.trim());
+      const go = (how, more = {}) => {
+        if (busy) return window.toast?.("Volta is still working.");
+        if (!more.skip && !parts().length) return window.toast?.("The plan is empty.");
+        mode.value = how; setBusy(true);
+        send({ op: "task", text: "", plan: more.skip ? { skip: true } : { parts: parts() }, model: model.value, mode: how, think: LEVELS[wave.level].v });
+      };
+      const full = () => { addPart.disabled = list.children.length >= 12; };
+      const addPart = make("button", { type: "button", className: "ghost", textContent: "Add a part", onclick: () => { const li = list.appendChild(row({ title: "", todo: "", check: "", state: "open", open: true })); li.querySelector("input").focus(); full(); } });
+      if (open) {
+        full();
+        const again = e.state === "stopped";
+        card.append(make("footer", {}, make("button", { type: "button", className: "primary", textContent: again ? "Go on" : "Start", title: "Changes files and runs commands by itself. Asks when a command looks dangerous", onclick: () => go("auto") }),
+          make("button", { type: "button", textContent: again ? "Go on, ask me first" : "Start, ask me first", title: "Shows you every change and command first", onclick: () => go("ask") }),
+          ...(again ? [make("button", { type: "button", className: "ghost", textContent: "Leave out the next part", onclick: () => go("auto", { skip: true }) })] : []), addPart));
+      }
+      routes.set(e.id, card);
+      if (old && e.state !== "stopped" && e.state !== "done") return old.replaceWith(card);
+      old?.remove(); add(card); words = steps = null; // the end of the talk is where the user looks
     },
     changed(e) {
       const n = e.count ?? e.files.length;
@@ -896,10 +955,11 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
   };
   box.addEventListener("submit", e => {
     e.preventDefault();
-    const t = text.value.trim() || (pics.length && !busy ? "Look at this picture and tell me what you see." : "");
-    const c = command(t);
+    let t = text.value.trim() || (pics.length && !busy ? "Look at this picture and tell me what you see." : "");
+    const c = command(t), long = /^\/plan\s+([\s\S]+)/i.exec(t); // "/plan build me …" is the order itself
     if (c) return act1(c);
-    if (/^\/[a-z]+$/i.test(t)) return window.toast?.(`There is no command ${t}. Type /help to see all.`);
+    if (long && !busy) { mode.value = "plan"; t = long[1].trim(); }
+    if (/^\/[\w-]+$/i.test(t) && !skills.some(s => `/${s.name}` === t.toLowerCase())) return window.toast?.(`There is no command ${t}. Type /help to see all.`);
     if (busy && !(notes && t)) return send({ op: "stop" });
     if (busy) { text.value = ""; text.style.height = ""; face(); return send({ op: "note", text: t }); }
     if (!t) return text.focus();

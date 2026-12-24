@@ -25,6 +25,7 @@ from rich.text import Text
 
 from atelier import __version__, update
 from atelier.euler.studio import Refused
+from atelier.volta.skills import LEARN
 
 BLUE, FOAM, GOOD, BAD = "#4f9fd6", "#a9cfe6", "#5fc08b", "#e5806f"
 COLORS = {"b": "#3d8fce", "f": "#e8f4fb", "l": "#96c7e6", "d": "#2668a0"}
@@ -100,12 +101,13 @@ def sea(wide: int, t: float, high: float) -> Text:
 LEVELS = {"still": "off", "ripple": "short", "wave": "long", "great wave": "max"}
 COMMANDS = {
     "/help": "List all commands", "/model": "Choose the model", "/think": "Choose how long it thinks",
-    "/ask": "Ask before each change", "/edit": "Change files without asking", "/auto": "Also run commands, and ask only when one looks dangerous", "/mcp": "Connect tools of other programs", "/hooks": "Commands that run by themselves, for example after every change",
+    "/ask": "Ask before each change", "/edit": "Change files without asking", "/auto": "Also run commands, and ask only when one looks dangerous", "/plan": "For long orders: first a plan, then part by part", "/mcp": "Connect tools of other programs", "/hooks": "Commands that run by themselves, for example after every change",
     "/context": "Choose how much it can keep in mind", "/stats": "Tokens, speed and working time", "/diff": "What changed since the last commit", "/undo": "Take back the last change, /undo all the whole order",
     "/chats": "Open an earlier chat of this project", "/clear": "Start a new chat with an empty screen", "/unload": "Take the model out of the memory",
-    "/review": "Look for mistakes in what changed", "/test": "Run the tests and repair what fails", "/update": "Install the latest version", "/quit": "Leave, also Ctrl+D"}
+    "/review": "Look for mistakes in what changed", "/test": "Run the tests and repair what fails", "/learn": "Write down how this was done, as a skill for next time", "/update": "Install the latest version", "/quit": "Leave, also Ctrl+D"}
 SAME = {"/new": "/clear", "/reset": "/clear", "/exit": "/quit", "/models": "/model", "/effort": "/think", "/cost": "/stats", "/usage": "/stats", "/tokens": "/context", "/max": "/context", "/resume": "/chats", "/git": "/diff"}
-ORDERS = {"/review": "Review the changes that are not committed yet. Look for mistakes, missing tests and leftovers. Do not change anything, list what you find with file and line.",
+ORDERS = {"/learn": LEARN,
+          "/review": "Review the changes that are not committed yet. Look for mistakes, missing tests and leftovers. Do not change anything, list what you find with file and line.",
           "/test": "Run the tests of this project. If something fails, find the cause and repair it."}
 CODES = {"A": "up", "B": "down", "C": "right", "D": "left", "H": "home", "F": "end", "1~": "home", "4~": "end", "3~": "delete", "7~": "home", "8~": "end", "1;5C": "word right", "1;5D": "word left", "Z": "mode"}
 PLAIN = {"\r": "enter", "\n": "newline", "\t": "tab", "\x7f": "back", "\x08": "back", "\x01": "home", "\x05": "end", "\x03": "stop", "\x04": "leave", "\x15": "wipe", "\x17": "word back", "\x0b": "cut"}
@@ -271,6 +273,9 @@ class App:
         self.shown: set[str] = set()  # changes whose lines were printed
         self.menu: dict[str, Any] | None = None  # a list to choose from: title, items (label, more, what to do), pick, find
         self.hit, self.typing = 0, True  # the marked suggestion. typing: the text comes from the keyboard and not from the history
+        self.skills: dict[str, str] = {}  # /name: what for
+        self.later_menu: tuple | None = None  # opens when the order has ended
+        self.route: tuple[int, int] | None = None  # parts of a long order: finished, all
         self.wipe: dict[str, Any] | None = None  # empty the screen, then do this
 
     # -- what Volta says --------------------------------------------------------------------
@@ -305,11 +310,16 @@ class App:
         self.ideas, self.words = [], ""
         self.total = {"orders": 0, "tokens": 0, "seconds": 0, "full": None}  # an earlier chat brings its own numbers
 
+    def on_skills(self, e: dict) -> None:
+        self.skills = {f"/{s['name']}": s["about"] for s in e["items"] if f"/{s['name']}" not in COMMANDS}
+
     def on_files(self, e: dict) -> None:
         self.files = e["items"]
 
     def on_task(self, e: dict) -> None:
         self.ideas = []
+        if e.get("part"):
+            return self.put(Text.assemble((f"≈ Part {e['part'][0]} of {e['part'][1]}  ", f"bold {FOAM}"), (e["text"], "bold"), "\n"))
         self.put(Text.assemble(("› ", f"bold {BLUE}"), (e["text"], "bold"), "\n"))
 
     def on_status(self, e: dict) -> None:
@@ -347,6 +357,35 @@ class App:
         for i, p in enumerate(e["parts"]):
             self.put(Text(f"  {'✓' if i < e['done'] else '▸' if i == e['done'] else '·'} {p}", style="dim" if i < e["done"] else "bold" if i == e["done"] else ""))
         self.put(Text(""))
+
+    def on_proposal(self, e: dict) -> None:
+        done = sum(p["state"] in ("done", "skipped") for p in e["parts"])
+        self.route = (done, len(e["parts"])) if e["state"] == "run" else None
+        if e["state"] == "run":
+            return
+        for i, p in enumerate(e["parts"], 1):
+            mark, style = {"done": ("●", BLUE), "skipped": ("–", "dim")}.get(p["state"], ("○", ""))
+            self.put(Text.assemble((f"  {mark} {i}  ", style), (p["title"], "bold" if p["state"] == "open" else "dim")))
+            if p["state"] == "open" and e["state"] == "wait":
+                for line in (p["todo"], f"checked with {p['check']}" if p["check"] else "without a check"):
+                    self.put(Padding(Text(line, style="dim"), (0, 2, 0, 7)))
+        self.put(Text("" if e["state"] != "done" else "  Every part is finished.\n", style=GOOD))
+        if e["state"] == "done":
+            return
+
+        def go(mode: str, **more: Any) -> Callable[[], None]:
+            def start() -> None:
+                self.turn(mode)
+                self.send({"op": "task", "text": "", "plan": more, "model": self.model, "mode": mode, "think": self.think})
+            return start
+        again = e["state"] == "stopped"
+        self.later_menu = ("Go on with the plan?" if again else "Start this plan?", [
+            ("Go on" if again else "Start", "changes files and runs commands, asks when one looks dangerous", go("auto")), ("Ask me first", "shows every change and command", go("ask")),
+            *([("Leave out the next part", "", go("auto", skip=True))] if again else []),
+            ("Change the plan", "write what should be different", lambda: self.turn("plan")), ("Not now", "/plan opens it again", lambda: None)])
+        if not self.busy:
+            self.choose(*self.later_menu)
+            self.later_menu = None
 
     def on_notice(self, e: dict) -> None:
         self.put(Text(f"  {e['message']}\n", style="yellow"))
@@ -455,7 +494,9 @@ class App:
         """Ask before changes or not. Counts at once, also during an order."""
         self.mode = mode
         if self.volta.agent:
-            self.volta.agent.free["change"], self.volta.agent.mode = mode != "ask", mode
+            self.volta.agent.free["change"] = mode in ("edit", "auto")
+            if self.busy != "task" or "plan" not in (mode, self.volta.agent.mode):  # planning and working do not turn into each other halfway
+                self.volta.agent.mode = mode
 
     def matches(self) -> list[tuple[str, str]]:
         """What fits the text so far: commands, or files after an @."""
@@ -463,7 +504,7 @@ class App:
         if not self.typing or self.asked:
             return []
         if t.startswith("/") and " " not in t:
-            return [(c, s) for c, s in COMMANDS.items() if c.startswith(t)]
+            return [(c, s) for c, s in (COMMANDS | self.skills).items() if c.startswith(t)]
         if m := re.search(r"(?:^|\s)@([^\s]*)\Z", t[:self.line.at]):
             want = m[1].lower()
             hits = [f for f in self.files if want in f.lower()]
@@ -472,7 +513,7 @@ class App:
 
     def press(self, name: str, text: str = "") -> None:
         if name == "mode":
-            return self.turn({"ask": "edit", "edit": "auto"}.get(self.mode, "ask"))
+            return self.turn({"ask": "edit", "edit": "auto", "auto": "plan"}.get(self.mode, "ask"))
         if self.menu and not self.asked and name != "leave":
             return self.in_menu(name, text)
         hits = self.matches()
@@ -540,12 +581,12 @@ class App:
         if self.asked and self.asked.get("open"):
             return self.answer(text)
         word, _, rest = text.partition(" ")
-        word = SAME.get(word, word)
+        word = word if word in self.skills else SAME.get(word, word)
         if word in ORDERS:
             text = ORDERS[word] + (f"\n{rest}" if rest else "")
         elif word in COMMANDS:
             return self.command(word, rest.strip())
-        elif re.fullmatch(r"/[a-z]+", word):
+        elif re.fullmatch(r"/[a-z]+", word) and word not in self.skills:
             return self.on_error({"message": f"There is no command {word}. /help lists them all."})
         if self.busy == "task":
             self.put(Text.assemble(("› ", f"bold {BLUE}"), (text, "bold"), ("  Volta reads it before the next step\n", "dim")))
@@ -568,7 +609,7 @@ class App:
         elif word == "/help":
             for c, s in COMMANDS.items():
                 self.put(Text.assemble((f"  {c:<9}", f"bold {BLUE}"), (s, "")))
-            self.put(Text("  @ names a file · Tab completes · Esc stops · Shift+Tab: ask first, change files, or auto\n  \\ and Enter starts a new line\n  Write while Volta works, and it reads that before its next step.\n", style="dim"))
+            self.put(Text("  @ names a file · Tab completes · Esc stops · Shift+Tab: ask first, change files, auto, or plan first\n  \\ and Enter starts a new line\n  Write while Volta works, and it reads that before its next step.\n", style="dim"))
         elif word == "/model":
             some = [m for m in self.volta.usable()]
             if rest:
@@ -601,7 +642,12 @@ class App:
                 about = {"still": "answers at once", "ripple": "a short thought before each step", "wave": "takes its time", "great wave": "only for hard problems, each step can take minutes"}
                 return self.choose("How long should it think?", [(n.title(), about[n], lambda n=n: self.command("/think", n)) for n in LEVELS], list(LEVELS.values()).index(self.think))
             self.put(Text(f"  Thinks: {self.level()}" + ("  Only for hard problems, each step can take minutes." if self.think == "max" else "") + "\n", style="dim"))
-        elif word in ("/ask", "/edit", "/auto"):
+        elif word in ("/ask", "/edit", "/auto", "/plan"):
+            if word == "/plan" and rest:
+                self.turn("plan")
+                return self.send({"op": "task", "text": rest, "model": self.model, "mode": "plan", "think": self.think})
+            if word == "/plan" and self.volta.agent.plan and self.volta.agent.plan.next() is not None:
+                return self.on_proposal(self.volta.agent.plan.data)
             self.turn(word[1:])
             self.put(Text(f"  {COMMANDS[word]}.\n", style="dim"))
         elif word == "/mcp":
@@ -680,7 +726,7 @@ class App:
         elif self.busy:
             spent = int(time.monotonic() - self.since)
             rate = f" · {self.rate:.0f} tok/s" if self.rate and self.phase.startswith(("Thinking", "Writing", "Preparing")) else ""
-            rows.append(Text.assemble(("● ", BLUE if int(time.monotonic() * 2) % 2 else FOAM), (self.phase or "Working", "bold"), (f"  {spent} s{rate} · Esc stops", "dim"), no_wrap=True, overflow="ellipsis"))
+            rows.append(Text.assemble(("● ", BLUE if int(time.monotonic() * 2) % 2 else FOAM), (self.phase or "Working", "bold"), (f"  {spent} s{rate}" + (f" · part {min(self.route[0] + 1, self.route[1])} of {self.route[1]}" if self.route else "") + " · Esc stops", "dim"), no_wrap=True, overflow="ellipsis"))
             if self.tail:
                 rows.append(Text(f"  └ {self.tail}", style="dim", no_wrap=True, overflow="ellipsis"))
         elif self.ideas and not self.line.text:
@@ -715,7 +761,7 @@ class App:
             rows += [Text.assemble(("› " if i == at else "  ", f"bold {BLUE}"), (f"{w:<10}", f"bold {BLUE}" if i == at else BLUE), (f" {s}", "" if i == at else "dim"), no_wrap=True, overflow="ellipsis") for i, (w, s) in list(enumerate(hits))[top:top + 8]]
         else:
             full = self.total["full"]
-            rows.append(Text("  " + " · ".join(x for x in (self.shown_model(), self.level(), {"edit": "changes files", "auto": "auto"}.get(self.mode, "asks first") + " (shift+tab)",
+            rows.append(Text("  " + " · ".join(x for x in (self.shown_model(), self.level(), {"edit": "changes files", "auto": "auto", "plan": "plans first"}.get(self.mode, "asks first") + " (shift+tab)",
                                                          f"{(self.volta.size or self.volta.wish()) // 1024 or 'max'}k context".replace("maxk", "max") + (f", {100 * full[0] // full[1]} % used" if full else ""), "/help") if x), style="dim", no_wrap=True, overflow="ellipsis"))
         return Group(*rows)
 
@@ -762,6 +808,9 @@ class App:
                 self.say("error", message=f"{type(exc).__name__}: {str(exc)[:300]}")
             self.flush()
             self.busy, self.phase, self.asked, self.rate, self.tail = "", "", None, 0.0, ""
+            if self.later_menu:
+                self.choose(*self.later_menu)
+                self.later_menu = None
 
     def run(self, project: str, resume: bool) -> int:
         from atelier.euler import studio as base

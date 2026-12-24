@@ -1,6 +1,6 @@
 """Volta as a running process for the app (JSON lines), and in the terminal.
 
-Commands: hello · attach (at once, also during an order: the page was loaded again) · browse {path} · open {project, new, chat} · create {name, path} · task {text, model, mode: ask | edit | auto, think: off | short | long | max} · answer {id, value: yes | always | no} · undo {id} · unload · context {size} (at once, 0: as much as fits) · mcp_list (at once) · hooks {do: add | switch | remove, when, command, here, id, on} (at once) · mcp {do: add | switch | remove | check, name, text, keys, on} · stop
+Commands: hello · attach (at once, also during an order: the page was loaded again) · browse {path} · open {project, new, chat} · create {name, path} · task {text, model, plan: {parts, skip} goes on with the plan of the chat, mode: ask | edit | auto | plan, think: off | short | long | max} · answer {id, value: yes | always | no} · undo {id} · unload · context {size} (at once, 0: as much as fits) · mcp_list (at once) · hooks {do: add | switch | remove, when, command, here, id, on} (at once) · mcp {do: add | switch | remove | check, name, text, keys, on} · stop
           At once, also during an order (start.py): start {name} · type {text} · end · reveal · hurry (stop thinking, answer) · note {text} (a message for the running order)
 Events:   hello · folder {path, parent, folders} · project {path, name, boxed, empty, chat, chats, working} · error · done (ends every command) · and those of agent.py
 
@@ -167,6 +167,7 @@ class Volta(Studio):
 
     def names(self) -> None:
         """Files to choose from after an @ in the message."""
+        self.say("skills", items=[{k: v for k, v in s.items() if k != "folder"} for s in self.agent.skills.all()], place=str(self.root / "skills"))
         self.say("files", items=[T.rel(self.agent.root, f) for f in T.files(self.agent.root)[:4000]])
 
     def where(self) -> dict[str, Any] | None:
@@ -227,9 +228,19 @@ class Volta(Studio):
         except ToolError as exc:
             self.say("notice", message=str(exc))
 
-    def task(self, text: str, model: str | None, mode: str, think: str = "short", pictures: list[dict[str, Any]] | None = None) -> None:
+    def task(self, text: str, model: str | None, mode: str, think: str = "short", pictures: list[dict[str, Any]] | None = None, plan: dict[str, Any] | None = None) -> None:
+        """plan: go on with the plan of this chat. {parts: the user's version of the open ones, skip: leave the next one out}"""
         if not self.agent:
             raise Refused(tr("Zuerst einen Projektordner öffnen.", "Open a project folder first."))
+        if plan is not None:
+            if not self.agent.plan or self.agent.plan.next() is None:
+                raise Refused(tr("Hier gibt es keinen offenen Plan.", "There is no open plan here."))
+            text, mode = self.agent.plan.data["goal"], mode if mode != "plan" else "ask"
+            if plan.get("parts") is not None:
+                try:
+                    self.agent.plan.change(plan["parts"])
+                except ToolError as exc:
+                    raise Refused(str(exc)) from None
         name = model or self.model or self.best()
         if not name:
             raise Refused(tr("Kein Modell passt in den freien Speicher.", "No model fits into the free memory."))
@@ -237,13 +248,14 @@ class Volta(Studio):
         if pictures and not can:
             raise Refused(tr("Dieses Modell sieht keine Bilder. Wähle eines mit dem Hinweis „sees pictures“.", "This model cannot see pictures. Choose one marked “sees pictures”."))
         self.eyes = can and bool(pictures or any(m.get("images") for m in self.agent.msgs) or any(s.lower() in text.lower() for s in self.showing()))
-        self.agent.free["change"] = mode != "ask" or self.agent.free["change"] and self.agent.mode == "ask"  # an "always" stays, the mode of the last order does not
-        self.agent.mode = mode if mode in ("ask", "edit", "auto") else "ask"
+        self.agent.free["change"] = mode in ("edit", "auto") or self.agent.free["change"] and self.agent.mode == "ask"  # an "always" stays, the mode of the last order does not
+        self.agent.mode = mode if mode in ("ask", "edit", "auto", "plan") else "ask"
         self.agent.think = think if think in THINK else "short"
         self.agent.thinks = next((m.get("thinks", "no") for m in self.models() if m["name"] == name), "no")
         self.working = True
         try:
-            self.agent.begin(text, pictures)
+            if plan is None:
+                self.agent.begin(text, pictures)
             self.fit(name)
             if not self.ready(name):
                 self.agent.emit("say", text="Stopped before the model was ready.")
@@ -252,7 +264,8 @@ class Volta(Studio):
             self.agent.hooks = self.hooks
             self.agent.others, self.agent.eyes = self.others, self.sees
             self.agent.open_eyes = lambda server: can and self.look(name, server)
-            self.agent.work(None, lambda *a, **k: self.client.chat(*a, **k), self.ctx)  # the client changes when the model is loaded again
+            chat = lambda *a, **k: self.client.chat(*a, **k)  # noqa: E731
+            self.agent.work(None, chat, self.ctx) if plan is None else self.agent.follow(chat, self.ctx, bool(plan.get("skip")))  # the client changes when the model is loaded again
         except Exception:
             self.agent.emit("idle")
             raise
@@ -311,9 +324,9 @@ class Volta(Studio):
             self.browse(str(cmd.get("path") or ""))
         elif op == "open":
             self.open_project(str(cmd.get("project") or "."), bool(cmd.get("new")), str(cmd.get("chat") or ""))
-        elif op == "task" and str(cmd.get("text") or "").strip():
-            self.task(str(cmd["text"]).strip(), cmd.get("model"), str(cmd.get("mode") or "ask"), str(cmd.get("think") or "short"),
-                      [p for p in cmd.get("pictures") or [] if isinstance(p, dict)])
+        elif op == "task" and (str(cmd.get("text") or "").strip() or isinstance(cmd.get("plan"), dict)):
+            self.task(str(cmd.get("text") or "").strip(), cmd.get("model"), str(cmd.get("mode") or "ask"), str(cmd.get("think") or "short"),
+                      [p for p in cmd.get("pictures") or [] if isinstance(p, dict)], cmd.get("plan") if isinstance(cmd.get("plan"), dict) else None)
         elif op == "undo" and self.agent:
             if problem := self.agent.undo(str(cmd.get("id"))):
                 raise Refused(problem)

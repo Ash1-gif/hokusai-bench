@@ -34,9 +34,10 @@ from atelier.volta import tools as T
 from atelier.volta.danger import risk
 from atelier.volta.hooks import given as given_to, named
 from atelier.volta.pictures import MOST, given, seen as seen_by, store
-from atelier.volta.pictures import store
+from atelier.volta import plans as N
 from atelier.volta import web
 from atelier.volta.shadow import Shadow
+from atelier.volta.skills import TOOL as SKILL, Skills
 
 STEPS = 100
 ANSWER = 8192  # tokens per turn, thinking included; more only at the highest level
@@ -165,7 +166,9 @@ class Agent:
         self.msgs: list[dict[str, Any]] = []
         self.order = ""
         self.free = {"change": False, "check": False}  # allowed for this session
-        self.mode = "ask"  # ask, edit, or auto: commands run without asking unless danger.py finds a reason
+        self.plan = N.Plan(self.home / "plan.json")
+        self.part: int | None = None  # the part of the plan at work, from 0
+        self.mode = "ask"  # ask, edit, plan (only reads and hands in a plan), or auto: commands run without asking unless danger.py finds a reason
         self.calls = len([e for e in self.events() if e["event"] == "call"])
         self.last = ""  # newest step, to join a call with its card
         self.fresh: list[str] = []  # changed since the last look over
@@ -178,6 +181,7 @@ class Agent:
         self.open_eyes: Callable[[str], bool] = lambda server: False  # loads the part of the model that sees, if it has one
         self.shown: list[str] = []  # pictures from tools, the model gets them after the results
         self.small: list[str] = []  # the same for the talk
+        self.skills = Skills(self.home.parent.parent / "skills", self.root)
         self.shadow = Shadow(self.root, self.home.parent)
         self.load()
 
@@ -279,7 +283,25 @@ class Agent:
             self.free[kind] = True
         return v in ("yes", "always")
 
+    def tools(self) -> list[dict[str, Any]]:
+        skill = [SKILL] if self.skills.all() else []
+        if self.mode == "plan":
+            return [t for t in T.TOOLS if t["function"]["name"] in N.READING] + skill + [N.SUBMIT]
+        some = [t for t in T.TOOLS if self.part is None or t["function"]["name"] != "plan"]  # a part does not plan again
+        return some + skill + (self.others.tools if self.others else [])
+
     def use(self, name: str, a: dict[str, Any]) -> str:
+        if self.mode == "plan":
+            if name == "submit_plan":
+                self.plan.start(self.order, self.steps[self.order]["title"], a.get("parts"))
+                self.show_plan()
+                return "The user has the plan now."
+            if name not in N.READING and name != "skill":
+                raise T.ToolError(f"{name} does not work while planning. Read what you need, then call submit_plan")
+        if name == "skill":
+            out = self.skills.read(str(a["name"]), str(a.get("file") or ""))
+            self.step(self.new("s"), kind="look", title=f"Skill {a['name']}", sub=str(a.get("file") or "Loaded"), state="ok", **{"from": [self.order]}, body=out)
+            return out
         if name == "list_files":
             return T.list_files(self.root, str(a.get("path") or ""))
         if name == "search":
@@ -356,7 +378,7 @@ class Agent:
     def about(raw: str) -> str:
         """What a call is about, in one line."""
         a = json.loads(raw)
-        known = next((a[k] for k in ("path", "command", "query", "url", "pattern", "question", "note", "message") if a.get(k)), "") if isinstance(a, dict) else ""
+        known = next((a[k] for k in ("path", "command", "query", "url", "pattern", "question", "note", "message", "name") if a.get(k)), "") if isinstance(a, dict) else ""
         return " ".join(str(known).split())[:160]
 
     def used(self, name: str, raw: str, out: str) -> None:
@@ -699,6 +721,8 @@ class Agent:
         while self.notes:
             n = self.notes.pop(0)
             self.emit("note", state="read", **n)
+            if self.part is not None:  # the later parts start with a fresh talk
+                self.plan.data.setdefault("said", []).append(n["text"])
             if self.msgs[-1]["role"] == "user":  # some models refuse two user messages in a row
                 self.msgs[-1]["content"] += "\n\n" + NOTE + n["text"]
             else:
@@ -710,7 +734,7 @@ class Agent:
 
     # -- the loop ---------------------------------------------------------------------------
     def system(self) -> str:
-        text = SYSTEM + (WINDOWS if sys.platform == "win32" else "") + f"\n\nToday: {date.today().isoformat()}\nInstalled: {', '.join(T.installed()) or 'unknown'}\n\nFiles:\n{T.list_files(self.root, limit=120)}"
+        text = SYSTEM + (WINDOWS if sys.platform == "win32" else "") + f"\n\nToday: {date.today().isoformat()}\nInstalled: {', '.join(T.installed()) or 'unknown'}{self.skills.list()}\n\nFiles:\n{T.list_files(self.root, limit=120)}"
         for name in RULES:
             if (self.root / name).is_file() and (t := T.text_of(self.root / name)):
                 return text + f"\n\nRules of this project ({name}):\n{t[:6000]}"
@@ -782,10 +806,10 @@ class Agent:
         level = "off" if self.hurry else self.think
         most = max(ANSWER, THINK[level] + 3500)
         try:
-            c = chat(seen_by(self.msgs, self.home / "pictures", self.eyes), tools=T.TOOLS + (self.others.tools if self.others else []), max_tokens=most, temperature=0.6, seed=seed, on_piece=piece, **thinking(level, self.thinks))
+            c = chat(seen_by(self.msgs, self.home / "pictures", self.eyes), tools=self.tools(), max_tokens=most, temperature=0.6, seed=seed, on_piece=piece, **thinking(level, self.thinks))
         except Enough:
             self.hurry, level = True, "off"
-            c = chat(seen_by(self.msgs, self.home / "pictures", self.eyes), tools=T.TOOLS + (self.others.tools if self.others else []), max_tokens=ANSWER, temperature=0.6, seed=seed, on_piece=piece, **thinking("off", self.thinks))
+            c = chat(seen_by(self.msgs, self.home / "pictures", self.eyes), tools=self.tools(), max_tokens=ANSWER, temperature=0.6, seed=seed, on_piece=piece, **thinking("off", self.thinks))
         tokens = max(n, c.output_tokens or 0)
         self.spent[0] += tokens
         if c.output_tokens and c.decode_tps:  # measured by the server
@@ -793,39 +817,101 @@ class Agent:
             self.spent[2] += c.output_tokens / c.decode_tps
         return c
 
-    def begin(self, text: str, pictures: list[dict[str, Any]] | None = None) -> None:
+    # -- long orders ------------------------------------------------------------------------
+    def show_plan(self) -> None:
+        self.emit("proposal", **{k: v for k, v in self.plan.data.items() if k != "said"})
+
+    def follow(self, chat: Callable[..., Completion], ctx: int, skip: bool = False) -> None:
+        """Work on the open parts of the plan, each with a fresh talk, until one does not pass or the user stops."""
+        data = self.plan.data
+        if skip and (i := self.plan.next()) is not None:
+            self.plan.parts[i]["state"] = "skipped"
+        data["state"] = "run"
+        try:
+            while (i := self.plan.next()) is not None:
+                self.part, p = i, self.plan.parts[i]
+                p["state"] = "now"
+                self.plan.write()
+                self.show_plan()
+                self.begin(p["title"], part=[i + 1, len(self.plan.parts)])
+                self.msgs = [{"role": "system", "content": self.system()}]
+                ok = self.work(None, chat, ctx)
+                p["state"] = "done" if ok else "open"
+                if ok:
+                    p["note"] = ideas(self.said)[0].strip()[:700]
+                self.plan.write()
+                if not ok:
+                    break
+            data["state"] = "done" if self.plan.next() is None else "stopped"
+        except BaseException:
+            for p in self.plan.parts:
+                p["state"] = "open" if p["state"] == "now" else p["state"]
+            data["state"] = "stopped"
+            raise
+        finally:
+            self.part = None
+            self.plan.write()
+            self.show_plan()
+            self.msgs = [{"role": "system", "content": self.system()}, {"role": "user", "content": data["goal"]}, {"role": "assistant", "content": "I worked by a plan. This is where it stands:\n" + self.plan.report()}]
+            self.keep()
+            self.emit("idle")
+
+    def passes(self, tried: int) -> str:
+        """Run the check of the part. Returns what the model should repair, or nothing."""
+        command = self.plan.parts[self.part]["check"] if self.part is not None else ""
+        if not command:
+            return ""
+        self.calls += 1
+        self.last, call = "", {"id": f"c{self.calls}", "name": "run", "about": command[:160]}
+        self.emit("call", **call)
+        raw = json.dumps({"command": command})
+        try:
+            out = self.check(command)
+        except T.ToolError as exc:
+            out = f"error: {exc}"
+        except Stopped:
+            self.emit("used", **call, result="stop", say="Stopped", step=self.last)
+            raise
+        self.used("run", raw, out)
+        if out.startswith(("exit code 0", "The user did not allow")):
+            return ""
+        return f"The check of this part does not pass yet: {command}\n{out[:6000]}\n\nFind the cause and repair it." + (" If the check itself is wrong, say why." if tried else "")
+
+    def begin(self, text: str, pictures: list[dict[str, Any]] | None = None, part: list[int] | None = None) -> None:
         """Show the order at once, before the model is loaded."""
         self.order, self.hurry, self.spent = self.new("t"), False, [0, 0, 0.0]
         self.images, small = store(self.home / "pictures", self.order, pictures) if pictures else ([], [])
         self.steps[self.order] = {"id": self.order, "kind": "ask", "title": text, "state": "ok"}
-        self.emit("task", id=self.order, text=text, **({"pictures": small} if small else {}))
+        self.emit("task", id=self.order, text=text, **({"pictures": small} if small else {}), **({"part": part} if part else {}))
 
-    def work(self, text: str | None, chat: Callable[..., Completion], ctx: int) -> None:
-        """One order from the user until the model has nothing more to do. None: the order given to begin()."""
+    def work(self, text: str | None, chat: Callable[..., Completion], ctx: int) -> bool:
+        """One order from the user until the model has nothing more to do. None: the order given to begin(). True: it came to its end."""
         if text is not None:
             self.begin(text)
-        text = self.steps[self.order]["title"]
+        text, inside, self.said = self.steps[self.order]["title"], self.part is not None, ""
         if not self.msgs:
             self.msgs = [{"role": "system", "content": self.system()}]
         elif self.msgs[0]["role"] == "system" and not self.msgs[0]["content"].startswith(SYSTEM):  # a chat from before an update keeps no old rules
             self.msgs[0]["content"] = self.system()
         self.mark("before")
-        self.msgs.append({"role": "user", "content": text + self.named_files(text), **({"images": self.images} if self.images else {})})
+        self.msgs.append({"role": "user", "content": self.plan.brief(self.part) if inside else text + self.named_files(text) + self.skills.order(text) + (N.WANTED if self.mode == "plan" else ""), **({"images": self.images} if self.images else {})})
         no, more = [], []
         try:
-            no, more = self.hook("UserPromptSubmit", prompt=text)
+            if not inside:
+                no, more = self.hook("UserPromptSubmit", prompt=text)
         except Stopped:
             no = ["stopped"]
         if no:
             self.msgs.pop()
             self.emit("say", text="Stopped." if no == ["stopped"] else f"A hook stopped this order: {no[0]}")
             self.keep()
-            return self.emit("idle")
+            self.emit("idle")
+            return False
         if more:
             self.msgs[-1]["content"] += "\n\n(From a hook of the user:)\n" + "\n".join(more)
         same: dict[str, int] = {}
         t0 = time.monotonic()
-        broken, reminded, held = 0, False, 0
+        broken, reminded, held, tried = 0, self.mode == "plan" or inside and bool(self.plan.parts[self.part]["check"]), 0, 0
         try:
             for turn in range(STEPS):
                 self.hear()
@@ -852,6 +938,7 @@ class Agent:
                     c.content = c.content[:c.content.find("{")].rstrip("`[ \njson")
                 said = c.content.strip()
                 if said:
+                    self.said = said
                     self.emit("say", text=said)
                 for t in calls:  # the server refuses a history with unreadable arguments
                     try:
@@ -871,14 +958,26 @@ class Agent:
                         reminded = True
                         self.msgs.append({"role": "user", "content": CHECK})
                         continue
-                    no, _ = self.hook("Stop", stop_hook_active=held > 0) if held < 3 else ([], [])
+                    if self.mode == "plan" and held < 1 and len(said) > 200 and "?" not in said[-3:]:  # the plan stands only in the text
+                        held += 1
+                        self.msgs.append({"role": "user", "content": N.AGAIN})
+                        continue
+                    if inside and (wrong := self.passes(tried)):
+                        tried += 1
+                        if tried > N.TRIES:
+                            self.emit("say", text=f"The check of this part still fails after {N.TRIES} repairs, so I stopped here. Look at it, then try again, change the plan, or leave this part out.")
+                            return False
+                        self.msgs.append({"role": "user", "content": wrong})
+                        continue
+                    last = not inside or not any(p["state"] == "open" for p in self.plan.parts)
+                    no, _ = self.hook("Stop", stop_hook_active=held > 0) if held < 3 and last and self.mode != "plan" else ([], [])
                     if no:
                         held += 1
                         self.msgs.append({"role": "user", "content": "You are not done yet. A hook of the user says:\n" + "\n".join(no)})
                         continue
-                    if follow:
+                    if follow and not inside:
                         self.emit("ideas", items=follow)
-                    return
+                    return True
                 for i, t in enumerate(calls):
                     name, raw = t["function"]["name"], t["function"]["arguments"]
                     same[name + raw] = same.get(name + raw, 0) + 1
@@ -916,6 +1015,8 @@ class Agent:
                         except Stopped:
                             self.msgs += [{"role": "tool", "tool_call_id": x["id"], "content": "stopped by the user"} for x in calls[i + 1:]]
                             raise
+                if self.mode == "plan" and self.plan.data.get("id") == self.order:  # handed in
+                    return True
                 if found := self.look_over():
                     self.msgs[-1]["content"] += found
                 self.shorten((c.prompt_tokens or 0) + (c.output_tokens or 0) + sum(len(m["content"]) for m in self.msgs[-len(calls):]) // 3, ctx)
@@ -924,13 +1025,16 @@ class Agent:
                     self.shown = []
                 self.keep()
             self.emit("say", text=f"I stopped after {STEPS} steps without finishing. Tell me how to go on.")
+            return False
         except Stopped:
             self.msgs.append({"role": "assistant", "content": "(Stopped by the user.)"})
             self.emit("say", text="Stopped. Changes made so far are still there, you can undo each one in the map.")
+            return False
         finally:
             self.keep()
             self.mark("after")
             if self.spent[0]:
                 self.emit("spent", tokens=self.spent[0], rate=round(self.spent[1] / self.spent[2], 1) if self.spent[2] else None, seconds=round(time.monotonic() - t0),
                           **({"full": self.full} if self.full else {}))
-            self.emit("idle")
+            if not inside:
+                self.emit("idle")
