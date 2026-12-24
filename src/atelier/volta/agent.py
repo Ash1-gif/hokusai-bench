@@ -70,6 +70,9 @@ NOTE = "(A message from the user while you work. It counts from now on and can c
 LOOK = "(The picture your tool returned. The user did not write this. Look closely: is it what the user wants? Name what is wrong and correct it before you say that it is done.)"
 STUCK = "\n\n(Most of your last commands failed. Do not try more variants of the same thing. If something is missing on this PC, ask with ask_user how it is done here, or say what is missing and end.)"
 CHECK = "You changed files after your last run. Run the program or its tests now to check the change. If that is not possible here, say so."
+FULL = ("\n\n(The space for this talk is nearly used up, and older tool results will be removed soon. Before your next look, keep what you found: put finished results into the file "
+        "the user wants, or if there is none, write the facts with file and line as text next to your next tool call. Do not read the same things again later.)")
+LATE = "\n\n(Only {n} steps are left. Finish now: write the result with what you know, say what is still open, and end.)"
 GONE = "(removed to save space, call the tool again if you need it)"
 
 # Without this the model writes commands for Linux, which cmd.exe does not know.
@@ -181,6 +184,7 @@ class Agent:
         self.images: list[str] = []  # pictures of the current order
         self.eyes = False  # the loaded model sees pictures
         self.open_eyes: Callable[[str], bool] = lambda server: False  # loads the part of the model that sees, if it has one
+        self.warned = False  # the model knows that old results will go
         self.shown: list[str] = []  # pictures from tools, the model gets them after the results
         self.small: list[str] = []  # the same for the talk
         self.skills = Skills(self.home.parent.parent / "skills", self.root)
@@ -788,9 +792,16 @@ class Agent:
         return out
 
     def shorten(self, used: int, ctx: int) -> None:
-        """Forget old tool results before the context is full. Many at once, because each cut makes the model read everything again."""
+        """Forget old tool results before the context is full. Many at once, because each cut makes the model read everything again.
+
+        The model hears of it in time. Without that it loses what it had found out, and starts to read from the beginning.
+        """
         if used < ctx * 0.7:
+            if used > ctx * 0.5 and not self.warned:
+                self.warned = True
+                self.msgs[-1]["content"] += FULL
             return
+        self.warned = False
         size = lambda: sum(len(str(m.get("content") or "")) + len(json.dumps(m.get("tool_calls") or "")) for m in self.msgs)  # noqa: E731
         goal = size() * (ctx * 0.4 / used)
         for m in self.msgs[1:-6]:
@@ -922,6 +933,7 @@ class Agent:
         """One order from the user until the model has nothing more to do. None: the order given to begin(). True: it came to its end."""
         if text is not None:
             self.begin(text)
+        self.warned = False
         text, inside, self.said, self.loaded = self.steps[self.order]["title"], self.part is not None, "", set()
         runs: list[bool] = []  # how the last commands went
         if not self.msgs:
@@ -1063,6 +1075,8 @@ class Agent:
                     return True
                 if found := self.look_over():
                     self.msgs[-1]["content"] += found
+                if (left := STEPS - turn - 1) in (15, 5):
+                    self.msgs[-1]["content"] += LATE.format(n=left)
                 self.shorten((c.prompt_tokens or 0) + (c.output_tokens or 0) + sum(len(m["content"]) for m in self.msgs[-len(calls):]) // 3, ctx)
                 if self.shown:
                     self.msgs.append({"role": "user", "content": LOOK, "images": self.shown[-MOST:]})

@@ -98,3 +98,21 @@ def test_a_message_reaches_the_later_parts(project, tmp_path):  # noqa: F811
         return next(turns)
     a.follow(chat, 8192)
     assert "use tabs" in seen[-1][1]["content"]
+
+
+def test_the_model_hears_before_it_forgets(project, tmp_path, monkeypatch):  # noqa: F811
+    from atelier.volta import agent as A
+    a = A.Agent(project, tmp_path / "x", lambda event, **d: None, lambda **q: "yes")
+    a.msgs = [{"role": "system", "content": "s"}, *({"role": "tool", "content": "r" * 900} for _ in range(12))]
+    a.shorten(3000, 8192)
+    assert not a.warned
+    a.shorten(4500, 8192)
+    a.shorten(4600, 8192)
+    assert a.msgs[-1]["content"].count("nearly used up") == 1 and A.GONE not in [m["content"] for m in a.msgs]
+    a.shorten(6500, 8192)
+    assert A.GONE in [m["content"] for m in a.msgs] and not a.warned
+    monkeypatch.setattr(A, "STEPS", 20)
+    b = A.Agent(project, tmp_path / "y", lambda event, **d: None, lambda **q: "yes")
+    b.work("look", lambda msgs, **k: turn(call("list_files")), 80_000)
+    late = [m["content"] for m in b.msgs if "steps are left" in str(m["content"])]
+    assert ["Only 15" in late[0], "Only 5" in late[1], len(late)] == [True, True, 2]
