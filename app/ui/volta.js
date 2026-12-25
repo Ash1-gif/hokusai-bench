@@ -82,7 +82,7 @@ window.voltaView = (root, { send, project = "", models = [], hints = [], actions
   log.setAttribute("role", "log");
   const text = make("textarea", { rows: 1, maxLength: 4000, placeholder: ask });
   text.setAttribute("aria-label", "Message to Volta");
-  const model = window.voltaMenu("Model", models.map(m => ({ value: m, name: m, thinks: "switch" })), { change: () => thinkable() });
+  const model = window.voltaMenu("Model", models.map(m => ({ value: m, name: m, thinks: "switch" })), { change: name => { commands.model?.(name); thinkable(); } });
   // How many tokens the model can keep in mind. The sizes that fit come from Volta, with the memory of this moment.
   const room = window.voltaMenu("Context: how much the model can keep in mind", [{ value: 32768, name: "32k" }], { change: size => commands.context?.(size) });
   const openRoom = () => room.el.querySelector("button").click();

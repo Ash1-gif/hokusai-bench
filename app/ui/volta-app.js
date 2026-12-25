@@ -61,13 +61,17 @@ window.volta = (() => {
     if (had) { name.focus(); name.setSelectionRange(typed.length, typed.length); }
   }
   let wanted = null; // chosen by Darwin, taken over once
-  const setModels = () => { view?.setModels((info?.models ?? []).map(m => {
+  const CHOICE = "volta-model"; // what the user chose: it stays for every chat, also after a restart
+  const setModels = () => { const names = (info?.models ?? []).map(m => window.modelName(m.name).name); view?.setModels((info?.models ?? []).map(m => {
     const { name, build } = window.modelName(m.name), gb = Math.max(1, Math.round(m.need_mb / 1024));
-    return { value: m.name, name, short: name, logo: m.name, off: !m.fits, thinks: m.thinks, sees: m.sees,
+    return { value: m.name, name, short: build && names.filter(n => n === name).length > 1 ? `${name} · ${build}` : name, logo: m.name, off: !m.fits, thinks: m.thinks, sees: m.sees,
       note: [build, m.fits ? `${gb} GB` : `${build ? "needs" : "Needs"} ${Math.ceil(m.need_mb / 1024)} GB free`, m.sees ? "sees pictures" : "", m.fits && m.tight ? "memory gets tight" : ""].filter(Boolean).join(" · "),
       darwin: m.name === info.darwin,
       tag: m.name === info.darwin ? `Darwin's choice${m.name === loaded ? ", loaded" : ""}` : m.name === loaded ? "Loaded" : m.name === info.best ? "Best fit" : "" };
-  }), info?.best); if (wanted && view && info?.models?.some(m => m.name === wanted && m.fits)) { view.use(wanted); wanted = null; } };
+  }), info?.best);
+    if (wanted && view && info?.models?.some(m => m.name === wanted && m.fits)) { localStorage.setItem(CHOICE, wanted); wanted = null; }
+    const mine = localStorage.getItem(CHOICE); // also when it does not fit right now: then the start says so, instead of another model answering
+    if (mine && info?.models?.some(m => m.name === mine)) view?.use(mine); };
 
   // -- events ---------------------------------------------------------------------------------
   const on = {
@@ -85,7 +89,7 @@ window.volta = (() => {
       typed = "";
       now = e;
       view = window.voltaView(root, { notes: !!e.notes, project: e.name, path: e.path, ask1: args => invoke("bench_json", { args: ["volta", e.path, "--json", ...args] }), send, start: allowed, ask: e.empty ? "What should we build?" : undefined, hints: e.chat ? [] : e.empty ? FRESH : KNOWN,
-        commands: { clear: () => go({ op: "open", project: e.path, new: true }), unload: () => (loaded ? window.volta.unload() : window.toast?.("No model is loaded.")), memory: () => free,
+        commands: { model: name => localStorage.setItem(CHOICE, name), clear: () => go({ op: "open", project: e.path, new: true }), unload: () => (loaded ? window.volta.unload() : window.toast?.("No model is loaded.")), memory: () => free,
           rooms: name => ({ rooms: info?.models.find(m => m.name === name)?.rooms, context: info?.context }), context: size => { if (info) info.context = size; send({ op: "context", size }); } },
         actions: [make("button", { type: "button", className: "vo-act", title: `Open the folder ${e.path}`, onclick: () => send({ op: "reveal" }) }, window.voltaSign("folder"), make("span", { textContent: "Folder" })), unloadB, make("button", { type: "button", className: "vo-act", title: "Start a new chat in this project", onclick: () => go({ op: "open", project: e.path, new: true }) }, window.voltaSign("chat"), make("span", { textContent: "New chat" }))] });
       setModels();

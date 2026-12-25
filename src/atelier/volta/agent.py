@@ -212,6 +212,7 @@ class Agent:
         self.findings: list[str] = []  # notes of the current order, a plan keeps its own
         self.read: dict[str, str] = {}  # what was read in this order
         self.lacks: set[str] = set()  # packages that are missing, each is named once
+        self.cut: set[str] = set()  # files that write_file would have shortened to a piece, refused once
         self.no_net = False  # the user said no to a download in this order
         self.shown: list[str] = []  # pictures from tools, the model gets them after the results
         self.small: list[str] = []  # the same for the talk
@@ -418,7 +419,14 @@ class Agent:
             raise T.ToolError(f"{path} belongs to a tool and must not be changed by hand")
         if before is not None and not any(s.get("path") == path for s in self.steps.values()) and name == "write_file" and not once:
             raise T.ToolError(f"{path} exists. Read it first, then change only what is needed with edit_file")
-        d = T.diff(before, after)
+        d, whole = T.diff(before, after), len((before or "").splitlines())
+        if name == "write_file" and whole >= 40 and (left := len(after.splitlines())) < whole / 2:  # small models hand in a piece of the file as the whole file
+            if path not in self.cut:
+                self.cut.add(path)
+                raise T.ToolError(f"not written: {path} has {whole} lines and your text only {left}, so the rest would be lost. write_file replaces the whole file. "
+                                  "Change only the place you mean with edit_file, and copy old exactly from read_file, without the line numbers")
+            if not self.allow("change", f"Replace {path}? Only {left} of {whole} lines would be left.", d, once=True):
+                return "The user did not allow this. The file is unchanged. Use edit_file for the place you mean."
         if not self.allow("change", f"Create {path}?" if before is None else f"Change {path}?", d, once=once):
             return "The user did not allow this change. Ask what they want instead, or stop."
         if (T.text_of(p) if p.exists() else None) != before:
@@ -997,7 +1005,7 @@ class Agent:
         """Show the order at once, before the model is loaded."""
         self.order, self.hurry, self.spent = self.new("t"), False, [0, 0, 0.0]
         if not part or part[0] == 1:
-            self.lacks, self.no_net = set(), False
+            self.lacks, self.no_net, self.cut = set(), False, set()
         if not part:
             self.findings = []
         self.images, small = store(self.home / "pictures", self.order, pictures) if pictures else ([], [])
@@ -1131,6 +1139,8 @@ class Agent:
                         if same[name + raw] > 3 and name != "run":
                             raise T.ToolError("you made this exact call three times already. Try something else, or tell the user where you are stuck")
                         out = self.use(name, json.loads(raw))
+                        if name in ("edit_file", "write_file") and out.startswith("changed"):
+                            same.clear()  # the files are different now, looking again makes sense
                     except T.ToolError as exc:
                         out = f"error: {exc}"
                     except KeyError as exc:

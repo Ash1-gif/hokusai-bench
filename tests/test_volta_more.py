@@ -172,3 +172,20 @@ def test_a_repair_does_not_only_look(project, tmp_path):
     assert len(told) == 1 and told[0] is [m for m in a.msgs if m["role"] == "tool"][-1]
     b, _ = _order(project, tmp_path / "b", "explain the project", [*look, turn(text="Ok.")])
     assert not any("without trying anything" in str(m["content"]) for m in b.msgs)
+
+
+def test_a_piece_does_not_replace_the_whole_file(project, tmp_path):
+    whole = "".join(f"line_{i} = {i}\n" for i in range(80))
+    (project / "big.py").write_text(whole)
+    piece = call("write_file", path="big.py", content="line_1 = 2\n")
+    a, _ = _order(project, tmp_path, "add a power-up", [turn(call("read_file", path="big.py")), turn(piece), turn(text="Ok?"), turn(text="Ok?")])
+    assert (project / "big.py").read_text() == whole and any("the rest would be lost" in str(m["content"]) for m in a.msgs)
+    _order(project, tmp_path / "b", "make it short", [turn(call("read_file", path="big.py")), turn(piece), turn(piece), turn(text="Ok?"), turn(text="Ok?")])
+    assert (project / "big.py").read_text() == "line_1 = 2\n"  # the user was asked and said yes
+
+
+def test_a_changed_file_can_be_read_again(project, tmp_path):
+    read = call("read_file", path="money.py")
+    turns = [turn(read), turn(read), turn(read), turn(call("write_file", path="money.py", content="x = 1\n")), turn(read), turn(text="Ok?"), turn(text="Ok?")]
+    a, _ = _order(project, tmp_path, "make it short", turns)
+    assert not any("three times already" in str(m["content"]) for m in a.msgs)
