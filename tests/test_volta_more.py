@@ -189,3 +189,10 @@ def test_a_changed_file_can_be_read_again(project, tmp_path):
     turns = [turn(read), turn(read), turn(read), turn(call("write_file", path="money.py", content="x = 1\n")), turn(read), turn(text="Ok?"), turn(text="Ok?")]
     a, _ = _order(project, tmp_path, "make it short", turns)
     assert not any("three times already" in str(m["content"]) for m in a.msgs)
+
+
+def test_it_does_not_end_without_a_word(project, tmp_path):
+    a, heard = _order(project, tmp_path, "explain it", [turn(), turn(text="It counts money.")])
+    assert a.said == "It counts money." and "without a word" in heard[-1][-1]
+    b, heard = _order(project, tmp_path / "b", "explain it", [turn(), turn()])
+    assert len(heard) == 2  # asked only once

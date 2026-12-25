@@ -89,6 +89,7 @@ REVIEW = ("(Before you end: this is everything you changed. The user did not wri
           "- Does the project already have a function for this? Is anything left that nobody needs: old code, debug output, comments that only repeat the code, files for trying out?\n"
           "- Do names, style and language match the lines around it?\n"
           "Repair what is wrong and run the tests again. Do not add anything the user did not ask for. When it is right, write your last answer for the user, without mentioning this check.)\n\n")
+SILENT = "You ended without a word. If something is still open or wrong, do it now. Then tell the user in a few lines what you did, how you checked it, and what does not work."
 LOOKS = 14  # looks in a row without a try, in the order to repair something
 TRY = ("\n\n(You have looked {n} times in a row without trying anything. You know enough for a first step: run the failing test or make the first change now. "
        "What you still need shows up on the way.)")
@@ -1042,6 +1043,7 @@ class Agent:
         same: dict[str, int] = {}
         t0 = time.monotonic()
         broken, reminded, held, tried = 0, self.mode == "plan" or inside and bool(self.plan.parts[self.part]["check"]), 0, 0
+        silent = False
         reviewed, looks, repair = self.mode == "plan", 0, self.mode != "plan" and bool(BUG.search(text))
         try:
             for turn in range(STEPS):
@@ -1084,6 +1086,11 @@ class Agent:
                         self.msgs.append({"role": "user", "content": "Think less and take the next small step."})
                         continue
                     if self.notes:
+                        continue
+                    if not said and not silent:  # small models sometimes just end, and the user sees nothing
+                        silent = True
+                        self.msgs[-1]["content"] = "(I ended without an answer.)"
+                        self.msgs.append({"role": "user", "content": SILENT})
                         continue
                     if any(not str(self.steps[i].get("path")).lower().endswith((".md", ".txt")) for i in self.unchecked()) and not reminded:
                         reminded = True
