@@ -1,0 +1,97 @@
+{
+ "title": "Schatztruhe",
+ "objects": [
+  {
+   "name": "ChestBody",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.75,
+    -0.4,
+    0.25
+   ],
+   "bbox_max": [
+    0.75,
+    0.4,
+    0.75
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "size": [
+    1.5,
+    0.8,
+    0.5
+   ],
+   "color": null,
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "ChestLid",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.75,
+    0.1534,
+    1.8337
+   ],
+   "bbox_max": [
+    0.75,
+    0.9034,
+    2.305
+   ],
+   "center": [
+    0.0,
+    0.5284,
+    2.0694
+   ],
+   "size": [
+    1.5,
+    0.75,
+    0.4713
+   ],
+   "color": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "ChestLock",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.005,
+    -0.4025,
+    0.79
+   ],
+   "bbox_max": [
+    0.005,
+    -0.3975,
+    0.81
+   ],
+   "center": [
+    0.0,
+    -0.4,
+    0.8
+   ],
+   "size": [
+    0.01,
+    0.005,
+    0.02
+   ],
+   "color": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

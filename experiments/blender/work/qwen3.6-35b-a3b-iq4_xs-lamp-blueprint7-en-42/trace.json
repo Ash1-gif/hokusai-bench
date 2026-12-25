@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"sockel\", \"shape\": \"cylinder\", \"diameter\": 0.3, \"length\": 0.02, \"color\": \"#2c2c2c\", \"on\": \"ground\", \"side\": \"top\"}, {\"name\": \"gestell\", \"shape\": \"cylinder\", \"diameter\": 0.02, \"length\": 1.5, \"color\": \"#2c2c2c\", \"on\": \"sockel\", \"side\": \"top\", \"shift\": [0, 0, 0]}, {\"name\": \"schatten\", \"shape\": \"cylinder\", \"diameter\": 0.4, \"length\": 0.05, \"color\": \"#f5f5dc\", \"on\": \"gestell\", \"side\": \"top\", \"shift\": [0, 0, 0.7]}, {\"name\": \"schirm\", \"shape\": \"cone\", \"diameter\": 0.4, \"length\": 0.25, \"color\": \"#f5f5dc\", \"on\": \"schatten\", \"side\": \"top\", \"shift\": [0, 0, 0.125], \"points\": \"up\", \"open_top\": true}, {\"name\": \"birne\", \"shape\": \"sphere\", \"diameter\": 0.08, \"color\": \"#ffffe0\", \"on\": \"schatten\", \"side\": \"top\", \"shift\": [0, 0, 0.05]}]}",
+  "problems": []
+ }
+]

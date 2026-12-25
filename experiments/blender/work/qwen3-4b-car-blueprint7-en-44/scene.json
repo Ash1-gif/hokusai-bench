@@ -1,0 +1,325 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "kraftstofftank",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.3,
+    -0.3,
+    0.0
+   ],
+   "bbox_max": [
+    0.3,
+    0.3,
+    1.2
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6
+   ],
+   "size": [
+    0.6,
+    0.6,
+    1.2
+   ],
+   "color": [
+    0.227,
+    0.49,
+    0.267
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kraftstoffleitung",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.28,
+    -0.025,
+    0.625
+   ],
+   "bbox_max": [
+    1.48,
+    0.025,
+    0.675
+   ],
+   "center": [
+    0.88,
+    0.0,
+    0.65
+   ],
+   "size": [
+    1.2,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.227,
+    0.49,
+    0.267
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "tankdeckel",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.295,
+    -0.05,
+    0.55
+   ],
+   "bbox_max": [
+    0.395,
+    0.05,
+    0.65
+   ],
+   "center": [
+    0.345,
+    0.0,
+    0.6
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "händel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.338,
+    -0.02,
+    0.475
+   ],
+   "bbox_max": [
+    -0.298,
+    0.02,
+    0.725
+   ],
+   "center": [
+    -0.318,
+    0.0,
+    0.6
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.25
+   ],
+   "color": [
+    0.122,
+    0.302,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "niete_links",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.085,
+    -0.3193,
+    0.665
+   ],
+   "bbox_max": [
+    -0.055,
+    -0.2893,
+    0.695
+   ],
+   "center": [
+    -0.07,
+    -0.3043,
+    0.68
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "niete_rechts",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.055,
+    -0.3193,
+    0.665
+   ],
+   "bbox_max": [
+    0.085,
+    -0.2893,
+    0.695
+   ],
+   "center": [
+    0.07,
+    -0.3043,
+    0.68
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "stutzen",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.03,
+    -0.395,
+    0.52
+   ],
+   "bbox_max": [
+    0.03,
+    -0.295,
+    0.58
+   ],
+   "center": [
+    0.0,
+    -0.345,
+    0.55
+   ],
+   "size": [
+    0.06,
+    0.1,
+    0.06
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "kraftstoffpumpe",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.025,
+    0.2975,
+    0.55
+   ],
+   "bbox_max": [
+    0.025,
+    0.3475,
+    0.75
+   ],
+   "center": [
+    0.0,
+    0.3225,
+    0.65
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.2
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kraftstoffpumpe_knopf",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.015,
+    0.3075,
+    0.7485
+   ],
+   "bbox_max": [
+    0.015,
+    0.3375,
+    0.7785
+   ],
+   "center": [
+    0.0,
+    0.3225,
+    0.7635
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "kraftstoffpumpe_knopf_schraube",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.015,
+    0.3075,
+    0.776
+   ],
+   "bbox_max": [
+    0.015,
+    0.3375,
+    0.826
+   ],
+   "center": [
+    0.0,
+    0.3225,
+    0.801
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.05
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 33
+  }
+ ]
+}

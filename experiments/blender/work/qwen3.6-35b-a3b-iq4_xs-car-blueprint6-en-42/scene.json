@@ -1,0 +1,485 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "karosserie_unten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.9,
+    -2.1,
+    0.2969
+   ],
+   "bbox_max": [
+    0.9,
+    2.1,
+    0.7969
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.5469
+   ],
+   "size": [
+    1.8,
+    4.2,
+    0.5
+   ],
+   "color": [
+    0.8,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "karosserie_oben",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.9,
+    -1.95,
+    0.7769
+   ],
+   "bbox_max": [
+    0.9,
+    0.55,
+    1.3769
+   ],
+   "center": [
+    0.0,
+    -0.7,
+    1.0769
+   ],
+   "size": [
+    1.8,
+    2.5,
+    0.6
+   ],
+   "color": [
+    0.8,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "motorhaube",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.85,
+    -3.3602,
+    0.7219
+   ],
+   "bbox_max": [
+    0.85,
+    -2.0626,
+    1.0461
+   ],
+   "center": [
+    0.0,
+    -2.7114,
+    0.884
+   ],
+   "size": [
+    1.7,
+    1.2976,
+    0.3242
+   ],
+   "color": [
+    0.8,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hinterteil",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.9,
+    2.08,
+    0.4844
+   ],
+   "bbox_max": [
+    0.9,
+    3.08,
+    0.9844
+   ],
+   "center": [
+    0.0,
+    2.58,
+    0.7344
+   ],
+   "size": [
+    1.8,
+    1.0,
+    0.5
+   ],
+   "color": [
+    0.8,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rad_vorne_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.575,
+    -2.78,
+    -0.0
+   ],
+   "bbox_max": [
+    -0.325,
+    -2.08,
+    0.7
+   ],
+   "center": [
+    -0.45,
+    -2.43,
+    0.35
+   ],
+   "size": [
+    0.25,
+    0.7,
+    0.7
+   ],
+   "color": [
+    0.067,
+    0.067,
+    0.067
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_vorne_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.325,
+    -2.78,
+    -0.0
+   ],
+   "bbox_max": [
+    0.575,
+    -2.08,
+    0.7
+   ],
+   "center": [
+    0.45,
+    -2.43,
+    0.35
+   ],
+   "size": [
+    0.25,
+    0.7,
+    0.7
+   ],
+   "color": [
+    0.067,
+    0.067,
+    0.067
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_hinten_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.575,
+    2.08,
+    -0.0
+   ],
+   "bbox_max": [
+    -0.325,
+    2.78,
+    0.7
+   ],
+   "center": [
+    -0.45,
+    2.43,
+    0.35
+   ],
+   "size": [
+    0.25,
+    0.7,
+    0.7
+   ],
+   "color": [
+    0.067,
+    0.067,
+    0.067
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_hinten_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.325,
+    2.08,
+    -0.0
+   ],
+   "bbox_max": [
+    0.575,
+    2.78,
+    0.7
+   ],
+   "center": [
+    0.45,
+    2.43,
+    0.35
+   ],
+   "size": [
+    0.25,
+    0.7,
+    0.7
+   ],
+   "color": [
+    0.067,
+    0.067,
+    0.067
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kühlergrill",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -3.28,
+    0.5844
+   ],
+   "bbox_max": [
+    0.025,
+    -2.08,
+    0.8844
+   ],
+   "center": [
+    0.0,
+    -2.68,
+    0.7344
+   ],
+   "size": [
+    0.05,
+    1.2,
+    0.3
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dach",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.85,
+    -1.8,
+    1.3744
+   ],
+   "bbox_max": [
+    0.85,
+    0.4,
+    1.4244
+   ],
+   "center": [
+    0.0,
+    -0.7,
+    1.3994
+   ],
+   "size": [
+    1.7,
+    2.2,
+    0.05
+   ],
+   "color": [
+    0.8,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "lenkrad",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.475,
+    -2.2825,
+    1.2869
+   ],
+   "bbox_max": [
+    -0.125,
+    -1.9325,
+    1.3169
+   ],
+   "center": [
+    -0.3,
+    -2.1075,
+    1.3019
+   ],
+   "size": [
+    0.35,
+    0.35,
+    0.03
+   ],
+   "color": [
+    0.067,
+    0.067,
+    0.067
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "sitz_fahrer",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.65,
+    -0.5,
+    1.3719
+   ],
+   "bbox_max": [
+    -0.15,
+    0.1,
+    1.4719
+   ],
+   "center": [
+    -0.4,
+    -0.2,
+    1.4219
+   ],
+   "size": [
+    0.5,
+    0.6,
+    0.1
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "sitz_beifahrer",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.15,
+    -0.5,
+    1.3719
+   ],
+   "bbox_max": [
+    0.65,
+    0.1,
+    1.4719
+   ],
+   "center": [
+    0.4,
+    -0.2,
+    1.4219
+   ],
+   "size": [
+    0.5,
+    0.6,
+    0.1
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "scheinwerfer_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.65,
+    -3.6496,
+    0.8958
+   ],
+   "bbox_max": [
+    -0.55,
+    -3.3194,
+    1.1448
+   ],
+   "center": [
+    -0.6,
+    -3.4845,
+    1.0203
+   ],
+   "size": [
+    0.1,
+    0.3302,
+    0.249
+   ],
+   "color": [
+    1.0,
+    1.0,
+    0.8
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "scheinwerfer_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.55,
+    -3.6496,
+    0.8958
+   ],
+   "bbox_max": [
+    0.65,
+    -3.3194,
+    1.1448
+   ],
+   "center": [
+    0.6,
+    -3.4845,
+    1.0203
+   ],
+   "size": [
+    0.1,
+    0.3302,
+    0.249
+   ],
+   "color": [
+    1.0,
+    1.0,
+    0.8
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

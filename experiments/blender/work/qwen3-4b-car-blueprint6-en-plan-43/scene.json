@@ -1,0 +1,229 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "car",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.0,
+    -1.0,
+    0.78
+   ],
+   "bbox_max": [
+    2.0,
+    1.0,
+    2.28
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.53
+   ],
+   "size": [
+    4.0,
+    2.0,
+    1.5
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hood",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.5,
+    -1.0,
+    2.26
+   ],
+   "bbox_max": [
+    0.5,
+    1.0,
+    3.26
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.76
+   ],
+   "size": [
+    1.0,
+    2.0,
+    1.0
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "front_left_door",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.98,
+    -0.5,
+    1.53
+   ],
+   "bbox_max": [
+    -1.98,
+    0.5,
+    2.53
+   ],
+   "center": [
+    -2.48,
+    0.0,
+    2.03
+   ],
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "front_right_door",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.98,
+    -0.5,
+    1.53
+   ],
+   "bbox_max": [
+    2.98,
+    0.5,
+    2.53
+   ],
+   "center": [
+    2.48,
+    0.0,
+    2.03
+   ],
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "side_left_door",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.98,
+    -0.5,
+    1.53
+   ],
+   "bbox_max": [
+    -1.98,
+    0.5,
+    2.53
+   ],
+   "center": [
+    -2.48,
+    0.0,
+    2.03
+   ],
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "side_right_door",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.98,
+    -0.5,
+    1.53
+   ],
+   "bbox_max": [
+    2.98,
+    0.5,
+    2.53
+   ],
+   "center": [
+    2.48,
+    0.0,
+    2.03
+   ],
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "trunk",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.0,
+    -0.4,
+    -0.0
+   ],
+   "bbox_max": [
+    1.0,
+    0.4,
+    0.8
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    2.0,
+    0.8,
+    0.8
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true, \"name\": \"truhe_korpus_massiv\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#3e2723\",\"diameter\":[0.55,0.35,0.35],\"kind\":\"cube\",\"location\":[0,0,0.175],\"name\":\"ausnehmer\"}",
+  "result": "{\"ok\": true, \"name\": \"ausnehmer\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"ausnehmer\",\"operation\":\"difference\",\"target\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 4,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.2,0.3],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_basis\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_basis\"}"
+ },
+ {
+  "turn": 5,
+  "tool": "parent",
+  "args": "{\"child\":\"deckel_basis\",\"parent\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 6,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.15,0.1],\"name\":\"deckel_basis\",\"rotation\":[0,-45,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 7,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffd700\",\"diameter\":[0.05,0.05,0.07],\"kind\":\"cube\",\"location\":[0,-0.3,0.1],\"name\":\"schloss\"}",
+  "result": "{\"ok\": true, \"name\": \"schloss\"}"
+ },
+ {
+  "turn": 8,
+  "tool": "place",
+  "args": "{\"name\":\"schloss\",\"side\":\"front\",\"target\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.222, 0.2]}"
+ },
+ {
+  "turn": 9,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- truhe_korpus_massiv (cube): Mitte x=0.00 y=0.00 z=0.20, Größe 0.60×0.40×0.40, unten z=0.00, oben z=0.40, #5d4037\n- deckel_basis (cube): Mitte x=0.00 y=0.03 z=0.22, Größe 0.74×0.20×0.49, unten z=-0.03, oben z=0.47, #5d4037, Eltern truhe_korpus_massiv\n- schloss (cube): Mitte x=0.00 y=-0.22 z=0.20, Größe 0.05×0.05×0.07, unten z=0.17, oben z=0.23, #ffd600"
+ },
+ {
+  "turn": 10,
+  "tool": "submit_work",
+  "args": "{\"title\":\"Schatztruhe aus Holz mit goldenem Schloss\"}",
+  "result": "{\"ok\": true, \"objects\": 3}"
+ }
+]

@@ -1,0 +1,20 @@
+[
+ {
+  "turn": 1,
+  "tool": "run_bpy",
+  "args": "{\"code\":\"import bpy\\nfrom mathutils import Vector\\n\\n# Clear existing objects\\nbpy.ops.object.select_all(action='SELECT')\\nbpy.ops.object.delete(use_global=False)\\n\\n# Create chest body\\nbpy.ops.mesh.primitive_cube_add(size=1, location=(0,0,0.5))\\nbody = bpy.context.active_object\\nbody.name='ChestBody'\\n# Scale to desired dimensions: width>height\\nbody.scale = (1.5, 0.8, 0.5)  # x=width, y=depth, z=height\\n# Apply scale\\nbpy.ops.object.transform_apply(scale=True)\\n\\n# Make body hollow (simple approach: use boolean difference with smaller cube)\\n# Create inner cube\\nbpy.ops.mesh.primitive_cube_add(size=1, location=(0,0,0.5))\\ninner = bpy.context.active_object\\ninner.name='ChestInner'\\ninner.scale = (1.35, 0.75, 0.45)\\nbpy.ops.object.transform_apply(scale=True)\\n\\n# Boolean difference\\nbool_mod = body.modifiers.new(type='BOOLEAN', name='Hollow')\\nbool_mod.object = inner\\nbool_mod.operation = 'DIFFERENCE'\\n# Apply modifier\\nbpy.context.view_layer.objects.active = body\\nbpy.ops.object.modifier_apply(modifier=bool_mod.name)\\n\\n# Delete inner cube\\nbpy.data.objects.remove(inner, do_unlink=True)\\n\\n# Create lid (a thin cube on top, hinged at back)\\n# We'll create a cube and rotate around back edge\\nbpy.ops.mesh.primitive_cube_add(size=1, location=(0,0,1))\\nlid = bpy.context.active_object\\nlid.name='ChestLid'\\nlid.scale = (1.5, 0.8, 0.1)\\nbpy.ops.object.transform_apply(scale=True)\\n# Move lid to rest position (closed) on top of body\\nlid.location = (0,0,1.0)\\n# Add a small hinge by m",
+  "result": "{\"ok\": true, \"stdout\": \"Objects created\\n\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "look",
+  "args": "{\"view\":\"front\"}",
+  "result": "- ChestBody (cube): Mitte x=0.00 y=0.00 z=0.50, Größe 1.50×0.80×0.50, unten z=0.25, oben z=0.75, ohne Farbe\n- ChestLid (cube): Mitte x=0.00 y=0.53 z=2.07, Größe 1.50×0.75×0.47, unten z=1.83, oben z=2.31, #cccccc\n- ChestLock (cube): Mitte x=0.00 y=-0.40 z=0.80, Größe 0.01×0.01×0.02, unten z=0.79, oben z=0.81, #cccccc"
+ },
+ {
+  "turn": 4,
+  "tool": "submit_work",
+  "args": "{\"title\":\"Schatztruhe\"}",
+  "result": "{\"ok\": true, \"objects\": 3}"
+ }
+]

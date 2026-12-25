@@ -1,0 +1,261 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "tasse_korper",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.0095
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    0.1295
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.0695
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.12
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "tasse_boden",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.04,
+    -0.04,
+    0.0
+   ],
+   "bbox_max": [
+    0.04,
+    0.04,
+    0.01
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.005
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.01
+   ],
+   "color": [
+    0.902,
+    0.902,
+    0.902
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "tasse_griff_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.0595,
+    -0.02,
+    0.0495
+   ],
+   "bbox_max": [
+    -0.0495,
+    0.02,
+    0.1295
+   ],
+   "center": [
+    -0.0545,
+    0.0,
+    0.0895
+   ],
+   "size": [
+    0.01,
+    0.04,
+    0.08
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "tasse_griff_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.0495,
+    -0.02,
+    0.0495
+   ],
+   "bbox_max": [
+    0.0595,
+    0.02,
+    0.1295
+   ],
+   "center": [
+    0.0545,
+    0.0,
+    0.0895
+   ],
+   "size": [
+    0.01,
+    0.04,
+    0.08
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kaffee",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.045,
+    -0.045,
+    0.1285
+   ],
+   "bbox_max": [
+    0.045,
+    0.045,
+    0.1485
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1385
+   ],
+   "size": [
+    0.09,
+    0.09,
+    0.02
+   ],
+   "color": [
+    0.294,
+    0.212,
+    0.129
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "tasse_griff_oben",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.0705,
+    -0.02,
+    0.129
+   ],
+   "bbox_max": [
+    -0.0305,
+    0.02,
+    0.139
+   ],
+   "center": [
+    -0.0505,
+    0.0,
+    0.134
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.01
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "tasse_griff_unten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.0385,
+    -0.02,
+    0.04
+   ],
+   "bbox_max": [
+    0.0785,
+    0.02,
+    0.05
+   ],
+   "center": [
+    0.0585,
+    0.0,
+    0.045
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.01
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "tasse_griff_bogen",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.0655,
+    -0.058,
+    0.119
+   ],
+   "bbox_max": [
+    -0.0355,
+    -0.018,
+    0.149
+   ],
+   "center": [
+    -0.0505,
+    -0.038,
+    0.134
+   ],
+   "size": [
+    0.03,
+    0.04,
+    0.03
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

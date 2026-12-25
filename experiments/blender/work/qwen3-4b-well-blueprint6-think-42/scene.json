@@ -1,0 +1,229 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "base",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.75,
+    -0.5,
+    0.05
+   ],
+   "bbox_max": [
+    0.75,
+    0.5,
+    0.25
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.15
+   ],
+   "size": [
+    1.5,
+    1.0,
+    0.2
+   ],
+   "color": [
+    0.267,
+    0.267,
+    0.267
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "basin",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.5,
+    -0.5,
+    0.23
+   ],
+   "bbox_max": [
+    0.5,
+    0.5,
+    0.73
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.48
+   ],
+   "size": [
+    1.0,
+    1.0,
+    0.5
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "stone_ball",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.245
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    0.345
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.295
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "statue",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -0.69,
+    0.0
+   ],
+   "bbox_max": [
+    0.1,
+    -0.49,
+    0.3
+   ],
+   "center": [
+    0.0,
+    -0.59,
+    0.15
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "spout",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.05,
+    -0.1,
+    0.725
+   ],
+   "bbox_max": [
+    0.05,
+    0.1,
+    0.825
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.775
+   ],
+   "size": [
+    0.1,
+    0.2,
+    0.1
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "sphere_on_basin",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.7275
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.7775
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.7525
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "sphere_on_spout",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.8225
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.8725
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.8475
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

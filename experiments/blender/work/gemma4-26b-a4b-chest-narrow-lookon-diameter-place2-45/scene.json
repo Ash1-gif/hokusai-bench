@@ -1,0 +1,709 @@
+{
+ "title": "(nicht abgegeben)",
+ "objects": [
+  {
+   "name": "truhe_korpus_voll",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.3,
+    0.2,
+    0.4
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.2
+   ],
+   "size": [
+    0.6,
+    0.4,
+    0.4
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "deckel_basis",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.25
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_teil",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.35
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.65
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_korpus",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.35
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.65
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_roh",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.25
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_roh.001",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.25
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_roh.002",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.25
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_roh_final",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.25
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_basis_neu",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.25
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_final_roh",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.25
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_roh_v2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.25
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_roh_v3",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.25
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_roh_v4",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.25
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_roh_v5",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.25
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_roh_v6",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.25
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_roh_v7",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.25
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_roh_v8",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.25
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_roh_v9",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.25
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_roh_v10",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.25
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_roh_v11",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.25
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_roh_v12",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.25
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_roh_v13",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    0.25
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

@@ -1,0 +1,325 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "truhen_korpus",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.4,
+    0.25,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.8,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.227,
+    0.102
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "deckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    0.73,
+    0.1237
+   ],
+   "bbox_max": [
+    0.4,
+    1.042,
+    0.6448
+   ],
+   "center": [
+    0.0,
+    0.886,
+    0.3843
+   ],
+   "size": [
+    0.8,
+    0.312,
+    0.5211
+   ],
+   "color": [
+    0.365,
+    0.227,
+    0.102
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schloss_basis",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.2975,
+    0.175
+   ],
+   "bbox_max": [
+    0.05,
+    -0.2475,
+    0.325
+   ],
+   "center": [
+    0.0,
+    -0.2725,
+    0.25
+   ],
+   "size": [
+    0.1,
+    0.05,
+    0.15
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "beschlag_ecke_links_oben",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4475,
+    0.175,
+    0.425
+   ],
+   "bbox_max": [
+    -0.3975,
+    0.225,
+    0.475
+   ],
+   "center": [
+    -0.4225,
+    0.2,
+    0.45
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "beschlag_ecke_rechts_oben",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.3975,
+    -0.225,
+    0.425
+   ],
+   "bbox_max": [
+    0.4475,
+    -0.175,
+    0.475
+   ],
+   "center": [
+    0.4225,
+    -0.2,
+    0.45
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "niete_vorne_links",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.36,
+    -0.269,
+    0.44
+   ],
+   "bbox_max": [
+    -0.34,
+    -0.249,
+    0.46
+   ],
+   "center": [
+    -0.35,
+    -0.259,
+    0.45
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "niete_vorne_rechts",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.34,
+    -0.269,
+    0.44
+   ],
+   "bbox_max": [
+    0.36,
+    -0.249,
+    0.46
+   ],
+   "center": [
+    0.35,
+    -0.259,
+    0.45
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "griff_seite_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.4285,
+    -0.015,
+    0.225
+   ],
+   "bbox_max": [
+    -0.3985,
+    0.015,
+    0.275
+   ],
+   "center": [
+    -0.4135,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.05
+   ],
+   "color": [
+    0.29,
+    0.173,
+    0.063
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "griff_seite_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.3985,
+    -0.015,
+    0.225
+   ],
+   "bbox_max": [
+    0.4285,
+    0.015,
+    0.275
+   ],
+   "center": [
+    0.4135,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.05
+   ],
+   "color": [
+    0.29,
+    0.173,
+    0.063
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schloss_ring",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.02,
+    -0.3355,
+    0.245
+   ],
+   "bbox_max": [
+    0.02,
+    -0.2955,
+    0.255
+   ],
+   "center": [
+    0.0,
+    -0.3155,
+    0.25
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.01
+   ],
+   "color": [
+    0.855,
+    0.647,
+    0.125
+   ],
+   "parent": null,
+   "verts": 576
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"stretch\": [1, 1, 1], \"remove\": [\"pfeil_schaft\", \"pfeil_spitze\"], \"recolor\": [{\"name\": \"schild\", \"color\": \"#ff0000\"}], \"add\": []}",
+  "problems": []
+ }
+]

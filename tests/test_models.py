@@ -1,7 +1,6 @@
 import os
 import hashlib
 import json
-from pathlib import Path
 
 import httpx
 import pytest
@@ -38,6 +37,14 @@ def test_pick_file_prefers_q4_k_m_and_matches_quant():
     assert hub.pick_file(info, "ud-q4_k_xl").name == "M-UD-Q4_K_XL.gguf"
     with pytest.raises(hub.HubError):
         hub.pick_file(info, "Q8_0")
+
+
+def test_helper_files_are_never_recommended():
+    info = hub.RepoInfo("o/r", "0" * 40, files=hub.group_files(tree(
+        ("dflash-M-Q4_K_M.gguf", 2, ""), ("newhelper-M-Q4_K_M.gguf", 3, ""), ("M-UD-IQ2_S.gguf", 238, ""), ("M-UD-Q3_K_M.gguf", 300, ""))))
+    assert [f.kind for f in info.files].count("aux") == 1
+    assert hub.pick_file(info, None).name == "M-UD-Q3_K_M.gguf"
+    assert hub.pick_file(info, None, lambda size: size < 250).name == "M-UD-IQ2_S.gguf"
 
 
 def test_repo_name_is_checked():
@@ -268,3 +275,81 @@ def test_cpu_tensor_args():
     assert models.cpu_tensor_args(big) == ["-ot", "per_layer_token_embd=CPU", "-lm", "mmap", "-lzm", "on"]
     assert models.gpu_bytes(big) == 16 * 2**30
     assert models.cpu_tensor_args({"file_size": 1}) == [] and models.gpu_bytes({"file_size": 7}) == 7
+
+
+def test_the_context_counts_on_the_graphics_card(monkeypatch):
+    """Qwen3 14B with 32k tokens on a card with 12 GB: the file fits, the file with the context does not."""
+    from atelier import server
+    from atelier.config import load_config
+    from atelier.detect.gguf import context_bytes
+    meta = {"general.architecture": "qwen3", "qwen3.block_count": 40, "qwen3.embedding_length": 5120, "qwen3.attention.head_count": 40,
+            "qwen3.attention.head_count_kv": 8, "qwen3.attention.key_length": 128, "qwen3.attention.value_length": 128}
+    per = context_bytes(meta)
+    assert per * 32768 == 5 * 2**30 and context_bytes({**meta, "general.architecture": "gemma4"}) == 0
+    monkeypatch.setattr(models, "memory", lambda: {"unified": False, "gpus": [{"vram_total_mb": 12288, "vram_free_mb": None}]})
+    monkeypatch.setattr(models, "_MEM_CACHE", {})
+    m = {"name": "m", "path": "/x/none.gguf", "file_size": int(8.6 * 2**30), "context_bytes": per}
+    old = {"server_args": ["-lm", "mlock", "--n-cpu-moe", "0"]}
+    args = server.server_args(m, load_config(), old, 32768, vision=False)
+    assert args[args.index("-ngl") + 1] == "auto" and "--n-cpu-moe" not in args and "mlock" in args
+    small = server.server_args(m, load_config(), old, 4096, vision=False)
+    assert small[small.index("-ngl") + 1] != "auto" and "--n-cpu-moe" in small
+    assert "2560" in server.server_args(m, load_config(), old, 4096, vision=False, careful=True)
+
+
+def test_a_full_card_gets_a_second_try(monkeypatch, tmp_path):
+    from atelier.euler import studio
+    from atelier.server import CardFull
+    monkeypatch.setattr(models, "dedicated_vram_mb", lambda fresh=False: 12288)
+    monkeypatch.setattr(studio, "emit", lambda *a, **k: None)
+    tries = []
+
+    class Server:
+        proc = type("P", (), {"poll": lambda self: None, "pid": 0})()
+
+        def __init__(self, careful=False):
+            self.careful = careful
+            self.log_path = tmp_path / "log"
+
+        def start(self):
+            tries.append(self.careful)
+            if not self.careful:
+                raise CardFull("full")
+
+        def stop(self):
+            pass
+    s = studio.Studio.__new__(studio.Studio)
+    s.stop, s.root, s.loading = __import__("threading").Event(), tmp_path, None
+    assert s.started("m", Server).careful and tries == [False, True]
+
+
+def test_a_model_with_a_table_is_divided_by_hand(monkeypatch):
+    """Qwen4 on a card with 12 GB: --fit does nothing beside the -ot for its table."""
+    from atelier import server
+    from atelier.config import load_config
+    gb = 2**30
+    qwen4 = {"name": "q", "path": "/x/none.gguf", "file_size": int(23.8 * gb), "cpu_tensor_bytes": int(10.7 * gb), "expert_bytes": int(11.5 * gb), "block_count": 41, "is_moe": True}
+
+    def args(vram, **k):
+        monkeypatch.setattr(models, "memory", lambda: {"unified": not vram, "gpus": [{"vram_total_mb": vram, "vram_free_mb": vram}] if vram else []})
+        monkeypatch.setattr(models, "_MEM_CACHE", {})
+        a = server.server_args(qwen4, load_config(), {"server_args": ["--n-cpu-moe", "0"]}, 32768, vision=False, **k)
+        assert "-ot" in a and a.count("-ngl") == 1 and a.count("--n-cpu-moe") <= 1
+        return a[a.index("-ngl") + 1], int(a[a.index("--n-cpu-moe") + 1])
+    layers, off = args(11500)
+    assert layers == "999" and 15 <= off <= 30
+    assert args(11500, careful=True) == ("999", 41) and args(24000) == ("99", 0)
+    layers, off = args(3000)
+    assert off == 41 and int(layers) < 41
+    assert args(0)[1] == 0
+
+
+def test_the_first_model_fits_the_pc():
+    from atelier.config import load_config
+    names = lambda disk=500 * 2**30, **pc: [m["id"] for m in models.starters(load_config(), free_disk=disk, **pc)]  # noqa: E731
+    assert names(total_mb=32000, unified=True) == ["qwen4-35b-a3b-ud-iq2_s", "qwen3.5-9b-q4_k_m"]
+    assert names(total_mb=44000, unified=False)[0] == "qwen4-35b-a3b-ud-iq2_s"
+    assert names(total_mb=16000, unified=True) == ["qwen3.5-9b-q4_k_m", "qwen3-4b"]
+    assert names(total_mb=8000, unified=True) == ["qwen3-1.7b"]
+    assert names(total_mb=3000, unified=True) == []
+    assert names(disk=10 * 2**30, total_mb=32000, unified=True) == ["qwen3.5-9b-q4_k_m", "qwen3-4b"]

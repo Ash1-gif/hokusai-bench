@@ -116,28 +116,33 @@ def mem_total_mb() -> int | None:
     return st.ullTotalPhys // 2**20 if st else None
 
 
-def _power_profile() -> str | None:
-    """Read the active power scheme without changing any Windows settings."""
+# Windows translates the name of a power scheme, its GUID stays the same.
+_SCHEMES = {
+    "381b4222-f694-41f0-9685-ff5bb260df2e": "balanced",
+    "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c": "performance",
+    "a1841308-3541-4fab-bc81-f71556f20b4a": "power-saver",
+}
+
+
+def power_scheme(text: str) -> str | None:
+    """The active scheme from the output of `powercfg /getactivescheme`. A scheme of the user keeps its own name."""
+    m = re.search(r"([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:\s*\((.*)\))?", text, re.I)
+    return (_SCHEMES.get(m[1].lower()) or m[2] or None) if m else None
+
+
+def _active_scheme() -> str | None:
     try:
-        result = subprocess.run(
-            ["powercfg.exe", "/getactivescheme"], capture_output=True, text=True,
-            encoding="oem", errors="replace", timeout=5,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
-    except (OSError, subprocess.SubprocessError, LookupError):
+        # powercfg writes in the OEM code page; any other one breaks the umlauts in a scheme's own name.
+        result = subprocess.run(["powercfg", "/getactivescheme"], capture_output=True, text=True,
+                                encoding="oem", errors="replace", timeout=5,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except (OSError, subprocess.SubprocessError, LookupError):  # LookupError: no "oem" outside Windows
         return None
-    if result.returncode != 0:
-        return None
-    # The label before the GUID is localised; only the GUID's shape is fixed.
-    match = re.search(
-        r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\s+\((.+)\)\s*$",
-        result.stdout.strip(),
-    )
-    return (match.group(1).strip() or None) if match else None
+    return power_scheme(result.stdout or "") if result.returncode == 0 else None
 
 
 def power() -> dict[str, Any]:
-    profile = _power_profile() if os.name == "nt" else None
+    profile = _active_scheme()
     try:
         st = _PowerStatus()
         if ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(st)):  # type: ignore[attr-defined]
@@ -160,6 +165,12 @@ def _cpu_times() -> tuple[int, int] | None:
     except (AttributeError, OSError):
         pass
     return None
+
+
+def core_times() -> list[tuple[int, int]]:
+    """(total, idle), here one value for all CPUs together."""
+    t = _cpu_times()
+    return [t] if t else []
 
 
 def load_sample(seconds: float = 1.0) -> dict[str, Any]:

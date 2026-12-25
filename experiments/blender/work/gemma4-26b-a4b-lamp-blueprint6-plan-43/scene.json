@@ -1,0 +1,165 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "standfuss",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    0.05
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.025
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.05
+   ],
+   "color": [
+    0.173,
+    0.173,
+    0.173
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "lampenstab",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.02,
+    -0.02,
+    0.03
+   ],
+   "bbox_max": [
+    0.02,
+    0.02,
+    1.53
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.78
+   ],
+   "size": [
+    0.04,
+    0.04,
+    1.5
+   ],
+   "color": [
+    0.831,
+    0.686,
+    0.216
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "lampenschirm_basis",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.175,
+    -0.175,
+    1.5175
+   ],
+   "bbox_max": [
+    0.175,
+    0.175,
+    1.6345
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.576
+   ],
+   "size": [
+    0.35,
+    0.35,
+    0.117
+   ],
+   "color": [
+    0.961,
+    0.961,
+    0.863
+   ],
+   "parent": null,
+   "verts": 120
+  },
+  {
+   "name": "dekor_perle",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.01,
+    -0.039,
+    1.47
+   ],
+   "bbox_max": [
+    0.01,
+    -0.019,
+    1.49
+   ],
+   "center": [
+    0.0,
+    -0.029,
+    1.48
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "schirm_rand",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.175,
+    -0.175,
+    1.508
+   ],
+   "bbox_max": [
+    0.175,
+    0.175,
+    1.518
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.513
+   ],
+   "size": [
+    0.35,
+    0.35,
+    0.01
+   ],
+   "color": [
+    0.831,
+    0.686,
+    0.216
+   ],
+   "parent": null,
+   "verts": 576
+  }
+ ]
+}

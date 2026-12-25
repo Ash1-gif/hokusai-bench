@@ -1,0 +1,152 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"chest_body_solid\",\"size\":[0.6,0.4,0.5]}",
+  "result": "{\"ok\": true, \"name\": \"chest_body_solid\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#4e342e\",\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"chest_hollower\",\"size\":[0.5,0.3,0.4]}",
+  "result": "{\"ok\": true, \"name\": \"chest_hollower\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"chest_hollower\",\"operation\":\"difference\",\"target\":\"chest_body_solid\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 4,
+  "tool": "delete",
+  "args": "{\"name\":\"chest_hollower\"}",
+  "result": "{\"error\": \"ValueError: Objekt 'chest_hollower' gibt es nicht. Vorhanden: ['chest_body_solid']\", \"trace\": [\"                            ~~~^^^^^^^^^^^^^^^\", \"  File \\\"experiments/blender/worker.py\\\", line 99, in get\", \"    raise ValueError(f\\\"Objekt '{name}' gibt es nicht. Vorhanden: {[o.name for o in bpy.data.objects]}\\\")\", \"ValueError: Objekt 'chest_hollower' gibt es nicht. Vorhanden: ['chest_body_solid']\"]}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"chest_body\",\"size\":[0.6,0.4,0.5]}",
+  "result": "{\"ok\": true, \"name\": \"chest_body\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#4e342e\",\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"hollower_v2\",\"size\":[0.5,0.3,0.4]}",
+  "result": "{\"ok\": true, \"name\": \"hollower_v2\"}"
+ },
+ {
+  "turn": 7,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"hollower_v2\",\"operation\":\"difference\",\"target\":\"chest_body\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 8,
+  "tool": "delete",
+  "args": "{\"name\":\"hollower_v2\"}",
+  "result": "{\"error\": \"ValueError: Objekt 'hollower_v2' gibt es nicht. Vorhanden: ['chest_body', 'chest_body_solid']\", \"trace\": [\"                            ~~~^^^^^^^^^^^^^^^\", \"  File \\\"experiments/blender/worker.py\\\", line 99, in get\", \"    raise ValueError(f\\\"Objekt '{name}' gibt es nicht. Vorhanden: {[o.name for o in bpy.data.objects]}\\\")\", \"ValueError: Objekt 'hollower_v2' gibt es nicht. Vorhanden: ['chest_body', 'chest_body_solid']\"]}"
+ },
+ {
+  "turn": 9,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"chest_body_final\",\"size\":[0.6,0.4,0.5]}",
+  "result": "{\"ok\": true, \"name\": \"chest_body_final\"}"
+ },
+ {
+  "turn": 10,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#4e342e\",\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"hollower_final\",\"size\":[0.5,0.3,0.4]}",
+  "result": "{\"ok\": true, \"name\": \"hollower_final\"}"
+ },
+ {
+  "turn": 11,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"hollower_final\",\"operation\":\"difference\",\"target\":\"chest_body_final\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 12,
+  "tool": "delete",
+  "args": "{\"name\":\"hollower_final\"}",
+  "result": "{\"error\": \"ValueError: Objekt 'hollower_final' gibt es nicht. Vorhanden: ['chest_body', 'chest_body_final', 'chest_body_solid']\", \"trace\": [\"                            ~~~^^^^^^^^^^^^^^^\", \"  File \\\"experiments/blender/worker.py\\\", line 99, in get\", \"    raise ValueError(f\\\"Objekt '{name}' gibt es nicht. Vorhanden: {[o.name for o in bpy.data.objects]}\\\")\", \"ValueError: Objekt 'hollower_final' gibt es nicht. Vorhanden: ['chest_body', 'chest_body_final', 'chest_body_solid']\"]}"
+ },
+ {
+  "turn": 13,
+  "tool": "delete",
+  "args": "{\"name\":\"chest_body\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 14,
+  "tool": "delete",
+  "args": "{\"name\":\"chest_body_solid\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 15,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"chest_main\",\"size\":[0.6,0.4,0.5]}",
+  "result": "{\"ok\": true, \"name\": \"chest_main\"}"
+ },
+ {
+  "turn": 16,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#4e342e\",\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"hollower_main\",\"size\":[0.5,0.3,0.4]}",
+  "result": "{\"ok\": true, \"name\": \"hollower_main\"}"
+ },
+ {
+  "turn": 17,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"hollower_main\",\"operation\":\"difference\",\"target\":\"chest_main\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 18,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"kind\":\"cube\",\"location\":[0,0.5,0.25],\"name\":\"chest_lid\",\"size\":[0.6,0.4,0.1]}",
+  "result": "{\"ok\": true, \"name\": \"chest_lid\"}"
+ },
+ {
+  "turn": 19,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.5,0.5],\"name\":\"chest_lid\",\"rotation\":[0,0,0],\"size\":[0.6,0.4,0.1]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 20,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.5,0.5],\"name\":\"chest_lid\",\"rotation\":[0,-80,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 21,
+  "tool": "parent",
+  "args": "{\"child\":\"chest_lid\",\"parent\":\"chest_main\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 22,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffd700\",\"kind\":\"cylinder\",\"location\":[0,-0.2,0.15],\"name\":\"lock\",\"size\":[0.05,0.05,0.15]}",
+  "result": "{\"ok\": true, \"name\": \"lock\"}"
+ },
+ {
+  "turn": 23,
+  "tool": "parent",
+  "args": "{\"child\":\"lock\",\"parent\":\"chest_main\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 24,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- chest_body_final (cube): Mitte x=0.00 y=0.00 z=0.25, Größe 0.60×0.40×0.50, unten z=0.00, oben z=0.50, #5d4037\n- chest_main (cube): Mitte x=0.00 y=0.00 z=0.25, Größe 0.60×0.40×0.50, unten z=0.00, oben z=0.50, #5d4037\n- chest_lid (cube): Mitte x=0.00 y=0.50 z=0.50, Größe 0.23×0.40×0.60, unten z=0.20, oben z=0.80, #5d4037, Eltern chest_main\n- lock (cylinder): Mitte x=0.00 y=-0.20 z=0.15, Größe 0.05×0.05×0.15, unten z=0.07, oben z=0.23, #ffd600, Eltern chest_main"
+ },
+ {
+  "turn": 25,
+  "tool": "delete",
+  "args": "{\"name\":\"chest_body_final\"}",
+  "result": "{\"ok\": true}"
+ }
+]

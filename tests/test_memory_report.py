@@ -32,3 +32,11 @@ def test_split():
 
 def test_nothing():
     assert parse_memory("server listening") is None
+
+
+def test_guess_ahead_only_with_our_own_engine():
+    from atelier.llamacpp import builds
+    from atelier.server import guess_ahead
+
+    assert guess_ahead(f"/data/llama.cpp/{builds()['tag']}-vulkan/llama-server") == ["--spec-type", "ngram-simple"]
+    assert guess_ahead("/usr/bin/llama-server") == []

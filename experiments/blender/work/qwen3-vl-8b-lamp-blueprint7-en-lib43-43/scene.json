@@ -1,0 +1,229 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "sockel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.0
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    0.15
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.075
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.15
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "stange",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.04,
+    -0.4,
+    0.146
+   ],
+   "bbox_max": [
+    0.04,
+    0.4,
+    0.226
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.186
+   ],
+   "size": [
+    0.08,
+    0.8,
+    0.08
+   ],
+   "color": [
+    0.267,
+    0.267,
+    0.267
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schalter",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.105,
+    -0.1975,
+    0.11
+   ],
+   "bbox_max": [
+    0.135,
+    -0.1475,
+    0.14
+   ],
+   "center": [
+    0.12,
+    -0.1725,
+    0.125
+   ],
+   "size": [
+    0.03,
+    0.05,
+    0.03
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "lampenhalter",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.05,
+    0.2235
+   ],
+   "bbox_max": [
+    0.025,
+    0.05,
+    0.2735
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.2485
+   ],
+   "size": [
+    0.05,
+    0.1,
+    0.05
+   ],
+   "color": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schalterknauf",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.11,
+    -0.1825,
+    0.139
+   ],
+   "bbox_max": [
+    0.13,
+    -0.1625,
+    0.159
+   ],
+   "center": [
+    0.12,
+    -0.1725,
+    0.149
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "lampenschirm",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.125,
+    -0.15,
+    0.261
+   ],
+   "bbox_max": [
+    0.125,
+    0.15,
+    0.511
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.386
+   ],
+   "size": [
+    0.25,
+    0.3,
+    0.25
+   ],
+   "color": [
+    0.961,
+    0.651,
+    0.137
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "lichtquelle",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.02,
+    -0.02,
+    0.4465
+   ],
+   "bbox_max": [
+    0.02,
+    0.02,
+    0.4865
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4665
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.04
+   ],
+   "color": [
+    1.0,
+    1.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

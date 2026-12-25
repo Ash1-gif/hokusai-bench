@@ -1,0 +1,325 @@
+{
+ "title": "Schneemann mit Hut, Augen, Karottennase und Knöpfen",
+ "objects": [
+  {
+   "name": "Snowball_Bottom",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -1.0,
+    -1.0,
+    0.0
+   ],
+   "bbox_max": [
+    1.0,
+    1.0,
+    2.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "Snowball_Middle",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.7,
+    -0.7,
+    2.0
+   ],
+   "bbox_max": [
+    0.7,
+    0.7,
+    3.4
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.7
+   ],
+   "size": [
+    1.4,
+    1.4,
+    1.4
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "Snowball_Head",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.4,
+    -0.4,
+    3.4
+   ],
+   "bbox_max": [
+    0.4,
+    0.4,
+    4.2
+   ],
+   "center": [
+    0.0,
+    0.0,
+    3.8
+   ],
+   "size": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "Eye_L",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.19,
+    -0.39,
+    3.86
+   ],
+   "bbox_max": [
+    -0.11,
+    -0.31,
+    3.94
+   ],
+   "center": [
+    -0.15,
+    -0.35,
+    3.9
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "Eye_R",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.11,
+    -0.39,
+    3.86
+   ],
+   "bbox_max": [
+    0.19,
+    -0.31,
+    3.94
+   ],
+   "center": [
+    0.15,
+    -0.35,
+    3.9
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "Nose",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.03,
+    -0.5,
+    3.72
+   ],
+   "bbox_max": [
+    0.03,
+    -0.3,
+    3.78
+   ],
+   "center": [
+    0.0,
+    -0.4,
+    3.75
+   ],
+   "size": [
+    0.06,
+    0.2,
+    0.06
+   ],
+   "color": [
+    1.0,
+    0.5,
+    0.0
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "Button_1",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.7,
+    2.15
+   ],
+   "bbox_max": [
+    0.05,
+    -0.6,
+    2.25
+   ],
+   "center": [
+    0.0,
+    -0.65,
+    2.2
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "Button_2",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.7,
+    1.75
+   ],
+   "bbox_max": [
+    0.05,
+    -0.6,
+    1.85
+   ],
+   "center": [
+    0.0,
+    -0.65,
+    1.8
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "Hat",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.3,
+    -0.3,
+    3.95
+   ],
+   "bbox_max": [
+    0.3,
+    0.3,
+    4.25
+   ],
+   "center": [
+    0.0,
+    0.0,
+    4.1
+   ],
+   "size": [
+    0.6,
+    0.6,
+    0.3
+   ],
+   "color": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "Hat_Brim",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.45,
+    -0.45,
+    4.075
+   ],
+   "bbox_max": [
+    0.45,
+    0.45,
+    4.125
+   ],
+   "center": [
+    0.0,
+    0.0,
+    4.1
+   ],
+   "size": [
+    0.9,
+    0.9,
+    0.05
+   ],
+   "color": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

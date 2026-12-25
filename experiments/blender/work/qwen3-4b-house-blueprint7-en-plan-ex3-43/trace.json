@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"plan\": \"Recognisable by: small house with a roof, a window, and a door. Size: house 1.5 m wide and 1.5 m high, roof as high as the house is wide, window 0.3 m wide and 0.3 m high, door 0.6 m wide and 0.3 m high.\", \"parts\": [{\"name\": \"haus\", \"shape\": \"box\", \"width\": 1.5, \"depth\": 1.5, \"height\": 1.5, \"color\": \"#a89a8a\", \"on\": \"ground\", \"side\": \"top\"}, {\"name\": \"dach\", \"shape\": \"box\", \"width\": 1.5, \"depth\": 1.5, \"height\": 1.5, \"color\": \"#a89a8a\", \"on\": \"haus\", \"side\": \"top\", \"shift\": [0, 0, 1.5]}, {\"name\": \"fenster\", \"shape\": \"box\", \"width\": 0.3, \"depth\": 0.3, \"height\": 0.3, \"color\": \"#ffffff\", \"on\": \"haus\", \"side\": \"right\", \"shift\": [0.6, 0, 0.75], \"open_top\": true}, {\"name\": \"tor\", \"shape\": \"box\", \"width\": 0.6, \"depth\": 0.3, \"height\": 0.3, \"color\": \"#ffffff\", \"on\": \"haus\", \"side\": \"front\", \"shift\": [0, 0, 0.75], \"open_top\": true}, {\"name\": \"knauf\", \"shape\": \"box\", \"width\": 0.05, \"depth\": 0.05, \"height\": 0.1, \"color\": \"#000000\", \"on\": \"tor\", \"side\": \"top\", \"shift\": [0, 0, 0.05]}]}",
+  "problems": []
+ }
+]

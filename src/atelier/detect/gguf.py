@@ -19,11 +19,13 @@ FILE_TYPES = {
     0: "F32", 1: "F16", 2: "Q4_0", 3: "Q4_1", 7: "Q8_0", 8: "Q5_0", 9: "Q5_1",
     10: "Q2_K", 11: "Q3_K_S", 12: "Q3_K_M", 13: "Q3_K_L", 14: "Q4_K_S", 15: "Q4_K_M",
     16: "Q5_K_S", 17: "Q5_K_M", 18: "Q6_K", 19: "IQ2_XXS", 20: "IQ2_XS", 23: "IQ3_XXS",
-    25: "IQ4_NL", 26: "IQ3_S", 30: "IQ4_XS", 32: "BF16", 38: "MXFP4",
+    21: "Q2_K_S", 22: "IQ3_XS", 24: "IQ1_S", 25: "IQ4_NL", 26: "IQ3_S", 27: "IQ3_M", 28: "IQ2_S",
+    29: "IQ2_M", 30: "IQ4_XS", 31: "IQ1_M", 32: "BF16", 36: "TQ1_0", 37: "TQ2_0", 38: "MXFP4",
+    39: "NVFP4", 40: "Q1_0", 41: "Q2_0",
 }
 
 QUANT_RE = re.compile(
-    r"(UD-)?(IQ\d_[A-Z0-9]+(?:_[A-Z0-9]+)?|Q\d_K(?:_[SMLX]{1,2})?|Q\d_\d|MXFP4|BF16|F16|F32)",
+    r"(UD-)?(TQ\d_[A-Z0-9]+|IQ\d_[A-Z0-9]+(?:_[A-Z0-9]+)?|Q\d_K(?:_[SMLX]{1,2})?|Q\d_\d|NVFP4|MXFP4|BF16|F16|F32)",
     re.IGNORECASE,
 )
 SPLIT_RE = re.compile(r"-(\d{5})-of-(\d{5})\.gguf$")
@@ -56,6 +58,10 @@ class GGUFInfo:
     split_files: list[str] = field(default_factory=list)
     mmproj: str | None = None
     chat_template: bool = False
+    template_fix: str | None = None   # file in atelier/templates that replaces a template unable to show tools
+    thinks: str = "no"   # no | switch (can be turned off) | effort (only less or more) | always
+    context_bytes: int = 0   # memory for one token of context, 0 when the header does not tell (context_bytes())
+    expert_bytes: int = 0   # bytes of the experts, the part that may stay in RAM at the lowest price
     cpu_tensor_bytes: int = 0   # bytes of CPU_TENSORS, they stay off the GPU (server_args: -ot)
 
     @property
@@ -146,7 +152,7 @@ def quant_from_name(filename: str) -> str | None:
     m = QUANT_RE.search(filename)
     if not m:
         return None
-    return ((m.group(1) or "") + m.group(2)).upper().replace("UD-", "UD-")
+    return ((m.group(1) or "") + m.group(2)).upper()
 
 
 def is_aux_file(path: Path) -> bool:
@@ -173,6 +179,35 @@ def _base_name(meta: dict[str, Any]) -> str | None:
         return f"{base}-{ft}" if isinstance(ft, str) and ft and ft.lower() not in base.lower() else base
     name = meta.get("general.name")
     return name if isinstance(name, str) and name else None
+
+
+def template_fix(template: str | None) -> str | None:
+    """Phi-4-mini's template reads tools only from the system message. llama.cpp passes them separately, so the model
+    never sees them. Recognised by the template itself, so other quants and fine-tunes with it are covered too."""
+    if template and "message['tools']" in template and "<|tool|>" in template and "if tools" not in template:
+        return "phi-4-mini.jinja"
+    return None
+
+
+def thinks(template: str | None) -> str:
+    """How the thinking of a model can be set, read from its chat template."""
+    t = template or ""
+    return "switch" if "enable_thinking" in t else "effort" if "reasoning_effort" in t else "always" if "<think>" in t else "no"
+
+
+PLAIN = {"llama", "qwen2", "qwen2vl", "qwen3", "qwen3vl", "qwen3moe", "qwen3vlmoe", "phi3", "granite", "mistral3"}  # every layer remembers every token
+
+
+def context_bytes(meta: dict[str, Any]) -> int:
+    """What one token of context costs. Only for models without shortcuts such as a sliding window, the others need much less."""
+    arch = meta.get("general.architecture")
+    get = lambda k: meta.get(f"{arch}.{k}")  # noqa: E731
+    heads, blocks, width = get("attention.head_count"), get("block_count"), get("embedding_length")
+    kv = get("attention.head_count_kv") or heads
+    if arch not in PLAIN or not all(isinstance(x, int) and x > 0 for x in (heads, blocks, width, kv)):
+        return 0
+    size = width // heads
+    return blocks * kv * ((get("attention.key_length") or size) + (get("attention.value_length") or size)) * 2  # two bytes each
 
 
 def inspect(path: Path) -> GGUFInfo:
@@ -208,6 +243,9 @@ def inspect(path: Path) -> GGUFInfo:
     quant = quant_from_name(path.name)
     if quant is None and isinstance(meta.get("general.file_type"), int):
         quant = FILE_TYPES.get(meta["general.file_type"])
+    size = sum(p.stat().st_size for p in parts if p.exists())
+    if quant is None and params and size:
+        quant = f"~{size * 8 / params:.1f} bpw"  # file size over parameter count, honest when the type is unknown
 
     mmproj = None
     for cand in sorted(path.parent.glob("*.gguf")):
@@ -228,10 +266,14 @@ def inspect(path: Path) -> GGUFInfo:
         expert_used=expert_used,
         block_count=meta.get(f"{arch}.block_count"),
         base_name=_base_name(meta),
-        file_size=sum(p.stat().st_size for p in parts if p.exists()),
+        file_size=size,
         split_files=[str(p) for p in parts] if len(parts) > 1 else [],
         mmproj=mmproj,
         chat_template="tokenizer.chat_template" in meta,
+        template_fix=template_fix(meta.get("tokenizer.chat_template")),
+        thinks=thinks(meta.get("tokenizer.chat_template")),
+        context_bytes=context_bytes(meta),
+        expert_bytes=sum(n for name, n in sizes.items() if "_exps" in name),
         cpu_tensor_bytes=sum(n for name, n in sizes.items()
                              if any(name.startswith(c + ".") for c in CPU_TENSORS)),
     )

@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"stretch\": [1, 1, 1], \"remove\": [\"exhaust\", \"tooth_2\"], \"recolor\": [{\"name\": \"body\", \"color\": \"#1e4f9e\"}, {\"name\": \"engine\", \"color\": \"#1e4f9e\"}, {\"name\": \"cabin\", \"color\": \"#1e4f9e\"}, {\"name\": \"boom\", \"color\": \"#1e4f9e\"}, {\"name\": \"arm\", \"color\": \"#1e4f9e\"}, {\"name\": \"stick\", \"color\": \"#1e4f9e\"}], \"add\": []}",
+  "problems": []
+ }
+]

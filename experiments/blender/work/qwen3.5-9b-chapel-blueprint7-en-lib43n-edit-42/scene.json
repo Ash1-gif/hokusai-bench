@@ -1,0 +1,165 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "strebepfeiler_rechts_3",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.5,
+    7.0,
+    0.0
+   ],
+   "bbox_max": [
+    0.5,
+    8.0,
+    8.0
+   ],
+   "center": [
+    0.0,
+    7.5,
+    4.0
+   ],
+   "size": [
+    1.0,
+    1.0,
+    8.0
+   ],
+   "color": [
+    0.627,
+    0.565,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kapelle_mauer",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.0,
+    -4.0,
+    0.0
+   ],
+   "bbox_max": [
+    3.0,
+    4.0,
+    4.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.0
+   ],
+   "size": [
+    6.0,
+    8.0,
+    4.0
+   ],
+   "color": [
+    0.831,
+    0.773,
+    0.69
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kapelle_dach",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -3.0,
+    -2.5,
+    3.98
+   ],
+   "bbox_max": [
+    3.0,
+    2.5,
+    9.98
+   ],
+   "center": [
+    0.0,
+    0.0,
+    6.98
+   ],
+   "size": [
+    6.0,
+    5.0,
+    6.0
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "kapelle_fenster",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -4.98,
+    3.125
+   ],
+   "bbox_max": [
+    0.2,
+    -3.98,
+    4.625
+   ],
+   "center": [
+    0.0,
+    -4.48,
+    3.875
+   ],
+   "size": [
+    0.4,
+    1.0,
+    1.5
+   ],
+   "color": [
+    0.29,
+    0.365,
+    0.459
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kapelle_kreuz",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -0.05,
+    8.46
+   ],
+   "bbox_max": [
+    0.15,
+    0.05,
+    10.46
+   ],
+   "center": [
+    0.0,
+    0.0,
+    9.46
+   ],
+   "size": [
+    0.3,
+    0.1,
+    2.0
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

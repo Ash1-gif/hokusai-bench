@@ -24,6 +24,9 @@ from typing import Any
 
 TEXT_FILE = "quant_text_de.txt"
 CTX = 512
+# Above this the text is foreign to the model: some chat-tuned models (gemma4, gpt-oss) only predict well
+# inside their chat format and reach 300 to 30000 on raw text while they solve tasks normally.
+PPL_PLAUSIBLE_MAX = 200.0
 CHUNKS = 10
 
 # Higher = more precise. Unknown quants rank lowest and are never the reference unless alone.
@@ -100,6 +103,8 @@ def parse(output: str) -> dict[str, Any]:
         res["ppl"], res["ppl_err"] = res["ppl_q"], res.get("ppl_q_err")
     if "kld" in res:
         res["kld"] = max(0.0, res["kld"])  # tiny negative values are float noise
+    if "ppl" in res:
+        res["ppl_reliable"] = res["ppl"] <= PPL_PLAUSIBLE_MAX
     return res
 
 

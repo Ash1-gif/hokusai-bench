@@ -1,0 +1,485 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "kapellengrund",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.5,
+    -1.5,
+    0.0
+   ],
+   "bbox_max": [
+    1.5,
+    1.5,
+    0.3
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.15
+   ],
+   "size": [
+    3.0,
+    3.0,
+    0.3
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dach",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.4,
+    -1.4,
+    0.28
+   ],
+   "bbox_max": [
+    1.4,
+    1.4,
+    2.28
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.28
+   ],
+   "size": [
+    2.8,
+    2.8,
+    2.0
+   ],
+   "color": [
+    0.702,
+    0.349,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dachkante",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -3.38,
+    1.28
+   ],
+   "bbox_max": [
+    0.05,
+    -1.38,
+    1.38
+   ],
+   "center": [
+    0.0,
+    -2.38,
+    1.33
+   ],
+   "size": [
+    0.1,
+    2.0,
+    0.1
+   ],
+   "color": [
+    0.627,
+    0.322,
+    0.176
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dachkante_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.38,
+    -0.05,
+    1.28
+   ],
+   "bbox_max": [
+    3.38,
+    0.05,
+    1.38
+   ],
+   "center": [
+    2.38,
+    0.0,
+    1.33
+   ],
+   "size": [
+    2.0,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.627,
+    0.322,
+    0.176
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dachkante_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.38,
+    -0.05,
+    1.28
+   ],
+   "bbox_max": [
+    -1.38,
+    0.05,
+    1.38
+   ],
+   "center": [
+    -2.38,
+    0.0,
+    1.33
+   ],
+   "size": [
+    2.0,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.627,
+    0.322,
+    0.176
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dachkante_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    1.38,
+    1.28
+   ],
+   "bbox_max": [
+    0.05,
+    3.38,
+    1.38
+   ],
+   "center": [
+    0.0,
+    2.38,
+    1.33
+   ],
+   "size": [
+    0.1,
+    2.0,
+    0.1
+   ],
+   "color": [
+    0.627,
+    0.322,
+    0.176
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kruzifix",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.075,
+    -1.685,
+    1.955
+   ],
+   "bbox_max": [
+    0.075,
+    -1.385,
+    2.105
+   ],
+   "center": [
+    0.0,
+    -1.535,
+    2.03
+   ],
+   "size": [
+    0.15,
+    0.3,
+    0.15
+   ],
+   "color": [
+    0.545,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -1.495,
+    1.98
+   ],
+   "bbox_max": [
+    0.05,
+    -1.395,
+    2.08
+   ],
+   "center": [
+    0.0,
+    -1.445,
+    2.03
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "fenster_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.495,
+    -0.05,
+    1.98
+   ],
+   "bbox_max": [
+    -1.395,
+    0.05,
+    2.08
+   ],
+   "center": [
+    -1.445,
+    0.0,
+    2.03
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "fenster_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.395,
+    -0.05,
+    1.98
+   ],
+   "bbox_max": [
+    1.495,
+    0.05,
+    2.08
+   ],
+   "center": [
+    1.445,
+    0.0,
+    2.03
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "fenster_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    1.395,
+    1.98
+   ],
+   "bbox_max": [
+    0.05,
+    1.495,
+    2.08
+   ],
+   "center": [
+    0.0,
+    1.445,
+    2.03
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "dachkante_oben",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    2.275
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    2.375
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.325
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.627,
+    0.322,
+    0.176
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kreuzarm_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1225,
+    -1.56,
+    2.03
+   ],
+   "bbox_max": [
+    -0.0725,
+    -1.51,
+    2.13
+   ],
+   "center": [
+    -0.0975,
+    -1.535,
+    2.08
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.1
+   ],
+   "color": [
+    0.545,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kreuzarm_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.0725,
+    -1.56,
+    2.03
+   ],
+   "bbox_max": [
+    0.1225,
+    -1.51,
+    2.13
+   ],
+   "center": [
+    0.0975,
+    -1.535,
+    2.08
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.1
+   ],
+   "color": [
+    0.545,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kreuzstange",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -1.8275,
+    2.0612
+   ],
+   "bbox_max": [
+    0.025,
+    -1.6775,
+    2.1113
+   ],
+   "center": [
+    0.0,
+    -1.7525,
+    2.0862
+   ],
+   "size": [
+    0.05,
+    0.15,
+    0.0501
+   ],
+   "color": [
+    0.545,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

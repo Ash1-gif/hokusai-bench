@@ -1,0 +1,261 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "lampe_basis",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    0.0
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    0.15
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.075
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.15
+   ],
+   "color": [
+    0.29,
+    0.29,
+    0.29
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "lampe_stange",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.04,
+    -0.6,
+    0.146
+   ],
+   "bbox_max": [
+    0.04,
+    0.6,
+    0.226
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.186
+   ],
+   "size": [
+    0.08,
+    1.2,
+    0.08
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "lampe_schirm",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.15,
+    -0.2,
+    0.211
+   ],
+   "bbox_max": [
+    0.15,
+    0.2,
+    0.511
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.361
+   ],
+   "size": [
+    0.3,
+    0.4,
+    0.3
+   ],
+   "color": [
+    0.961,
+    0.651,
+    0.137
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "lampe_schirm_kante",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.015,
+    -0.015,
+    0.4345
+   ],
+   "bbox_max": [
+    0.015,
+    0.015,
+    0.4645
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4495
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "lampe_schirm_glas",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.075,
+    -0.2092,
+    0.236
+   ],
+   "bbox_max": [
+    0.075,
+    -0.0592,
+    0.386
+   ],
+   "center": [
+    0.0,
+    -0.1342,
+    0.311
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.15
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "lampe_schirm_rahmen",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.1408,
+    0.296
+   ],
+   "bbox_max": [
+    0.025,
+    -0.0908,
+    0.346
+   ],
+   "center": [
+    0.0,
+    -0.1158,
+    0.321
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.29,
+    0.29,
+    0.29
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "lampe_schirm_lampe",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.015,
+    -0.1885,
+    0.331
+   ],
+   "bbox_max": [
+    0.015,
+    -0.1585,
+    0.361
+   ],
+   "center": [
+    0.0,
+    -0.1735,
+    0.346
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    1.0,
+    0.8,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "lampe_schirm_kappe",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    0.435
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    0.455
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.445
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

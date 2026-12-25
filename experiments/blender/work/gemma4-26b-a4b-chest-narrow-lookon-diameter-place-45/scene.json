@@ -1,0 +1,101 @@
+{
+ "title": "Schatztruhe aus Holz",
+ "objects": [
+  {
+   "name": "truhen_korpus_roh",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.3,
+    0.2,
+    0.4
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.2
+   ],
+   "size": [
+    0.6,
+    0.4,
+    0.4
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "deckel_roh",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3723,
+    -0.06,
+    -0.0099
+   ],
+   "bbox_max": [
+    0.3723,
+    0.14,
+    0.4499
+   ],
+   "center": [
+    0.0,
+    0.04,
+    0.22
+   ],
+   "size": [
+    0.7446,
+    0.2,
+    0.4598
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": "truhen_korpus_roh",
+   "verts": 8
+  },
+  {
+   "name": "schloss",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.2475,
+    0.165
+   ],
+   "bbox_max": [
+    0.025,
+    -0.1975,
+    0.235
+   ],
+   "center": [
+    0.0,
+    -0.2225,
+    0.2
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.07
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

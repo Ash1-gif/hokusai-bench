@@ -1,0 +1,62 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cube\",\"name\":\"body\",\"location\":[0,0,0],\"size\":[0.4,0.3,0.2]}",
+  "result": "{\"ok\": true, \"name\": \"body\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cube\",\"name\":\"inner\",\"location\":[0,0,0],\"size\":[0.38,0.28,0.18]}",
+  "result": "{\"ok\": true, \"name\": \"inner\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "boolean",
+  "args": "{\"target\":\"body\",\"cutter\":\"inner\",\"operation\":\"difference\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cube\",\"name\":\"lid\",\"location\":[0,0,0.2],\"size\":[0.4,0.3,0.02]}",
+  "result": "{\"ok\": true, \"name\": \"lid\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "set_color",
+  "args": "{\"name\":\"body\",\"color\":\"#8b5a2b\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 7,
+  "tool": "set_color",
+  "args": "{\"name\": \"lid\", \"color\": \"#8b5a2b\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 8,
+  "tool": "transform",
+  "args": "{\"name\":\"lid\",\"rotation\":[180,0,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 9,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cube\",\"name\":\"lock\",\"location\":[0,0.15,0.1],\"size\":[0.02,0.05,0.1]}",
+  "result": "{\"ok\": true, \"name\": \"lock\"}"
+ },
+ {
+  "turn": 10,
+  "tool": "set_color",
+  "args": "{\"name\":\"lock\",\"color\":\"#ffd700\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 11,
+  "tool": "submit_work",
+  "args": "{\"title\":\"Schatztruhe\"}",
+  "result": "{\"ok\": true, \"objects\": 3}"
+ }
+]

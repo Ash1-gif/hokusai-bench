@@ -1,0 +1,47 @@
+id = "scene.temple"
+version = 1
+suite = "E"
+title = "3D-Auftrag: Tempel mit sechs Säulen"
+kind = "mcp"
+quick = false
+level = "hard"
+needs = ["tools"]
+tools = ["new_scene", "add_shape", "update_shape", "remove_shape", "list_scene", "check_scene", "render_scene", "submit_work"]
+max_steps = 40
+max_tokens = 4096
+timeout_s = 900
+grader = "scene3d"
+grader_args = { pass_score = 90, weights = [20, 60, 20], min_shapes = 10, max_shapes = 40, jury = "ein Tempel mit zwei Stufen, sechs weißen Säulen und einem roten Dach", requirements = [
+  { label = "zwei graue Stufen", kind = "box", color = "gray", min = 2, max = 2 },
+  { label = "sechs weiße Säulen", kind = "cylinder", color = "white", min = 6, max = 6 },
+  { label = "weiße Deckplatte", kind = "box", color = "white", min = 1, max = 1 },
+  { label = "rotes Dach", kind = "pyramid", color = "red", min = 1, max = 1 },
+], relations = [
+  { type = "stack", label = "Stufen übereinander, oben kleiner", of = { kind = "box", color = "gray" }, count = 2, decreasing = true },
+  { type = "grid", label = "Säulen gleich groß in zwei Reihen zu dritt, gleiche Abstände", of = { kind = "cylinder", color = "white" }, rows = 2, cols = 3 },
+  { type = "each", label = "jede Säule steht auf der oberen Stufe", of = { kind = "cylinder", color = "white" }, has = { kind = "box", color = "gray" }, how = "on", count = 6 },
+  { type = "carried", label = "Deckplatte liegt auf allen sechs Säulen", upper = { kind = "box", color = "white" }, lower = { kind = "cylinder", color = "white" }, count = 6 },
+  { type = "on", label = "Dach auf der Deckplatte", upper = { kind = "pyramid", color = "red" }, lower = { kind = "box", color = "white" } },
+] }
+prompt = """
+Du baust im Atelier eine 3D-Szene mit den Bühnen-Werkzeugen.
+Auftrag: ein Tempel.
+- Zwei flache graue Stufen (Quader) liegen übereinander, die obere ist kleiner.
+- Auf der oberen Stufe stehen sechs gleiche weiße Säulen (Zylinder) in zwei Reihen zu je drei, überall mit gleichem Abstand in der Reihe.
+- Eine weiße Deckplatte (flacher Quader) liegt auf allen sechs Säulen und ragt nicht nur über einen Teil davon.
+- Auf der Deckplatte sitzt ein rotes Dach (pyramid).
+
+So funktioniert die Bühne:
+- Koordinaten in Metern: x nach rechts, y nach hinten, z nach oben. Der Boden ist z = 0. Erlaubt sind x und y von -10 bis 10.
+- add_shape setzt eine Form mit der Mitte ihrer UNTERSEITE auf (x, y, z).
+  Steht eine Form auf einer anderen, ist ihr z die Oberkante der unteren (deren z + Höhe h).
+- Teile dürfen seitlich an einer Form kleben (sie müssen sie berühren).
+- Der Betrachter schaut von vorne rechts, also aus Richtung +x und +y.
+- Du darfst mehrere Werkzeuge in einer Antwort aufrufen.
+Beispiel (ein anderes Motiv, nicht abschreiben): ein Pilz
+  add_shape(kind="cylinder", x=0, y=0, z=0, w=0.4, h=0.8, color="beige")
+  add_shape(kind="sphere", x=0, y=0, z=0.6, w=1.4, color="red")
+
+Vorgehen: Formen setzen, mit check_scene prüfen, ob etwas schwebt, korrigieren (update_shape),
+dann submit_work mit einem kurzen Satz zur Szene. Ohne submit_work zählt die Szene nicht.
+"""

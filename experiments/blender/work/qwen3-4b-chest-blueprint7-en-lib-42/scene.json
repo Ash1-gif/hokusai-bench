@@ -1,0 +1,261 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "truet Körper",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -0.1,
+    0.0475
+   ],
+   "bbox_max": [
+    0.2,
+    0.1,
+    0.3475
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1975
+   ],
+   "size": [
+    0.4,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "truet Deckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    0.0316,
+    0.34
+   ],
+   "bbox_max": [
+    0.2,
+    0.241,
+    0.5792
+   ],
+   "center": [
+    0.0,
+    0.1363,
+    0.4596
+   ],
+   "size": [
+    0.4,
+    0.2094,
+    0.2392
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Schloss",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.1475,
+    0.1975
+   ],
+   "bbox_max": [
+    0.025,
+    -0.0975,
+    0.2975
+   ],
+   "center": [
+    0.0,
+    -0.1225,
+    0.2475
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.1
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Truet Hohlraum",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.175,
+    -0.075,
+    0.335
+   ],
+   "bbox_max": [
+    0.175,
+    0.075,
+    0.585
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.46
+   ],
+   "size": [
+    0.35,
+    0.15,
+    0.25
+   ],
+   "color": [
+    0.824,
+    0.706,
+    0.549
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "Truet Unterbau",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.175,
+    -0.075,
+    -0.0
+   ],
+   "bbox_max": [
+    0.175,
+    0.075,
+    0.05
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.025
+   ],
+   "size": [
+    0.35,
+    0.15,
+    0.05
+   ],
+   "color": [
+    0.627,
+    0.322,
+    0.176
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Truet Scharniere",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.015,
+    0.0985,
+    0.2725
+   ],
+   "bbox_max": [
+    0.015,
+    0.1285,
+    0.3225
+   ],
+   "center": [
+    0.0,
+    0.1135,
+    0.2975
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.05
+   ],
+   "color": [
+    0.698,
+    0.698,
+    0.698
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "Truet Knauf",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.015,
+    0.0923,
+    0.5522
+   ],
+   "bbox_max": [
+    0.015,
+    0.1496,
+    0.5975
+   ],
+   "center": [
+    0.0,
+    0.121,
+    0.5749
+   ],
+   "size": [
+    0.03,
+    0.0573,
+    0.0453
+   ],
+   "color": [
+    0.824,
+    0.706,
+    0.549
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Truet Schiene",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.01,
+    0.1701,
+    0.3478
+   ],
+   "bbox_max": [
+    0.01,
+    0.224,
+    0.3837
+   ],
+   "center": [
+    0.0,
+    0.1971,
+    0.3658
+   ],
+   "size": [
+    0.02,
+    0.0539,
+    0.0359
+   ],
+   "color": [
+    0.824,
+    0.706,
+    0.549
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

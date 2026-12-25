@@ -1,0 +1,46 @@
+id = "scene.castle"
+version = 1
+suite = "E"
+title = "3D-Auftrag: Burg mit vier Türmen"
+kind = "mcp"
+quick = false
+level = "hard"
+needs = ["tools"]
+tools = ["new_scene", "add_shape", "update_shape", "remove_shape", "list_scene", "check_scene", "render_scene", "submit_work"]
+max_steps = 40
+max_tokens = 4096
+timeout_s = 900
+grader = "scene3d"
+grader_args = { pass_score = 90, weights = [20, 60, 20], min_shapes = 13, max_shapes = 40, jury = "eine Burg mit vier runden Ecktürmen mit roten Dächern, Mauern dazwischen und einem Tor", requirements = [
+  { label = "vier graue Türme", kind = "cylinder", color = "gray", min = 4, max = 4 },
+  { label = "vier rote Kegeldächer", kind = "cone", color = "red", min = 4, max = 4 },
+  { label = "vier beige Mauern", kind = "box", color = "beige", min = 4, max = 4 },
+  { label = "braunes Tor", kind = "box", color = "brown", min = 1, max = 2 },
+], relations = [
+  { type = "grid", label = "Türme gleich groß in den Ecken eines Rechtecks", of = { kind = "cylinder", color = "gray" }, rows = 2, cols = 2 },
+  { type = "each", label = "ein Dach auf jedem Turm", of = { kind = "cylinder", color = "gray" }, has = { kind = "cone", color = "red" }, how = "carries", count = 4 },
+  { type = "each", label = "jede Mauer reicht von Turm zu Turm", of = { kind = "box", color = "beige" }, has = { kind = "cylinder", color = "gray" }, min = 2, count = 4 },
+  { type = "each", label = "jeder Turm hat zwei Mauern", of = { kind = "cylinder", color = "gray" }, has = { kind = "box", color = "beige" }, min = 2, count = 4 },
+  { type = "each", label = "Tor an einer Mauer", of = { kind = "box", color = "brown" }, has = { kind = "box", color = "beige" }, count = 1 },
+] }
+prompt = """
+Du baust im Atelier eine 3D-Szene mit den Bühnen-Werkzeugen.
+Auftrag: eine Burg.
+- Vier gleich große runde Türme (graue Zylinder) stehen in den Ecken eines Rechtecks. Jeder trägt ein rotes Kegeldach.
+- Vier Mauern (beige Quader) verbinden die Türme rundherum. Jede Mauer reicht von einem Turm bis zum nächsten und berührt beide. Sie ist niedriger als die Türme.
+- Ein braunes Tor (Quader) sitzt vorne an einer der Mauern, die der Betrachter sieht.
+
+So funktioniert die Bühne:
+- Koordinaten in Metern: x nach rechts, y nach hinten, z nach oben. Der Boden ist z = 0. Erlaubt sind x und y von -10 bis 10.
+- add_shape setzt eine Form mit der Mitte ihrer UNTERSEITE auf (x, y, z).
+  Steht eine Form auf einer anderen, ist ihr z die Oberkante der unteren (deren z + Höhe h).
+- Teile dürfen seitlich an einer Form kleben (sie müssen sie berühren).
+- Der Betrachter schaut von vorne rechts, also aus Richtung +x und +y.
+- Du darfst mehrere Werkzeuge in einer Antwort aufrufen.
+Beispiel (ein anderes Motiv, nicht abschreiben): ein Pilz
+  add_shape(kind="cylinder", x=0, y=0, z=0, w=0.4, h=0.8, color="beige")
+  add_shape(kind="sphere", x=0, y=0, z=0.6, w=1.4, color="red")
+
+Vorgehen: Formen setzen, mit check_scene prüfen, ob etwas schwebt, korrigieren (update_shape),
+dann submit_work mit einem kurzen Satz zur Szene. Ohne submit_work zählt die Szene nicht.
+"""

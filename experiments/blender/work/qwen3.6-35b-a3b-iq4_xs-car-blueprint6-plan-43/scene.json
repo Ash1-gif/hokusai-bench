@@ -1,0 +1,325 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "karosserie_unten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.0,
+    -2.25,
+    0.0
+   ],
+   "bbox_max": [
+    1.0,
+    2.25,
+    0.8
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    2.0,
+    4.5,
+    0.8
+   ],
+   "color": [
+    0.8,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rad_vorne_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.25,
+    1.15,
+    0.0
+   ],
+   "bbox_max": [
+    -0.55,
+    1.85,
+    0.3
+   ],
+   "center": [
+    -0.9,
+    1.5,
+    0.15
+   ],
+   "size": [
+    0.7,
+    0.7,
+    0.3
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_vorne_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.55,
+    1.15,
+    0.0
+   ],
+   "bbox_max": [
+    1.25,
+    1.85,
+    0.3
+   ],
+   "center": [
+    0.9,
+    1.5,
+    0.15
+   ],
+   "size": [
+    0.7,
+    0.7,
+    0.3
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_hinten_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.25,
+    -1.85,
+    0.0
+   ],
+   "bbox_max": [
+    -0.55,
+    -1.15,
+    0.3
+   ],
+   "center": [
+    -0.9,
+    -1.5,
+    0.15
+   ],
+   "size": [
+    0.7,
+    0.7,
+    0.3
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_hinten_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.55,
+    -1.85,
+    0.0
+   ],
+   "bbox_max": [
+    1.25,
+    -1.15,
+    0.3
+   ],
+   "center": [
+    0.9,
+    -1.5,
+    0.15
+   ],
+   "size": [
+    0.7,
+    0.7,
+    0.3
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "karosserie_oben",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.9,
+    -0.75,
+    0.78
+   ],
+   "bbox_max": [
+    0.9,
+    1.75,
+    1.78
+   ],
+   "center": [
+    0.0,
+    0.5,
+    1.28
+   ],
+   "size": [
+    1.8,
+    2.5,
+    1.0
+   ],
+   "color": [
+    0.8,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "scheinwerfer_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.65,
+    -2.345,
+    0.6
+   ],
+   "bbox_max": [
+    -0.25,
+    -2.245,
+    0.8
+   ],
+   "center": [
+    -0.45,
+    -2.295,
+    0.7
+   ],
+   "size": [
+    0.4,
+    0.1,
+    0.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    0.667
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "scheinwerfer_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.25,
+    -2.345,
+    0.6
+   ],
+   "bbox_max": [
+    0.65,
+    -2.245,
+    0.8
+   ],
+   "center": [
+    0.45,
+    -2.295,
+    0.7
+   ],
+   "size": [
+    0.4,
+    0.1,
+    0.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    0.667
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "scheibe_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.85,
+    -1.23,
+    1.63
+   ],
+   "bbox_max": [
+    0.85,
+    -0.6867,
+    2.521
+   ],
+   "center": [
+    0.0,
+    -0.9584,
+    2.0755
+   ],
+   "size": [
+    1.7,
+    0.5433,
+    0.891
+   ],
+   "color": [
+    0.533,
+    0.8,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "scheibe_heck",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.85,
+    1.7475,
+    1.205
+   ],
+   "bbox_max": [
+    0.85,
+    1.7975,
+    2.105
+   ],
+   "center": [
+    0.0,
+    1.7725,
+    1.655
+   ],
+   "size": [
+    1.7,
+    0.05,
+    0.9
+   ],
+   "color": [
+    0.533,
+    0.8,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

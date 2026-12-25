@@ -1,5 +1,5 @@
 id = "follow.packing_list"
-version = 1
+version = 2
 suite = "B"
 title = "Anweisungen: Packliste nach festen Regeln"
 quick = true
@@ -9,7 +9,7 @@ grader_args = { rules = [
   { kind = "first_line", regex = "<<.+>>", label = "Titel in << >>" },
   { kind = "bullets", count = 5 },
   { kind = "bullet_max_words", n = 6 },
-  { kind = "forbidden", words = ["Wasser"] },
+  { kind = "forbidden", words = ["Wasser"], inside = true },
   { kind = "last_line", text = "Gute Reise!" },
   { kind = "lines", count = 7 },
 ] }

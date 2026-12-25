@@ -1,0 +1,389 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "schneemann_kugel_unter",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.0
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    0.3
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.15
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "schneemann_kugel_mitte",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    0.28
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    0.68
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.48
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "schneemann_kugel_oben",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.25,
+    -0.25,
+    0.66
+   ],
+   "bbox_max": [
+    0.25,
+    0.25,
+    1.16
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.91
+   ],
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "schneemann_augen_links",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.1,
+    -0.2138,
+    0.535
+   ],
+   "bbox_max": [
+    -0.05,
+    -0.1638,
+    0.585
+   ],
+   "center": [
+    -0.075,
+    -0.1888,
+    0.56
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "schneemann_augen_rechts",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.05,
+    -0.2138,
+    0.535
+   ],
+   "bbox_max": [
+    0.1,
+    -0.1638,
+    0.585
+   ],
+   "center": [
+    0.075,
+    -0.1888,
+    0.56
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "schneemann_nase",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.2779,
+    0.55
+   ],
+   "bbox_max": [
+    0.01,
+    -0.1779,
+    0.57
+   ],
+   "center": [
+    0.0,
+    -0.2279,
+    0.56
+   ],
+   "size": [
+    0.02,
+    0.1,
+    0.02
+   ],
+   "color": [
+    1.0,
+    0.647,
+    0.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schneemann_hut",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    0.66
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    1.06
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.86
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "schneemann_arm_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2304,
+    -0.1,
+    0.535
+   ],
+   "bbox_max": [
+    -0.1804,
+    0.1,
+    0.585
+   ],
+   "center": [
+    -0.2054,
+    0.0,
+    0.56
+   ],
+   "size": [
+    0.05,
+    0.2,
+    0.05
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schneemann_arm_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.1804,
+    -0.1,
+    0.535
+   ],
+   "bbox_max": [
+    0.2304,
+    0.1,
+    0.585
+   ],
+   "center": [
+    0.2054,
+    0.0,
+    0.56
+   ],
+   "size": [
+    0.05,
+    0.2,
+    0.05
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schneemann_schal",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -0.025,
+    0.6725
+   ],
+   "bbox_max": [
+    0.15,
+    0.025,
+    0.8225
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.7475
+   ],
+   "size": [
+    0.3,
+    0.05,
+    0.15
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schneemann_knopf_links",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.1,
+    0.0894,
+    0.985
+   ],
+   "bbox_max": [
+    -0.05,
+    0.1394,
+    1.035
+   ],
+   "center": [
+    -0.075,
+    0.1144,
+    1.01
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "schneemann_knopf_rechts",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.05,
+    0.0894,
+    0.985
+   ],
+   "bbox_max": [
+    0.1,
+    0.1394,
+    1.035
+   ],
+   "center": [
+    0.075,
+    0.1144,
+    1.01
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

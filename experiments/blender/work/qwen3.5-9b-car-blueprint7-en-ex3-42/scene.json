@@ -1,0 +1,453 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "karosserie",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.0,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    1.0,
+    0.25,
+    0.6
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.3
+   ],
+   "size": [
+    2.0,
+    0.5,
+    0.6
+   ],
+   "color": [
+    0.753,
+    0.224,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rad_vorn_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.625,
+    -0.175,
+    0.0
+   ],
+   "bbox_max": [
+    -0.275,
+    0.175,
+    0.35
+   ],
+   "center": [
+    -0.45,
+    0.0,
+    0.175
+   ],
+   "size": [
+    0.35,
+    0.35,
+    0.35
+   ],
+   "color": [
+    0.173,
+    0.243,
+    0.314
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_vorn_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.275,
+    -0.175,
+    0.0
+   ],
+   "bbox_max": [
+    0.625,
+    0.175,
+    0.35
+   ],
+   "center": [
+    0.45,
+    0.0,
+    0.175
+   ],
+   "size": [
+    0.35,
+    0.35,
+    0.35
+   ],
+   "color": [
+    0.173,
+    0.243,
+    0.314
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_hinten_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.625,
+    -0.175,
+    0.0
+   ],
+   "bbox_max": [
+    -0.275,
+    0.175,
+    0.35
+   ],
+   "center": [
+    -0.45,
+    0.0,
+    0.175
+   ],
+   "size": [
+    0.35,
+    0.35,
+    0.35
+   ],
+   "color": [
+    0.173,
+    0.243,
+    0.314
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_hinten_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.275,
+    -0.175,
+    0.0
+   ],
+   "bbox_max": [
+    0.625,
+    0.175,
+    0.35
+   ],
+   "center": [
+    0.45,
+    0.0,
+    0.175
+   ],
+   "size": [
+    0.35,
+    0.35,
+    0.35
+   ],
+   "color": [
+    0.173,
+    0.243,
+    0.314
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "fenster_vorn",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.02,
+    0.58
+   ],
+   "bbox_max": [
+    0.4,
+    0.02,
+    0.98
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.78
+   ],
+   "size": [
+    0.8,
+    0.04,
+    0.4
+   ],
+   "color": [
+    0.204,
+    0.286,
+    0.369
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    0.1909,
+    0.58
+   ],
+   "bbox_max": [
+    0.4,
+    0.2309,
+    0.98
+   ],
+   "center": [
+    0.0,
+    0.2109,
+    0.78
+   ],
+   "size": [
+    0.8,
+    0.04,
+    0.4
+   ],
+   "color": [
+    0.204,
+    0.286,
+    0.369
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "spiegel_vorn",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.875,
+    -0.3925,
+    0.325
+   ],
+   "bbox_max": [
+    -0.725,
+    -0.2425,
+    0.475
+   ],
+   "center": [
+    -0.8,
+    -0.3175,
+    0.4
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.15
+   ],
+   "color": [
+    0.584,
+    0.647,
+    0.651
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "spiegel_hinten",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.725,
+    -0.3925,
+    0.325
+   ],
+   "bbox_max": [
+    0.875,
+    -0.2425,
+    0.475
+   ],
+   "center": [
+    0.8,
+    -0.3175,
+    0.4
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.15
+   ],
+   "color": [
+    0.584,
+    0.647,
+    0.651
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "kuehlergrill",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.345,
+    0.175
+   ],
+   "bbox_max": [
+    0.3,
+    -0.245,
+    0.325
+   ],
+   "center": [
+    0.0,
+    -0.295,
+    0.25
+   ],
+   "size": [
+    0.6,
+    0.1,
+    0.15
+   ],
+   "color": [
+    0.925,
+    0.941,
+    0.945
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schraube_grill",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.165,
+    -0.3925,
+    0.185
+   ],
+   "bbox_max": [
+    -0.135,
+    -0.3425,
+    0.215
+   ],
+   "center": [
+    -0.15,
+    -0.3675,
+    0.2
+   ],
+   "size": [
+    0.03,
+    0.05,
+    0.03
+   ],
+   "color": [
+    0.741,
+    0.765,
+    0.78
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "schraube_grill_2",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    0.135,
+    -0.3925,
+    0.185
+   ],
+   "bbox_max": [
+    0.165,
+    -0.3425,
+    0.215
+   ],
+   "center": [
+    0.15,
+    -0.3675,
+    0.2
+   ],
+   "size": [
+    0.03,
+    0.05,
+    0.03
+   ],
+   "color": [
+    0.741,
+    0.765,
+    0.78
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "schraube_grill_3",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.165,
+    -0.3925,
+    0.185
+   ],
+   "bbox_max": [
+    -0.135,
+    -0.3425,
+    0.215
+   ],
+   "center": [
+    -0.15,
+    -0.3675,
+    0.2
+   ],
+   "size": [
+    0.03,
+    0.05,
+    0.03
+   ],
+   "color": [
+    0.741,
+    0.765,
+    0.78
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "schraube_grill_4",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    0.135,
+    -0.3925,
+    0.185
+   ],
+   "bbox_max": [
+    0.165,
+    -0.3425,
+    0.215
+   ],
+   "center": [
+    0.15,
+    -0.3675,
+    0.2
+   ],
+   "size": [
+    0.03,
+    0.05,
+    0.03
+   ],
+   "color": [
+    0.741,
+    0.765,
+    0.78
+   ],
+   "parent": null,
+   "verts": 33
+  }
+ ]
+}

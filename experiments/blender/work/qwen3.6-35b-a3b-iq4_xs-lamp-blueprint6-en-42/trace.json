@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"fuss\", \"shape\": \"cylinder\", \"diameter\": 0.3, \"length\": 0.02, \"color\": \"#2c2c2c\", \"on\": \"ground\", \"side\": \"top\"}, {\"name\": \"stab\", \"shape\": \"cylinder\", \"diameter\": 0.02, \"length\": 1.6, \"color\": \"#2c2c2c\", \"on\": \"fuss\", \"side\": \"top\", \"shift\": [0, 0, 0.01]}, {\"name\": \"schirm\", \"shape\": \"cone\", \"diameter\": 0.4, \"length\": 0.3, \"color\": \"#f5deb3\", \"on\": \"stab\", \"side\": \"top\", \"shift\": [0, 0, 0.8], \"open_top\": true}, {\"name\": \"kappe\", \"shape\": \"sphere\", \"diameter\": 0.04, \"color\": \"#2c2c2c\", \"on\": \"stab\", \"side\": \"top\", \"shift\": [0, 0, 1.61]}, {\"name\": \"birne\", \"shape\": \"sphere\", \"diameter\": 0.1, \"color\": \"#ffffe0\", \"on\": \"schirm\", \"side\": \"top\", \"shift\": [0, 0, 0.1], \"points\": \"up\"}]}",
+  "problems": []
+ }
+]

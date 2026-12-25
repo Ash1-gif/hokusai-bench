@@ -1,0 +1,357 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "car",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.0,
+    -1.0,
+    0.0
+   ],
+   "bbox_max": [
+    2.0,
+    1.0,
+    1.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.75
+   ],
+   "size": [
+    4.0,
+    2.0,
+    1.5
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hood",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.5,
+    -0.25,
+    1.48
+   ],
+   "bbox_max": [
+    0.5,
+    0.25,
+    1.98
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.73
+   ],
+   "size": [
+    1.0,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "front_light",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    1.995,
+    -0.05,
+    1.2625
+   ],
+   "bbox_max": [
+    2.095,
+    0.05,
+    1.3625
+   ],
+   "center": [
+    2.045,
+    0.0,
+    1.3125
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "rear_light",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    1.995,
+    -0.05,
+    1.2625
+   ],
+   "bbox_max": [
+    2.095,
+    0.05,
+    1.3625
+   ],
+   "center": [
+    2.045,
+    0.0,
+    1.3125
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "dashboard",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.25,
+    -0.15,
+    1.485
+   ],
+   "bbox_max": [
+    0.25,
+    0.15,
+    1.785
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.635
+   ],
+   "size": [
+    0.5,
+    0.3,
+    0.3
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wheel_front_left",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -2.285,
+    -0.5,
+    1.1625
+   ],
+   "bbox_max": [
+    -1.985,
+    0.5,
+    1.4625
+   ],
+   "center": [
+    -2.135,
+    0.0,
+    1.3125
+   ],
+   "size": [
+    0.3,
+    1.0,
+    0.3
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "wheel_front_right",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    1.985,
+    -0.5,
+    1.1625
+   ],
+   "bbox_max": [
+    2.285,
+    0.5,
+    1.4625
+   ],
+   "center": [
+    2.135,
+    0.0,
+    1.3125
+   ],
+   "size": [
+    0.3,
+    1.0,
+    0.3
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "wheel_rear_left",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -2.285,
+    -0.5,
+    1.1625
+   ],
+   "bbox_max": [
+    -1.985,
+    0.5,
+    1.4625
+   ],
+   "center": [
+    -2.135,
+    0.0,
+    1.3125
+   ],
+   "size": [
+    0.3,
+    1.0,
+    0.3
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "wheel_rear_right",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    1.985,
+    -0.5,
+    1.1625
+   ],
+   "bbox_max": [
+    2.285,
+    0.5,
+    1.4625
+   ],
+   "center": [
+    2.135,
+    0.0,
+    1.3125
+   ],
+   "size": [
+    0.3,
+    1.0,
+    0.3
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "steering_wheel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.05,
+    -0.1,
+    1.78
+   ],
+   "bbox_max": [
+    0.05,
+    0.1,
+    1.88
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.83
+   ],
+   "size": [
+    0.1,
+    0.2,
+    0.1
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "windshield_wiper",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.025,
+    -0.05,
+    1.9775
+   ],
+   "bbox_max": [
+    0.025,
+    0.05,
+    2.0275
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.0025
+   ],
+   "size": [
+    0.05,
+    0.1,
+    0.05
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

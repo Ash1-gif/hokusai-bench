@@ -1,0 +1,229 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "zuber",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    0.6
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.3
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.6
+   ],
+   "color": [
+    0.42,
+    0.267,
+    0.137
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "schale",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.59
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    0.79
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.69
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.2
+   ],
+   "color": [
+    0.545,
+    0.412,
+    0.082
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.595
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    0.695
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.645
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schlauch",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.58
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    1.08
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.83
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.5
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "deckel",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.785
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    0.8728
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.8289
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.0878
+   ],
+   "color": [
+    0.824,
+    0.706,
+    0.549
+   ],
+   "parent": null,
+   "verts": 770
+  },
+  {
+   "name": "schraube_knopf",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.6925
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.7425
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.7175
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.824,
+    0.706,
+    0.549
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "schraube_knopf_2",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.6925
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.7425
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.7175
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.824,
+    0.706,
+    0.549
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

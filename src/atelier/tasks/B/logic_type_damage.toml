@@ -1,5 +1,5 @@
 id = "logic.type_damage"
-version = 1
+version = 2
 suite = "B"
 title = "Logik: Typ-Schaden"
 quick = true

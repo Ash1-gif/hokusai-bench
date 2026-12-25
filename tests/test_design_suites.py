@@ -69,6 +69,19 @@ def test_svg_unsafe_and_broken():
     assert vector.grade("<svg><rect", {})["score"] == 0
 
 
+def test_text_anchor_and_round_corners():
+    def ink(body):
+        img = vector.render(vector.load(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">{body}</svg>'), 100).convert("L")
+        xs = [x for y in range(100) for x in range(100) if img.getpixel((x, y)) < 128]
+        return (min(xs) + max(xs)) / 2, img
+    word = '<text x="50" y="60" font-size="20" {}>NOVA</text>'
+    assert abs(ink(word.format('text-anchor="middle"'))[0] - 50) < 2
+    assert abs(ink('<g text-anchor="middle">' + word.format("") + "</g>")[0] - 50) < 2
+    assert ink(word.format(""))[0] > 60 and ink(word.format('text-anchor="end"'))[0] < 40
+    _, img = ink('<rect x="10" y="10" width="80" height="80" rx="30" fill="#000"/>')
+    assert img.getpixel((12, 12)) > 200 and img.getpixel((50, 12)) < 50
+
+
 def test_svg_path_and_colors():
     polys = vector.path_polys("M0 0 L10 0 l0 10 H0 Z M20 20 q5 -10 10 0 t10 0 c 0 5 5 5 5 0 s 5 -5 5 0")
     assert len(polys) == 2 and polys[0][:3] == [(0, 0), (10, 0), (10, 10)]

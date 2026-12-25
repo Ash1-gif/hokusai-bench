@@ -19,7 +19,7 @@ from typing import Any, Callable
 
 import httpx
 
-from atelier.detect.gguf import SPLIT_RE, quant_from_name
+from atelier.detect.gguf import SPLIT_RE, is_aux_file, quant_from_name
 
 HF = "https://huggingface.co"
 CHUNK = 1 << 20
@@ -201,7 +201,7 @@ def _classify(name: str) -> str:
     low = name.lower()
     if "mmproj" in low:
         return "mmproj"
-    if any(w in low for w in ("eagle", "draft", "imatrix", "vocab", "mtp-")):
+    if is_aux_file(Path(name)) or any(w in low for w in ("eagle", "draft", "imatrix", "vocab", "mtp-")):
         return "aux"
     return "model"
 
@@ -272,6 +272,8 @@ def pick_file(info: RepoInfo, wanted: str | None,
                            + ", ".join(f.quant or Path(f.name).name for f in models))
         raise HubError(tr(f"{wanted!r} ist mehrdeutig: ", f"{wanted!r} is ambiguous: ") + ", ".join(Path(f.name).name for f in hits))
     fits = fits or (lambda _: True)
+    # Helper files with a name nobody knows yet: no quantisation is twenty times smaller than another one.
+    models = [f for f in models if f.size * 20 >= max(m.size for m in models)]
     for f in models:
         if (f.quant or "").upper() == "Q4_K_M" and fits(f.size):
             return f

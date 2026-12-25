@@ -1,0 +1,197 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "truhenkasten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.3,
+    0.2,
+    0.4
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.2
+   ],
+   "size": [
+    0.6,
+    0.4,
+    0.4
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "deckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    0.0632,
+    0.3975
+   ],
+   "bbox_max": [
+    0.3,
+    0.247,
+    0.7905
+   ],
+   "center": [
+    0.0,
+    0.1551,
+    0.594
+   ],
+   "size": [
+    0.6,
+    0.1838,
+    0.393
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schloss",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.165,
+    -0.2285,
+    0.22
+   ],
+   "bbox_max": [
+    -0.135,
+    -0.1985,
+    0.28
+   ],
+   "center": [
+    -0.15,
+    -0.2135,
+    0.25
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.06
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "truhentextur",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.58,
+    0.1
+   ],
+   "bbox_max": [
+    0.3,
+    -0.18,
+    0.5
+   ],
+   "center": [
+    0.0,
+    -0.38,
+    0.3
+   ],
+   "size": [
+    0.6,
+    0.4,
+    0.4
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckelhaken",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.01,
+    0.0798,
+    0.783
+   ],
+   "bbox_max": [
+    0.01,
+    0.1157,
+    0.8368
+   ],
+   "center": [
+    0.0,
+    0.0978,
+    0.8099
+   ],
+   "size": [
+    0.02,
+    0.0359,
+    0.0538
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "deckelkante",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.01,
+    0.1708,
+    0.5834
+   ],
+   "bbox_max": [
+    0.01,
+    0.2033,
+    0.6278
+   ],
+   "center": [
+    0.0,
+    0.187,
+    0.6056
+   ],
+   "size": [
+    0.02,
+    0.0325,
+    0.0444
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

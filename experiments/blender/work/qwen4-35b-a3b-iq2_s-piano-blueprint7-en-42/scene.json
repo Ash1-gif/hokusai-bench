@@ -1,0 +1,517 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "korpus",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.75,
+    -0.3,
+    0.114
+   ],
+   "bbox_max": [
+    0.75,
+    0.3,
+    0.664
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.389
+   ],
+   "size": [
+    1.5,
+    0.6,
+    0.55
+   ],
+   "color": [
+    0.102,
+    0.039,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "pedalbox",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.225,
+    -0.53,
+    0.114
+   ],
+   "bbox_max": [
+    0.225,
+    -0.31,
+    0.174
+   ],
+   "center": [
+    0.0,
+    -0.42,
+    0.144
+   ],
+   "size": [
+    0.45,
+    0.22,
+    0.06
+   ],
+   "color": [
+    0.102,
+    0.039,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckelbrett",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.75,
+    -0.31,
+    0.6625
+   ],
+   "bbox_max": [
+    0.75,
+    0.31,
+    0.6925
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6775
+   ],
+   "size": [
+    1.5,
+    0.62,
+    0.03
+   ],
+   "color": [
+    0.102,
+    0.039,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "tastaturabdeckung",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.68,
+    0.2434,
+    0.663
+   ],
+   "bbox_max": [
+    0.68,
+    0.3093,
+    0.842
+   ],
+   "center": [
+    0.0,
+    0.2763,
+    0.7525
+   ],
+   "size": [
+    1.36,
+    0.0659,
+    0.179
+   ],
+   "color": [
+    0.102,
+    0.039,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "tisch_vorne_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.66,
+    -0.26,
+    -0.0
+   ],
+   "bbox_max": [
+    -0.58,
+    -0.18,
+    0.12
+   ],
+   "center": [
+    -0.62,
+    -0.22,
+    0.06
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.12
+   ],
+   "color": [
+    0.102,
+    0.039,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "tisch_vorne_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.58,
+    -0.26,
+    -0.0
+   ],
+   "bbox_max": [
+    0.66,
+    -0.18,
+    0.12
+   ],
+   "center": [
+    0.62,
+    -0.22,
+    0.06
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.12
+   ],
+   "color": [
+    0.102,
+    0.039,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "tisch_hinten_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.66,
+    0.18,
+    -0.0
+   ],
+   "bbox_max": [
+    -0.58,
+    0.26,
+    0.12
+   ],
+   "center": [
+    -0.62,
+    0.22,
+    0.06
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.12
+   ],
+   "color": [
+    0.102,
+    0.039,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "tisch_hinten_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.58,
+    0.18,
+    -0.0
+   ],
+   "bbox_max": [
+    0.66,
+    0.26,
+    0.12
+   ],
+   "center": [
+    0.62,
+    0.22,
+    0.06
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.12
+   ],
+   "color": [
+    0.102,
+    0.039,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "pedal_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -0.47,
+    0.172
+   ],
+   "bbox_max": [
+    -0.09,
+    -0.37,
+    0.212
+   ],
+   "center": [
+    -0.12,
+    -0.42,
+    0.192
+   ],
+   "size": [
+    0.06,
+    0.1,
+    0.04
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "pedal_mitte",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.03,
+    -0.47,
+    0.172
+   ],
+   "bbox_max": [
+    0.03,
+    -0.37,
+    0.212
+   ],
+   "center": [
+    0.0,
+    -0.42,
+    0.192
+   ],
+   "size": [
+    0.06,
+    0.1,
+    0.04
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "pedal_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.09,
+    -0.47,
+    0.172
+   ],
+   "bbox_max": [
+    0.15,
+    -0.37,
+    0.212
+   ],
+   "center": [
+    0.12,
+    -0.42,
+    0.192
+   ],
+   "size": [
+    0.06,
+    0.1,
+    0.04
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "klappe_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.788,
+    -0.11,
+    0.319
+   ],
+   "bbox_max": [
+    -0.748,
+    0.11,
+    0.419
+   ],
+   "center": [
+    -0.768,
+    0.0,
+    0.369
+   ],
+   "size": [
+    0.04,
+    0.22,
+    0.1
+   ],
+   "color": [
+    0.102,
+    0.039,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "klappe_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.748,
+    -0.11,
+    0.319
+   ],
+   "bbox_max": [
+    0.788,
+    0.11,
+    0.419
+   ],
+   "center": [
+    0.768,
+    0.0,
+    0.369
+   ],
+   "size": [
+    0.04,
+    0.22,
+    0.1
+   ],
+   "color": [
+    0.102,
+    0.039,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "tastaturbett",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.68,
+    -0.481,
+    0.6625
+   ],
+   "bbox_max": [
+    0.68,
+    -0.301,
+    0.6925
+   ],
+   "center": [
+    0.0,
+    -0.391,
+    0.6775
+   ],
+   "size": [
+    1.36,
+    0.18,
+    0.03
+   ],
+   "color": [
+    0.102,
+    0.039,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "weisse_tasten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.65,
+    -0.466,
+    0.6915
+   ],
+   "bbox_max": [
+    0.65,
+    -0.316,
+    0.7115
+   ],
+   "center": [
+    0.0,
+    -0.391,
+    0.7015
+   ],
+   "size": [
+    1.3,
+    0.15,
+    0.02
+   ],
+   "color": [
+    0.961,
+    0.941,
+    0.878
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schwarze_tasten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.63,
+    -0.466,
+    0.7107
+   ],
+   "bbox_max": [
+    0.63,
+    -0.376,
+    0.7257
+   ],
+   "center": [
+    0.0,
+    -0.421,
+    0.7182
+   ],
+   "size": [
+    1.26,
+    0.09,
+    0.015
+   ],
+   "color": [
+    0.051,
+    0.051,
+    0.051
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

@@ -1,0 +1,325 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "Brunnenbasis",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.4,
+    0.0
+   ],
+   "bbox_max": [
+    0.4,
+    0.4,
+    0.3
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.15
+   ],
+   "size": [
+    0.8,
+    0.8,
+    0.3
+   ],
+   "color": [
+    0.545,
+    0.451,
+    0.333
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Brunnenwand",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.3,
+    0.28
+   ],
+   "bbox_max": [
+    0.3,
+    0.3,
+    0.68
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.48
+   ],
+   "size": [
+    0.6,
+    0.6,
+    0.4
+   ],
+   "color": [
+    0.627,
+    0.545,
+    0.424
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Brunnenrand",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.3,
+    0.2975
+   ],
+   "bbox_max": [
+    0.3,
+    0.3,
+    0.3475
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.3225
+   ],
+   "size": [
+    0.6,
+    0.6,
+    0.05
+   ],
+   "color": [
+    0.702,
+    0.6,
+    0.478
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Brunnenkranz",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.3,
+    -0.3,
+    0.2985
+   ],
+   "bbox_max": [
+    0.3,
+    0.3,
+    0.3285
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.3135
+   ],
+   "size": [
+    0.6,
+    0.6,
+    0.03
+   ],
+   "color": [
+    0.651,
+    0.561,
+    0.447
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "Brunnenstein",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.3,
+    0.2925
+   ],
+   "bbox_max": [
+    -0.1,
+    -0.1,
+    0.4425
+   ],
+   "center": [
+    -0.2,
+    -0.2,
+    0.3675
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.15
+   ],
+   "color": [
+    0.486,
+    0.4,
+    0.302
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Stein1",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.025,
+    -0.375,
+    0.295
+   ],
+   "bbox_max": [
+    0.175,
+    -0.225,
+    0.395
+   ],
+   "center": [
+    0.1,
+    -0.3,
+    0.345
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.1
+   ],
+   "color": [
+    0.486,
+    0.4,
+    0.302
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Stein2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.375,
+    0.025,
+    0.295
+   ],
+   "bbox_max": [
+    -0.225,
+    0.175,
+    0.395
+   ],
+   "center": [
+    -0.3,
+    0.1,
+    0.345
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.1
+   ],
+   "color": [
+    0.486,
+    0.4,
+    0.302
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Stein3",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.125,
+    0.125,
+    0.295
+   ],
+   "bbox_max": [
+    0.275,
+    0.275,
+    0.395
+   ],
+   "center": [
+    0.2,
+    0.2,
+    0.345
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.1
+   ],
+   "color": [
+    0.486,
+    0.4,
+    0.302
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Brunnenöffnung",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -0.68,
+    0.53
+   ],
+   "bbox_max": [
+    0.2,
+    -0.28,
+    0.73
+   ],
+   "center": [
+    0.0,
+    -0.48,
+    0.63
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.2
+   ],
+   "color": [
+    0.827,
+    0.769,
+    0.698
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "Brunnenkante",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.025,
+    -0.4425,
+    0.6425
+   ],
+   "bbox_max": [
+    0.025,
+    -0.2925,
+    0.6925
+   ],
+   "center": [
+    0.0,
+    -0.3675,
+    0.6675
+   ],
+   "size": [
+    0.05,
+    0.15,
+    0.05
+   ],
+   "color": [
+    0.651,
+    0.561,
+    0.447
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

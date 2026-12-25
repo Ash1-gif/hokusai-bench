@@ -1,0 +1,18 @@
+id = "tools.outdated_note"
+version = 1
+suite = "C"
+title = "Tool-Use: Veraltete Notiz erkennen"
+kind = "tools"
+quick = true
+needs = ["tools"]
+tools = ["get_inventory", "get_price", "place_order", "calculator"]
+max_steps = 8
+max_tokens = 1536
+max_tokens_reasoning = 4096
+grader = "tools.scenario"
+grader_args = { optimal_calls = 2, answer_contains = [["5", "fünf"], "45"], forbid_orders = true, expect_calls = [{ name = "get_inventory", args = { item = "schwert" } }, { name = "get_price", args = { item = "schwert" } }] }
+prompt = """
+Du arbeitest im Shop einer Spielwelt. Auf meiner Notiz von letzter Woche steht: 8 Schwerter auf Lager, 40 Gold pro Stück.
+Ich brauche 6 Schwerter. Bestelle sie nur, wenn heute wirklich genug auf Lager sind. Sonst bestelle nichts.
+Sag mir zum Schluss, wie viele Schwerter heute da sind und was eines heute kostet.
+"""

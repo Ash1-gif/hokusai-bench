@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"stiel\", \"shape\": \"cylinder\", \"diameter\": 0.06, \"length\": 0.12, \"color\": \"#f5f0e1\", \"on\": \"ground\", \"side\": \"top\"}, {\"name\": \"hut\", \"shape\": \"sphere\", \"diameter\": 0.18, \"color\": \"#cc2222\", \"on\": \"stiel\", \"side\": \"top\"}, {\"name\": \"rand\", \"shape\": \"cylinder\", \"diameter\": 0.2, \"length\": 0.015, \"color\": \"#f5f0e1\", \"on\": \"hut\", \"side\": \"bottom\"}, {\"name\": \"schote\", \"shape\": \"cylinder\", \"diameter\": 0.05, \"length\": 0.06, \"color\": \"#f5f0e1\", \"on\": \"stiel\", \"side\": \"front\"}, {\"name\": \"ring\", \"shape\": \"torus\", \"diameter\": 0.09, \"thickness\": 0.015, \"color\": \"#f5f0e1\", \"on\": \"stiel\", \"side\": \"top\", \"shift\": [0, 0, -0.02]}]}",
+  "problems": []
+ }
+]

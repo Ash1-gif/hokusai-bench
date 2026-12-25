@@ -1,0 +1,677 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "brunnenkessel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.6,
+    -0.6,
+    0.3
+   ],
+   "bbox_max": [
+    0.6,
+    0.6,
+    0.9
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6
+   ],
+   "size": [
+    1.2,
+    1.2,
+    0.6
+   ],
+   "color": [
+    0.545,
+    0.494,
+    0.494
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "brunnenbasis",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.9,
+    -0.9,
+    0.3
+   ],
+   "bbox_max": [
+    0.9,
+    0.9,
+    0.6
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.45
+   ],
+   "size": [
+    1.8,
+    1.8,
+    0.3
+   ],
+   "color": [
+    0.604,
+    0.604,
+    0.604
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kesselrand",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.075,
+    -0.15,
+    0.8925
+   ],
+   "bbox_max": [
+    0.075,
+    0.15,
+    1.0425
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.9675
+   ],
+   "size": [
+    0.15,
+    0.3,
+    0.15
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "brunnenwand_vorne",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.3,
+    -2.08,
+    0.0
+   ],
+   "bbox_max": [
+    0.3,
+    -0.58,
+    0.6
+   ],
+   "center": [
+    0.0,
+    -1.33,
+    0.3
+   ],
+   "size": [
+    0.6,
+    1.5,
+    0.6
+   ],
+   "color": [
+    0.545,
+    0.494,
+    0.494
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "brunnenwand_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -2.08,
+    -0.3,
+    0.0
+   ],
+   "bbox_max": [
+    -0.58,
+    0.3,
+    0.6
+   ],
+   "center": [
+    -1.33,
+    0.0,
+    0.3
+   ],
+   "size": [
+    1.5,
+    0.6,
+    0.6
+   ],
+   "color": [
+    0.545,
+    0.494,
+    0.494
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "brunnenwand_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.58,
+    -0.3,
+    0.0
+   ],
+   "bbox_max": [
+    2.08,
+    0.3,
+    0.6
+   ],
+   "center": [
+    1.33,
+    0.0,
+    0.3
+   ],
+   "size": [
+    1.5,
+    0.6,
+    0.6
+   ],
+   "color": [
+    0.545,
+    0.494,
+    0.494
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "brunnenwand_hinten",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.3,
+    0.58,
+    0.0
+   ],
+   "bbox_max": [
+    0.3,
+    2.08,
+    0.6
+   ],
+   "center": [
+    0.0,
+    1.33,
+    0.3
+   ],
+   "size": [
+    0.6,
+    1.5,
+    0.6
+   ],
+   "color": [
+    0.545,
+    0.494,
+    0.494
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "brunnenkante",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.075,
+    -0.15,
+    0.5925
+   ],
+   "bbox_max": [
+    0.075,
+    0.15,
+    0.7425
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6675
+   ],
+   "size": [
+    0.15,
+    0.3,
+    0.15
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "verwitterung",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.05,
+    0.8975
+   ],
+   "bbox_max": [
+    0.025,
+    0.05,
+    0.9475
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.9225
+   ],
+   "size": [
+    0.05,
+    0.1,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.494,
+    0.494
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "steinfassung",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.05,
+    0.5975
+   ],
+   "bbox_max": [
+    0.025,
+    0.05,
+    0.6475
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6225
+   ],
+   "size": [
+    0.05,
+    0.1,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.494,
+    0.494
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "steinfassung_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.995,
+    -0.025,
+    0.5
+   ],
+   "bbox_max": [
+    -0.895,
+    0.025,
+    0.55
+   ],
+   "center": [
+    -0.945,
+    0.0,
+    0.525
+   ],
+   "size": [
+    0.1,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.494,
+    0.494
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "steinfassung_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.895,
+    -0.025,
+    0.5
+   ],
+   "bbox_max": [
+    0.995,
+    0.025,
+    0.55
+   ],
+   "center": [
+    0.945,
+    0.0,
+    0.525
+   ],
+   "size": [
+    0.1,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.494,
+    0.494
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "steinfassung_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    0.895,
+    0.5
+   ],
+   "bbox_max": [
+    0.025,
+    0.995,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.945,
+    0.525
+   ],
+   "size": [
+    0.05,
+    0.1,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.494,
+    0.494
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "steinverkleidung",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -1.405,
+    0.585
+   ],
+   "bbox_max": [
+    0.15,
+    -1.255,
+    0.885
+   ],
+   "center": [
+    0.0,
+    -1.33,
+    0.735
+   ],
+   "size": [
+    0.3,
+    0.15,
+    0.3
+   ],
+   "color": [
+    0.69,
+    0.69,
+    0.69
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "steinverkleidung_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.405,
+    -0.15,
+    0.585
+   ],
+   "bbox_max": [
+    -1.255,
+    0.15,
+    0.885
+   ],
+   "center": [
+    -1.33,
+    0.0,
+    0.735
+   ],
+   "size": [
+    0.15,
+    0.3,
+    0.3
+   ],
+   "color": [
+    0.69,
+    0.69,
+    0.69
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "steinverkleidung_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.255,
+    -0.15,
+    0.585
+   ],
+   "bbox_max": [
+    1.405,
+    0.15,
+    0.885
+   ],
+   "center": [
+    1.33,
+    0.0,
+    0.735
+   ],
+   "size": [
+    0.15,
+    0.3,
+    0.3
+   ],
+   "color": [
+    0.69,
+    0.69,
+    0.69
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "steinverkleidung_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    1.255,
+    0.585
+   ],
+   "bbox_max": [
+    0.15,
+    1.405,
+    0.885
+   ],
+   "center": [
+    0.0,
+    1.33,
+    0.735
+   ],
+   "size": [
+    0.3,
+    0.15,
+    0.3
+   ],
+   "color": [
+    0.69,
+    0.69,
+    0.69
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "verwitterung_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.38,
+    -0.025,
+    0.5975
+   ],
+   "bbox_max": [
+    -1.28,
+    0.025,
+    0.6475
+   ],
+   "center": [
+    -1.33,
+    0.0,
+    0.6225
+   ],
+   "size": [
+    0.1,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.494,
+    0.494
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "verwitterung_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.28,
+    -0.025,
+    0.5975
+   ],
+   "bbox_max": [
+    1.38,
+    0.025,
+    0.6475
+   ],
+   "center": [
+    1.33,
+    0.0,
+    0.6225
+   ],
+   "size": [
+    0.1,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.494,
+    0.494
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "verwitterung_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    1.28,
+    0.5975
+   ],
+   "bbox_max": [
+    0.025,
+    1.38,
+    0.6475
+   ],
+   "center": [
+    0.0,
+    1.33,
+    0.6225
+   ],
+   "size": [
+    0.05,
+    0.1,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.494,
+    0.494
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "verwitterung_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -1.38,
+    0.5975
+   ],
+   "bbox_max": [
+    0.025,
+    -1.28,
+    0.6475
+   ],
+   "center": [
+    0.0,
+    -1.33,
+    0.6225
+   ],
+   "size": [
+    0.05,
+    0.1,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.494,
+    0.494
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "chest",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.3,
+    0.2,
+    0.3
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.15
+   ],
+   "size": [
+    0.6,
+    0.4,
+    0.3
+   ],
+   "color": [
+    0.718,
+    0.29,
+    0.204
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "golden_castle",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.06,
+    -0.314,
+    0.09
+   ],
+   "bbox_max": [
+    0.06,
+    -0.194,
+    0.21
+   ],
+   "center": [
+    0.0,
+    -0.254,
+    0.15
+   ],
+   "size": [
+    0.12,
+    0.12,
+    0.12
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

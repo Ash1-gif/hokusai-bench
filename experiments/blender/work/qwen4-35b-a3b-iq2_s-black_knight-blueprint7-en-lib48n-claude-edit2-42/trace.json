@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"stretch\": [1, 1, 1], \"remove\": [\"plume\", \"cross_side\"], \"recolor\": [{\"name\": \"torso\", \"color\": \"#111111\"}, {\"name\": \"belt\", \"color\": \"#111111\"}, {\"name\": \"leg_left\", \"color\": \"#111111\"}, {\"name\": \"leg_right\", \"color\": \"#111111\"}, {\"name\": \"boot_left\", \"color\": \"#111111\"}, {\"name\": \"boot_right\", \"color\": \"#111111\"}, {\"name\": \"neck\", \"color\": \"#111111\"}, {\"name\": \"helmet\", \"color\": \"#111111\"}, {\"name\": \"dome\", \"color\": \"#111111\"}, {\"name\": \"shoulder_left\", \"color\": \"#111111\"}, {\"name\": \"shoulder_right\", \"color\": \"#111111\"}, {\"name\": \"arm_left\", \"color\": \"#111111\"}, {\"name\": \"arm_right\", \"color\": \"#111111\"}, {\"name\": \"hand_right\", \"color\": \"#111111\"}, {\"name\": \"shield\", \"color\": \"#c9a227\"}, {\"name\": \"cross_up\", \"color\": \"#111111\"}], \"add\": [{\"name\": \"tabard_stripe\", \"shape\": \"box\", \"width\": 0.06, \"depth\": 0.02, \"height\": 0.46, \"color\": \"#c9a227\", \"on\": \"tabard\", \"side\": \"front\"}]}",
+  "problems": []
+ }
+]

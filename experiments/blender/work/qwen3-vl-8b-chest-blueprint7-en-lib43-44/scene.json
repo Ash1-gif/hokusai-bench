@@ -1,0 +1,197 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "truhe_korper",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.3,
+    0.2,
+    0.4
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.2
+   ],
+   "size": [
+    0.6,
+    0.4,
+    0.4
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "truhe_korper_innen",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.275,
+    -0.175,
+    0.3825
+   ],
+   "bbox_max": [
+    0.275,
+    0.175,
+    0.7325
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.5575
+   ],
+   "size": [
+    0.55,
+    0.35,
+    0.35
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    0.0632,
+    0.3975
+   ],
+   "bbox_max": [
+    0.3,
+    0.247,
+    0.7905
+   ],
+   "center": [
+    0.0,
+    0.1551,
+    0.594
+   ],
+   "size": [
+    0.6,
+    0.1838,
+    0.393
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schloss",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.17,
+    -0.257,
+    0.23
+   ],
+   "bbox_max": [
+    -0.13,
+    -0.197,
+    0.27
+   ],
+   "center": [
+    -0.15,
+    -0.227,
+    0.25
+   ],
+   "size": [
+    0.04,
+    0.06,
+    0.04
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_kante",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.2,
+    0.0453,
+    0.391
+   ],
+   "bbox_max": [
+    0.2,
+    0.2009,
+    0.7737
+   ],
+   "center": [
+    0.0,
+    0.1231,
+    0.5824
+   ],
+   "size": [
+    0.4,
+    0.1556,
+    0.3827
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "deckel_holz_kante",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.01,
+    0.1052,
+    0.5554
+   ],
+   "bbox_max": [
+    0.01,
+    0.1411,
+    0.6093
+   ],
+   "center": [
+    0.0,
+    0.1232,
+    0.5823
+   ],
+   "size": [
+    0.02,
+    0.0359,
+    0.0539
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

@@ -1,0 +1,165 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "tasse_koerper",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.06,
+    -0.06,
+    0.01
+   ],
+   "bbox_max": [
+    0.06,
+    0.06,
+    0.11
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.06
+   ],
+   "size": [
+    0.12,
+    0.12,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "boden",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.06,
+    -0.06,
+    0.01
+   ],
+   "bbox_max": [
+    0.06,
+    0.06,
+    0.02
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.015
+   ],
+   "size": [
+    0.12,
+    0.12,
+    0.01
+   ],
+   "color": [
+    0.878,
+    0.878,
+    0.878
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "henkel_oben",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.058,
+    -0.02,
+    0.08
+   ],
+   "bbox_max": [
+    0.098,
+    0.02,
+    0.12
+   ],
+   "center": [
+    0.078,
+    0.0,
+    0.1
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.04
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "henkel_unten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.058,
+    -0.02,
+    0.0
+   ],
+   "bbox_max": [
+    0.098,
+    0.02,
+    0.04
+   ],
+   "center": [
+    0.078,
+    0.0,
+    0.02
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.04
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "henkel_bogen",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    0.048,
+    -0.058,
+    0.07
+   ],
+   "bbox_max": [
+    0.108,
+    -0.018,
+    0.13
+   ],
+   "center": [
+    0.078,
+    -0.038,
+    0.1
+   ],
+   "size": [
+    0.06,
+    0.04,
+    0.06
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 576
+  }
+ ]
+}

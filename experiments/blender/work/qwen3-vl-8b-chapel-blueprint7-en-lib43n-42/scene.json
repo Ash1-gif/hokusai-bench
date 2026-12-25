@@ -1,0 +1,549 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "kapelle_langhaus",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.0,
+    -6.0,
+    0.0
+   ],
+   "bbox_max": [
+    3.0,
+    6.0,
+    6.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    3.0
+   ],
+   "size": [
+    6.0,
+    12.0,
+    6.0
+   ],
+   "color": [
+    0.69,
+    0.627,
+    0.565
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kapelle_turm",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.5,
+    -1.5,
+    0.0
+   ],
+   "bbox_max": [
+    1.5,
+    1.5,
+    8.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    4.0
+   ],
+   "size": [
+    3.0,
+    3.0,
+    8.0
+   ],
+   "color": [
+    0.69,
+    0.627,
+    0.565
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kapelle_dach",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.75,
+    -7.0,
+    5.985
+   ],
+   "bbox_max": [
+    3.75,
+    7.0,
+    6.285
+   ],
+   "center": [
+    0.0,
+    0.0,
+    6.135
+   ],
+   "size": [
+    7.5,
+    14.0,
+    0.3
+   ],
+   "color": [
+    0.29,
+    0.333,
+    0.408
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kapelle_turm_spitze",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -1.5,
+    -1.5,
+    7.98
+   ],
+   "bbox_max": [
+    1.5,
+    1.5,
+    13.98
+   ],
+   "center": [
+    0.0,
+    0.0,
+    10.98
+   ],
+   "size": [
+    3.0,
+    3.0,
+    6.0
+   ],
+   "color": [
+    0.29,
+    0.333,
+    0.408
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "kapelle_turm_eingang",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.75,
+    -1.785,
+    5.0
+   ],
+   "bbox_max": [
+    0.75,
+    -1.485,
+    8.0
+   ],
+   "center": [
+    0.0,
+    -1.635,
+    6.5
+   ],
+   "size": [
+    1.5,
+    0.3,
+    3.0
+   ],
+   "color": [
+    0.353,
+    0.22,
+    0.125
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kapelle_turm_rosenfenster",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.25,
+    -1.6425,
+    5.8438
+   ],
+   "bbox_max": [
+    1.25,
+    -1.4925,
+    8.3438
+   ],
+   "center": [
+    0.0,
+    -1.5675,
+    7.0938
+   ],
+   "size": [
+    2.5,
+    0.15,
+    2.5
+   ],
+   "color": [
+    0.42,
+    0.298,
+    0.604
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kapelle_fenster_1",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.1425,
+    1.5,
+    3.75
+   ],
+   "bbox_max": [
+    -2.9925,
+    3.0,
+    6.75
+   ],
+   "center": [
+    -3.0675,
+    2.25,
+    5.25
+   ],
+   "size": [
+    0.15,
+    1.5,
+    3.0
+   ],
+   "color": [
+    0.173,
+    0.322,
+    0.51
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kapelle_fenster_2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.1425,
+    3.75,
+    3.75
+   ],
+   "bbox_max": [
+    -2.9925,
+    5.25,
+    6.75
+   ],
+   "center": [
+    -3.0675,
+    4.5,
+    5.25
+   ],
+   "size": [
+    0.15,
+    1.5,
+    3.0
+   ],
+   "color": [
+    0.173,
+    0.322,
+    0.51
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kapelle_fenster_3",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.1425,
+    4.3125,
+    3.1875
+   ],
+   "bbox_max": [
+    -2.9925,
+    5.8125,
+    6.1875
+   ],
+   "center": [
+    -3.0675,
+    5.0625,
+    4.6875
+   ],
+   "size": [
+    0.15,
+    1.5,
+    3.0
+   ],
+   "color": [
+    0.173,
+    0.322,
+    0.51
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kapelle_strebepfeiler_1",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.78,
+    1.1,
+    0.5
+   ],
+   "bbox_max": [
+    -2.98,
+    1.9,
+    5.5
+   ],
+   "center": [
+    -3.38,
+    1.5,
+    3.0
+   ],
+   "size": [
+    0.8,
+    0.8,
+    5.0
+   ],
+   "color": [
+    0.627,
+    0.565,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kapelle_strebepfeiler_2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.78,
+    4.1,
+    0.5
+   ],
+   "bbox_max": [
+    -2.98,
+    4.9,
+    5.5
+   ],
+   "center": [
+    -3.38,
+    4.5,
+    3.0
+   ],
+   "size": [
+    0.8,
+    0.8,
+    5.0
+   ],
+   "color": [
+    0.627,
+    0.565,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kapelle_strebepfeiler_3",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.78,
+    5.225,
+    0.5
+   ],
+   "bbox_max": [
+    -2.98,
+    6.025,
+    5.5
+   ],
+   "center": [
+    -3.38,
+    5.625,
+    3.0
+   ],
+   "size": [
+    0.8,
+    0.8,
+    5.0
+   ],
+   "color": [
+    0.627,
+    0.565,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kapelle_altar",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.75,
+    -6.285,
+    4.65
+   ],
+   "bbox_max": [
+    0.75,
+    -5.985,
+    5.85
+   ],
+   "center": [
+    0.0,
+    -6.135,
+    5.25
+   ],
+   "size": [
+    1.5,
+    0.3,
+    1.2
+   ],
+   "color": [
+    0.627,
+    0.314,
+    0.125
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kapelle_altar_tisch",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -6.385,
+    5.835
+   ],
+   "bbox_max": [
+    0.4,
+    -5.885,
+    6.135
+   ],
+   "center": [
+    0.0,
+    -6.135,
+    5.985
+   ],
+   "size": [
+    0.8,
+    0.5,
+    0.3
+   ],
+   "color": [
+    0.878,
+    0.878,
+    0.878
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kapelle_kruzifix",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -6.475,
+    5.3
+   ],
+   "bbox_max": [
+    0.1,
+    -6.275,
+    6.1
+   ],
+   "center": [
+    0.0,
+    -6.375,
+    5.7
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.8
+   ],
+   "color": [
+    0.545,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kapelle_kruzifix_kreuz",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -6.425,
+    6.08
+   ],
+   "bbox_max": [
+    0.05,
+    -6.325,
+    6.68
+   ],
+   "center": [
+    0.0,
+    -6.375,
+    6.38
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.6
+   ],
+   "color": [
+    0.545,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kapelle_kruzifix_haube",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -6.4,
+    6.0975
+   ],
+   "bbox_max": [
+    0.025,
+    -6.35,
+    6.1475
+   ],
+   "center": [
+    0.0,
+    -6.375,
+    6.1225
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

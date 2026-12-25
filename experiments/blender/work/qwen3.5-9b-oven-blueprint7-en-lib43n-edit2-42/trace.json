@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"stretch\": [1, 1, 1], \"remove\": [\"zeitschaltuhr_links\", \"zeitschaltuhr_rechts\"], \"recolor\": [], \"add\": [{\"name\": \"backofen_tuer\", \"shape\": \"box\", \"width\": 0.56, \"depth\": 0.02, \"height\": 0.6, \"color\": \"#383838\", \"on\": \"korpus\", \"side\": \"front\"}, {\"name\": \"backofen_fenster\", \"shape\": \"box\", \"width\": 0.4, \"depth\": 0.005, \"height\": 0.3, \"color\": \"#1a1510\", \"on\": \"backofen_tuer\", \"side\": \"front\"}, {\"name\": \"backofen_griff\", \"shape\": \"cylinder\", \"diameter\": 0.02, \"length\": 0.4, \"color\": \"#c0c0c0\", \"on\": \"backofen_tuer\", \"side\": \"front\", \"shift\": [0, 0, 0.18], \"points\": \"right\"}, {\"name\": \"backofen_regal\", \"shape\": \"box\", \"width\": 0.54, \"depth\": 0.56, \"height\": 0.02, \"color\": \"#2b2b2b\", \"on\": \"korpus\", \"side\": \"top\", \"shift\": [0, 0, -0.25]}]}",
+  "problems": []
+ }
+]

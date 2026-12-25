@@ -1,0 +1,152 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffffff\",\"diameter\":[0.6,0.6,0.6],\"kind\":\"sphere\",\"location\":[0,0,0.3],\"name\":\"koerper_unten\"}",
+  "result": "{\"ok\": true, \"name\": \"koerper_unten\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "place",
+  "args": "{\"name\":\"koerper_unten\",\"side\":\"top\",\"target\":\"ground\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 0.3]}"
+ },
+ {
+  "turn": 3,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffffff\",\"diameter\":[0.4,0.4,0.4],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"koerper_mitte\"}",
+  "result": "{\"ok\": true, \"name\": \"koerper_mitte\"}"
+ },
+ {
+  "turn": 4,
+  "tool": "place",
+  "args": "{\"name\":\"koerper_mitte\",\"side\":\"top\",\"target\":\"koerper_unten\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 0.78]}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffffff\",\"diameter\":[0.25,0.25,0.25],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"kopf\"}",
+  "result": "{\"ok\": true, \"name\": \"kopf\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "place",
+  "args": "{\"name\":\"kopf\",\"side\":\"top\",\"target\":\"koerper_mitte\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 1.093]}"
+ },
+ {
+  "turn": 7,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.03,0.03,0.03],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"auge_links\"}",
+  "result": "{\"ok\": true, \"name\": \"auge_links\"}"
+ },
+ {
+  "turn": 8,
+  "tool": "place",
+  "args": "{\"name\":\"auge_links\",\"offset\":[-0.05,-0.08,0.05],\"side\":\"front\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [-0.05, -0.116, 1.142]}"
+ },
+ {
+  "turn": 9,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.03,0.03,0.03],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"auge_rechts\"}",
+  "result": "{\"ok\": true, \"name\": \"auge_rechts\"}"
+ },
+ {
+  "turn": 10,
+  "tool": "place",
+  "args": "{\"name\":\"auge_rechts\",\"offset\":[0.05,-0.08,0.05],\"side\":\"front\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [0.05, -0.116, 1.142]}"
+ },
+ {
+  "turn": 11,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ff8800\",\"diameter\":[0.02,0.02,0.08],\"kind\":\"cone\",\"location\":[0,0,0],\"name\":\"nase\",\"rotation\":[90,0,0]}",
+  "result": "{\"ok\": true, \"name\": \"nase\"}"
+ },
+ {
+  "turn": 12,
+  "tool": "place",
+  "args": "{\"name\":\"nase\",\"offset\":[0,-0.05,0],\"side\":\"front\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.161, 1.092]}"
+ },
+ {
+  "turn": 13,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.1,0.1,0.1],\"kind\":\"cylinder\",\"location\":[0,0,0],\"name\":\"knopf_1\"}",
+  "result": "{\"ok\": true, \"name\": \"knopf_1\"}"
+ },
+ {
+  "turn": 14,
+  "tool": "place",
+  "args": "{\"name\":\"knopf_1\",\"offset\":[0,-0.2,0.1],\"side\":\"front\",\"target\":\"koerper_mitte\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.217, 0.88]}"
+ },
+ {
+  "turn": 15,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.1,0.1,0.1],\"kind\":\"cylinder\",\"location\":[0,0,0],\"name\":\"knopf_2\"}",
+  "result": "{\"ok\": true, \"name\": \"knopf_2\"}"
+ },
+ {
+  "turn": 16,
+  "tool": "place",
+  "args": "{\"name\":\"knopf_2\",\"offset\":[0,-0.2,-0.1],\"side\":\"front\",\"target\":\"koerper_mitte\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.217, 0.68]}"
+ },
+ {
+  "turn": 17,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.2,0.2,0.1],\"kind\":\"cylinder\",\"location\":[0,0,0],\"name\":\"zylinder_hut\"}",
+  "result": "{\"ok\": true, \"name\": \"zylinder_hut\"}"
+ },
+ {
+  "turn": 18,
+  "tool": "place",
+  "args": "{\"name\":\"zylinder_hut\",\"offset\":[0,0,0.1],\"side\":\"top\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 1.263]}"
+ },
+ {
+  "turn": 19,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.3,0.3,0.02],\"kind\":\"cylinder\",\"location\":[0,0,0],\"name\":\"hut_rand\"}",
+  "result": "{\"ok\": true, \"name\": \"hut_rand\"}"
+ },
+ {
+  "turn": 20,
+  "tool": "place",
+  "args": "{\"name\":\"hut_rand\",\"offset\":[0,0,0],\"side\":\"top\",\"target\":\"zylinder_hut\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 1.322]}"
+ },
+ {
+  "turn": 21,
+  "tool": "parent",
+  "args": "{\"child\":\"auge_links\",\"parent\":\"kopf\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 22,
+  "tool": "parent",
+  "args": "{\"child\":\"auge_rechts\",\"parent\":\"kopf\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 23,
+  "tool": "parent",
+  "args": "{\"child\":\"nase\",\"parent\":\"kopf\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 24,
+  "tool": "parent",
+  "args": "{\"child\":\"knopf_1\",\"parent\":\"koerper_mitte\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 25,
+  "tool": "parent",
+  "args": "{\"child\":\"knopf_2\",\"parent\":\"koerper_mitte\"}",
+  "result": "{\"ok\": true}"
+ }
+]

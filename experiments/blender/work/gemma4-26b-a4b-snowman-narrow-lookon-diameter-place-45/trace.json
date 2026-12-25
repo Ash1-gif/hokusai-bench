@@ -1,0 +1,152 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffffff\",\"diameter\":[0.6,0.6,0.6],\"kind\":\"sphere\",\"location\":[0,0,0.3],\"name\":\"fuss\"}",
+  "result": "{\"ok\": true, \"name\": \"fuss\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "place",
+  "args": "{\"name\":\"fuss\",\"target\":\"ground\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 0.3]}"
+ },
+ {
+  "turn": 3,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffffff\",\"diameter\":[0.4,0.4,0.4],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"bauch\"}",
+  "result": "{\"ok\": true, \"name\": \"bauch\"}"
+ },
+ {
+  "turn": 4,
+  "tool": "place",
+  "args": "{\"name\":\"bauch\",\"target\":\"fuss\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 0.78]}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffffff\",\"diameter\":[0.25,0.25,0.25],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"kopf\"}",
+  "result": "{\"ok\": true, \"name\": \"kopf\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "place",
+  "args": "{\"name\":\"kopf\",\"target\":\"bauch\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 1.093]}"
+ },
+ {
+  "turn": 7,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.03,0.03,0.03],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"auge_l\"}",
+  "result": "{\"ok\": true, \"name\": \"auge_l\"}"
+ },
+ {
+  "turn": 8,
+  "tool": "place",
+  "args": "{\"name\":\"auge_l\",\"side\":\"front\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.138, 1.092]}"
+ },
+ {
+  "turn": 9,
+  "tool": "transform",
+  "args": "{\"location\":[-0.05,0,0],\"name\":\"auge_l\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 10,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.03,0.03,0.03],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"auge_r\"}",
+  "result": "{\"ok\": true, \"name\": \"auge_r\"}"
+ },
+ {
+  "turn": 11,
+  "tool": "place",
+  "args": "{\"name\":\"auge_r\",\"side\":\"front\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.138, 1.092]}"
+ },
+ {
+  "turn": 12,
+  "tool": "transform",
+  "args": "{\"location\":[0.05,0,0],\"name\":\"auge_r\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 13,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ff8800\",\"diameter\":[0.04,0.04,0.1],\"kind\":\"cone\",\"location\":[0,0,0],\"name\":\"nase\"}",
+  "result": "{\"ok\": true, \"name\": \"nase\"}"
+ },
+ {
+  "turn": 14,
+  "tool": "place",
+  "args": "{\"name\":\"nase\",\"side\":\"front\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.143, 1.092]}"
+ },
+ {
+  "turn": 15,
+  "tool": "transform",
+  "args": "{\"name\":\"nase\",\"rotation\":[90,0,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 16,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.2,0.2,0.1],\"kind\":\"cylinder\",\"location\":[0,0,0],\"name\":\"zylinder_knopf\"}",
+  "result": "{\"ok\": true, \"name\": \"zylinder_knopf\"}"
+ },
+ {
+  "turn": 17,
+  "tool": "place",
+  "args": "{\"name\":\"zylinder_knopf\",\"side\":\"front\",\"target\":\"bauch\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.29, 0.78]}"
+ },
+ {
+  "turn": 18,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.2,0.2,0.1],\"kind\":\"cylinder\",\"location\":[0,0,0],\"name\":\"zylinder_knopf2\"}",
+  "result": "{\"ok\": true, \"name\": \"zylinder_knopf2\"}"
+ },
+ {
+  "turn": 19,
+  "tool": "place",
+  "args": "{\"name\":\"zylinder_knopf2\",\"side\":\"front\",\"target\":\"bauch\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.29, 0.78]}"
+ },
+ {
+  "turn": 20,
+  "tool": "transform",
+  "args": "{\"location\":[0,0,-0.15],\"name\":\"zylinder_knopf2\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 21,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.3,0.3,0.2],\"kind\":\"cylinder\",\"location\":[0,0,0],\"name\":\"hut_basis\"}",
+  "result": "{\"ok\": true, \"name\": \"hut_basis\"}"
+ },
+ {
+  "turn": 22,
+  "tool": "place",
+  "args": "{\"name\":\"hut_basis\",\"side\":\"top\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 1.308]}"
+ },
+ {
+  "turn": 23,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.2,0.2,0.2],\"kind\":\"cylinder\",\"location\":[0,0,0],\"name\":\"hut_oben\"}",
+  "result": "{\"ok\": true, \"name\": \"hut_oben\"}"
+ },
+ {
+  "turn": 24,
+  "tool": "place",
+  "args": "{\"name\":\"hut_oben\",\"side\":\"top\",\"target\":\"hut_basis\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 1.498]}"
+ },
+ {
+  "turn": 25,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- fuss (sphere): Mitte x=0.00 y=0.00 z=0.30, Größe 0.60×0.60×0.60, unten z=0.00, oben z=0.60, #ffffff\n- bauch (sphere): Mitte x=0.00 y=0.00 z=0.78, Größe 0.40×0.40×0.40, unten z=0.58, oben z=0.98, #ffffff\n- kopf (sphere): Mitte x=0.00 y=0.00 z=1.09, Größe 0.25×0.25×0.25, unten z=0.97, oben z=1.22, #ffffff\n- auge_l (sphere): Mitte x=-0.05 y=0.00 z=0.00, Größe 0.03×0.03×0.03, unten z=-0.01, oben z=0.01, #000000\n- auge_r (sphere): Mitte x=0.05 y=0.00 z=0.00, Größe 0.03×0.03×0.03, unten z=-0.01, oben z=0.01, #000000\n- nase (cone): Mitte x=0.00 y=-0.14 z=1.09, Größe 0.04×0.10×0.04, unten z=1.07, ob"
+ }
+]

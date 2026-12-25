@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"sockel\", \"shape\": \"box\", \"width\": 1.2, \"depth\": 1.2, \"height\": 0.2, \"color\": \"#8a8578\", \"on\": \"ground\", \"side\": \"top\"}, {\"name\": \"stule\", \"shape\": \"cylinder\", \"diameter\": 0.55, \"length\": 1.0, \"color\": \"#9e9785\", \"on\": \"sockel\", \"side\": \"top\"}, {\"name\": \"rinne\", \"shape\": \"box\", \"width\": 1.0, \"depth\": 1.0, \"height\": 0.25, \"color\": \"#b0a890\", \"on\": \"stule\", \"side\": \"top\", \"open_top\": true}, {\"name\": \"brunnen_steg\", \"shape\": \"box\", \"width\": 0.15, \"depth\": 0.15, \"height\": 1.1, \"color\": \"#9e9785\", \"on\": \"rinne\", \"side\": \"front\", \"shift\": [0, 0, 0.05]}, {\"name\": \"auslauf\", \"shape\": \"cylinder\", \"diameter\": 0.08, \"length\": 0.35, \"color\": \"#7a7568\", \"on\": \"brunnen_steg\", \"side\": \"front\", \"shift\": [0, 0, 0.35], \"points\": \"front\"}, {\"name\": \"wasserschale\", \"shape\": \"cylinder\", \"diameter\": 0.25, \"length\": 0.1, \"color\": \"#a8a090\", \"on\": \"rinne\", \"side\": \"bottom\", \"open_top\": true}, {\"name\": \"krone\", \"shape\": \"cylinder\", \"diameter\": 0.2, \"length\": 0.05, \"color\": \"#8a8578\", \"on\": \"brunnen_steg\", \"side\": \"top\"}]}",
+  "problems": []
+ }
+]

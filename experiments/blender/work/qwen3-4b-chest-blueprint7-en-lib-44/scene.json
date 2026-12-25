@@ -1,0 +1,293 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "truet Körper",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -0.1,
+    0.0475
+   ],
+   "bbox_max": [
+    0.2,
+    0.1,
+    0.3475
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1975
+   ],
+   "size": [
+    0.4,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "truet Deckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    0.0316,
+    0.34
+   ],
+   "bbox_max": [
+    0.2,
+    0.241,
+    0.5792
+   ],
+   "center": [
+    0.0,
+    0.1363,
+    0.4596
+   ],
+   "size": [
+    0.4,
+    0.2094,
+    0.2392
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Schloss",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.195,
+    0.2225
+   ],
+   "bbox_max": [
+    0.025,
+    -0.095,
+    0.2725
+   ],
+   "center": [
+    0.0,
+    -0.145,
+    0.2475
+   ],
+   "size": [
+    0.05,
+    0.1,
+    0.05
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Truet Schublade",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.195,
+    -0.05,
+    0.1475
+   ],
+   "bbox_max": [
+    0.295,
+    0.05,
+    0.3475
+   ],
+   "center": [
+    0.245,
+    0.0,
+    0.2475
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.2
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Truet Hohlraum",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.175,
+    -0.075,
+    0.335
+   ],
+   "bbox_max": [
+    0.175,
+    0.075,
+    0.585
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.46
+   ],
+   "size": [
+    0.35,
+    0.15,
+    0.25
+   ],
+   "color": [
+    0.961,
+    0.961,
+    0.863
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "Truet Boden",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -0.1,
+    -0.0
+   ],
+   "bbox_max": [
+    0.2,
+    0.1,
+    0.05
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.025
+   ],
+   "size": [
+    0.4,
+    0.2,
+    0.05
+   ],
+   "color": [
+    0.824,
+    0.706,
+    0.549
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Truet Knauf",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    0.095,
+    0.2225
+   ],
+   "bbox_max": [
+    0.025,
+    0.195,
+    0.2725
+   ],
+   "center": [
+    0.0,
+    0.145,
+    0.2475
+   ],
+   "size": [
+    0.05,
+    0.1,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Truet Schublade Schieber",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.17,
+    -0.025,
+    0.345
+   ],
+   "bbox_max": [
+    0.32,
+    0.025,
+    0.395
+   ],
+   "center": [
+    0.245,
+    0.0,
+    0.37
+   ],
+   "size": [
+    0.15,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Truet Knauf Schieber",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    0.12,
+    0.27
+   ],
+   "bbox_max": [
+    0.025,
+    0.17,
+    0.32
+   ],
+   "center": [
+    0.0,
+    0.145,
+    0.295
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

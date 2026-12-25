@@ -6,6 +6,7 @@ handled here too:
 - `bench -E -s -B script.py` runs a script for the code sandbox (used by sandbox.run_python).
 """
 
+import os
 import runpy
 import sys
 
@@ -21,8 +22,23 @@ def utf8_stdio() -> None:
             pass
 
 
+def clean_library_path() -> None:
+    """Linux: other programs must not get our libraries. PyInstaller (and the AppImage) put their folders into
+    LD_LIBRARY_PATH, children inherit it, and Blender then fails with our older libstdc++. This process has
+    its libraries loaded already; PyInstaller keeps the value from before in LD_LIBRARY_PATH_ORIG."""
+    if not sys.platform.startswith("linux"):
+        return
+    before = os.environ.pop("LD_LIBRARY_PATH_ORIG", "")
+    app = os.environ.get("APPDIR")
+    keep = [x for x in before.split(":") if x and not (app and x.startswith(app))]
+    os.environ.pop("LD_LIBRARY_PATH", None)
+    if keep:
+        os.environ["LD_LIBRARY_PATH"] = ":".join(keep)
+
+
 def main() -> None:
     utf8_stdio()
+    clean_library_path()
     args = sys.argv[1:]
     if args[:1] == ["-m"] and len(args) >= 2:
         sys.argv = [args[1], *args[2:]]

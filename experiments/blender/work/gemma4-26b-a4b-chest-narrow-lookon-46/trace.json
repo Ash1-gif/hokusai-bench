@@ -1,0 +1,152 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"body_block\",\"size\":[1,0.6,0.5]}",
+  "result": "{\"ok\": true, \"name\": \"body_block\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#3e2723\",\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"hollow_cutter\",\"size\":[0.9,0.5,0.4]}",
+  "result": "{\"ok\": true, \"name\": \"hollow_cutter\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"hollow_cutter\",\"operation\":\"difference\",\"target\":\"body_block\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 4,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"kind\":\"cube\",\"location\":[0,0.3,0.5],\"name\":\"lid_block\",\"size\":[1,0.6,0.1]}",
+  "result": "{\"ok\": true, \"name\": \"lid_block\"}"
+ },
+ {
+  "turn": 5,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.3,0.5],\"name\":\"lid_block\",\"rotation\":[0,-30,0],\"size\":[1,0.6,0.1]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 6,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffd700\",\"kind\":\"cube\",\"location\":[0,-0.3,0.25],\"name\":\"lock_base\",\"size\":[0.1,0.05,0.15]}",
+  "result": "{\"ok\": true, \"name\": \"lock_base\"}"
+ },
+ {
+  "turn": 7,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffd700\",\"kind\":\"sphere\",\"location\":[0,-0.3,0.35],\"name\":\"lock_knob\",\"size\":[0.05,0.05,0.05]}",
+  "result": "{\"ok\": true, \"name\": \"lock_knob\"}"
+ },
+ {
+  "turn": 8,
+  "tool": "parent",
+  "args": "{\"child\":\"lock_knob\",\"parent\":\"lock_base\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 9,
+  "tool": "parent",
+  "args": "{\"child\":\"lock_base\",\"parent\":\"body_block\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 10,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- body_block (cube): Mitte x=0.00 y=0.00 z=0.25, Größe 1.00×0.60×0.50, unten z=0.00, oben z=0.50, #5d4037\n- lid_block (cube): Mitte x=0.00 y=0.30 z=0.50, Größe 0.92×0.60×0.59, unten z=0.21, oben z=0.79, #5d4037\n- lock_base (cube): Mitte x=0.00 y=-0.30 z=0.25, Größe 0.10×0.05×0.15, unten z=0.17, oben z=0.33, #ffd600, Eltern body_block\n- lock_knob (sphere): Mitte x=0.00 y=-0.30 z=0.35, Größe 0.05×0.05×0.05, unten z=0.33, oben z=0.38, #ffd600, Eltern lock_base"
+ },
+ {
+  "turn": 11,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.3,0.5],\"name\":\"lid_block\",\"rotation\":[0,-45,0],\"size\":[1,0.6,0.1]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 12,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffd700\",\"kind\":\"cylinder\",\"location\":[0,0.3,0.5],\"name\":\"hinge_left\",\"size\":[0.02,0.02,0.05]}",
+  "result": "{\"ok\": true, \"name\": \"hinge_left\"}"
+ },
+ {
+  "turn": 13,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffd700\",\"kind\":\"cylinder\",\"location\":[0,0.3,0.5],\"name\":\"hinge_right\",\"size\":[0.02,0.02,0.05]}",
+  "result": "{\"ok\": true, \"name\": \"hinge_right\"}"
+ },
+ {
+  "turn": 14,
+  "tool": "parent",
+  "args": "{\"child\":\"hinge_left\",\"parent\":\"lid_block\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 15,
+  "tool": "parent",
+  "args": "{\"child\":\"hinge_right\",\"parent\":\"lid_block\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 16,
+  "tool": "transform",
+  "args": "{\"location\":[-0.45,0.3,0.5],\"name\":\"hinge_left\",\"rotation\":[90,0,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 17,
+  "tool": "transform",
+  "args": "{\"location\":[0.45,0.3,0.5],\"name\":\"hinge_right\",\"rotation\":[90,0,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 18,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- body_block (cube): Mitte x=0.00 y=0.00 z=0.25, Größe 1.00×0.60×0.50, unten z=0.00, oben z=0.50, #5d4037\n- lid_block (cube): Mitte x=0.00 y=0.30 z=0.50, Größe 0.78×0.60×0.78, unten z=0.11, oben z=0.89, #5d4037\n- lock_base (cube): Mitte x=0.00 y=-0.30 z=0.25, Größe 0.10×0.05×0.15, unten z=0.17, oben z=0.33, #ffd600, Eltern body_block\n- lock_knob (sphere): Mitte x=0.00 y=-0.30 z=0.35, Größe 0.05×0.05×0.05, unten z=0.33, oben z=0.38, #ffd600, Eltern lock_base\n- hinge_left (cylinder): Mitte x=-0.18 y=0.39 z=0.36, Größe 0.10×0.21×0.10, unten z=0.31, oben z=0.41, #ffd600, Eltern lid_block\n- hinge_r"
+ },
+ {
+  "turn": 19,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.3,0.5],\"name\":\"lid_block\",\"rotation\":[0,-45,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 20,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.3,0.5],\"name\":\"lid_block\",\"rotation\":[0,-45,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 21,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffd700\",\"kind\":\"cylinder\",\"location\":[-0.45,0.3,0.5],\"name\":\"hinge_left_fixed\",\"size\":[0.02,0.02,0.05]}",
+  "result": "{\"ok\": true, \"name\": \"hinge_left_fixed\"}"
+ },
+ {
+  "turn": 22,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffd700\",\"kind\":\"cylinder\",\"location\":[0.45,0.3,0.5],\"name\":\"hinge_right_fixed\",\"size\":[0.02,0.02,0.05]}",
+  "result": "{\"ok\": true, \"name\": \"hinge_right_fixed\"}"
+ },
+ {
+  "turn": 23,
+  "tool": "transform",
+  "args": "{\"location\":[-0.45,0.3,0.5],\"name\":\"hinge_left_fixed\",\"rotation\":[90,0,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 24,
+  "tool": "transform",
+  "args": "{\"location\":[0.45,0.3,0.5],\"name\":\"hinge_right_fixed\",\"rotation\":[90,0,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 25,
+  "tool": "parent",
+  "args": "{\"child\":\"hinge_left_fixed\",\"parent\":\"lid_block\"}",
+  "result": "{\"ok\": true}"
+ }
+]

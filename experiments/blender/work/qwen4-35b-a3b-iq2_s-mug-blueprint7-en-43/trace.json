@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"tasse\", \"shape\": \"cylinder\", \"diameter\": 0.085, \"length\": 0.1, \"color\": \"#f5f0e8\", \"on\": \"ground\", \"side\": \"top\", \"open_top\": true}, {\"name\": \"henkel\", \"shape\": \"torus\", \"diameter\": 0.055, \"thickness\": 0.012, \"color\": \"#f5f0e8\", \"on\": \"tasse\", \"side\": \"right\", \"shift\": [0, 0, 0.0]}]}",
+  "problems": []
+ }
+]

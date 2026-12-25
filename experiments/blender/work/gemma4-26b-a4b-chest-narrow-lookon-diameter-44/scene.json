@@ -1,0 +1,229 @@
+{
+ "title": "(nicht abgegeben)",
+ "objects": [
+  {
+   "name": "chest_body",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.4,
+    0.25,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.8,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "chest_body_final",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.4,
+    0.25,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.8,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "chest_body_v4",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.4,
+    0.25,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.8,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "chest_body_v5",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.4,
+    0.25,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.8,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "chest_body_v6",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.4,
+    0.25,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.8,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "chest_body_final_v7",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.4,
+    0.25,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.8,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "chest_body_real",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.4,
+    0.25,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.8,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  }
+ ]
+}

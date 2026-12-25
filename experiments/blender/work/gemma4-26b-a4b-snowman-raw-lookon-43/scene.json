@@ -1,0 +1,385 @@
+{
+ "title": "Schneemann mit Hut und Knöpfen",
+ "objects": [
+  {
+   "name": "Body",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -1.0,
+    -1.0,
+    0.0
+   ],
+   "bbox_max": [
+    1.0,
+    1.0,
+    2.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "Torso",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.7,
+    -0.7,
+    2.0
+   ],
+   "bbox_max": [
+    0.7,
+    0.7,
+    3.4
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.7
+   ],
+   "size": [
+    1.4,
+    1.4,
+    1.4
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "Head",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.4,
+    -0.4,
+    3.4
+   ],
+   "bbox_max": [
+    0.4,
+    0.4,
+    4.2
+   ],
+   "center": [
+    0.0,
+    0.0,
+    3.8
+   ],
+   "size": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "Eye_L",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.11,
+    -0.39,
+    3.86
+   ],
+   "bbox_max": [
+    0.19,
+    -0.31,
+    3.94
+   ],
+   "center": [
+    0.15,
+    -0.35,
+    3.9
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "Eye_R",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.19,
+    -0.39,
+    3.86
+   ],
+   "bbox_max": [
+    -0.11,
+    -0.31,
+    3.94
+   ],
+   "center": [
+    -0.15,
+    -0.35,
+    3.9
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "Nose",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.05,
+    -0.85,
+    3.75
+   ],
+   "bbox_max": [
+    0.05,
+    -0.55,
+    3.85
+   ],
+   "center": [
+    0.0,
+    -0.7,
+    3.8
+   ],
+   "size": [
+    0.1,
+    0.3,
+    0.1
+   ],
+   "color": [
+    1.0,
+    0.5,
+    0.0
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "Button_1",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.7,
+    2.75
+   ],
+   "bbox_max": [
+    0.05,
+    -0.6,
+    2.85
+   ],
+   "center": [
+    0.0,
+    -0.65,
+    2.8
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "Button_2",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.7,
+    2.45
+   ],
+   "bbox_max": [
+    0.05,
+    -0.6,
+    2.55
+   ],
+   "center": [
+    0.0,
+    -0.65,
+    2.5
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "Button_3",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.7,
+    2.15
+   ],
+   "bbox_max": [
+    0.05,
+    -0.6,
+    2.25
+   ],
+   "center": [
+    0.0,
+    -0.65,
+    2.2
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "Hat_Base",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.45,
+    -0.45,
+    4.05
+   ],
+   "bbox_max": [
+    0.45,
+    0.45,
+    4.15
+   ],
+   "center": [
+    0.0,
+    0.0,
+    4.1
+   ],
+   "size": [
+    0.9,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "Hat_Top",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.3,
+    -0.3,
+    4.1
+   ],
+   "bbox_max": [
+    0.3,
+    0.3,
+    4.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    4.3
+   ],
+   "size": [
+    0.6,
+    0.6,
+    0.4
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "Plane",
+   "type": "MESH",
+   "kind": "plane",
+   "bbox_min": [
+    -5.0,
+    -5.0,
+    0.0
+   ],
+   "bbox_max": [
+    5.0,
+    5.0,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    10.0,
+    10.0,
+    0.0
+   ],
+   "color": null,
+   "parent": null,
+   "verts": 4
+  }
+ ]
+}

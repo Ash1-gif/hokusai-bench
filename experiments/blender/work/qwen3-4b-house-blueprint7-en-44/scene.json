@@ -1,0 +1,389 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "base",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.0,
+    -1.0,
+    0.0
+   ],
+   "bbox_max": [
+    1.0,
+    1.0,
+    0.2
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1
+   ],
+   "size": [
+    2.0,
+    2.0,
+    0.2
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "walls",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.0,
+    -1.0,
+    0.18
+   ],
+   "bbox_max": [
+    1.0,
+    1.0,
+    2.18
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.18
+   ],
+   "size": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "roof",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.0,
+    -1.0,
+    2.16
+   ],
+   "bbox_max": [
+    1.0,
+    1.0,
+    3.16
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.66
+   ],
+   "size": [
+    2.0,
+    2.0,
+    1.0
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "door",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.25,
+    -2.48,
+    0.18
+   ],
+   "bbox_max": [
+    0.25,
+    -0.98,
+    0.68
+   ],
+   "center": [
+    0.0,
+    -1.73,
+    0.43
+   ],
+   "size": [
+    0.5,
+    1.5,
+    0.5
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "window",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.98,
+    -0.5,
+    0.43
+   ],
+   "bbox_max": [
+    1.48,
+    0.5,
+    0.93
+   ],
+   "center": [
+    1.23,
+    0.0,
+    0.68
+   ],
+   "size": [
+    0.5,
+    1.0,
+    0.5
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "door_hinge",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -1.755,
+    0.085
+   ],
+   "bbox_max": [
+    0.025,
+    -1.705,
+    0.185
+   ],
+   "center": [
+    0.0,
+    -1.73,
+    0.135
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.1
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "window_hinge",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.205,
+    -0.025,
+    0.335
+   ],
+   "bbox_max": [
+    1.255,
+    0.025,
+    0.435
+   ],
+   "center": [
+    1.23,
+    0.0,
+    0.385
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.1
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "roof_vent",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    3.155
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    3.255
+   ],
+   "center": [
+    0.0,
+    0.0,
+    3.205
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "door_handle",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -1.755,
+    0.67
+   ],
+   "bbox_max": [
+    0.025,
+    -1.705,
+    0.87
+   ],
+   "center": [
+    0.0,
+    -1.73,
+    0.77
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.2
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "window_handle",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.205,
+    -0.025,
+    0.92
+   ],
+   "bbox_max": [
+    1.255,
+    0.025,
+    1.12
+   ],
+   "center": [
+    1.23,
+    0.0,
+    1.02
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.2
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "roof_hinge",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    2.065
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    2.165
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.115
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.1
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "roof_light",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    3.25
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    3.35
+   ],
+   "center": [
+    0.0,
+    0.0,
+    3.3
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

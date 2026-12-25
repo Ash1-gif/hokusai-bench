@@ -1,0 +1,229 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "truet Körper",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -0.25,
+    0.0095
+   ],
+   "bbox_max": [
+    0.15,
+    0.25,
+    0.2095
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1095
+   ],
+   "size": [
+    0.3,
+    0.5,
+    0.2
+   ],
+   "color": [
+    0.627,
+    0.322,
+    0.176
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "truet Deckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    0.079,
+    0.202
+   ],
+   "bbox_max": [
+    0.15,
+    0.391,
+    0.7231
+   ],
+   "center": [
+    0.0,
+    0.235,
+    0.4626
+   ],
+   "size": [
+    0.3,
+    0.312,
+    0.5211
+   ],
+   "color": [
+    0.627,
+    0.322,
+    0.176
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Schloss",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.2975,
+    0.1095
+   ],
+   "bbox_max": [
+    0.025,
+    -0.2475,
+    0.2095
+   ],
+   "center": [
+    0.0,
+    -0.2725,
+    0.1595
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.1
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Truet Hohlraum",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.125,
+    -0.225,
+    0.202
+   ],
+   "bbox_max": [
+    0.125,
+    0.225,
+    0.352
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.277
+   ],
+   "size": [
+    0.25,
+    0.45,
+    0.15
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "Truet Rücken",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.01,
+    0.23,
+    0.0095
+   ],
+   "bbox_max": [
+    0.01,
+    0.73,
+    0.2095
+   ],
+   "center": [
+    0.0,
+    0.48,
+    0.1095
+   ],
+   "size": [
+    0.02,
+    0.5,
+    0.2
+   ],
+   "color": [
+    0.627,
+    0.322,
+    0.176
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Truet Kante",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.015,
+    -0.005,
+    0.1995
+   ],
+   "bbox_max": [
+    0.025,
+    0.005,
+    0.3995
+   ],
+   "center": [
+    0.02,
+    0.0,
+    0.2995
+   ],
+   "size": [
+    0.01,
+    0.01,
+    0.2
+   ],
+   "color": [
+    0.627,
+    0.322,
+    0.176
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Truet Boden",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.15,
+    0.25,
+    0.01
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.005
+   ],
+   "size": [
+    0.3,
+    0.5,
+    0.01
+   ],
+   "color": [
+    0.627,
+    0.322,
+    0.176
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

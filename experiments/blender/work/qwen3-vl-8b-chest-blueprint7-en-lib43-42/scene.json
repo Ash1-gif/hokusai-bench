@@ -1,0 +1,293 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "truhenkasten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.3,
+    0.2,
+    0.4
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.2
+   ],
+   "size": [
+    0.6,
+    0.4,
+    0.4
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "deckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    0.0632,
+    0.3975
+   ],
+   "bbox_max": [
+    0.3,
+    0.247,
+    0.7905
+   ],
+   "center": [
+    0.0,
+    0.1551,
+    0.594
+   ],
+   "size": [
+    0.6,
+    0.1838,
+    0.393
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schloss",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.02,
+    -0.238,
+    0.32
+   ],
+   "bbox_max": [
+    0.02,
+    -0.198,
+    0.38
+   ],
+   "center": [
+    0.0,
+    -0.218,
+    0.35
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.06
+   ],
+   "color": [
+    0.831,
+    0.686,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "truhenkastenrand",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.3,
+    -0.3,
+    0.399
+   ],
+   "bbox_max": [
+    0.3,
+    0.3,
+    0.419
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.409
+   ],
+   "size": [
+    0.6,
+    0.6,
+    0.02
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "kantenverkleidung_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.01,
+    -0.58,
+    0.335
+   ],
+   "bbox_max": [
+    0.01,
+    -0.18,
+    0.365
+   ],
+   "center": [
+    0.0,
+    -0.38,
+    0.35
+   ],
+   "size": [
+    0.02,
+    0.4,
+    0.03
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kantenverkleidung_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.01,
+    0.18,
+    0.335
+   ],
+   "bbox_max": [
+    0.01,
+    0.58,
+    0.365
+   ],
+   "center": [
+    0.0,
+    0.38,
+    0.35
+   ],
+   "size": [
+    0.02,
+    0.4,
+    0.03
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kantenverkleidung_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.319,
+    -0.2,
+    0.335
+   ],
+   "bbox_max": [
+    -0.299,
+    0.2,
+    0.365
+   ],
+   "center": [
+    -0.309,
+    0.0,
+    0.35
+   ],
+   "size": [
+    0.02,
+    0.4,
+    0.03
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kantenverkleidung_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.299,
+    -0.2,
+    0.335
+   ],
+   "bbox_max": [
+    0.319,
+    0.2,
+    0.365
+   ],
+   "center": [
+    0.309,
+    0.0,
+    0.35
+   ],
+   "size": [
+    0.02,
+    0.4,
+    0.03
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckelrand",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.3,
+    0.075,
+    0.3203
+   ],
+   "bbox_max": [
+    0.3,
+    0.299,
+    0.8909
+   ],
+   "center": [
+    0.0,
+    0.187,
+    0.6056
+   ],
+   "size": [
+    0.6,
+    0.224,
+    0.5706
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 576
+  }
+ ]
+}

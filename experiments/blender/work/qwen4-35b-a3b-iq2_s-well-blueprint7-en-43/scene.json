@@ -1,0 +1,325 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "sockel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.45,
+    -0.45,
+    0.0
+   ],
+   "bbox_max": [
+    0.45,
+    0.45,
+    0.15
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.075
+   ],
+   "size": [
+    0.9,
+    0.9,
+    0.15
+   ],
+   "color": [
+    0.42,
+    0.42,
+    0.369
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schacht",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.35,
+    -0.35,
+    0.13
+   ],
+   "bbox_max": [
+    0.35,
+    0.35,
+    0.93
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.53
+   ],
+   "size": [
+    0.7,
+    0.7,
+    0.8
+   ],
+   "color": [
+    0.478,
+    0.478,
+    0.427
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "pfeiler_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.36,
+    -0.06,
+    0.13
+   ],
+   "bbox_max": [
+    -0.24,
+    0.06,
+    0.83
+   ],
+   "center": [
+    -0.3,
+    0.0,
+    0.48
+   ],
+   "size": [
+    0.12,
+    0.12,
+    0.7
+   ],
+   "color": [
+    0.431,
+    0.431,
+    0.376
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "pfeiler_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.24,
+    -0.06,
+    0.13
+   ],
+   "bbox_max": [
+    0.36,
+    0.06,
+    0.83
+   ],
+   "center": [
+    0.3,
+    0.0,
+    0.48
+   ],
+   "size": [
+    0.12,
+    0.12,
+    0.7
+   ],
+   "color": [
+    0.431,
+    0.431,
+    0.376
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wasserrinne",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.25,
+    -0.25,
+    0.146
+   ],
+   "bbox_max": [
+    0.25,
+    0.25,
+    0.226
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.186
+   ],
+   "size": [
+    0.5,
+    0.5,
+    0.08
+   ],
+   "color": [
+    0.361,
+    0.361,
+    0.306
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "rand",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.36,
+    -0.36,
+    0.926
+   ],
+   "bbox_max": [
+    0.36,
+    0.36,
+    1.006
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.966
+   ],
+   "size": [
+    0.72,
+    0.72,
+    0.08
+   ],
+   "color": [
+    0.549,
+    0.549,
+    0.478
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "querbalken",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.26,
+    -0.05,
+    0.43
+   ],
+   "bbox_max": [
+    0.54,
+    0.05,
+    0.53
+   ],
+   "center": [
+    0.14,
+    0.0,
+    0.48
+   ],
+   "size": [
+    0.8,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.369,
+    0.369,
+    0.314
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "spitze_links",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.36,
+    -0.06,
+    0.8225
+   ],
+   "bbox_max": [
+    -0.24,
+    0.06,
+    0.9725
+   ],
+   "center": [
+    -0.3,
+    0.0,
+    0.8975
+   ],
+   "size": [
+    0.12,
+    0.12,
+    0.15
+   ],
+   "color": [
+    0.431,
+    0.431,
+    0.376
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "spitze_rechts",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    0.24,
+    -0.06,
+    0.8225
+   ],
+   "bbox_max": [
+    0.36,
+    0.06,
+    0.9725
+   ],
+   "center": [
+    0.3,
+    0.0,
+    0.8975
+   ],
+   "size": [
+    0.12,
+    0.12,
+    0.15
+   ],
+   "color": [
+    0.431,
+    0.431,
+    0.376
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "ausguss",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.03,
+    -0.54,
+    0.35
+   ],
+   "bbox_max": [
+    0.03,
+    -0.34,
+    0.41
+   ],
+   "center": [
+    0.0,
+    -0.44,
+    0.38
+   ],
+   "size": [
+    0.06,
+    0.2,
+    0.06
+   ],
+   "color": [
+    0.29,
+    0.29,
+    0.243
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

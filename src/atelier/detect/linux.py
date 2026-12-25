@@ -77,7 +77,9 @@ def gpu_pool_mb(meminfo: str | None = None) -> int:
 
     The kernel hands them back under memory pressure, but MemAvailable does not count them:
     after llama-bench on a shared-memory GPU, MemAvailable can be 10 GB too low.
-    Estimate: memory in no /proc/meminfo bucket, minus a fixed baseline.
+    Newer kernels report the pool as GPUReclaim, apart from GPUActive (buffers in use, e.g. a model
+    another program has loaded). Older kernels: estimate from memory in no /proc/meminfo bucket, minus
+    a fixed baseline. That estimate cannot tell the pool from buffers in use.
     """
     if meminfo is None:
         if not Path("/sys/module/ttm").exists():
@@ -86,6 +88,8 @@ def gpu_pool_mb(meminfo: str | None = None) -> int:
     v = {k: int(n) for k, n in re.findall(r"^(\w+):\s*(\d+)", meminfo, re.M)}
     if "MemTotal" not in v:
         return 0
+    if "GPUReclaim" in v:
+        return v["GPUReclaim"] // 1024
     listed = sum(v.get(k, 0) for k in ("MemFree", "Active", "Inactive", "Unevictable", "Slab",
                                         "KernelStack", "PageTables", "SecPageTables", "Percpu"))
     return max(0, (v["MemTotal"] - listed) // 1024 - _UNLISTED_BASELINE_MB)
@@ -94,6 +98,15 @@ def gpu_pool_mb(meminfo: str | None = None) -> int:
 def mem_available_mb() -> int | None:
     avail = _meminfo_mb("MemAvailable")
     return avail + gpu_pool_mb() if avail is not None else None
+
+
+def memory_parts() -> dict[str, int] | None:
+    """MB per kind, for watching a model load (loading.py). None without a driver pool the kernel reports."""
+    v = {k: int(n) // 1024 for k, n in re.findall(r"^(\w+):\s*(\d+)", _read("/proc/meminfo") or "", re.M)}
+    if "GPUReclaim" not in v:
+        return None
+    return {"free": v["MemFree"], "available": v["MemAvailable"], "shared": v["Shmem"], "swap_free": v["SwapFree"],
+            "gpu": v["GPUActive"], "pool": v["GPUReclaim"]}
 
 
 def mem_total_mb() -> int | None:
@@ -145,6 +158,16 @@ def _net_bytes() -> int:
             continue
         total += int(rest.split()[0])  # received bytes
     return total
+
+
+def core_times() -> list[tuple[int, int]]:
+    """(total, idle) for every logical CPU since the start of the PC."""
+    out = []
+    for ln in (_read("/proc/stat") or "").splitlines():
+        if ln.startswith("cpu") and ln[3:4].isdigit():
+            v = [int(n) for n in ln.split()[1:9]]
+            out.append((sum(v), v[3] + v[4]))
+    return out
 
 
 def load_sample(seconds: float = 1.0) -> dict[str, Any]:

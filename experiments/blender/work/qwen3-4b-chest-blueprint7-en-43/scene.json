@@ -1,0 +1,197 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "truhe_korpus",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -0.1,
+    0.0
+   ],
+   "bbox_max": [
+    0.2,
+    0.1,
+    0.3
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.15
+   ],
+   "size": [
+    0.4,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "truhe_deckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    0.0316,
+    0.2925
+   ],
+   "bbox_max": [
+    0.2,
+    0.241,
+    0.5317
+   ],
+   "center": [
+    0.0,
+    0.1363,
+    0.4121
+   ],
+   "size": [
+    0.4,
+    0.2094,
+    0.2392
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schloss",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.1475,
+    0.2125
+   ],
+   "bbox_max": [
+    0.025,
+    -0.0975,
+    0.3125
+   ],
+   "center": [
+    0.0,
+    -0.1225,
+    0.2625
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.1
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "truhe_hohlraum",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.175,
+    -0.075,
+    0.2875
+   ],
+   "bbox_max": [
+    0.175,
+    0.075,
+    0.5375
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4125
+   ],
+   "size": [
+    0.35,
+    0.15,
+    0.25
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "truhe_klappe",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    0.0316,
+    0.2925
+   ],
+   "bbox_max": [
+    0.2,
+    0.241,
+    0.5317
+   ],
+   "center": [
+    0.0,
+    0.1363,
+    0.4121
+   ],
+   "size": [
+    0.4,
+    0.2094,
+    0.2392
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "truhe_schraube",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    0.099,
+    0.2375
+   ],
+   "bbox_max": [
+    0.01,
+    0.119,
+    0.2875
+   ],
+   "center": [
+    0.0,
+    0.109,
+    0.2625
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

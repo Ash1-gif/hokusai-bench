@@ -1,0 +1,389 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "body_bottom",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.4,
+    -0.4,
+    0.0
+   ],
+   "bbox_max": [
+    0.4,
+    0.4,
+    0.8
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "body_middle",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.25,
+    -0.25,
+    0.78
+   ],
+   "bbox_max": [
+    0.25,
+    0.25,
+    1.28
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.03
+   ],
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "button_1",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.7975
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.8475
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.8225
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "button_2",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.7975
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.8475
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.8225
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "head",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    1.265
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    1.565
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.415
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "arm_left",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2785,
+    -0.015,
+    0.78
+   ],
+   "bbox_max": [
+    -0.2485,
+    0.015,
+    1.28
+   ],
+   "center": [
+    -0.2635,
+    0.0,
+    1.03
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.5
+   ],
+   "color": [
+    0.294,
+    0.212,
+    0.129
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "arm_right",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.2485,
+    -0.015,
+    0.78
+   ],
+   "bbox_max": [
+    0.2785,
+    0.015,
+    1.28
+   ],
+   "center": [
+    0.2635,
+    0.0,
+    1.03
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.5
+   ],
+   "color": [
+    0.294,
+    0.212,
+    0.129
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "eye_left",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.065,
+    -0.1598,
+    1.45
+   ],
+   "bbox_max": [
+    -0.035,
+    -0.1298,
+    1.48
+   ],
+   "center": [
+    -0.05,
+    -0.1448,
+    1.465
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "eye_right",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.035,
+    -0.1598,
+    1.45
+   ],
+   "bbox_max": [
+    0.065,
+    -0.1298,
+    1.48
+   ],
+   "center": [
+    0.05,
+    -0.1448,
+    1.465
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "nose",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.02,
+    -0.2925,
+    1.395
+   ],
+   "bbox_max": [
+    0.02,
+    -0.1425,
+    1.435
+   ],
+   "center": [
+    0.0,
+    -0.2175,
+    1.415
+   ],
+   "size": [
+    0.04,
+    0.15,
+    0.04
+   ],
+   "color": [
+    1.0,
+    0.549,
+    0.0
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "hat_brim",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.175,
+    -0.175,
+    1.564
+   ],
+   "bbox_max": [
+    0.175,
+    0.175,
+    1.584
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.574
+   ],
+   "size": [
+    0.35,
+    0.35,
+    0.02
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "hat_top",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    1.555
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    1.755
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.655
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

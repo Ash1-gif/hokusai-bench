@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\n  \"parts\": [\n    {\n      \"name\": \"tasse_koerper\",\n      \"shape\": \"cylinder\",\n      \"diameter\": 0.12,\n      \"length\": 0.1,\n      \"color\": \"#ffffff\",\n      \"on\": \"ground\",\n      \"side\": \"top\",\n      \"open_top\": true\n    },\n    {\n      \"name\": \"boden\",\n      \"shape\": \"cylinder\",\n      \"diameter\": 0.12,\n      \"length\": 0.005,\n      \"color\": \"#e0e0e0\",\n      \"on\": \"ground\",\n      \"side\": \"top\"\n    },\n    {\n      \"name\": \"henkel_oben\",\n      \"shape\": \"box\",\n      \"width\": 0.04,\n      \"depth\": 0.04,\n      \"height\": 0.04,\n      \"color\": \"#ffffff\",\n      \"on\": \"tasse_koerper\",\n      \"side\": \"right\",\n      \"shift\": [0, 0, 0.04]\n    },\n    {\n      \"name\": \"henkel_unten\",\n      \"shape\": \"box\",\n      \"width\": 0.04,\n      \"depth\": 0.04,\n      \"height\": 0.04,\n      \"color\": \"#ffffff\",\n      \"on\": \"tasse_koerper\",\n      \"side\": \"right\",\n      \"shift\": [0, 0, -0.04]\n    },\n    {\n      \"name\": \"henkel_bogen\",\n      \"shape\": \"torus\",\n      \"diameter\": 0.06,\n      \"thickness\": 0.04,\n      \"color\": \"#ffffff\",\n      \"on\": \"henkel_oben\",\n      \"side\": \"front\",\n      \"shift\": [0, 0, 0],\n      \"points\": \"front\"\n    }\n  ]\n}",
+  "problems": []
+ }
+]

@@ -1,0 +1,645 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "karosserie",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.0,
+    -0.9,
+    0.0
+   ],
+   "bbox_max": [
+    2.0,
+    0.9,
+    1.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.75
+   ],
+   "size": [
+    4.0,
+    1.8,
+    1.5
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dach",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.0,
+    -0.9,
+    1.485
+   ],
+   "bbox_max": [
+    2.0,
+    0.9,
+    1.785
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.635
+   ],
+   "size": [
+    4.0,
+    1.8,
+    0.3
+   ],
+   "color": [
+    0.627,
+    0.322,
+    0.176
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "vorderes_fenster",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -2.38,
+    0.9
+   ],
+   "bbox_max": [
+    0.025,
+    -0.88,
+    1.9
+   ],
+   "center": [
+    0.0,
+    -1.63,
+    1.4
+   ],
+   "size": [
+    0.05,
+    1.5,
+    1.0
+   ],
+   "color": [
+    0.529,
+    0.808,
+    0.922
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hinternes_fenster",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    0.88,
+    0.9
+   ],
+   "bbox_max": [
+    0.025,
+    2.38,
+    1.9
+   ],
+   "center": [
+    0.0,
+    1.63,
+    1.4
+   ],
+   "size": [
+    0.05,
+    1.5,
+    1.0
+   ],
+   "color": [
+    0.529,
+    0.808,
+    0.922
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "linkes_fenster",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.0475,
+    -0.9,
+    1.05
+   ],
+   "bbox_max": [
+    -1.9975,
+    0.9,
+    1.75
+   ],
+   "center": [
+    -2.0225,
+    0.0,
+    1.4
+   ],
+   "size": [
+    0.05,
+    1.8,
+    0.7
+   ],
+   "color": [
+    0.529,
+    0.808,
+    0.922
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rechtes_fenster",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.9975,
+    -0.9,
+    1.05
+   ],
+   "bbox_max": [
+    2.0475,
+    0.9,
+    1.75
+   ],
+   "center": [
+    2.0225,
+    0.0,
+    1.4
+   ],
+   "size": [
+    0.05,
+    1.8,
+    0.7
+   ],
+   "color": [
+    0.529,
+    0.808,
+    0.922
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "vorderes_rad",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.35,
+    -1.185,
+    0.3
+   ],
+   "bbox_max": [
+    0.35,
+    -0.885,
+    1.0
+   ],
+   "center": [
+    0.0,
+    -1.035,
+    0.65
+   ],
+   "size": [
+    0.7,
+    0.3,
+    0.7
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "hinternes_rad",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.35,
+    0.885,
+    0.3
+   ],
+   "bbox_max": [
+    0.35,
+    1.185,
+    1.0
+   ],
+   "center": [
+    0.0,
+    1.035,
+    0.65
+   ],
+   "size": [
+    0.7,
+    0.3,
+    0.7
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "linkes_rad",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -2.285,
+    -0.35,
+    0.3
+   ],
+   "bbox_max": [
+    -1.985,
+    0.35,
+    1.0
+   ],
+   "center": [
+    -2.135,
+    0.0,
+    0.65
+   ],
+   "size": [
+    0.3,
+    0.7,
+    0.7
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rechtes_rad",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    1.985,
+    -0.35,
+    0.3
+   ],
+   "bbox_max": [
+    2.285,
+    0.35,
+    1.0
+   ],
+   "center": [
+    2.135,
+    0.0,
+    0.65
+   ],
+   "size": [
+    0.3,
+    0.7,
+    0.7
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "vorderes_scheinwerfer",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.9,
+    -1.09,
+    0.4
+   ],
+   "bbox_max": [
+    -0.7,
+    -0.89,
+    0.6
+   ],
+   "center": [
+    -0.8,
+    -0.99,
+    0.5
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    0.8
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "hinternes_scheinwerfer",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.7,
+    0.89,
+    0.4
+   ],
+   "bbox_max": [
+    0.9,
+    1.09,
+    0.6
+   ],
+   "center": [
+    0.8,
+    0.99,
+    0.5
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    0.8
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "spiegel_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.095,
+    -0.9,
+    1.375
+   ],
+   "bbox_max": [
+    -1.995,
+    -0.7,
+    1.525
+   ],
+   "center": [
+    -2.045,
+    -0.8,
+    1.45
+   ],
+   "size": [
+    0.1,
+    0.2,
+    0.15
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "spiegel_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.995,
+    -0.9,
+    1.375
+   ],
+   "bbox_max": [
+    2.095,
+    -0.7,
+    1.525
+   ],
+   "center": [
+    2.045,
+    -0.8,
+    1.45
+   ],
+   "size": [
+    0.1,
+    0.2,
+    0.15
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "lenkrad",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -1.185,
+    1.2
+   ],
+   "bbox_max": [
+    0.15,
+    -0.885,
+    1.5
+   ],
+   "center": [
+    0.0,
+    -1.035,
+    1.35
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "color": [
+    0.294,
+    0.294,
+    0.294
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "motorhaube",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.0,
+    -1.09,
+    0.4125
+   ],
+   "bbox_max": [
+    2.0,
+    -0.89,
+    2.2125
+   ],
+   "center": [
+    0.0,
+    -0.99,
+    1.3125
+   ],
+   "size": [
+    4.0,
+    0.2,
+    1.8
+   ],
+   "color": [
+    0.627,
+    0.322,
+    0.176
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "griffe_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.19,
+    -0.05,
+    1.325
+   ],
+   "bbox_max": [
+    -1.99,
+    0.05,
+    1.375
+   ],
+   "center": [
+    -2.09,
+    0.0,
+    1.35
+   ],
+   "size": [
+    0.2,
+    0.1,
+    0.05
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "griffe_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.99,
+    -0.05,
+    1.325
+   ],
+   "bbox_max": [
+    2.19,
+    0.05,
+    1.375
+   ],
+   "center": [
+    2.09,
+    0.0,
+    1.35
+   ],
+   "size": [
+    0.2,
+    0.1,
+    0.05
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "tacho",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.995,
+    1.375
+   ],
+   "bbox_max": [
+    0.05,
+    -0.895,
+    1.475
+   ],
+   "center": [
+    0.0,
+    -0.945,
+    1.425
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    0.8,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "lenker",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.025,
+    -1.335,
+    1.4975
+   ],
+   "bbox_max": [
+    0.025,
+    -0.735,
+    1.5475
+   ],
+   "center": [
+    0.0,
+    -1.035,
+    1.5225
+   ],
+   "size": [
+    0.05,
+    0.6,
+    0.05
+   ],
+   "color": [
+    0.294,
+    0.294,
+    0.294
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

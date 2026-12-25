@@ -1,0 +1,97 @@
+{
+ "title": "Wooden Treasure Chest",
+ "objects": [
+  {
+   "name": "Cube",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.25,
+    -0.15,
+    0.125
+   ],
+   "bbox_max": [
+    0.25,
+    0.15,
+    0.375
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.5,
+    0.3,
+    0.25
+   ],
+   "color": null,
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "Cube.001",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    0.15,
+    0.25
+   ],
+   "bbox_max": [
+    0.025,
+    0.45,
+    0.75
+   ],
+   "center": [
+    0.0,
+    0.3,
+    0.5
+   ],
+   "size": [
+    0.05,
+    0.3,
+    0.5
+   ],
+   "color": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Sphere",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.35,
+    0.2
+   ],
+   "bbox_max": [
+    0.05,
+    -0.25,
+    0.3
+   ],
+   "center": [
+    0.0,
+    -0.3,
+    0.25
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

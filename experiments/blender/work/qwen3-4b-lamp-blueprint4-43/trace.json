@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\n  \"parts\": [\n    {\n      \"name\": \"stehlampe\",\n      \"shape\": \"cylinder\",\n      \"diameter\": 0.2,\n      \"length\": 0.5,\n      \"color\": \"#3a7d44\",\n      \"on\": \"ground\",\n      \"side\": \"top\",\n      \"tilt\": 70\n    },\n    {\n      \"name\": \"arm\",\n      \"shape\": \"cylinder\",\n      \"diameter\": 0.05,\n      \"length\": 0.25,\n      \"color\": \"#3a7d44\",\n      \"on\": \"stehlampe\",\n      \"side\": \"right\",\n      \"shift\": [0, 0, 0.125]\n    },\n    {\n      \"name\": \"luz\",\n      \"shape\": \"sphere\",\n      \"diameter\": 0.1,\n      \"color\": \"#ffffff\",\n      \"on\": \"arm\",\n      \"side\": \"right\",\n      \"points\": \"right\"\n    },\n    {\n      \"name\": \"schraube\",\n      \"shape\": \"cylinder\",\n      \"diameter\": 0.02,\n      \"length\": 0.05,\n      \"color\": \"#8b4513\",\n      \"on\": \"stehlampe\",\n      \"side\": \"bottom\",\n      \"shift\": [0, 0, -0.25]\n    },\n    {\n      \"name\": \"kappe\",\n      \"shape\": \"cylinder\",\n      \"diameter\": 0.02,\n      \"length\": 0.05,\n      \"color\": \"#8b4513\",\n      \"on\": \"stehlampe\",\n      \"side\": \"bottom\",\n      \"shift\": [0, 0, 0.25],\n      \"tilt\": 70\n    }\n  ]\n}",
+  "problems": []
+ }
+]

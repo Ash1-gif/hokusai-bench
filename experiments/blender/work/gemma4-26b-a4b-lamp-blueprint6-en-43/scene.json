@@ -1,0 +1,197 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "fußplatte",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.0
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    0.02
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.01
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.02
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "ständer_basis",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.04,
+    -0.04,
+    0.0
+   ],
+   "bbox_max": [
+    0.04,
+    0.04,
+    0.4
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.2
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.4
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "lampenstab",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.02,
+    -0.02,
+    0.38
+   ],
+   "bbox_max": [
+    0.02,
+    0.02,
+    1.58
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.98
+   ],
+   "size": [
+    0.04,
+    0.04,
+    1.2
+   ],
+   "color": [
+    0.267,
+    0.267,
+    0.267
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "lampenschirm",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    1.565
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    1.713
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.639
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.148
+   ],
+   "color": [
+    0.941,
+    0.902,
+    0.549
+   ],
+   "parent": null,
+   "verts": 120
+  },
+  {
+   "name": "schalter_gehäuse",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.025,
+    -0.0675,
+    0.74
+   ],
+   "bbox_max": [
+    0.025,
+    -0.0175,
+    0.82
+   ],
+   "center": [
+    0.0,
+    -0.0425,
+    0.78
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.08
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "leuchtmittel",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.04,
+    -0.04,
+    1.489
+   ],
+   "bbox_max": [
+    0.04,
+    0.04,
+    1.569
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.529
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

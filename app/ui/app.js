@@ -21,6 +21,7 @@ const state = { score: undefined, profile: null, reference: null, token: null, j
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
+const mb = bytes => Math.round(bytes / 2 ** 20);
 const gb = bytes => (bytes / 2 ** 30).toFixed(1) + " GB";
 const mbs = bytes => (bytes / 2 ** 20).toFixed(1) + " MB/s";
 const badge = (cls, text, title = "") => `<span class="badge ${esc(cls)}" ${title ? `title="${esc(title)}"` : ""}>${esc(text)}</span>`;
@@ -46,6 +47,11 @@ function toast(msg, err = false) {
   toastTimer = setTimeout(() => (t.hidden = true), err ? 7000 : 3500);
 }
 
+window.toast = toast;
+window.show = show;
+// What the memory keeper of the core (keeper.py) has to say, for Volta and Euler.
+window.lowMemory = e => `Memory is nearly full (${(e.free_mb / 1024).toFixed(1)} GB free), so everything gets slow.` + (e.apps?.length ? ` Largest programs: ${e.apps.map(a => `${a.name} ${(a.mb / 1024).toFixed(1)} GB`).join(", ")}.` : "");
+window.leftMemory = why => (why === "low" ? "Other programs needed the memory, so the model was unloaded." : "The model was not used for a while and was unloaded.") + " Your next order loads it again.";
 const bench = args => invoke("bench_json", { args });
 
 // -- Navigation ----------------------------------------------------------------------------
@@ -55,7 +61,9 @@ function show(page) {
   if (page === "models" && !state.reference) loadReference();
   if (page === "gallery" || page === "ranking") loadGallery();
   if (page === "run") renderRunModels();
-  if (page === "bestiary") loadBestiary();
+  if (page === "euler") window.euler.enter();
+  if (page === "volta") window.volta.enter();
+  if (page === "darwin") window.darwin.enter(state.profile ? !!state.profile.power?.battery : null);
 }
 $$(".nav").forEach(b => b.addEventListener("click", () => show(b.dataset.page)));
 document.addEventListener("click", e => {
@@ -70,20 +78,6 @@ $$("#page-models .tab").forEach(b => b.addEventListener("click", () => {
 
 // -- Memory (RAM / VRAM) -------------------------------------------------------------------
 const gbm = mb => (mb == null ? "?" : (mb / 1024).toFixed(1) + " GB");
-
-function memoryChips(mem) {
-  if (!mem) return "";
-  const ram = `<span class="memchip"><b>RAM</b> ${gbm(mem.ram_total_mb)}<span class="muted"> · ${gbm(mem.ram_available_mb)} free</span></span>`;
-  const vram = mem.unified
-    ? `<span class="memchip" title="This PC has no separate graphics memory. The GPU uses system RAM, so RAM is what limits model size."><b>VRAM</b> <span class="muted">none · graphics shares RAM</span></span>`
-    : mem.gpus.map(g => `<span class="memchip"><b>VRAM</b> ${gbm(g.vram_total_mb)}${g.vram_free_mb != null ? `<span class="muted"> · ${gbm(g.vram_free_mb)} free</span>` : ""}<span class="muted"> · ${esc(g.name)}</span></span>`).join("");
-  return ram + vram;
-}
-
-function renderMemory() {
-  const mem = state.reference?.memory || state.profile?.memory;
-  $("#mem").innerHTML = mem ? `<span class="muted small">Your PC</span>${memoryChips(mem)}` : "";
-}
 
 // -- Waiting: progress bar with quotes ----------------------------------------------------------
 // Only quotes with a known source (book, essay, letter, show). Translations from German/Japanese.
@@ -128,61 +122,103 @@ function waitHTML(title, pct, detail, extra = "") {
 }
 const fmtTime = s => s < 60 ? `${Math.max(1, Math.round(s))} s` : `${Math.round(s / 60)} min`;
 
+/** Loading looks like what is coming. */
+const skeleton = n => `<div class="cards">${`<div class="mcard"><i class="sk mtile"></i><div><i class="sk w80"></i><i class="sk w40"></i></div></div>`.repeat(n)}</div>`;
+
+// Every model family keeps its colour, taken from woodblock pigments. The tile says how large the model is.
+const FAMILY = [[/qwen/i, "#1f5f8b"], [/gemma/i, "#b8452f"], [/gpt/i, "#3d6b4f"], [/lfm/i, "#8a5a1c"], [/nemotron/i, "#567a1f"], [/glm/i, "#5a5f8f"], [/phi/i, "#95405f"], [/granite/i, "#4e6470"], [/llama/i, "#7a5138"], [/mistral|ministral/i, "#a8621a"]];
+const EYE = `<svg class="eye" viewBox="0 0 24 24" role="img" aria-label="Sees images"><title>Sees images</title><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>`;
+// Who made the model. Only names that are certain: "dolphin" is not Phi, "tinyllama" is not from Meta.
+const MAKER = [[/deepseek/i, "deepseek-ai", "DeepSeek"], [/nemotron/i, "nvidia", "NVIDIA"], [/qwen/i, "Qwen", "Qwen"], [/gemma/i, "google", "Google"], [/gpt-?oss/i, "openai", "OpenAI"], [/(^|[-_/])lfm/i, "LiquidAI", "Liquid AI"], [/(^|[-_/])glm/i, "zai-org", "Z.ai"], [/(^|[-_/])phi/i, "microsoft", "Microsoft"], [/(^|[-_/])granite/i, "ibm-granite", "IBM"], [/(^|[-_/])(meta-)?llama/i, "meta-llama", "Meta"], [/(^|[-_/])(mistral|ministral|magistral|devstral)/i, "mistralai", "Mistral AI"]];
+let logos = {}, logosAsked = false;
+/** Pictures already on this PC, or with fetch the missing ones from Hugging Face. Only where HF is used anyway. */
+async function loadLogos(fetch = false) {
+  if (fetch && logosAsked) return;
+  logosAsked ||= fetch;
+  try {
+    const [res] = await bench(["models", "--json", "logos", ...(fetch ? ["--fetch"] : [])]);
+    if (!res?.logos || Object.keys(res.logos).length <= Object.keys(logos).length) return;
+    logos = res.logos;
+    renderFits();
+    if (state.reference) rerenderModels();
+    if (state.runs) renderBoard();
+  } catch { /* the coloured tiles stay */ }
+}
+function logoOf(id) {
+  const maker = MAKER.find(x => x[0].test(id));
+  return maker && logos[maker[1]] ? `<img src="${logos[maker[1]]}" alt="${maker[2]}" title="${maker[2]}">` : "";
+}
+const familyColor = id => FAMILY.find(f => f[0].test(id))?.[1] || "#66707a";
+function modelTile(m) {
+  const b = +(m.id.match(/(\d+(?:\.\d+)?)b(?![a-z])/i)?.[1] || (m.params || 0) / 1e9);
+  const size = b ? `${b >= 10 ? Math.round(b) : +b.toFixed(1)}<small>B</small>` : "", logo = logoOf(m.id);
+  return logo ? `<span class="mtile logo">${logo}${size ? `<i>${size}</i>` : ""}</span>` : `<span class="mtile" style="--c:${familyColor(m.id)}">${size || "?"}</span>`;
+}
+/** m: {id, size, params, quant, sees, tps}. foot: buttons or progress. */
+function modelCard(m, { foot = "", dim = false, title = "" } = {}) {
+  const name = m.id.replace(/^jury-/, "").replace(/[-_](it|ud|instruct)(?=[-_]|$)/gi, "").replace(/[-_](i?q\d\w*|\d+gb)$/i, "");
+  const quant = m.quant || (m.id.match(/i?q\d\w*$/i)?.[0] || "").toUpperCase();
+  return `<div class="mcard${dim ? " dim" : ""}" title="${esc(title || m.id)}">${modelTile(m)}
+    <div><b>${esc(name)}${m.sees ? EYE : ""}</b><span>${gb(m.size)}${quant ? " · " + esc(quant) : ""}${m.tps ? ` · <em>${Math.round(m.tps)} tok/s</em>` : ""}</span></div>
+    ${foot ? `<div class="foot">${foot}</div>` : ""}</div>`;
+}
+const localCard = m => ({ id: m.name, size: m.file_size, params: m.params, quant: m.quant, sees: !!m.mmproj, tps: state.score?.models?.[m.name]?.answer_tps });
+
 // -- My PC ---------------------------------------------------------------------------------
 async function loadProfile() {
-  $("#pc-hero").innerHTML = `<div class="muted">Scanning hardware …</div>`;
+  $("#pc-hero").innerHTML = `<div class="hero-pc"><div><i class="sk w60 tall"></i><i class="sk w80"></i><i class="sk w40 huge"></i></div><div class="sea sk"></div></div>`;
+  $("#pc-models").innerHTML = skeleton(6);
+  $("#score-body").innerHTML = `<i class="sk w40 huge"></i>`;
   try {
     const [res] = await bench(["detect", "--json", "-"]);
     state.profile = res.profile;
     renderProfile();
     renderRunModels();
-    renderMemory();
     if (state.score === undefined) loadScore();
   } catch (e) {
     $("#pc-hero").innerHTML = `<div class="muted">${esc(e)}</div>`;
   }
 }
 
-function renderProfile() {
-  const p = state.profile, hw = p.hardware, pw = p.power, ll = p.llama_cpp;
-  const mem = p.memory || { gpus: [], unified: true };
-  const dev = ll?.devices?.[0];
-  const gpuName = dev ? dev.name : (mem.gpus[0]?.name || osGpu(hw) || "Unknown until the AI engine is installed");
-  const vram = mem.unified ? "No own VRAM, shares system RAM"
-    : mem.gpus.map(g => `${gbm(g.vram_total_mb)} VRAM` + (g.vram_free_mb != null ? `, ${gbm(g.vram_free_mb)} free` : "")).join(" · ");
-  const power = pw.on_ac_power === true ? ["good", "Plugged in"] : pw.on_ac_power === false ? ["warn", "On battery"] : ["", "Power unknown"];
-  const engine = ll ? ["good", `${ll.backend === "CPU" ? "CPU only" : ll.backend} engine ready`] : ["warn", "AI engine missing"];
-  const profileOk = !pw.power_profile || /perform/i.test(pw.power_profile);
-  const pill = ([cls, text]) => `<span class="pill ${cls}"><span class="dot"></span>${esc(text)}</span>`;
-  const spec = (label, value, sub, extra = "") =>
-    `<div class="spec"><dt>${esc(label)}</dt><dd>${esc(value)}${sub ? `<small>${esc(sub)}</small>` : ""}${extra}</dd></div>`;
-  const models = p.models || [];
-  $("#pc-hero").innerHTML = `
-    <div class="device">
-      <div class="kicker">This PC</div>
-      <div class="name">${esc(hw.device_model || hw.cpu || "Your PC")}</div>
-      <div class="chips">${pill(power)}${pill(engine)}${pw.power_profile ? pill([profileOk ? "good" : "warn", `Profile: ${pw.power_profile}`]) : ""}</div>
-      <div id="hero-score" class="hero-score">${heroScore()}</div>
-      <div class="foot muted small">${models.length} model${models.length === 1 ? "" : "s"} on disk ·
-        ${mem.unified ? "graphics share the system RAM, so RAM limits model size" : "models load into graphics memory"}</div>
-    </div>
-    <dl class="specs">
-      ${spec("Processor", hw.cpu || "–", hw.cpu_threads ? `${hw.cpu_threads} threads` : "")}
-      ${spec("Memory", mem.ram_total_mb ? gbm(mem.ram_total_mb) + " RAM" : "–", mem.ram_available_mb ? `${gbm(mem.ram_available_mb)} free right now` : "")}
-      ${spec("Graphics", gpuName, vram)}
-      ${spec("AI engine", ll ? `llama.cpp · ${ll.backend === "CPU" ? "CPU only" : ll.backend}` : "Not installed",
-        ll ? (ll.managed ? "Installed by Hokusai Bench" : "Your own build") + ` · ${ll.version || "?"}` : "", llamaAction(ll))}
-      ${spec("Maker", hw.vendor || "–", "")}
-    </dl>`;
+/** "Intel(R) Core(TM) Ultra 7 255U" → "Core Ultra 7 255U": the brand marks say nothing. */
+const plain = s => String(s || "").replace(/\((R|TM|C)\)/gi, "").replace(/^(Intel|AMD|NVIDIA)\s+(?=\S+\s)/i, "").replace(/\s*\([A-Z]{2,5}\)$/, "")
+  .replace(/\s+(CPU )?@.*$|\s+with .*Graphics$/i, "").replace(/\s+/g, " ").trim();
 
-  $("#pc-models").innerHTML = models.length ? `<div class="tablewrap"><table>
-    <thead><tr><th>Name</th><th>Architecture</th><th>Parameters</th><th>Quantization</th><th>File size</th><th>Images</th></tr></thead>
-    <tbody>${models.map(m => `<tr><td class="mname">${esc(m.name)}</td><td>${esc(m.architecture || "–")}</td>
-      <td class="num">${m.params ? (m.params / 1e9).toFixed(1) + " B" : "–"}${m.active_params ? ` <span class="muted">(${(m.active_params / 1e9).toFixed(1)} active)</span>` : ""}</td>
-      <td>${esc(m.quant || "–")}</td><td class="num">${gb(m.file_size)}</td><td>${m.mmproj ? badge("ok", "yes") : `<span class="muted">–</span>`}</td></tr>`).join("")}
-    </tbody></table></div>` : `<div class="empty"><b>No models yet</b>Get some under <a href="#" data-goto="models">Models</a>.</div>`;
+function renderProfile() {
+  const p = state.profile, hw = p.hardware, pw = p.power, ll = p.llama_cpp, mem = memoryOf(p);
+  const gpu = ll?.devices?.[0]?.name || p.memory?.gpus?.[0]?.name || osGpu(hw);
+  const line = [plain(hw.cpu), plain(gpu), mem.own ? `${gbm(mem.ram)} RAM, ${gbm(mem.total)} VRAM` : `${gbm(mem.ram)} RAM`].filter(Boolean);
+  // Only what needs a hand is shown. Everything fine: no pills, no text.
+  const todo = [];
+  if (!ll || state.jobs.llama) todo.push(`<div class="todo"><b>${ll ? "AI engine" : "AI engine missing"}</b>${llamaAction(ll)}</div>`);
+  if (pw.on_ac_power === false) todo.push(`<div class="todo"><b>On battery</b><span>Plug in before you measure.</span></div>`);
+  $("#pc-hero").innerHTML = `<div class="hero-pc"><div><h1>${esc(hw.device_model || plain(hw.cpu) || "My PC")}</h1>
+      <p class="lead" title="${esc(ll ? `llama.cpp ${ll.version || ""} · ${ll.backend}${ll.managed ? "" : " · your own build"}` : "")}">${line.map(esc).join("<br>")}</p>
+      ${mem.room ? `<div class="free"><b>${(mem.room / 1024).toFixed(0)}<small>GB</small></b><span${mem.own ? ` title="Graphics card and main memory together. What does not fit on the card runs from main memory, more slowly."` : ""}>free for models</span></div>` : ""}
+      <button id="pc-refresh" class="link small">Scan again</button></div>
+    <canvas class="sea" role="img" aria-label="${mem.free ? Math.round(100 - 100 * mem.free / mem.total) + " percent of the memory is in use" : "Sea"}" title="The water shows how much memory is in use"></canvas></div>${todo.join("")}`;
+  window.sea($("#pc-hero canvas"), mem.free ? 1 - mem.free / mem.total : .3);
+  renderFits();
 }
-$("#pc-refresh").addEventListener("click", loadProfile);
+
+/** The memory that decides which model fits: graphics memory if the card has its own, else RAM. */
+function memoryOf(p) {
+  const m = p.memory || {}, g = m.gpus?.[0], own = !m.unified && g?.vram_total_mb;
+  return { own, ram: m.ram_total_mb, total: own ? g.vram_total_mb : m.ram_total_mb, free: own ? g.vram_free_mb : m.ram_available_mb,
+    room: own ? (g.vram_free_mb ?? g.vram_total_mb) + (m.ram_available_mb || 0) : m.ram_available_mb }; // a model too big for the card runs from both
+}
+
+/** The six largest models that run right now, then those that need more free memory. */
+function renderFits() {
+  const p = state.profile, box = $("#pc-models");
+  if (!p) return;
+  const mem = memoryOf(p), all = p.models || [], fits = m => !mem.room || m.file_size / 2 ** 20 < mem.room;
+  renderFirst();
+  $("#pc-all").textContent = all.length > 6 ? `All ${all.length}` : "";
+  if (!all.length) { box.innerHTML = `<div class="empty"><b>No models yet</b><button class="primary" data-goto="models">Get models</button></div>`; return; }
+  const list = [...all].sort((a, b) => fits(b) - fits(a) || b.file_size - a.file_size).slice(0, 6);
+  box.innerHTML = `<div class="cards">${list.map(m => modelCard(localCard(m), { dim: !fits(m), title: fits(m) ? m.name : `${m.name}: close other apps first` })).join("")}</div>`;
+}
 
 function osGpu(hw) {
   const g = (hw.gpus_sysfs || []).find(x => x.name || x.vendor);
@@ -192,8 +228,7 @@ function osGpu(hw) {
 function llamaAction(ll) {
   const job = state.jobs["llama"];
   if (job) return progressCell(job);
-  if (ll?.managed) return "";
-  return `<div style="margin-top:8px">${llamaButton(ll)}</div>`;
+  return ll ? "" : llamaButton(ll);
 }
 function llamaButton(ll) {
   const why = ll ? "Same engine as every other PC, so results compare fairly."
@@ -201,21 +236,71 @@ function llamaButton(ll) {
   return `<button id="llama-install" class="small ${ll ? "" : "primary"}" title="${esc(why)}">${ll ? "Use standard engine" : "Install engine"}</button>`;
 }
 $("#pc-hero").addEventListener("click", e => {
+  if (e.target.closest("#pc-refresh")) return loadProfile();
   if (!e.target.closest("#llama-install")) return;
+  installEngine();
+});
+/** done(ok): what comes after the installation. */
+function installEngine(done) {
   if (busy("run") || busy("score")) return toast("Wait until the measurement is done.", true);
   startJob("llama", "AI engine", ["llama", "--json", "install"], ({ json }) => {
     const j = state.jobs.llama;
     if (!json || !j) return;
-    if (json.event === "start") { j.total = json.size; j.text = `${gb(json.size)} · starting`; }
-    if (json.event === "progress") { j.done = json.done; j.total = json.total; j.text = `${gb(json.done)} of ${gb(json.total)}`; }
+    if (json.event === "start") { j.total = json.size; j.text = `${mb(json.size)} MB · starting`; }
+    if (json.event === "progress") { j.done = json.done; j.total = json.total; j.text = `${mb(json.done)} of ${mb(json.total)} MB`; }
     if (json.event === "unpack") j.text = "unpacking …";
     if (json.event === "error") j.error = (json.source ? json.source + ": " : "") + json.message;
     renderJobs(); renderProfile();
   }, ({ code }, j) => {
-    if (code === 0) { toast("AI engine installed."); loadProfile(); }
+    if (code === 0) { if (!done) toast("AI engine installed."); loadProfile(); }
     else { toast(j?.error || "Install failed.", true); renderProfile(); }
+    done?.(code === 0);
   });
   renderProfile();
+}
+
+// -- First start: no model on this PC yet. One button gets the engine and a model that fits, then Volta is ready.
+const first = { models: null, pick: 0, step: "", got: "" };
+async function askFirst() {
+  first.models = [];
+  try { first.models = (await bench(["models", "--json", "starter"])).find(l => l.event === "starter")?.models || []; } catch { /* the list of all models still works */ }
+  first.asked = true;
+  renderFirst();
+}
+function renderFirst() {
+  const p = state.profile, box = $("#pc-first");
+  if (!p) return;
+  const none = !(p.models || []).length, on = none || !!first.step;
+  box.hidden = !on;
+  $("#page-pc").classList.toggle("first", on);
+  if (!on) return;
+  if (!first.models) askFirst();
+  const m = first.models?.[first.pick], job = state.jobs.llama || state.jobs[pullJob("first")];
+  let html;
+  if (first.step === "done") html = `<h2>${esc(first.got)} is ready</h2><p>Give Volta a folder and say what you want to have done.</p><div class="row"><button class="primary big" data-goto="volta">Open Volta</button><button data-goto="darwin">Find the best settings</button></div>`;
+  else if (first.step) html = `<h2>Getting ${esc(m.name)}</h2><p>${first.step === "engine" ? "First the AI engine, a small download." : "This takes a while. If you stop or close Hokusai, the next try goes on from there."}</p>${job ? `<div class="row">${progressCell(job)}${first.step === "model" ? cancelBtn(pullJob("first")) : ""}</div>` : ""}`;
+  else if (!first.asked) html = `<i class="sk w40 tall"></i><i class="sk w80"></i>`;
+  else if (!m) html = `<h2>Get your first model</h2><p>None of our suggestions fits the free memory and disk space of this PC. Smaller ones are in the list.</p><div class="row"><button class="primary big" data-goto="models">See all models</button></div>`;
+  else html = `<h2>Get your first model</h2><p>These fit your PC. The model stays here and works without internet.</p>
+    <div class="cards" role="radiogroup" aria-label="Model">${first.models.map((x, i) => `<button type="button" role="radio" aria-checked="${i === first.pick}" data-first="${i}" class="mcard${i === first.pick ? " on" : ""}">${modelTile(x)}<div><b>${esc(x.name)}</b><span>${gb(x.size)} · ${i || first.models.length === 1 ? "Smaller download" : "Strongest on this PC"}</span></div></button>`).join("")}</div>
+    <div class="row"><button class="primary big" id="first-go">Download and set up</button><button class="link" data-goto="models">All models</button></div>`;
+  if (box.innerHTML !== html) box.innerHTML = html;
+}
+$("#pc-first").addEventListener("click", e => {
+  const card = e.target.closest("[data-first]");
+  if (card) { first.pick = +card.dataset.first; renderFirst(); return $(`[data-first="${first.pick}"]`).focus(); }
+  if (e.target.closest("[data-goto=volta], [data-goto=darwin]")) { first.step = ""; return renderFirst(); }
+  if (!e.target.closest("#first-go")) return;
+  const m = first.models[first.pick];
+  const model = () => {
+    first.step = "model";
+    pull("first", m.name, m.args, code => { first.step = code === 0 ? "done" : ""; first.got = m.name; renderFirst(); });
+    renderFirst();
+  };
+  if (state.profile.llama_cpp) return model();
+  first.step = "engine";
+  installEngine(ok => { if (ok) model(); else { first.step = ""; renderFirst(); } });
+  renderFirst();
 });
 
 // The core writes device warnings in German (score.json, runs.jsonl); the app shows them in English.
@@ -241,40 +326,15 @@ async function loadScore() {
   renderScore();
 }
 
-function heroScore() {
-  const s = state.score;
-  if (!s?.overall) return `<span>No PC score yet · measure it below</span>`;
-  return `<b>${Math.round(s.overall)}</b><span>PC score${s.complete ? "" : " · partial"}</span>`;
-}
-
 function renderScore(progress, pct = null) {
-  if ($("#hero-score")) $("#hero-score").innerHTML = heroScore();
   const box = $("#score-body"), s = state.score;
   if (progress) { box.innerHTML = waitHTML("Measuring this PC", pct, progress); return; }
-  if (!s) {
-    box.innerHTML = `<div class="empty"><b>No score yet</b>Download the quick set under
-      <a href="#" data-goto="models">Models</a>, then press <strong>Measure</strong>. Takes a few minutes; plug in your charger.</div>`;
-    return;
-  }
-  const answer = t => {
-    const v = Object.values(s.models).filter(m => m.tier === t && m.answer_tps).map(m => m.answer_tps);
-    return v.length ? `answers ~${Math.round(v.reduce((a, b) => a + b) / v.length)} tokens/s` : "";
-  };
-  const tiers = Object.entries(s.tiers).map(([t, v]) => v.score
-    ? `<div class="tiercard" title="${esc(TIERS[t])}"><div class="t">${t}</div><div class="v">${Math.round(v.score)}</div><div class="s">${answer(t)}</div></div>`
-    : `<div class="tiercard off"><div class="t">${t}</div><div class="v">${TIER_OFF[v.status] || "–"}</div><div class="s">${esc(TIERS[t])}</div></div>`).join("");
-  const total = s.overall
-    ? `<div class="score-total"><small>Overall</small><div class="big">${Math.round(s.overall)}</div><small>${s.complete ? "all classes" : "partial: " + s.missing_tiers.join(", ") + " missing"}</small></div>`
-    : `<div class="score-total"><small>Overall</small><div class="big">–</div><small>nothing measured</small></div>`;
-  const own = Object.entries(s.models || {}).filter(([, m]) => m.tier === "own");
-  const ownHTML = own.length ? `<div class="own-scores"><h3>Your own models</h3>
-    <p class="muted small">Same formula, shown apart: other PCs have different files, so these don't count toward the overall score.</p>
-    <div class="score-row">${own.map(([id, m]) => `<div class="tiercard own" title="${esc(id)}"><div class="t">${esc(id)}</div>
-      <div class="v">${m.score ? Math.round(m.score) : "–"}</div><div class="s">${m.answer_tps ? `answers ~${Math.round(m.answer_tps)} tokens/s` : "incomplete"}</div></div>`).join("")}</div></div>` : "";
-  const warn = s.comparable === false ? `<div class="score-note warn">Not comparable: ${esc((s.warnings || []).map(warningEn).join("; "))}</div>` : "";
-  box.innerHTML = `<div class="score-row">${total}${tiers}</div>${ownHTML}${warn}
-    <div class="score-note muted small">Measured ${esc((s.created || "").replace("T", " "))}. 100 points ≈ an answer speed of 10 tokens/s.
-      XS–XL are model size classes, from small models to very large ones.</div>`;
+  renderFits();
+  if (!s) { box.innerHTML = `<div class="empty"><b>Not measured yet</b>Takes a few minutes.</div>`; return; }
+  const tiers = Object.entries(s.tiers).map(([t, v]) => `<li class="${v.score ? "" : "off"}" title="${esc(TIERS[t])}${v.score ? "" : ": " + (TIER_OFF[v.status] || "")}"><b>${v.score ? Math.round(v.score) : "–"}</b>${t}</li>`).join("");
+  const why = s.comparable === false ? `<span class="hint-warn" tabindex="0" title="${esc((s.warnings || []).map(warningEn).join("\n"))}">Not comparable</span>` : "";
+  box.innerHTML = `<div class="score-line" title="100 points are about 10 tokens per second"><div class="total">${s.overall ? Math.round(s.overall) : "–"}</div><ul>${tiers}</ul></div>
+    <p class="muted small">${s.complete ? "" : "Partial. "}Measured ${esc((s.created || "").slice(0, 10))}. ${why}</p>`;
 }
 
 $("#score-start").addEventListener("click", () => {
@@ -381,11 +441,15 @@ const handlers = {};
 
 async function startJob(job, label, args, onLine, onExit) {
   if (state.jobs[job]) return toast(`${label} is already running`);
+  // Only one model at a time: Euler and Volta give their memory back before anything is measured.
+  if (!job.startsWith("pull:") && !(await window.euler.release())) return toast("Euler is still building. Stop it first.", true);
+  if (!job.startsWith("pull:") && !(await window.volta.release())) return toast("Volta is still working. Stop it first.", true);
   state.jobs[job] = { label, done: 0, total: 0, text: "starting …" };
   handlers[job] = { onLine, onExit };
   renderJobs();
   try {
     await invoke("bench_start", { job, args });
+    return true;
   } catch (e) {
     delete state.jobs[job];
     renderJobs();
@@ -401,7 +465,16 @@ function renderJobs() {
   }).join("");
 }
 
+// Darwin runs as a job like the others, but has its own page.
+window.measureJob = (job, label, args, onLine, onExit) => (busy("pull:") ? toast("Wait for downloads to finish first: they skew the results.", true) : startJob(job, label, args, onLine, onExit));
+window.jobText = (job, e) => {
+  const j = state.jobs[job], text = { measure: () => `Measuring ${window.modelName(e.name).name}`, winner: () => "Looking at other versions", tuning: () => "Looking for the best settings" }[e.event];
+  if (j && text) { j.text = text(); renderJobs(); }
+};
+window.pullModel = (file, repo) => pull(`${repo}|${file.name}`, `${repo.split("/").pop()} ${file.quant}`, [repo, "--file", file.name]);
+
 const busy = prefix => Object.keys(state.jobs).some(k => k.startsWith(prefix));
+window.eulerBlockers = () => Object.fromEntries(Object.entries(state.jobs).filter(([k]) => !k.startsWith("pull:")).map(([k, j]) => [k, j.label]));
 
 T.event.listen("bench://line", ({ payload }) => handlers[payload.job]?.onLine?.(payload));
 T.event.listen("bench://exit", ({ payload }) => {
@@ -423,6 +496,7 @@ function progressCell(job) {
 }
 
 function rerenderModels() {
+  renderFirst();
   renderReference();
   renderHFResults();
   renderFiles();
@@ -443,8 +517,9 @@ function refJob(id) {
 /** Download a benchmark model (by id) or a Hugging Face repo (optionally one file).
  *  queue: several reference ids in one core process (quick set). */
 function pull(key, label, args, onDone, queue) {
-  if (busy("run") || busy("score")) return toast("Downloads are paused while a measurement runs (they skew the results).", true);
+  if (busy("run") || busy("score") || busy("darwin")) return toast("Downloads are paused while a measurement runs (they skew the results).", true);
   const job = pullJob(key);
+  loadLogos(true);
   startJob(job, label, ["models", "--json", "pull", ...args], ({ json }) => {
     const j = state.jobs[job];
     if (!json || !j) return;
@@ -465,7 +540,7 @@ function pull(key, label, args, onDone, queue) {
     rerenderModels();
   }, ({ code, cancelled }, j) => {
     if (cancelled) toast(`${label}: stopped. Downloading again resumes where it stopped.`);
-    else if (code === 0) { toast(`${label}: downloaded and verified.`); loadProfile(); }
+    else if (code === 0) { if (key !== "first") toast(`${label}: downloaded and verified.`); loadProfile(); }
     else toast(`${label}: ${j?.error || "download failed."}`, true);
     loadReference();
     rerenderModels();
@@ -482,6 +557,7 @@ const cancelBtn = job => `<button class="small" data-cancel="${esc(job)}" title=
 
 // -- Models: benchmark models --------------------------------------------------------------
 async function loadReference(verify = false) {
+  if (!state.reference) $("#ref-table").innerHTML = skeleton(9);
   $("#ref-note").textContent = verify ? "Checking files, this can take a minute for large models …" : "";
   try {
     const lines = await bench(["models", "--json", verify ? "verify" : "list"]);
@@ -490,7 +566,6 @@ async function loadReference(verify = false) {
     state.token = ref.token;
     renderReference();
     renderToken();
-    renderMemory();
   } catch (e) {
     toast(String(e), true);
   }
@@ -506,38 +581,30 @@ function renderReference() {
   if (!ref) return;
   const todo = quickTodo();
   const qb = $("#ref-quick");
-  qb.disabled = !todo.length;
-  qb.textContent = todo.length
-    ? `Download quick set (${todo.length} ${todo.length === 1 ? "model" : "models"} · ${gb(todo.reduce((s, m) => s + m.size, 0))})`
-    : "Quick set ready ✓";
+  qb.hidden = !todo.length;
+  qb.disabled = !!state.jobs[pullJob(QUICK)];
+  qb.textContent = `Get the starter set · ${gb(todo.reduce((s, m) => s + m.size, 0))}`;
 
-  let html = `<div class="tablewrap"><table class="ref"><thead><tr><th>Model</th><th>Download</th><th>Fits your PC?</th><th></th></tr></thead><tbody>`;
-  for (const tier of Object.keys(TIERS)) {
-    const rows = ref.models.filter(m => m.tier === tier);
-    if (!rows.length) continue;
-    html += `<tr class="group"><td colspan="4"><span class="tier">${tier}</span><span class="muted">${esc(TIERS[tier])}</span></td></tr>`;
-    for (const m of rows) {
-      const rj = refJob(m.id);
-      let act;
-      if (rj) act = `<div class="row-act">${progressCell(rj.job)}${cancelBtn(rj.key)}</div>`;
-      else if (m.status === "ok") act = badge("ok", "Ready ✓", m.tier === "jury"
-        ? "Downloaded and verified. Rates pictures after each benchmark." : "Downloaded and verified. Counts toward the PC score.");
-      else if (m.status === "unverified")
-        act = `<button class="small" data-verify title="This file is already on your PC. Check it once so it counts toward the PC score.">Found · check it</button>`;
-      else {
-        const other = m.status === "different"
-          ? `<span class="muted small" title="A file with this name is on your PC, but it's a different version. You can still benchmark it as your own model; it just doesn't count toward the overall PC score.">other version found</span>` : "";
-        act = `<div class="row-act">${other}<button class="small ${m.fit.level === "too_big" ? "" : "primary"}" data-pull="${esc(m.id)}">Download</button></div>`;
-      }
-      const kindText = { moe: "Mixture of experts", vision: "Vision model + image encoder" }[m.kind] || "Dense";
-      html += `<tr><td><span class="mname">${esc(m.id)}</span>${m.quick ? " " + badge("ref", "Quick set", "One model per class plus the jury. Enough for a first PC score.") : ""}
-          <div class="msub">${kindText} · ${esc(m.license)} license</div></td>
-        <td class="num">${gb(m.size)}</td>
-        <td>${fitBadge(m.fit)}</td>
-        <td class="act">${act}</td></tr>`;
-    }
-  }
-  $("#ref-table").innerHTML = html + "</tbody></table></div>";
+  const known = new Set(ref.models.flatMap(m => m.status === "ok" ? [m.id, m.size] : [m.id])); // the same file under another name is one model
+  const own = (state.profile?.models || []).filter(m => !known.has(m.name) && !known.has(m.file_size)).map(m => ({ id: m.name, size: m.file_size, own: true }));
+  const card = m => {
+    const rj = m.own ? null : refJob(m.id), local = (state.profile?.models || []).find(x => x.name === m.id || x.file_size === m.size);
+    let foot = "";
+    if (rj) foot = progressCell(rj.job) + cancelBtn(rj.key);
+    else if (!m.own && m.status === "unverified") foot = `<button class="small" data-verify title="Already on your PC. Check it once so it counts toward the PC score.">Check</button>`;
+    else if (!m.own && m.status !== "ok") foot = `<button class="small" data-pull="${esc(m.id)}"${m.status === "different" ? ` title="Another version of this file is on your PC."` : ""}>Download</button>`;
+    return modelCard(local ? { ...localCard(local), id: m.id } : { id: m.id, size: m.size, sees: !!m.mmproj }, { foot,
+      title: m.own ? "Your own model" : `${m.tier === "jury" ? "Rates the pictures" : TIERS[m.tier] || ""} · ${m.license} license` });
+  };
+  const here = m => m.status === "ok" || m.status === "unverified";
+  const bySize = (a, b) => a.size - b.size;
+  const ready = [...ref.models.filter(here), ...own].sort(bySize), rest = ref.models.filter(m => !here(m)).sort(bySize);
+  const big = rest.filter(m => m.fit.level === "too_big" && !refJob(m.id)), get = rest.filter(m => !big.includes(m));
+  const cards = list => `<div class="cards">${list.map(card).join("")}</div>`;
+  const group = (title, list) => list.length ? `<div class="part"><div class="part-head"><h2>${title}</h2><span class="muted small">${list.length}</span></div>${cards(list)}</div>` : "";
+  const open = $("#ref-table details")?.open ? " open" : "";
+  $("#ref-table").innerHTML = group("Get more", get) + group("On this PC", ready)
+    + (big.length ? `<details class="part"${open}><summary>${big.length} too big for this PC</summary>${cards(big)}</details>` : "");
 }
 
 $("#ref-table").addEventListener("click", e => {
@@ -600,10 +667,10 @@ function renderToken() {
   const st = state.token;
   const fromEnv = st?.source === "env";
   $("#token-text").hidden = false;
-  $("#token-text").textContent = !st?.set ? "" : fromEnv ? "Hugging Face token active (HF_TOKEN)" : "Hugging Face token active ✓";
+  $("#token-text").textContent = !st?.set ? "" : fromEnv ? "Hugging Face token active (HF_TOKEN)" : "Hugging Face token active";
   const edit = $("#token-edit");
   edit.hidden = fromEnv;
-  edit.textContent = st?.set ? "Remove" : "Add Hugging Face token for faster downloads";
+  edit.textContent = st?.set ? "Remove token" : "Add Hugging Face token";
   edit.dataset.mode = st?.set ? "remove" : "add";
   $("#token-form").hidden = true;
 }
@@ -645,6 +712,7 @@ $("#token-form").addEventListener("submit", async e => {
 let searchSeq = 0;
 async function searchHF(q) {
   const seq = ++searchSeq;
+  loadLogos(true);
   state.hfLoaded = true;
   $("#hf-results").innerHTML = `<div class="muted">${q ? "Searching …" : "Loading popular models …"}</div>`;
   try {
@@ -681,13 +749,12 @@ function renderHFResults() {
     const sel = state.hfRepo?.repo === r.repo ? " sel" : "";
     const act = job ? `${progressCell(job)}${cancelBtn(pullJob(r.repo))}`
       : `<button class="small ghost" data-versions="${esc(r.repo)}" title="Pick a specific version (quantization)">Versions</button>
-      <button class="small primary" data-get="${esc(r.repo)}" ${locked ? "disabled" : ""}
+      <button class="small" data-get="${esc(r.repo)}" ${locked ? "disabled" : ""}
         title="${locked ? "Needs a Hugging Face token and an accepted license" : "Picks the best version that fits your PC"}">Download</button>`;
     const [owner, name] = r.repo.split("/");
     return `<div class="item${sel}">
       <div><div class="name">${esc(name.replace(/[-_.]?gguf$/i, ""))} <span class="owner">by ${esc(owner)}</span></div>
-      <div class="meta">${r.downloads.toLocaleString("en-US")} downloads · ${esc(r.license || "license unknown")}
-        ${r.pipeline === "image-text-to-text" ? " · understands images" : ""}${r.gated ? " · " + badge("different", "login needed") : ""}</div></div>
+      <div class="meta" title="${esc(r.license || "license unknown")}">${new Intl.NumberFormat("en", { notation: "compact" }).format(r.downloads)} downloads${r.pipeline === "image-text-to-text" ? " · sees images" : ""}${r.gated ? " · login needed" : ""}</div></div>
       <div class="row-act">${act}</div></div>`;
   }).join("");
 }
@@ -715,7 +782,8 @@ $("#hf-results").addEventListener("click", async e => {
 });
 
 /** Same choice as `bench models pull` without --file: Q4_K_M if it fits, else the largest that fits. */
-function recommended(models) {
+function recommended(all) {
+  const models = all.filter(f => f.size * 20 >= Math.max(...all.map(m => m.size))); // tiny ones are helper files
   const q4 = models.find(f => (f.quant || "").toUpperCase() === "Q4_K_M" && f.fit.level === "ok");
   if (q4) return q4;
   const sensible = models.filter(f => !["F32", "F16", "BF16"].includes((f.quant || "").toUpperCase()));
@@ -727,8 +795,7 @@ function renderFiles() {
   const box = $("#hf-files");
   const info = state.hfRepo;
   if (!info) {
-    box.innerHTML = `<div class="hint muted small">Click <strong>Download</strong> to get the best version for your PC,
-      or <strong>Versions</strong> to pick one yourself. Smaller versions are faster, larger ones are more accurate.</div>`;
+    box.innerHTML = "";
     return;
   }
   if (info.loading) { box.innerHTML = `<div class="muted">Loading versions of ${esc(info.repo)} …</div>`; return; }
@@ -758,90 +825,181 @@ $("#hf-files").addEventListener("click", e => {
 });
 
 // -- Benchmark -----------------------------------------------------------------------------
+const DEPTHS = [, { id: "quick", n: "Ripple", s: "Quick look, a few tasks", p: 1, min: 15 }, { id: "standard", n: "Wave", s: "Every task once", p: 2, min: 30 },
+  { id: "full", n: "The Great Wave", s: "Every task three times, with and without thinking", p: 4, min: 240 }];
+const runSky = window.voyage($("#run-sky")), runWave = window.detailWave(() => {}, { id: "rd", levels: DEPTHS });
+$("#rd-level").addEventListener("input", () => runSummary());
+$("#rd-level").addEventListener("change", () => runSummary());
+$("#rd-level").addEventListener("keydown", () => setTimeout(runSummary));
+
 function renderRunModels() {
-  const models = state.profile?.models || [];
-  const box = $("#run-models");
+  const models = state.profile?.models || [], box = $("#run-models");
   const chosen = new Set($$("input:checked", box).map(i => i.value));
-  box.innerHTML = models.length ? models.map(m => `<label class="${chosen.has(m.name) ? "on" : ""}">
-    <input type="checkbox" value="${esc(m.name)}" ${chosen.has(m.name) ? "checked" : ""}>
-    <span class="nm" title="${esc(m.name)}">${esc(m.name)}</span><span class="sz">${gb(m.file_size)}</span></label>`).join("")
-    : `<div class="empty"><b>No models found</b>Download one under <a href="#" data-goto="models">Models</a>.</div>`;
+  box.innerHTML = !state.profile ? skeleton(6) : models.length ? models.map(m => `<label><input type="checkbox" value="${esc(m.name)}" ${chosen.has(m.name) ? "checked" : ""}>${modelCard(localCard(m))}</label>`).join("")
+    : `<div class="empty"><b>No models yet</b>Download one under <a href="#" data-goto="models">Models</a>.</div>`;
   runSummary();
 }
-
-const DEPTH_MIN = { quick: 10, standard: 45, full: 240 };
-function runDepth() { return $("#run-depth input:checked")?.value || "standard"; }
-function runSummary() {
-  const n = $$("#run-models input:checked").length, k = $$("#run-suites input:checked").length;
-  const min = n * DEPTH_MIN[runDepth()] * (k / 6 * .8 + .2);
-  $("#run-summary").textContent = !n ? "Pick at least one model"
-    : !k ? "Pick at least one test"
-    : `${n} model${n === 1 ? "" : "s"} · ${k} of 6 tests · ${runDepth()} · about ${min < 90 ? Math.round(min / 5) * 5 + " min" : (min / 60).toFixed(1) + " h"}`;
+const runModels = () => $$("#run-models input:checked").map(i => i.value);
+function runSuites() {
+  const areas = $$("#run-areas input:checked").map(i => i.value);
+  return [...areas.filter(a => a !== "art"), ...(areas.includes("art") ? $$("#run-art input[value]:checked").map(i => i.value).filter(v => v.length === 1) : [])].sort();
 }
-$("#run-models").addEventListener("change", e => { e.target.closest("label")?.classList.toggle("on", e.target.checked); runSummary(); });
-$("#run-suites").addEventListener("change", e => { e.target.closest(".tile")?.classList.toggle("on", e.target.checked); runSummary(); });
-$("#run-depth").addEventListener("change", () => { $$("#run-depth .opt").forEach(o => o.classList.toggle("on", $("input", o).checked)); runSummary(); });
+const runDepth = () => DEPTHS[runWave.level];
+function runTitle(title, line) { $("#run-title").textContent = title; $("#run-line").textContent = line; }
+function runSummary() {
+  if (busy("run")) return;
+  const n = runModels().length, k = runSuites().length, min = n * runDepth().min * (k / 6 * .8 + .2);
+  $("#run-summary").textContent = !n ? "Pick at least one model above" : !k ? "Pick something to test"
+    : `${n} model${n === 1 ? "" : "s"}, about ${min < 90 ? Math.max(5, Math.round(min / 5) * 5) + " minutes" : (min / 60).toFixed(min < 600 ? 1 : 0).replace(".0", "") + " hours"}`;
+  $("#run-start").disabled = !n || !k;
+  if (!$("#run-verdict").innerHTML) runTitle("Which model is best on this PC?", "Same tasks for all of them. The sun shows how far they are.");
+  const boxes = $$("#run-models input");
+  $("#run-all").textContent = boxes.length && boxes.every(b => b.checked) ? "Select none" : "Select all";
+}
+for (const id of ["#run-models", "#run-areas", "#run-art"]) $(id).addEventListener("change", runSummary);
 $("#run-all").addEventListener("click", () => {
   const boxes = $$("#run-models input"), all = boxes.every(b => b.checked);
-  boxes.forEach(b => { b.checked = !all; b.closest("label").classList.toggle("on", !all); });
-  $("#run-all").textContent = all ? "Select all" : "Select none";
+  boxes.forEach(b => { b.checked = !all; });
   runSummary();
 });
 
+const AREAS = [["Thinking and code", "B"], ["Using tools", "C"], ["Making art", "DEF"]];
+const MISSING = { tools: "tools do not work with it here", vision: "it cannot see pictures", ctx: "its memory for long texts is too small" };
+/** What a plain number hides. "It" speaks for a single model, else the name does. */
+const FLAGS = {
+  made_up: (who, n, r) => `${who} made up ${n === 1 ? "an answer" : n + " answers"} instead of looking ${n === 1 ? "it" : "them"} up (${n} of ${r.tools} tool tasks).`,
+  cut_off: (who, n) => `${who} hit the length limit in ${n} task${n === 1 ? "" : "s"}. ${n === 1 ? "The answer broke off unfinished, so it" : "The answers broke off unfinished, so they"} may not be wrong.`,
+  error: (who, n) => `${who} broke off with an error in ${n} task${n === 1 ? "" : "s"}. ${n === 1 ? "It is" : "They are"} not part of the points.`,
+  timeout: (who, n) => `${who} ran out of time in ${n} task${n === 1 ? "" : "s"}.`,
+};
+/** Is a lead larger than what the tasks scatter by themselves? diffs: points of one model minus the other's, task by task. Few tasks need a larger lead (t distribution, 95 %). */
+function clearLead(diffs) {
+  const n = diffs.length;
+  if (n < 3) return false;
+  const d = diffs.reduce((a, b) => a + b, 0) / n, error = Math.sqrt(diffs.reduce((a, v) => a + (v - d) ** 2, 0) / (n - 1) / n);
+  return d > ([, , 4.30, 3.18, 2.78, 2.57, 2.45, 2.36, 2.31, 2.26][n - 1] ?? (n < 20 ? 2.23 : 2.09)) * error;
+}
+/** ran: {model: {task: {suite, points, why, flag, level, passed}}}, points null = skipped because the model lacks something. One sentence that never hides skipped tasks,
+ *  models are compared on the tasks all of them did, and one wins only when its lead is larger than what the tasks scatter by themselves. */
+function verdict(ran) {
+  // Easy tasks tell nobody apart: they count as passed or not, their points only where nothing else was tested.
+  const scored = l => { const x = l.filter(t => t.level !== "easy"); return x.length ? x : l; };
+  const mean = v => v.length ? v.reduce((a, b) => a + b, 0) / v.length : null, tasks = n => `${n} task${n === 1 ? "" : "s"}`;
+  const all = Object.entries(ran).map(([model, t]) => {
+    const list = Object.values(t), did = list.filter(x => x.points != null), skipped = list.filter(x => x.points == null && x.flag !== "error");
+    const areas = AREAS.map(([name, suites]) => { const l = list.filter(x => suites.includes(x.suite)), d = l.filter(x => x.points != null); return { name, points: mean(scored(d).map(x => x.points)), did: d.length, of: l.length }; }).filter(x => x.of);
+    const reasons = [...new Set(skipped.map(x => MISSING[(x.why || "").match(/'(\w+)/)?.[1]] || "something it needs is missing"))].join(" and ");
+    return { model, t, areas, did: did.length, of: list.length, skipped: skipped.length, own: mean(scored(did).map(x => x.points)), easy: did.filter(x => x.level === "easy"), reasons, tools: did.filter(x => x.suite === "C").length, list };
+  });
+  const rows = all.filter(r => r.did), none = all.filter(r => !r.did);
+  if (!rows.length) return null;
+  const common = Object.keys(rows[0].t).filter(k => rows.every(r => r.t[k]?.points != null)), harder = common.filter(k => rows[0].t[k].level !== "easy");
+  const shared = harder.length ? harder : common;
+  for (const r of rows) r.points = shared.length ? mean(shared.map(k => r.t[k].points)) : r.own;
+  rows.sort((a, b) => b.points - a.points);
+  const skips = [...rows.filter(r => r.skipped).map(r => `${rows.length > 1 ? r.model + " skipped" : "It skipped"} ${tasks(r.skipped)}: ${r.reasons}.`), ...none.map(r => `${r.model} could do none of the tasks.`)].join(" ");
+  const [a, b] = rows, join = (...s) => s.filter(Boolean).join(" ");
+  const flags = Object.entries(FLAGS).flatMap(([key, say]) => rows.map(r => [r, r.list.filter(x => x.flag === key).length]).filter(([, n]) => n)
+    .map(([r, n]) => ({ key, text: say(rows.length > 1 ? r.model : "It", n, r) })));
+  for (const r of rows) if (r.easy.length) flags.push({ key: "basics", text: `${rows.length > 1 ? r.model + ": b" : "B"}asics, ${r.easy.filter(x => x.passed).length} of ${r.easy.length} passed. ${r.easy.length < r.did ? "They do not count towards the points" : "Nothing harder was tested, so the points say little"}.` });
+  if (!b) return { rows, flags, title: a.did < a.of ? `${a.model} did ${a.did} of ${a.of} tasks, with ${Math.round(a.own)} points on average` : `${a.model} reached ${Math.round(a.own)} of 100 points`, why: join(skips, "Test a second model to compare.") };
+  if (!shared.length) return { rows, flags, title: "These models cannot be compared", why: join("They have no finished task in common.", skips) };
+  const diff = shared.map(k => a.t[k].points - b.t[k].points);
+  const basis = `Compared on the ${tasks(shared.length)}${harder.length && harder.length < common.length ? " beyond the basics" : ""} ${rows.length > 2 ? "all of them" : "both"} did.`;
+  if (clearLead(diff)) return { rows, flags, title: `${a.model} did best${a.skipped > b.skipped ? `, but skipped ${tasks(a.skipped)}` : ""}`, why: join(basis, `Its lead over ${b.model} is clear.`, skips) };
+  return { rows, flags, title: `${a.model} and ${b.model} are level`, why: join(basis, `The gap is too small to call a winner${diff.length < 12 ? ", a more thorough run may tell them apart" : ""}.`, skips) };
+}
+function verdictHTML(v, note) {
+  const cell = x => x.did ? `<i style="--p:${x.points.toFixed(1)}%"></i><span>${Math.round(x.points)}${x.did < x.of ? `<small>${x.did} of ${x.of} tasks</small>` : ""}</span>` : `<em>no result</em>`;
+  const names = v.rows.length > 1 ? AREAS.map(a => a[0]).filter(n => v.rows.some(r => r.areas.some(x => x.name === n))) : [];
+  const body = v.rows.length === 1 ? `<ul style="--c:${familyColor(v.rows[0].model)}">${v.rows[0].areas.map(x => `<li><b>${x.name}</b>${cell(x)}</li>`).join("")}</ul>`
+    : `<table><thead><tr><th></th>${names.map(n => `<th>${n}</th>`).join("")}</tr></thead><tbody>${v.rows.map(r => `<tr style="--c:${familyColor(r.model)}"><th title="${esc(r.model)}">${esc(r.model)}</th>${names.map(n => { const x = r.areas.find(y => y.name === n); return `<td>${x ? cell(x) : ""}</td>`; }).join("")}</tr>`).join("")}</tbody></table>`;
+  return `<h2>${esc(v.title)}</h2><p>${note}${esc(v.why)}</p>${v.flags.map(f => `<p class="flag ${f.key}">${esc(f.text)}</p>`).join("")}${body}<a href="#" data-goto="gallery">See every task in the gallery</a>`;
+}
+
+/** A guess per task while the models work: the wait gets a game, and the user learns what a model can do. Never part of the points. */
+const call = {
+  next: null, right: 0, made: 0, since: 0,
+  reset() { Object.assign(this, { next: null, right: 0, made: 0 }); $("#call").hidden = true; $("#call-line").textContent = ""; },
+  ask(model, task) {
+    this.next = { model, task, guess: null }; this.since = Date.now();
+    $("#call").hidden = false;
+    $("#call-task").textContent = `${model}: ${task}`;
+    $$("#call button").forEach(b => { b.disabled = false; b.classList.remove("on"); });
+  },
+  pick(b) {
+    if (!this.next || this.next.guess != null || Date.now() - this.since < 350) return;  // the click was meant for the task before
+    this.next.guess = b.dataset.call === "1";
+    b.classList.add("on");
+    $$("#call button").forEach(x => (x.disabled = true));
+  },
+  result(json) {
+    const n = this.next;
+    this.next = null;
+    $$("#call button").forEach(x => (x.disabled = true));
+    if (!n || n.guess == null || n.task !== json.task || n.model !== json.model || json.passed == null) return;
+    const right = n.guess === !!json.passed;
+    this.made++; this.right += right;
+    $("#call-line").textContent = `${right ? "Right" : "Wrong"}: ${json.task} ${json.passed ? "passed" : "failed"}. ${this.right} of ${this.made} calls right.`;
+  },
+  summary() { return this.made ? `You called ${this.right} of ${this.made} right. ` : ""; },
+};
+$("#call").addEventListener("click", e => { const b = e.target.closest("[data-call]"); if (b) call.pick(b); });
+
 $("#run-start").addEventListener("click", () => {
-  if (!$$("#run-models input:checked").length) return toast("Pick at least one model.", true);
-  if (!$$("#run-suites input:checked").length) return toast("Pick at least one test.", true);
   if (busy("pull:")) return toast("Wait for downloads to finish first: they skew the results.", true);
   preflight("Benchmark", startRun);
 });
 function startRun() {
-  const models = $$("#run-models input:checked").map(i => i.value);
-  if (!models.length) return toast("Pick at least one model.", true);
+  const models = runModels(), suites = runSuites(), depth = runDepth().id, all = suites.length === 6;
+  if (!models.length || !suites.length) return;
   if (busy("pull:")) return toast("Wait for downloads to finish first: they skew the results.", true);
-  const suites = $$("#run-suites input:checked").map(i => i.value);
-  if (!suites.length) return toast("Pick at least one test.", true);
-  const depth = runDepth();
-  const all = suites.length === 6;
-  const suiteArg = depth === "full" ? (all ? "full" : suites.join(","))
-    : (all ? depth : depth + ":" + suites.join(","));
-  const args = ["run", "--suite", suiteArg, "--models", models.join(","), "-y", "--no-open"];
+  const args = ["run", "--suite", depth === "full" ? (all ? "full" : suites.join(",")) : (all ? depth : depth + ":" + suites.join(",")), "--models", models.join(","), "-y", "--no-open"];
   if (!$("#run-jury").checked) args.push("--no-jury");
-  const log = $("#run-log");
+  const log = $("#run-log"), t0 = Date.now(), ran = {}, count = {};
+  let done = 0;
   log.textContent = `$ bench ${args.join(" ")}\n`;
-  $("#run-start").hidden = true;
-  $("#run-stop").hidden = false;
-  $("#run-state").textContent = "running …";
-  $$("#run-setup > .panel:not(#run-live)").forEach(x => x.hidden = true);
-  const wait = $("#run-wait");
-  $("#run-live").hidden = false;
-  runEasel.start();
-  const t0 = Date.now();
-  const last = [];
-  wait.hidden = false;
-  wait.innerHTML = waitHTML("Getting ready", null, "Checking models and memory …");
-  const showRun = (j, title, detail) => {
-    const pct = j.total ? 100 * j.done / j.total : null;
-    const left = j.done && j.total > j.done ? ` · about ${fmtTime((Date.now() - t0) / 1000 / j.done * (j.total - j.done))} left` : "";
-    const list = last.length ? `<ul class="recent">${last.map(r => `<li>${r}</li>`).join("")}</ul>` : "";
-    wait.innerHTML = waitHTML(title, pct, detail + left, list);
+  const running = on => {
+    $("#run-setup").hidden = $("#run-start").hidden = on;
+    $("#run-now").hidden = $("#run-stop").hidden = !on;
+    on ? runEasel.start() : runEasel.stop();
   };
+  running(true);
+  $("#run-verdict").hidden = true;
+  $("#run-verdict").innerHTML = $("#run-recent").innerHTML = "";
+  $("#run-summary").textContent = "Only one model is loaded at a time. Best leave the PC alone.";
+  runTitle("Getting ready", "Checking models and memory");
+  call.reset();
+  runSky.to(0);
   startJob("run", "Benchmark", args, ({ text, json }) => {
     const j = state.jobs.run;
     if (json?.event === "run_progress" && j) {
+      j.done = json.done; j.total = json.total;
+      const left = json.done && json.total > json.done ? `, about ${fmtTime((Date.now() - t0) / 1000 / json.done * (json.total - json.done))} left` : "";
       if (json.phase === "jury") {
-        j.text = "picture jury"; j.done = json.done; j.total = json.total;
-        showRun(j, "Picture jury", `A vision model looks at picture ${json.done + 1} of ${json.total} …`);
+        j.text = "second opinion";
+        $("#call").hidden = true;
+        runTitle("Looking at the pictures", `Picture ${json.done + 1} of ${json.total}`);
       } else if (json.phase === "model") {
-        j.done = json.done; j.total = json.total; j.text = json.model;
-        showRun(j, `Artist ${json.index + 1} of ${json.count}: ${esc(json.model)}`, "Loading the model …");
+        j.text = json.model;
+        runTitle(json.model, `Model ${json.index + 1} of ${json.count} is loading`);
+        runSky.to(json.total ? json.done / json.total : 0);
+      } else if (json.phase === "task") {
+        call.ask(json.model, json.task);
       } else {
-        j.done = json.done; j.total = json.total; j.text = `${json.done}/${json.total} tasks`;
-        const mark = json.status !== "ok" ? `<span class="muted">${json.status === "unsupported" ? "not supported" : esc(json.status)}</span>`
-          : json.score == null ? `<span class="muted">measured</span>`
-          : `<b class="${json.passed ? "ok" : "warn"}">${Math.round(json.score)} pts</b>`;
-        last.unshift(`${esc(json.task)} ${mark}`);
-        last.splice(4);
-        showRun(j, esc(json.model), `${json.done} of ${json.total} tasks done`);
+        call.result(json);
+        j.text = `${json.done}/${json.total} tasks`;
+        done = json.done;
+        runTitle(json.model, `${json.done} of ${json.total} tasks${left}`);
+        runSky.to(json.done / json.total);
+        if (json.suite !== "A" && (json.score != null || json.status === "unsupported" || json.status === "error")) {
+          const nth = count[json.model + json.task] = (count[json.model + json.task] || 0) + 1;
+          (ran[json.model] ??= {})[json.task + nth] = { suite: json.suite || "", points: json.score, why: json.reason, flag: json.flag, level: json.level, passed: json.passed };
+        }
+        const mark = json.status !== "ok" ? `<span class="muted">${json.status === "unsupported" ? "skipped" : esc(json.status)}</span>`
+          : json.score == null ? `<span class="muted">measured</span>` : `<b class="${json.passed ? "ok" : "warn"}">${Math.round(json.score)}</b>`;
+        $("#run-recent").insertAdjacentHTML("afterbegin", `<li><span>${esc(json.task)}</span>${mark}</li>`);
+        $("#run-recent").children[6]?.remove();
       }
       renderJobs();
       return;
@@ -850,15 +1008,16 @@ function startRun() {
     log.textContent += text + "\n";
     if (atEnd) log.scrollTop = log.scrollHeight;
   }, ({ code, cancelled }) => {
-    wait.hidden = true;
-    runEasel.stop();
-    $("#run-live").hidden = true;
-    $$("#run-setup > .panel:not(#run-live)").forEach(x => x.hidden = false);
-    $("#run-start").hidden = false;
-    $("#run-stop").hidden = true;
-    $("#run-state").textContent = cancelled ? "stopped (finished attempts are saved)" : code === 0 ? "done" : `exited with code ${code}`;
-    if (code === 0) { toast("Benchmark done. See it in the gallery."); loadGallery(); }
-  });
+    running(false);
+    const v = verdict(ran), good = code === 0 && !cancelled;
+    if (good) runSky.to(1);
+    if (v) $("#run-verdict").innerHTML = verdictHTML(v, (good ? "" : "Stopped early, so this is only part of the picture. ") + call.summary());
+    $("#run-verdict").hidden = !v;
+    runTitle(good ? "All done" : cancelled ? "Stopped" : "Something went wrong", good ? "The sun has set." : cancelled ? `${done} finished tasks are saved.` : `Exit code ${code}. The technical log below says more.`);
+    if (!v) $("#run-verdict").innerHTML = " ";  // keeps the closing line above
+    setTimeout(runSummary);
+    if (code === 0) loadGallery();
+  }).then(() => { if (!state.jobs.run && !$("#run-now").hidden) { running(false); runSummary(); } });  // it never started: Euler is still building
 }
 $("#run-stop").addEventListener("click", () => invoke("bench_cancel", { job: "run" }));
 
@@ -898,45 +1057,71 @@ async function loadGallery() {
   renderBoard();
 }
 
+// The Vernissage: one session hangs on the wall, the others wait below. Which one is kept by its folder name.
+let shownRun = null;
+const vnMark = e => logoOf(e.model) || `<i class="vn-dot" style="background:${familyColor(e.model)}"></i>`;
+const vnName = e => window.modelName(e.model).name;
+
 function renderGallery() {
-  const box = $("#gallery-list"), runs = state.runs || [];
+  const box = $("#gallery-list"), runs = (state.runs || []).filter(r => r.kind !== "score");
   if (!runs.length) {
-    box.innerHTML = `<div class="panel empty"><b>No sessions yet</b>Start one under <a href="#" data-goto="run">Benchmark</a>.</div>`;
+    box.innerHTML = `<div class="vn-wall bare"><p>The walls are still empty.<br><a href="#" data-goto="run">Start a benchmark</a> and your models fill them.</p></div>`;
     return;
   }
-  box.innerHTML = runs.map((r, i) => {
-    if (r.kind === "score") return `<div class="run compact"><div class="run-head"><span class="badge ref">PC score</span>
-      <span class="when">${esc(whenText(r))}</span><span class="sub">Speed of this PC · see My PC</span></div></div>`;
-    const status = !r.finished ? badge("tight", "incomplete", "Stopped before the end. Finished attempts are saved; the numbers cover what ran.")
-      : badge("ok", "finished");
-    const artists = r.entries.length ? r.entries.map(e => `<div class="artist">
-        <div class="an" title="${esc(e.model)}">${esc(e.model)}<small>${esc(MODE_EN[e.mode])}</small></div>
-        <div class="sc">${e.score == null ? "–" : Math.round(e.score)}</div>
-        ${areaBars(e)}
-        <div class="meta">${e.decode_tps ? `${Math.round(e.decode_tps)} tok/s · ` : ""}${e.tasks_passed ?? 0}/${e.tasks_total ?? 0} passed${e.timeouts ? ` · ${e.timeouts} timeouts` : ""}</div>
-      </div>`).join("") : `<div class="muted small">No scored tasks yet.</div>`;
-    const thumbs = r.works.length ? `<div class="thumbs">${r.works.map(w => `<div class="thumb" title="${esc(w.title)} · ${esc(w.model)}">
-        <div class="mat"><img src="${w.img}" alt="${esc(w.title)}"></div><small>${esc(w.title)}</small></div>`).join("")}</div>` : "";
-    const duelPages = r.duel_pages.map(d => `<button class="link small" data-open="${esc(d.path)}">Duel: ${esc(d.task)}</button>`).join(" · ");
-    return `<article class="run">
-      <div class="run-head">
-        <span class="when">${esc(whenText(r))}</span>${status}
-        <span class="badge plain">${esc(DEPTH_EN[r.mode] || r.suite || "–")}</span>
-        <span class="sub">${r.attempts} attempts · ${esc(r.device)}</span>
-        <div class="actions">
-          ${r.duels.length ? `<button class="small" data-duel="${i}" title="Replay two artists side by side">Duel</button>` : ""}
-          ${r.report ? `<button class="small primary" data-open="${esc(r.report)}">Open report</button>`
-            : `<button class="small" data-report="${i}" title="Builds the report from the finished attempts">Create report</button>`}
-        </div>
-      </div>
-      <div class="run-body"><div class="artists">${artists}</div>${thumbs}</div>
-      ${duelPages ? `<div class="run-foot"><span class="muted">Duels:</span> ${duelPages}</div>` : ""}
-    </article>`;
-  }).join("");
+  const r = runs.find(x => x.name === shownRun) || runs.find(x => x.works.length > 2) || runs[0];
+  shownRun = r.name;
+  const at = state.runs.indexOf(r);
+  const facts = [DEPTH_EN[r.mode] || r.suite, `${r.attempts} attempts`, r.device.split(" · ")[0]].filter(Boolean).map(esc).join(" · ");
+  const hang = r.works.length ? `<div class="vn-hang n${r.works.length}">${r.works.map((w, i) => `<button class="vn-work" data-work="${i}" style="--i:${i}">
+      <span class="vn-frame"><img src="${w.img}" alt="${esc(w.title)}"></span>
+      <span class="vn-label"><b>${esc(w.title)}</b><span>${esc(vnName(w))}</span></span></button>`).join("")}</div>`
+    : `<p class="vn-words">No pictures in this session. The models solved ${r.entries.some(e => e.areas?.B != null) ? "logic, code and text" : "speed and tool"} tasks. Their points are below${r.report ? ", every answer is in the report" : ""}.</p>`;
+  const artists = r.entries.map(e => {
+    const areas = Object.keys(AREA_NAMES).filter(a => e.areas?.[a] != null);
+    return `<li><span class="vn-who">${vnMark(e)}<span><b>${esc(vnName(e))}</b><small>${[MODE_EN[e.mode], e.quant].filter(Boolean).map(esc).join(" · ")}</small></span></span>
+      <span class="vn-areas">${areas.map(a => `<span><small>${AREA_NAMES[a]}</small><i><i style="width:${Math.min(100, e.areas[a])}%"></i></i><b>${Math.round(e.areas[a])}</b></span>`).join("")}</span>
+      <span class="vn-sum"><strong>${e.score == null ? "–" : Math.round(e.score)}</strong><small>${e.tasks_total ? `${e.tasks_passed ?? 0} of ${e.tasks_total} solved` : "speed only"}${e.decode_tps ? `<br>${Math.round(e.decode_tps)} tok/s` : ""}${e.skipped ? `<br>${e.skipped} not supported` : ""}${e.timeouts ? `<br>${e.timeouts} out of time` : ""}</small></span></li>`; }).join("");
+  const past = runs.filter(x => x !== r).map(x => `<li><button data-show="${esc(x.name)}">
+      <span class="vn-when"><b>${esc(whenText(x))}</b><small>${[DEPTH_EN[x.mode] || x.suite, !x.finished && "incomplete"].filter(Boolean).map(esc).join(" · ")}</small></span>
+      <span class="vn-cast">${x.entries.slice(0, 6).map(e => `<span title="${esc(e.model)}">${vnMark(e)}</span>`).join("")}<small>${x.entries.length === 1 ? esc(vnName(x.entries[0])) : x.entries.length ? `${x.entries.length} models` : "no points yet"}</small></span>
+      <span class="vn-mini">${x.works.slice(0, 4).map(w => `<img src="${w.img}" alt="" loading="lazy">`).join("")}</span></button></li>`).join("");
+  box.innerHTML = `<section class="vn-wall" aria-label="Pictures of this session">
+      <header><div><h2>${esc(whenText(r))}</h2><p>${facts}${r.finished ? "" : ` · <span class="vn-cut" title="Stopped before the end. Finished attempts are saved, the numbers cover what ran.">incomplete</span>`}</p></div>
+        <div class="actions">${r.duels.length ? `<button data-duel="${at}" title="Replay two models side by side">Duel</button>` : ""}
+          ${r.report ? `<button class="primary" data-open="${esc(r.report)}">Open report</button>` : `<button data-report="${at}" title="Builds the report from the finished attempts">Create report</button>`}</div></header>
+      ${hang}</section>
+    ${artists ? `<section class="vn-artists"><h2>The artists</h2><ol>${artists}</ol></section>` : ""}
+    ${r.duel_pages.length ? `<p class="vn-duels">Recorded duels: ${r.duel_pages.map(d => `<button class="link" data-open="${esc(d.path)}">${esc(r.duels.find(x => x.task === d.task)?.title ?? d.task)}</button>`).join(" ")}</p>` : ""}
+    ${past ? `<section class="vn-past"><h2>Other sessions</h2><ol>${past}</ol></section>` : ""}`;
 }
+
+// Small pictures are pixel art: enlarge them with hard edges.
+for (const box of [$("#gallery-list"), $("#vn-dlg")]) box.addEventListener("load", e => { if (e.target.tagName === "IMG" && e.target.naturalWidth && !e.target.closest(".vn-who, .vn-cast, #vn-by")) e.target.classList.toggle("px", e.target.naturalWidth <= 96); }, true);
+
+// Step closer: one picture large, with arrow keys through the room.
+let vnAt = 0;
+const vnWorks = () => state.runs.find(r => r.name === shownRun)?.works ?? [];
+function vnShow(i) {
+  const all = vnWorks(), w = all[vnAt = (i + all.length) % all.length];
+  if (!w) return;
+  $("#vn-img").src = w.img; $("#vn-img").alt = w.title; 
+  $("#vn-title").textContent = w.title;
+  $("#vn-by").innerHTML = `${vnMark(w)}${esc(vnName(w))}`;
+  $("#vn-points").textContent = w.score == null ? "" : `${Math.round(w.score)} of 100 points from the automatic check`;
+  $("#vn-prev").hidden = $("#vn-next").hidden = all.length < 2;
+  if (!$("#vn-dlg").open) $("#vn-dlg").showModal();
+}
+$("#vn-prev").addEventListener("click", () => vnShow(vnAt - 1));
+$("#vn-next").addEventListener("click", () => vnShow(vnAt + 1));
+$("#vn-x").addEventListener("click", () => $("#vn-dlg").close());
+$("#vn-dlg").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+$("#vn-dlg").addEventListener("keydown", e => { if (e.key === "ArrowRight") vnShow(vnAt + 1); if (e.key === "ArrowLeft") vnShow(vnAt - 1); });
 
 $("#gallery-refresh").addEventListener("click", loadGallery);
 $("#gallery-list").addEventListener("click", async e => {
+  const work = e.target.closest("[data-work]"), other = e.target.closest("[data-show]");
+  if (work) return vnShow(+work.dataset.work);
+  if (other) { shownRun = other.dataset.show; renderGallery(); $("main").scrollTo({ top: 0 }); return; }
   const open = e.target.closest("[data-open]");
   if (open) return invoke("open_report", { path: open.dataset.open }).catch(err => toast(String(err), true));
   const rep = e.target.closest("[data-report]");
@@ -990,11 +1175,6 @@ $("#duel-go").addEventListener("click", async () => {
 
 // -- Leaderboard ---------------------------------------------------------------------------
 const board = { depth: "deep", area: "all" };
-$$("#board-tabs .tab").forEach(b => b.addEventListener("click", () => {
-  $$("#board-tabs .tab").forEach(x => x.classList.toggle("active", x === b));
-  $("#board-local").hidden = b.dataset.board !== "local";
-  $("#board-live").hidden = b.dataset.board !== "live";
-}));
 for (const [id, key] of [["#board-depth", "depth"], ["#board-area", "area"]]) {
   $(id).addEventListener("click", e => {
     const b = e.target.closest("button");
@@ -1007,43 +1187,54 @@ for (const [id, key] of [["#board-depth", "depth"], ["#board-area", "area"]]) {
 
 function renderBoard() {
   const box = $("#board-table");
-  if (!state.runs) { box.innerHTML = `<div class="panel muted">Loading …</div>`; return; }
-  // newest session per (device, model, thinking mode); runs come newest first
+  if (!state.runs) { box.innerHTML = skeleton(6); return; }
+  // One session per (device, model, thinking mode): the one that tested most areas, the newest of those. Runs come newest first.
+  const tested = e => Object.keys(AREA_NAMES).filter(a => e.areas?.[a] != null).length;
   const seen = new Map();
   for (const r of state.runs) {
     if (r.kind !== "run" || (board.depth === "quick") !== (r.mode === "quick")) continue;
     for (const e of r.entries) {
       const key = `${r.device}|${e.model}|${e.mode}`;
-      if (!seen.has(key)) seen.set(key, { ...e, run: r });
+      if (!seen.has(key) || tested(e) > tested(seen.get(key))) seen.set(key, { ...e, run: r });
     }
   }
   const val = e => board.area === "all" ? e.score : e.areas?.[board.area];
   const full = e => Object.keys(AREA_NAMES).every(a => e.areas?.[a] != null);
   let rows = [...seen.values()].filter(e => val(e) != null);
   // Overall: more areas tested ranks first, so one lucky task cannot top the board.
-  const tested = e => Object.keys(AREA_NAMES).filter(a => e.areas?.[a] != null).length;
   rows.sort((x, y) => (board.area === "all" ? tested(y) - tested(x) : 0) || val(y) - val(x));
   if (!rows.length) {
     box.innerHTML = `<div class="panel empty"><b>Nothing to rank yet</b>${board.area === "all" ? "" : AREA_NAMES[board.area] + " was not tested in these sessions. "}
       Run a benchmark with this depth under <a href="#" data-goto="run">Benchmark</a>.</div>`;
     return;
   }
-  const devices = new Set(rows.map(e => e.run.device));
-  box.innerHTML = `<div class="board"><table><thead><tr><th class="rank">#</th><th>Model</th><th>${board.area === "all" ? "Score" : esc(AREA_NAMES[board.area])}</th>
-    <th title="Speed · Quality · Tool use · Pixel art · 3D scenes · Vector design">Areas</th><th>Answers</th><th>Tasks</th><th>Session</th></tr></thead><tbody>
-    ${rows.map((e, i) => {
-      const v = val(e), partial = board.area === "all" && !full(e);
-      return `<tr class="${i < 3 ? "top" + (i + 1) : ""}${partial ? " partial" : ""}">
-        <td class="rank">${i + 1}</td>
-        <td><div class="mname">${esc(e.model)}</div><div class="msub">${esc(MODE_EN[e.mode])}${e.quant ? " · " + esc(e.quant) : ""}${devices.size > 1 ? " · " + esc(e.run.device) : ""}</div></td>
-        <td><div class="scorecell"><b>${Math.round(v)}</b><div class="bar"><i style="width:${Math.min(100, v)}%"></i></div>
-          ${partial ? badge("tight", "partial", "Not tested in: " + Object.keys(AREA_NAMES).filter(a => e.areas?.[a] == null).map(a => AREA_NAMES[a]).join(", "))
-            : board.area === "all" && e.tier ? badge("plain", TIER_EN[e.tier] || e.tier) : ""}</div></td>
-        <td>${areaBars(e)}</td>
-        <td class="num">${e.decode_tps ? Math.round(e.decode_tps) + " tok/s" : "–"}</td>
-        <td class="num">${e.tasks_passed ?? 0}/${e.tasks_total ?? 0}</td>
-        <td class="num">${e.run.report ? `<button class="link small" data-open="${esc(e.run.report)}">${esc(whenText(e.run))}</button>` : esc(whenText(e.run))}</td></tr>`;
-    }).join("")}</tbody></table></div>`;
+  // Two models share a rank when the tasks both did cannot tell them apart. Speed is measured, there every gap counts.
+  const cut = e => board.area === "all" && !full(e);
+  const level = (x, y) => {
+    if (board.area === "A" || cut(x) || cut(y)) return false;
+    const keys = Object.keys(x.points || {}).filter(k => y.points?.[k] && (board.area === "all" || x.points[k].suite === board.area));
+    return keys.length > 0 && !clearLead(keys.map(k => x.points[k].points - y.points[k].points));
+  };
+  let lead = 0;
+  const rank = new Map(rows.map((e, i) => { if (i && !level(rows[lead], e)) lead = i; return [e, lead + 1]; }));
+  const tied = e => rows.some(x => x !== e && rank.get(x) === rank.get(e));
+  const missing = e => "Not tested in: " + Object.keys(AREA_NAMES).filter(a => e.areas?.[a] == null).map(a => AREA_NAMES[a]).join(", ");
+  const about = e => [MODE_EN[e.mode], e.quant, e.decode_tps && Math.round(e.decode_tps) + " tok/s", e.skipped && e.skipped + " skipped", tied(e) && "level"].filter(Boolean).map(esc).join(" · ");
+  const partial = e => board.area === "all" && !full(e) ? badge("tight", "partial", missing(e)) : "";
+  const color = e => familyColor(e.model);
+  const mark = e => logoOf(e.model).replace("<img", `<img class="mark"`);
+  const open = e => e.run.report ? ` data-open="${esc(e.run.report)}" title="Open the session of ${esc(whenText(e.run))}, ${esc(e.run.device)}"` : ` disabled title="${esc(whenText(e.run))}, ${esc(e.run.device)}"`;
+  const others = rows.slice(3);
+  const ranks = list => list.length ? `<ol class="ranks">${list.map(e => { const v = val(e);
+    return `<li><button${open(e)}><em>${cut(e) ? "–" : rank.get(e)}</em><span class="who"><b>${mark(e)}${esc(e.model)}</b><span>${about(e)}</span></span>
+      <span class="bar"><i style="width:${Math.min(100, v)}%;background:${color(e)}"></i></span><strong>${Math.round(v)}</strong>${areaBars(e)}</button></li>`; }).join("")}</ol>` : "";
+  // The winner stands in the middle. The height of a step is the score.
+  const top = rows.slice(0, 3), order = [1, 0, 2].filter(i => top[i]);
+  box.innerHTML = `<div class="podium">${order.map(i => { const e = top[i], v = val(e);
+      return `<button class="step p${i + 1}" style="--c:${color(e)};--v:${Math.min(100, v)}"${open(e)}><span class="who">${mark(e)}<b>${esc(e.model)}</b><span>${about(e)}</span>${partial(e)}</span>
+        <span class="block"><strong>${Math.round(v)}</strong><em>${cut(e) ? "" : rank.get(e)}</em></span></button>`; }).join("")}</div>
+    ${rows.some(tied) ? `<p class="muted small">Models with the same rank are level: on the tasks both did, the gap is too small to call a winner.</p>` : ""}
+    ${ranks(others.filter(e => !cut(e)))}${others.some(cut) ? `<h2 class="cut">Tested in part, not ranked</h2>${ranks(others.filter(cut))}` : ""}`;
 }
 $("#board-table").addEventListener("click", e => {
   const b = e.target.closest("[data-open]");
@@ -1098,199 +1289,67 @@ function liveEasel(root) {
     stop() { clearTimeout(timer); timer = null; },
   };
 }
-const runEasel = liveEasel($("#run-live .live-easel"));
-const bstEasel = liveEasel($("#bst-live .live-easel"));
+const runEasel = liveEasel($("#run-now .live-easel"));
 
-// -- Bestiary ------------------------------------------------------------------------------
-const TYPE_HUE = { Fire: 18, Water: 205, Plant: 130, Electric: 50, Ice: 190, Earth: 30, Rock: 35, Air: 175,
-  Poison: 285, Ghost: 260, Metal: 220, Light: 45, Shadow: 250, Crystal: 315, Dream: 330 };
-const typeBadge = t => `<span class="type" style="--hue:${TYPE_HUE[t] ?? 220}">${esc(t)}</span>`;
-const bst = { list: null, filter: "all", n: 1 };
-
-async function loadBestiary() {
-  renderBstModels();
+// -- Updates: asks GitHub once a day, installs only after a click -------------------------------
+async function lookForUpdate() {
+  const b = $("#update");
   try {
-    const res = (await bench(["bestiarium", "list", "--json"])).find(l => l.event === "bestiarium_list");
-    bst.list = res?.monsters || [];
-  } catch (e) { toast(String(e), true); bst.list = bst.list || []; }
-  renderBestiary();
+    const e = (await invoke("bench_json", { args: ["update", "--check", "--json"] })).at(-1);
+    if (!e?.new) return;
+    b.textContent = `Update to ${e.version}`; b.hidden = false;
+    b.onclick = async () => {
+      if ($$("#jobs > *").length) return toast("Something is still running. Update when it is done.", true);
+      b.disabled = true; b.textContent = "Downloading …";
+      try { b.textContent = (await invoke("bench_json", { args: ["update", "--json"] })).at(-1).message; }
+      catch (x) { toast(String(x), true); b.textContent = `Update to ${e.version}`; b.disabled = false; }
+    };
+  } catch { /* no connection: the next start asks again */ }
 }
+setTimeout(lookForUpdate, 4000);
 
-function renderBstModels() {
-  const models = (state.profile?.models || []).map(m => m.name).filter(n => !n.startsWith("jury"));
-  for (const id of ["#bst-inventor", "#bst-artist"]) {
-    const sel = $(id), cur = sel.value;
-    sel.innerHTML = models.map(n => `<option>${esc(n)}</option>`).join("");
-    sel.value = models.includes(cur) ? cur : (models.find(n => /gptoss|gpt-oss/i.test(n)) || models[0] || "");
-  }
-}
-
-function renderBestiary() {
-  const list = bst.list || [];
-  $("#bst-count").textContent = `${list.length} monster${list.length === 1 ? "" : "s"}`;
-  const counts = {};
-  list.forEach(m => counts[m.type_en] = (counts[m.type_en] || 0) + 1);
-  $("#bst-types").innerHTML = list.length ? `<div class="seg">${[["all", `All ${list.length}`], ...Object.entries(counts).sort()
-    .map(([t, n]) => [t, `${t} ${n}`])].map(([k, label]) => `<button data-type="${esc(k)}" class="${bst.filter === k ? "on" : ""}">${esc(label)}</button>`).join("")}</div>` : "";
-  const shown = list.filter(m => bst.filter === "all" || m.type_en === bst.filter);
-  $("#bst-grid").innerHTML = shown.length ? shown.map(m => `<button class="mon" data-mon="${m.id}" style="--hue:${TYPE_HUE[m.type_en] ?? 220}">
-      <span class="no">#${String(m.id).padStart(3, "0")}</span>
-      <span class="mat">${m.img ? `<img src="${m.img}" alt="${esc(m.name)}">` : `<span class="muted small">${m.status === "failed" ? "drawing failed" : "not drawn yet"}</span>`}</span>
-      <span class="nm">${esc(m.name)}</span>
-      <span class="row">${typeBadge(m.type_en)}<span class="muted small">${esc(m.animal || "")}</span>
-        ${m.jury_points != null ? `<span class="jury ${m.jury_points >= 6 ? "good" : m.jury_points >= 3 ? "mid" : "low"}" title="Picture jury checklist: animal picked blind from six (4), signature visible (3), main color (1), clean sprite (2)">${m.jury_points}/10</span>` : ""}</span>
-    </button>`).join("")
-    : `<div class="panel empty"><b>No monsters yet</b>Pick an inventor and an artist above and press <strong>Discover</strong>.</div>`;
-}
-
-$("#bst-types").addEventListener("click", e => {
-  const b = e.target.closest("[data-type]");
-  if (b) { bst.filter = b.dataset.type; renderBestiary(); }
-});
-$("#bst-n").addEventListener("click", e => {
-  const b = e.target.closest("[data-n]");
-  if (!b) return;
-  $$("#bst-n button").forEach(x => x.classList.toggle("on", x === b));
-  bst.n = +b.dataset.n;
-});
-
-function showMonster(id) {
-  const shown = (bst.list || []).filter(m => bst.filter === "all" || m.type_en === bst.filter);
-  const ix = shown.findIndex(x => x.id === id);
-  const m = shown[ix];
-  if (!m) return;
-  const fact = (k, v) => v ? `<div class="fact"><dt>${k}</dt><dd>${esc(v)}</dd></div>` : "";
-  const juryCls = m.jury_points >= 6 ? "ok" : m.jury_points >= 3 ? "tight" : "bad";
-  const jury = m.jury_points != null ? `<section class="mon-jury">
-      <div class="jh">${badge(juryCls, `Jury ${m.jury_points}/10`)}${m.retries ? badge("tight", `${m.retries + 1}${m.retries === 1 ? "nd" : "rd"} try`,
-          `The first picture got ${m.first_jury_points}/10. The artist drew again with the jury's verdict as a hint; the better picture stays.`) : ""}<span class="muted small">${m.jury_recognizable ? "Animal recognized blind" : "Animal not recognized blind"} ·
-        judged by ${esc(m.jury_model || "?")}${m.jury_model === m.artist ? " (its own drawing)" : ""} · an estimate, apart from the points</span></div>
-      ${m.jury_reason ? `<p>${esc(m.jury_reason)}</p>` : ""}
-      ${m.jury_seen ? `<details><summary>What the jury sees</summary><p>${esc(m.jury_seen)}</p></details>` : ""}
-    </section>` : "";
-  $("#mon-body").innerHTML = `<div class="mon-detail" style="--hue:${TYPE_HUE[m.type_en] ?? 220}">
-    <div class="mon-left">
-      <div class="mat big">${m.img ? `<img src="${m.img}" alt="${esc(m.name)}">` : `<span class="muted small">not drawn</span>`}</div>
-      <div class="mon-scores">${m.score != null ? badge(m.passed ? "ok" : "tight", `Grader ${Math.round(m.score)}`,
-        "Canvas grader: size, palette, symmetry, outline, colors of the type") : ""}</div>
-    </div>
-    <div class="mon-right">
-      <div class="muted small">#${String(m.id).padStart(3, "0")} · ${ix + 1} of ${shown.length}</div>
-      <h2 id="mon-name">${esc(m.name)}</h2>
-      <div class="row">${typeBadge(m.type_en)}${m.animal ? `<span class="muted small">based on ${esc(m.animal)}</span>` : ""}</div>
-      ${m.lore ? `<p class="lore">${esc(m.lore)}</p>` : ""}
-      <dl class="facts">${fact("Habitat", m.habitat)}${fact("Look", m.look)}${fact("Signature", m.signature)}
-        ${fact("Invented by", m.inventor)}${fact("Drawn by", m.artist ? `${m.artist}${m.seconds ? ` in ${Math.round(m.seconds)} s` : ""}` : "")}
-        ${fact("Artist's note", m.note)}</dl>
-      ${jury}
-    </div></div>`;
-  $("#mon-remove").dataset.id = m.id;
-  $("#mon-prev").disabled = ix <= 0;
-  $("#mon-next").disabled = ix >= shown.length - 1;
-  $("#mon-prev").onclick = () => showMonster(shown[ix - 1]?.id);
-  $("#mon-next").onclick = () => showMonster(shown[ix + 1]?.id);
-  $("#mon-body").scrollTop = 0;
-  const dlg = $("#mon-dlg");
-  if (!dlg.open) dlg.showModal();
-  $("#mon-x").focus();
-}
-$("#bst-grid").addEventListener("click", e => {
-  const b = e.target.closest("[data-mon]");
-  if (b) showMonster(+b.dataset.mon);
-});
-$("#mon-x").addEventListener("click", () => $("#mon-dlg").close());
-// click on the dimmed background closes; arrow keys page through
-$("#mon-dlg").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
-$("#mon-dlg").addEventListener("keydown", e => {
-  if (e.key === "ArrowRight" && !$("#mon-next").disabled) $("#mon-next").click();
-  if (e.key === "ArrowLeft" && !$("#mon-prev").disabled) $("#mon-prev").click();
-});
-$("#mon-remove").addEventListener("click", async () => {
-  const id = $("#mon-remove").dataset.id;
-  if (!confirm("Remove this monster from the bestiary? This cannot be undone.")) return;
-  try { await bench(["bestiarium", "remove", id]); } catch (e) { return toast(String(e), true); }
-  $("#mon-dlg").close();
-  loadBestiary();
-});
-
-$("#bst-go").addEventListener("click", () => {
-  const inv = $("#bst-inventor").value, art = $("#bst-artist").value;
-  if (!inv) return toast("No model on this PC yet. Get one under Models.", true);
-  if (busy("run") || busy("score")) return toast("Wait until the benchmark is done: only one model at a time.", true);
-  if (busy("pull:")) return toast("Wait for downloads to finish first.", true);
-  const feed = [];
-  const status = t => { $("#bst-status").innerHTML = `<strong>${t}</strong>`; };
-  $("#bst-live").hidden = false;
-  $("#bst-go").hidden = true;
-  $("#bst-stop").hidden = false;
-  $("#bst-new").innerHTML = "";
-  status("Starting …");
-  bstEasel.start();
-  startJob("bst", "Bestiary", ["bestiarium", "new", "--inventor", inv, "--artist", art, "--count", String(bst.n), "--json"], ({ json }) => {
-    if (!json || json.event !== "bestiarium") { if (json?.event === "error") toast(json.message, true); return; }
-    const j = state.jobs.bst;
-    const e = json;
-    if (e.phase === "load") status(`Loading ${esc(e.model)} (${e.role}) …`);
-    if (e.phase === "invent") status(`${esc(e.model)} invents monster ${e.index + 1} of ${e.count} …`);
-    if (e.phase === "invented") feed.unshift(`<b>#${String(e.id).padStart(3, "0")} ${esc(e.name)}</b> ${typeBadge(bstTypeEn(e.type))} ${esc(e.lore)}`);
-    if (e.phase === "draw") { status(`${esc(e.model)} draws ${esc(e.name)} (${e.index + 1} of ${e.count}) …`); bstEasel.start(); }
-    if (e.phase === "drawn") feed.unshift(`<b class="ok">✓ ${esc(e.name)}</b> drawn · ${Math.round(e.score)} points · ${Math.round(e.seconds)} s`);
-    if (e.phase === "load" && e.role === "jury") status(`Picture jury ${esc(e.model)} checks the drawings …`);
-    if (e.phase === "judged") feed.unshift(`<b>${esc(e.name)}</b> jury ${e.points}/10${e.recognizable ? " · recognizable" : ""}`);
-    if (e.phase === "redraw") status(`Redrawing ${esc(e.name)} with the jury's verdict as a hint …`);
-    if (e.phase === "rejudged") feed.unshift(`<b>${esc(e.name)}</b> jury ${e.before}/10 → ${e.points}/10 · ${e.kept === "new" ? "new picture kept" : "first picture kept"}`);
-    if (e.phase === "jury_skipped") feed.unshift(`<span class="muted">Jury skipped: ${esc(e.message)}</span>`);
-    if (e.phase.endsWith("failed")) feed.unshift(`<b class="warn">✗</b> ${esc(e.message || "failed")}`);
-    if (j) { j.text = $("#bst-status").textContent; renderJobs(); }
-    $("#bst-new").innerHTML = feed.slice(0, 8).map(x => `<li>${x}</li>`).join("");
-    if (e.phase === "drawn" || e.phase === "invented") loadBestiary();
-  }, ({ code, cancelled }) => {
-    bstEasel.stop();
-    $("#bst-go").hidden = false;
-    $("#bst-stop").hidden = true;
-    status(cancelled ? "Stopped." : code === 0 ? "Done. New monsters are in the collection below." : "Something went wrong, see the messages.");
-    loadBestiary();
-  });
-});
-$("#bst-stop").addEventListener("click", () => invoke("bench_cancel", { job: "bst" }));
-const BST_TYPES = { Feuer: "Fire", Wasser: "Water", Pflanze: "Plant", Elektro: "Electric", Eis: "Ice", Erde: "Earth",
-  Stein: "Rock", Luft: "Air", Gift: "Poison", Geist: "Ghost", Metall: "Metal", Licht: "Light", Schatten: "Shadow",
-  Kristall: "Crystal", Traum: "Dream" };
-const bstTypeEn = t => BST_TYPES[t] || t;
+// The installed app brings the command `hokusai` for the terminal along.
+invoke("bench_json", { args: ["shortcut", "--json"] }).then(all => {
+  const e = all.at(-1);
+  if (e?.new) toast(e.known ? "New: type hokusai in a terminal to use Volta there." : `Volta also runs in the terminal: ${e.path}. Add its folder to your PATH to type only hokusai.`);
+}).catch(() => {});
 
 // -- Start ---------------------------------------------------------------------------------
 invoke("app_info").then(i => {
   const el = $("#core-info");
-  el.textContent = `Version ${i.version}`;
+  const held = {}; // which part has a model in the memory
+  window.showStat = (mine, free, who = "euler") => {
+    held[who] = mine;
+    const model = held.volta || held.euler;
+    el.classList.toggle("held", !!model);
+    if (!model) return void (el.textContent = `Version ${i.version}`);
+    // The model as a small card: name, build, and how full the memory is.
+    const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+    const { name, build } = window.modelName(model), total = state.profile?.memory?.ram_total_mb;
+    const bar = make("i", { className: "held-bar" + (free && free < 1500 ? " low" : "") }, make("i"));
+    if (free && total) bar.firstChild.style.width = `${Math.min(100, Math.max(2, (1 - free / total) * 100))}%`;
+    el.replaceChildren(make("span", { className: "held-top" }, window.makerLogo(model), make("span", {}, make("b", { textContent: name, title: model }), make("span", { className: "held-build", textContent: build ? `${build}, loaded` : "Loaded" }))),
+      ...(free && total ? [bar] : []),
+      make("span", { className: "held-row" }, make("span", { textContent: free ? `${(free / 1024).toFixed(1)} GB free` : "" }),
+        make("button", { type: "button", className: "unload", textContent: "Unload", title: "Take the model out of the memory. The next order loads it again.", onclick: () => (held.volta ? window.volta : window.euler).unload() })));
+  };
+  window.showStat(null);
   el.title = `Core: ${i.bench}\nWorking folder: ${i.workdir}`;
 });
 renderFiles();
 loadProfile();
 
-// -- Live link (invite from a friend's server) ------------------------------------------------
-function renderLive(st) {
-  $("#live-off").hidden = !!st?.active;
-  $("#live-on").hidden = !st?.active;
-  if (st?.active) $("#live-text").textContent =
-    `Connected to ${new URL(st.server).host} as “${st.name}”. Progress and results are sent live.`;
-}
-async function loadLive() {
-  try { renderLive((await invoke("bench_json", { args: ["live", "--json", "status"] })).at(-1)); } catch { renderLive(null); }
-}
-$("#live-join").addEventListener("click", async () => {
-  const link = $("#live-link").value.trim(), name = $("#live-name").value.trim();
-  if (!link) return toast("Paste the invite link first.", true);
-  const b = $("#live-join");
-  b.disabled = true; b.textContent = "Connecting …";
-  try {
-    const st = (await invoke("bench_json", { args: ["live", "--json", "join", link, ...(name ? ["--name", name] : [])] })).at(-1);
-    renderLive(st);
-    toast("Connected. Your progress is now shared live.");
-  } catch (e) { toast(String(e), true); }
-  b.disabled = false; b.textContent = "Connect";
-});
-$("#live-leave").addEventListener("click", async () => {
-  try { renderLive((await invoke("bench_json", { args: ["live", "--json", "leave"] })).at(-1)); toast("Disconnected. Nothing is sent any more."); }
-  catch (e) { toast(String(e), true); }
-});
-loadLive();
+loadLogos();
+
+// -- The names: a short story behind each part, only when somebody asks --------------------------
+const WHY = {
+  darwin: ["Darwin", '<path d="M1.800 6.500c2 0 2.300-2.200 4.200-2.200s2.200 2.200 4.100 2.200 2.200-2.200 4.100-2.200M1.800 11.500c2 0 2.300-2.200 4.200-2.200s2.200 2.200 4.100 2.200 2.200-2.200 4.100-2.200"/>', "Charles Darwin saw that finches on different islands had different beaks, each one suited to the food there. No beak is the best everywhere. It is the same with AI models: this part finds the one that suits your device."],
+  volta: ["Volta", '<path d="M3.500 4h9M5 7h6M3.500 10h9M5 13h6"/>', "Alessandro Volta presented the first true battery in 1800: a stack of metal discs and wet cloth that gave steady current on a table. Here, the power also sits on your own desk."],
+  kepler: ["Kepler", '<ellipse cx="8" cy="8" rx="6.500" ry="4.200"/><circle cx="5" cy="8" r="1.300"/>', "Johannes Kepler expected circular orbits until precise measurements said otherwise. He gave up the circle and found the ellipse. This part works the same way: measured, not guessed."],
+  euler: ["Euler", '<path d="M8 1.800l5.500 3.100v6.200L8 14.200l-5.500-3.100V4.900zM8 8v6.200M8 8l5.500-3.100M8 8L2.500 4.900"/>', "Leonhard Euler found that corners minus edges plus faces equals 2 for every closed solid without holes. The rule still helps to check 3D models. This studio builds solids, so it carries his name."],
+};
+$$("[data-why]").forEach(b => b.addEventListener("click", () => {
+  const [name, icon, text] = WHY[b.dataset.why];
+  $("#why").innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${icon}</svg><h2>Why ${name}?</h2><p>${text}</p><form method="dialog"><button>Close</button></form>`;
+  $("#why").showModal();
+}));

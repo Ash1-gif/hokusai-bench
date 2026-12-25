@@ -1,0 +1,325 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "boden",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.5,
+    -0.3,
+    0.21
+   ],
+   "bbox_max": [
+    0.5,
+    0.3,
+    0.31
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.26
+   ],
+   "size": [
+    1.0,
+    0.6,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.137
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "wand_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.5,
+    -0.395,
+    0.0
+   ],
+   "bbox_max": [
+    0.5,
+    -0.295,
+    0.6
+   ],
+   "center": [
+    0.0,
+    -0.345,
+    0.3
+   ],
+   "size": [
+    1.0,
+    0.1,
+    0.6
+   ],
+   "color": [
+    0.306,
+    0.204,
+    0.18
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wand_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.5,
+    0.295,
+    0.0
+   ],
+   "bbox_max": [
+    0.5,
+    0.395,
+    0.6
+   ],
+   "center": [
+    0.0,
+    0.345,
+    0.3
+   ],
+   "size": [
+    1.0,
+    0.1,
+    0.6
+   ],
+   "color": [
+    0.306,
+    0.204,
+    0.18
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wand_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.595,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    -0.495,
+    0.2,
+    0.6
+   ],
+   "center": [
+    -0.545,
+    0.0,
+    0.3
+   ],
+   "size": [
+    0.1,
+    0.4,
+    0.6
+   ],
+   "color": [
+    0.306,
+    0.204,
+    0.18
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wand_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.495,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.595,
+    0.2,
+    0.6
+   ],
+   "center": [
+    0.545,
+    0.0,
+    0.3
+   ],
+   "size": [
+    0.1,
+    0.4,
+    0.6
+   ],
+   "color": [
+    0.306,
+    0.204,
+    0.18
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.5,
+    0.0948,
+    0.31
+   ],
+   "bbox_max": [
+    0.5,
+    0.394,
+    0.908
+   ],
+   "center": [
+    0.0,
+    0.2444,
+    0.609
+   ],
+   "size": [
+    1.0,
+    0.2992,
+    0.598
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "schloss_gehaeuse",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.075,
+    -0.376,
+    0.2
+   ],
+   "bbox_max": [
+    0.075,
+    -0.296,
+    0.4
+   ],
+   "center": [
+    0.0,
+    -0.336,
+    0.3
+   ],
+   "size": [
+    0.15,
+    0.08,
+    0.2
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "scharnier_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.538,
+    0.076,
+    0.773
+   ],
+   "bbox_max": [
+    -0.498,
+    0.1478,
+    0.8806
+   ],
+   "center": [
+    -0.518,
+    0.1119,
+    0.8268
+   ],
+   "size": [
+    0.04,
+    0.0718,
+    0.1076
+   ],
+   "color": [
+    0.129,
+    0.129,
+    0.129
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "scharnier_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.498,
+    0.076,
+    0.773
+   ],
+   "bbox_max": [
+    0.538,
+    0.1478,
+    0.8806
+   ],
+   "center": [
+    0.518,
+    0.1119,
+    0.8268
+   ],
+   "size": [
+    0.04,
+    0.0718,
+    0.1076
+   ],
+   "color": [
+    0.129,
+    0.129,
+    0.129
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schloss_loch",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.015,
+    -0.4045,
+    0.295
+   ],
+   "bbox_max": [
+    0.015,
+    -0.3745,
+    0.305
+   ],
+   "center": [
+    0.0,
+    -0.3895,
+    0.3
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.01
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

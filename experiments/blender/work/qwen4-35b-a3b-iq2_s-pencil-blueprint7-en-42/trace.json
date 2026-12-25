@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"stift\", \"shape\": \"cylinder\", \"diameter\": 0.008, \"length\": 0.18, \"color\": \"#f5c842\", \"on\": \"ground\", \"side\": \"bottom\"}, {\"name\": \"spitze\", \"shape\": \"cone\", \"diameter\": 0.008, \"length\": 0.012, \"color\": \"#3b3b3b\", \"on\": \"stift\", \"side\": \"top\"}, {\"name\": \"spitze_holz\", \"shape\": \"cone\", \"diameter\": 0.008, \"length\": 0.02, \"color\": \"#deb887\", \"on\": \"stift\", \"side\": \"top\", \"shift\": [0, 0, 0.012]}, {\"name\": \"ferrule\", \"shape\": \"cylinder\", \"diameter\": 0.0085, \"length\": 0.015, \"color\": \"#b8a040\", \"on\": \"stift\", \"side\": \"bottom\"}, {\"name\": \"radiergummi\", \"shape\": \"cylinder\", \"diameter\": 0.008, \"length\": 0.008, \"color\": \"#e8829a\", \"on\": \"ferrule\", \"side\": \"bottom\"}]}",
+  "problems": []
+ }
+]

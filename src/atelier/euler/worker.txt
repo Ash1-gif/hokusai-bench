@@ -1,0 +1,490 @@
+"""Runs inside headless Blender. Reads one JSON command per line on stdin, answers with one line
+'@@JSON {...}' on stdout (Blender prints its own lines too, so the prefix marks ours).
+
+Commands:
+  {"op": "exec", "code": "..."}                 run model bpy code (raw workbench)
+  {"op": "tool", "name": "...", "args": {...}}   narrow workbench
+  {"op": "scene"}                                scene graph for the grader and for text feedback
+  {"op": "render", "path": "...", "size": 512, "view": "front"|"iso"|"top"|"side"}
+  {"op": "reset"}
+"""
+
+import contextlib
+import io
+import json
+import math
+import sys
+import traceback
+
+import bpy
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+
+KINDS = {"cube", "sphere", "cylinder", "cone", "torus", "plane"}
+
+
+def reply(obj):
+    sys.stdout.write("@@JSON " + json.dumps(obj) + "\n")
+    sys.stdout.flush()
+
+
+def reset():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.unit_settings.system = "METRIC"
+
+
+def world_bbox(obj):
+    pts = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
+    lo = [min(p[i] for p in pts) for i in range(3)]
+    hi = [max(p[i] for p in pts) for i in range(3)]
+    return [round(v, 4) for v in lo], [round(v, 4) for v in hi]
+
+
+def obj_color(obj):
+    mat = obj.active_material
+    if not mat:
+        return None
+    if mat.use_nodes and mat.node_tree:
+        node = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if node:
+            c = node.inputs["Base Color"].default_value
+            return [round(c[0], 3), round(c[1], 3), round(c[2], 3)]
+    c = mat.diffuse_color
+    return [round(c[0], 3), round(c[1], 3), round(c[2], 3)]
+
+
+def scene_graph():
+    out = []
+    for obj in bpy.context.scene.objects:
+        if obj.type not in ("MESH", "CURVE", "META", "SURFACE", "FONT"):
+            continue
+        lo, hi = world_bbox(obj)
+        out.append({
+            "name": obj.name, "type": obj.type,
+            "kind": obj.get("atelier_kind") or obj.data.name.split(".")[0].lower(),
+            "bbox_min": lo, "bbox_max": hi,
+            "center": [round((a + b) / 2, 4) for a, b in zip(lo, hi)],
+            "size": [round(b - a, 4) for a, b in zip(lo, hi)],
+            "color": obj_color(obj),
+            "parent": obj.parent.name if obj.parent else None,
+            "verts": len(obj.data.vertices) if obj.type == "MESH" else None,
+        })
+    return out
+
+
+def material(obj, rgb):
+    mat = bpy.data.materials.new(name=f"{obj.name}_mat")
+    mat.use_nodes = True
+    node = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    # Blender and GLB count colours linearly, hex values are sRGB
+    linear = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in rgb]
+    node.inputs["Base Color"].default_value = (*linear, 1.0)
+    node.inputs["Roughness"].default_value = 0.8
+    mat.diffuse_color = (*linear, 1.0)
+    obj.data.materials.clear()
+    obj.data.materials.append(mat)
+
+
+def parse_color(value):
+    if isinstance(value, str):
+        h = value.lstrip("#")
+        if len(h) != 6:
+            raise ValueError("Farbe als Hex wie '#ff8800'")
+        return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    if isinstance(value, (list, tuple)) and len(value) >= 3:
+        return [float(v) for v in value[:3]]
+    raise ValueError("Farbe als Hex wie '#ff8800' oder [r, g, b] von 0 bis 1")
+
+
+def get(name):
+    obj = bpy.data.objects.get(name)
+    if obj is None:
+        raise ValueError(f"Objekt '{name}' gibt es nicht. Vorhanden: {[o.name for o in bpy.data.objects]}")
+    return obj
+
+
+def vec(v, n=3, name="Wert"):
+    if not isinstance(v, (list, tuple)) or len(v) != n:
+        raise ValueError(f"{name}: Liste mit {n} Zahlen erwartet")
+    return [float(x) for x in v]
+
+
+SIDES = {"top": (2, 1), "bottom": (2, -1), "back": (1, 1), "front": (1, -1), "right": (0, 1), "left": (0, -1)}
+
+
+def place(obj, target, side, offset, nearest=False):
+    """Move obj until it touches the real surface of target (ray cast, so round shapes work too)."""
+    bpy.context.view_layer.update()
+    off = vec(offset if offset is not None else [0, 0, 0], name="offset")
+    lo, hi = (Vector(v) for v in world_bbox(obj))
+    mid = (lo + hi) / 2
+    if target == "ground":
+        # A height counts: models plan a table top as "on the ground, 0.75 up". Ignored, it lay on the floor between its legs.
+        obj.matrix_world.translation += Vector((off[0] - mid.x, off[1] - mid.y, max(0.0, off[2]) - lo.z))
+        bpy.context.view_layer.update()
+        return {"ok": True, "center": [round(v, 3) for v in sum((Vector(v) for v in world_bbox(obj)), Vector()) / 2]}
+    if side == "end":  # the tip of a tube, wherever it bends to
+        tip = get(target)
+        if "end" in tip:
+            obj.matrix_world.translation += tip.matrix_world @ Vector(tip["end"]) - mid
+            bpy.context.view_layer.update()
+            return {"ok": True}
+        side = "top"
+    if side == "middle":  # around it or inside it: hoops, belts, a pearl in a shell
+        tlo, thi = (Vector(v) for v in world_bbox(get(target)))
+        obj.matrix_world.translation += (tlo + thi) / 2 + Vector(off) - mid
+        bpy.context.view_layer.update()
+        return {"ok": True}
+    if side not in SIDES:
+        raise ValueError(f"side muss einer von {list(SIDES)} sein")
+    tgt = get(target)
+    if tgt is obj or tgt.type != "MESH":
+        raise ValueError("target muss ein anderes Objekt mit Oberfläche sein")
+    axis, sign = SIDES[side]
+    tlo, thi = (Vector(v) for v in world_bbox(tgt))
+    start = (tlo + thi) / 2 + Vector([0 if i == axis else off[i] for i in range(3)])
+    start[axis] = (thi[axis] + 1) if sign > 0 else (tlo[axis] - 1)
+    ray = Vector([-sign if i == axis else 0 for i in range(3)])
+    inv = tgt.matrix_world.inverted()
+    hit, point, _, _ = tgt.ray_cast(inv @ start, (inv.to_3x3() @ ray).normalized())
+    if not hit and nearest:  # a bent or hollow part has no surface in its middle: take the closest spot it has
+        middle = (tlo + thi) / 2 + Vector(off)
+        hit, point, _, _ = tgt.closest_point_on_mesh(inv @ middle)
+        if hit:
+            obj.matrix_world.translation += tgt.matrix_world @ point - mid
+            bpy.context.view_layer.update()
+            return {"ok": True}
+    if not hit:
+        half = [round((thi[i] - tlo[i]) / 2, 3) for i in range(3)]
+        raise ValueError(f"offset liegt neben {tgt.name}: von der Mitte sind höchstens ±{half} möglich, "
+                         "bei runden Formen weniger")
+    surface = (tgt.matrix_world @ point)[axis]
+    extent = hi[axis] - lo[axis]
+    sink = min(0.05 * extent, 0.02)  # overlap a little, so the parts really touch
+    want = start.copy()
+    want[axis] = surface + sign * (extent / 2 - sink)
+    obj.matrix_world.translation += want - mid
+    bpy.context.view_layer.update()
+    return {"ok": True, "center": [round(v, 3) for v in want]}
+
+
+def beside(obj, target, side, offset):
+    """For a part planned past the edge of a thin surface, like a backrest higher than the rim of its seat: contact at the
+    nearest spot of that surface, position as planned. Refused when the two would not touch."""
+    before, off = obj.matrix_world.copy(), vec(offset, name="offset")
+    tgt, axis, sign = get(target), *SIDES[side]
+    tlo, thi = (Vector(v) for v in world_bbox(tgt))
+    near = [0 if i == axis else max(-0.45 * (thi[i] - tlo[i]), min(0.45 * (thi[i] - tlo[i]), off[i])) for i in range(3)]
+    place(obj, target, side, near)
+    obj.matrix_world.translation += Vector([0 if i == axis else off[i] - near[i] for i in range(3)])
+    bpy.context.view_layer.update()
+    trees = [BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons]) for o in (obj, tgt)]
+    if not trees[0].overlap(trees[1]):
+        obj.matrix_world = before
+        bpy.context.view_layer.update()
+        raise ValueError(f"{obj.name} würde {tgt.name} dort nicht berühren")
+    return {"ok": True}
+
+
+def smooth(path, closed, steps):
+    """Catmull-Rom curve through the points, so a few points make a clean bend. Returns (position along the path, point)."""
+    n, out = len(path), []
+    for i in range(n if closed else n - 1):
+        at = (lambda k: path[k % n]) if closed else (lambda k: path[min(n - 1, max(0, k))])
+        a, b, c, d = at(i - 1), at(i), at(i + 1), at(i + 2)
+        for s in range(steps):
+            t = s / steps
+            out.append((i + t, 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)))
+    return out if closed else out + [(n - 1, path[-1])]
+
+
+def shape_mesh(kind, a):
+    """Vertices and faces of the free shapes: turned (profile around an axis), tube (round along a path), plate (outline with depth)."""
+    n = max(6, min(64, int(a.get("segments", 32))))
+    if kind == "turned":
+        prof = [(max(0.0, float(r)), float(z)) for r, z in a["profile"]]
+        if prof[0][0] > 0:
+            prof.insert(0, (0.0, prof[0][1]))
+        if prof[-1][0] > 0:
+            prof.append((0.0, prof[-1][1]))
+        if a.get("round") and len(prof) > 3:  # flat ends stay flat, everything between becomes a curve
+            prof = [prof[0], *((max(0.0, p.x), p.z) for _, p in smooth([Vector((r, 0, z)) for r, z in prof[1:-1]], False, max(2, n // 6))), prof[-1]]
+        verts, rings = [], []
+        for r, z in prof:
+            if r == 0:
+                rings.append([len(verts)] * n)
+                verts.append((0, 0, z))
+            else:
+                rings.append([len(verts) + i for i in range(n)])
+                verts += [(r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n), z) for i in range(n)]
+        faces = []
+        for lo, hi in zip(rings, rings[1:]):
+            for i in range(n):
+                f = list(dict.fromkeys([lo[i], lo[(i + 1) % n], hi[(i + 1) % n], hi[i]]))
+                if len(f) > 2:
+                    faces.append(f)
+        return verts, faces
+    if kind == "tube":
+        path = [Vector(p) for p in a["path"]]
+        closed = len(path) > 3 and (path[0] - path[-1]).length < 0.02 * max(1e-6, max((p - path[0]).length for p in path))
+        if closed:
+            path.pop()
+        t0, t1 = float(a["thickness"]) / 2, float(a.get("end_thickness") or a["thickness"]) / 2
+        line, k = smooth(path, closed, max(2, n // 5)), max(6, n // 2)
+        last = len(path) if closed else len(path) - 1
+        pts = [(p, t0 + (t1 - t0) * (0 if closed else u / last)) for u, p in line]
+        if not closed:  # round ends
+            for end, other in ((0, 1), (-1, -2)):
+                p, r = pts[end]
+                d = (p - pts[other][0]).normalized()
+                cap = [(p + d * r * math.sin(x), max(1e-4, r * math.cos(x))) for x in (math.pi / 4, math.pi / 2.05)]
+                pts = [*reversed(cap), *pts] if end == 0 else [*pts, *cap]
+        m, verts, side = len(pts), [], None
+        for i, (p, r) in enumerate(pts):
+            before, after = pts[(i - 1) % m if closed else max(0, i - 1)][0], pts[(i + 1) % m if closed else min(m - 1, i + 1)][0]
+            d = (after - before).normalized()
+            if side is None:
+                side = d.cross(Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0)))
+            side = (side - d * side.dot(d)).normalized()  # carried along, so the tube does not twist
+            up = d.cross(side)
+            verts += [tuple(p + r * (math.cos(2 * math.pi * j / k) * side + math.sin(2 * math.pi * j / k) * up)) for j in range(k)]
+        faces = [[i * k + j, i * k + (j + 1) % k, (i + 1) % m * k + (j + 1) % k, (i + 1) % m * k + j] for i in range(m if closed else m - 1) for j in range(k)]
+        if not closed:
+            faces += [list(range(k))[::-1], [(m - 1) * k + j for j in range(k)]]
+        return verts, faces
+    line, d = [(float(x), float(z)) for x, z in a["outline"]], float(a["depth"]) / 2
+    if line[0] == line[-1]:
+        line.pop()
+    if a.get("round"):
+        line = [(p.x, p.z) for _, p in smooth([Vector((x, 0, z)) for x, z in line], True, max(2, n // 6))]
+    m = len(line)
+    verts = [(x, -d, z) for x, z in line] + [(x, d, z) for x, z in line]
+    return verts, [list(range(m)), [m + i for i in range(m)][::-1], *([(i + 1) % m, i, m + i, m + (i + 1) % m] for i in range(m))]
+
+
+def add_free(kind, a):
+    import bmesh
+    verts, faces = shape_mesh(kind, a)
+    mesh = bpy.data.meshes.new(str(a["name"])[:60])
+    mesh.from_pydata([tuple(v) for v in verts], [], faces)
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if kind == "plate":  # an outline may bend inwards
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    bm.to_mesh(mesh)
+    bm.free()
+    if not mesh.polygons:
+        raise ValueError("Form ohne Fläche")
+    obj = bpy.data.objects.new(str(a["name"])[:60], mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    bpy.context.view_layer.objects.active = obj
+    obj.rotation_euler = [math.radians(r) for r in a.get("rotation", [0, 0, 0])]
+    obj["atelier_kind"] = kind
+    if kind == "tube":
+        obj["end"] = [float(v) for v in a["path"][-1]]
+    material(obj, parse_color(a["color"]))
+    bpy.context.view_layer.update()
+    return {"ok": True, "name": obj.name}
+
+
+def start_at(obj, target, side, offset, nearest=False):
+    """A tube begins on the surface: its first point goes where a small ball would be placed."""
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.005)
+    ball = bpy.context.active_object
+    try:
+        place(ball, target, side, offset, nearest)
+        obj.matrix_world.translation = ball.matrix_world.translation.copy()
+    finally:
+        bpy.data.objects.remove(ball, do_unlink=True)
+    bpy.context.view_layer.update()
+    return {"ok": True}
+
+
+def copies(names, on, mirror, around):
+    """The other half of a pair, or the rest of a ring, exactly as the first one was built. Returns the new names."""
+    if on and on in bpy.data.objects:
+        lo, hi = world_bbox(bpy.data.objects[on])
+        c = Vector([(p + q) / 2 for p, q in zip(lo, hi)])
+    else:
+        c = Vector((0, 0, 0))
+    move = Matrix.Translation(c)
+    turns = [Matrix.Diagonal((-1, 1, 1, 1))] if mirror else [Matrix.Rotation(2 * math.pi * i / around, 4, "Z") for i in range(1, around)]
+    out = []
+    for t in turns:
+        for n in names:
+            o = bpy.data.objects[n]
+            q = o.copy()
+            q.data = o.data.copy()
+            bpy.context.scene.collection.objects.link(q)
+            q["part"] = o.get("part") or o.name
+            q.data.transform(move @ t @ move.inverted() @ o.matrix_world)
+            if mirror:
+                q.data.flip_normals()
+            q.matrix_world = Matrix()
+            out.append(q.name)
+    bpy.context.view_layer.update()
+    return {"ok": True, "names": out}
+
+
+def tool(name, a):
+    if name == "add_free":
+        return add_free(a.get("kind"), a)
+    if name == "start_at":
+        return start_at(get(a["name"]), a.get("target"), a.get("side", "top"), a.get("offset"), a.get("nearest"))
+    if name == "beside":
+        return beside(get(a["name"]), a.get("target"), a.get("side", "top"), a.get("offset"))
+    if name == "copies":
+        return copies(a["names"], a.get("on"), a.get("mirror"), int(a.get("around") or 1))
+    if name == "add_shape":
+        kind = a.get("kind")
+        if kind not in KINDS:
+            raise ValueError(f"kind muss einer von {sorted(KINDS)} sein")
+        loc = vec(a.get("location", [0, 0, 0]), name="location")
+        size = vec(a.get("size", [1, 1, 1]), name="size")  # full extent in x, y, z (metres)
+        rot = vec(a.get("rotation", [0, 0, 0]), name="rotation")  # degrees
+        ops = {"cube": bpy.ops.mesh.primitive_cube_add, "sphere": bpy.ops.mesh.primitive_uv_sphere_add,
+               "cylinder": bpy.ops.mesh.primitive_cylinder_add, "cone": bpy.ops.mesh.primitive_cone_add,
+               "torus": bpy.ops.mesh.primitive_torus_add, "plane": bpy.ops.mesh.primitive_plane_add}
+        n = max(6, min(64, int(a.get("segments", 32))))  # how round
+        fine = {"sphere": {"segments": n, "ring_count": max(4, n // 2)}, "cylinder": {"vertices": n}, "cone": {"vertices": n},
+                "torus": {"major_segments": n, "minor_segments": max(5, n // 3)}}.get(kind, {})
+        ops[kind](location=loc, **fine)
+        obj = bpy.context.active_object
+        # Primitives are 2 m wide (torus: ~2.5 m): scale them to the requested full extent.
+        dims = obj.dimensions
+        obj.scale = [size[i] / dims[i] if dims[i] > 1e-6 else 1 for i in range(3)]
+        obj.rotation_euler = [math.radians(r) for r in rot]
+        obj["atelier_kind"] = kind
+        if a.get("name"):
+            obj.name = str(a["name"])[:60]
+        if a.get("color") is not None:
+            material(obj, parse_color(a["color"]))
+        bpy.context.view_layer.update()
+        return {"ok": True, "name": obj.name}
+    if name == "transform":
+        obj = get(a.get("name"))
+        if "location" in a:
+            obj.location = vec(a["location"], name="location")
+        if "rotation" in a:
+            obj.rotation_euler = [math.radians(r) for r in vec(a["rotation"], name="rotation")]
+        if "size" in a:
+            size = vec(a["size"], name="size")
+            obj.scale = (1, 1, 1)
+            bpy.context.view_layer.update()
+            dims = obj.dimensions
+            obj.scale = [size[i] / dims[i] if dims[i] > 1e-6 else 1 for i in range(3)]
+        bpy.context.view_layer.update()
+        return {"ok": True}
+    if name == "place":
+        return place(get(a.get("name")), a.get("target"), a.get("side", "top"), a.get("offset"), a.get("nearest"))
+    if name == "move_by":
+        obj, by = get(a.get("name")), vec(a.get("by"), name="by")
+        obj.matrix_world.translation += Vector(by)
+        bpy.context.view_layer.update()
+        lo, hi = world_bbox(obj)
+        return {"ok": True, "center": [round((p + q) / 2, 3) for p, q in zip(lo, hi)]}
+    if name == "set_color":
+        material(get(a.get("name")), parse_color(a.get("color")))
+        return {"ok": True}
+    if name == "boolean":
+        target, cutter = get(a.get("target")), get(a.get("cutter"))
+        op = {"difference": "DIFFERENCE", "union": "UNION", "intersect": "INTERSECT"}.get(a.get("operation", "difference"))
+        if not op:
+            raise ValueError("operation: difference, union oder intersect")
+        mod = target.modifiers.new("bool", "BOOLEAN")
+        mod.operation, mod.object = op, cutter
+        bpy.context.view_layer.objects.active = target
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+        bpy.data.objects.remove(cutter, do_unlink=True)
+        return {"ok": True}
+    if name == "parent":
+        child, par = get(a.get("child")), get(a.get("parent"))
+        mw = child.matrix_world.copy()
+        child.parent = par
+        child.matrix_world = mw
+        return {"ok": True}
+    if name == "delete":
+        bpy.data.objects.remove(get(a.get("name")), do_unlink=True)
+        return {"ok": True}
+    raise ValueError(f"unbekanntes Werkzeug {name}")
+
+
+def render(path, size=512, view="iso"):
+    scene = bpy.context.scene
+    objs = [o for o in scene.objects if o.type == "MESH"]
+    if objs:
+        los, his = zip(*(world_bbox(o) for o in objs))
+        lo = [min(v[i] for v in los) for i in range(3)]
+        hi = [max(v[i] for v in his) for i in range(3)]
+    else:
+        lo, hi = [-1, -1, 0], [1, 1, 2]
+    # Workbench shows the viewport colour. Model code (raw) often sets only the shader node: copy it over.
+    for mat in {m for o in objs for m in o.data.materials if m and m.use_nodes and m.node_tree}:
+        node = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if node:
+            mat.diffuse_color = node.inputs["Base Color"].default_value
+    center = Vector([(a + b) / 2 for a, b in zip(lo, hi)])
+    radius = max(0.02, (Vector(hi) - Vector(lo)).length / 2)
+    dirs = {"front": Vector((0, -1, 0.15)), "side": Vector((1, 0, 0.15)), "top": Vector((0, -0.01, 1)),
+            "iso": Vector((1, -1.2, 0.8))}
+    d = dirs.get(view, dirs["iso"]).normalized()
+    cam_data = bpy.data.cameras.new("look_cam")
+    cam = bpy.data.objects.new("look_cam", cam_data)
+    scene.collection.objects.link(cam)
+    cam.location = center + d * radius * 3.2
+    cam.rotation_euler = (center - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam_data.lens = 50
+    scene.camera = cam
+    scene.render.engine = "BLENDER_WORKBENCH"
+    shading = scene.display.shading
+    shading.light = "STUDIO"
+    shading.color_type = "MATERIAL"
+    shading.show_shadows = True
+    shading.show_cavity = True
+    scene.render.resolution_x = scene.render.resolution_y = int(size)
+    scene.render.film_transparent = False
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.filepath = path
+    try:
+        bpy.ops.render.render(write_still=True)
+    finally:
+        bpy.data.objects.remove(cam, do_unlink=True)
+        bpy.data.cameras.remove(cam_data)
+    return {"ok": True, "path": path}
+
+
+def main():
+    reset()
+    reply({"ready": True, "version": bpy.app.version_string})
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            cmd = json.loads(line)
+            op = cmd.get("op")
+            if op == "exec":
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    exec(compile(cmd["code"], "<modell>", "exec"), {"bpy": bpy, "math": math, "Vector": Vector})
+                bpy.context.view_layer.update()
+                reply({"ok": True, "stdout": buf.getvalue()[-2000:]})
+            elif op == "tool":
+                reply(tool(cmd["name"], cmd.get("args") or {}))
+            elif op == "scene":
+                reply({"ok": True, "objects": scene_graph()})
+            elif op == "render":
+                reply(render(cmd["path"], cmd.get("size", 512), cmd.get("view", "iso")))
+            elif op == "reset":
+                reset()
+                reply({"ok": True})
+            else:
+                reply({"error": f"unbekannte op {op}"})
+        except Exception as exc:  # noqa: BLE001 - every model error goes back as text
+            tb = traceback.format_exc().splitlines()
+            reply({"error": f"{type(exc).__name__}: {exc}", "trace": tb[-4:]})
+
+
+main()

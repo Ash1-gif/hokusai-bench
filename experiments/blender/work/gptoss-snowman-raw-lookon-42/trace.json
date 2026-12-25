@@ -1,0 +1,44 @@
+[
+ {
+  "turn": 1,
+  "tool": "run_bpy",
+  "args": "{\"code\":\"import bpy, math\\n# delete default\\nbpy.ops.object.select_all(action='SELECT')\\nbpy.ops.object.delete(use_global=False)\\n\\n# materials\\nmat_white = bpy.data.materials.new(name='White')\\nmat_white.diffuse_color = (1,1,1,1)\\nmat_black = bpy.data.materials.new(name='Black')\\nmat_black.diffuse_color = (0,0,0,1)\\nmat_orange = bpy.data.materials.new(name='Orange')\\nmat_orange.diffuse_color = (1,0.5,0,1)\\nmat_red = bpy.data.materials.new(name='Red')\\nmat_red.diffuse_color = (1,0,0,1)\\n\\n# sizes\\nsize_bottom = 1.0\\nsize_middle = 0.7\\nsize_top = 0.4\\n\\n# bottom sphere\\nbpy.ops.mesh.primitive_uv_sphere_add(radius=size_bottom, location=(0,0,size_bottom))\\nbottom = bpy.context.active_object\\nbottom.name='Bottom'\\nbottom.data.materials.append(mat_white)\\n\\n# middle sphere\\nbpy.ops.mesh.primitive_uv_sphere_add(radius=size_middle, location=(0,0,size_bottom+size_middle))\\nmiddle = bpy.context.active_object\\nmiddle.name='Middle'\\nmiddle.data.materials.append(mat_white)\\n\\n# top sphere\\nbpy.ops.mesh.primitive_uv_sphere_add(radius=size_top, location=(0,0,size_bottom+size_middle+size_top))\\ntop = bpy.context.active_object\\ntop.name='Top'\\ntop.data.materials.append(mat_white)\\n\\n# eyes: small spheres\\neye_radius=0.05\\neye_offset_y= size_bottom+size_middle+size_top -0.05\\neye_offset_x=0.15\\n# left eye\\nbpy.ops.mesh.primitive_uv_sphere_add(radius=eye_radius, location=(eye_offset_x, eye_offset_y, size_bottom+size_middle+size_top))\\nleft_eye = bpy.context.active_object\\nleft_eye.name='LeftEy",
+  "result": "{\"ok\": true, \"stdout\": \"Created objects\\n\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "look",
+  "args": "{\"view\":\"front\"}",
+  "result": "- Bottom (sphere): Mitte x=0.00 y=0.00 z=1.00, Größe 2.00×2.00×2.00, unten z=0.00, oben z=2.00, #cccccc\n- Middle (sphere): Mitte x=0.00 y=0.00 z=1.70, Größe 1.40×1.40×1.40, unten z=1.00, oben z=2.40, #cccccc\n- Top (sphere): Mitte x=0.00 y=0.00 z=2.10, Größe 0.80×0.80×0.80, unten z=1.70, oben z=2.50, #cccccc\n- LeftEye (sphere): Mitte x=0.15 y=2.05 z=2.10, Größe 0.10×0.10×0.10, unten z=2.05, oben z=2.15, #cccccc\n- RightEye (sphere): Mitte x=-0.15 y=2.05 z=2.10, Größe 0.10×0.10×0.10, unten z=2.05, oben z=2.15, #cccccc\n- Nose (cone): Mitte x=0.00 y=2.15 z=2.10, Größe 0.10×0.20×0.10, unten z=2.05, "
+ },
+ {
+  "turn": 3,
+  "tool": "run_bpy",
+  "args": "{\"code\":\"# Adjust positions\\nimport bpy\\n# Reposition middle\\nmiddle = bpy.data.objects['Middle']\\nmiddle.location.z = 2.00\\n# Reposition top\\ntop = bpy.data.objects['Top']\\ntop.location.z = 2.40\\n# Nose front (-y)\\nnose = bpy.data.objects['Nose']\\nnose.location.y = -2.10\\n# Arms on sides of middle sphere\\nleft_arm = bpy.data.objects['LeftArm']\\nright_arm = bpy.data.objects['RightArm']\\n# set to middle sphere radius + offset\\nmid_radius = 0.7\\nleft_arm.location.x = mid_radius + 0.1\\nright_arm.location.x = -(mid_radius + 0.1)\\n# rotate to extend outwards\\nleft_arm.rotation_euler[2] = 0\\nright_arm.rotation_euler[2] = 0\\n# Ensure arms touch middle\\nleft_arm.location.z = 2.20\\nright_arm.location.z = 2.20\\nprint('Adjusted positions')\"}",
+  "result": "{\"ok\": true, \"stdout\": \"Adjusted positions\\n\"}"
+ },
+ {
+  "turn": 4,
+  "tool": "look",
+  "args": "{\"view\":\"front\"}",
+  "result": "- Bottom (sphere): Mitte x=0.00 y=0.00 z=1.00, Größe 2.00×2.00×2.00, unten z=0.00, oben z=2.00, #cccccc\n- Middle (sphere): Mitte x=0.00 y=0.00 z=2.00, Größe 1.40×1.40×1.40, unten z=1.30, oben z=2.70, #cccccc\n- Top (sphere): Mitte x=0.00 y=0.00 z=2.40, Größe 0.80×0.80×0.80, unten z=2.00, oben z=2.80, #cccccc\n- LeftEye (sphere): Mitte x=0.15 y=2.05 z=2.10, Größe 0.10×0.10×0.10, unten z=2.05, oben z=2.15, #cccccc\n- RightEye (sphere): Mitte x=-0.15 y=2.05 z=2.10, Größe 0.10×0.10×0.10, unten z=2.05, oben z=2.15, #cccccc\n- Nose (cone): Mitte x=0.00 y=-2.10 z=2.10, Größe 0.10×0.20×0.10, unten z=2.05,"
+ },
+ {
+  "turn": 5,
+  "tool": "run_bpy",
+  "args": "{\"code\":\"import bpy\\n# adjust eyes\\neye_z = 2.4 + 0.4*0.6  # slightly below top\\nbpy.data.objects['LeftEye'].location.z = eye_z\\nbpy.data.objects['RightEye'].location.z = eye_z\\n# adjust nose\\nnose = bpy.data.objects['Nose']\\nnose.location.z = 2.4 + 0.4*0.3\\n# adjust arms z\\nleft_arm = bpy.data.objects['LeftArm']\\nright_arm = bpy.data.objects['RightArm']\\nleft_arm.location.z = 2.0\\nright_arm.location.z = 2.0\\nprint('Final adjustments')\"}",
+  "result": "{\"ok\": true, \"stdout\": \"Final adjustments\\n\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "look",
+  "args": "{\"view\":\"front\"}",
+  "result": "- Bottom (sphere): Mitte x=0.00 y=0.00 z=1.00, Größe 2.00×2.00×2.00, unten z=0.00, oben z=2.00, #cccccc\n- Middle (sphere): Mitte x=0.00 y=0.00 z=2.00, Größe 1.40×1.40×1.40, unten z=1.30, oben z=2.70, #cccccc\n- Top (sphere): Mitte x=0.00 y=0.00 z=2.40, Größe 0.80×0.80×0.80, unten z=2.00, oben z=2.80, #cccccc\n- LeftEye (sphere): Mitte x=0.15 y=2.05 z=2.64, Größe 0.10×0.10×0.10, unten z=2.59, oben z=2.69, #cccccc\n- RightEye (sphere): Mitte x=-0.15 y=2.05 z=2.64, Größe 0.10×0.10×0.10, unten z=2.59, oben z=2.69, #cccccc\n- Nose (cone): Mitte x=0.00 y=-2.10 z=2.52, Größe 0.10×0.20×0.10, unten z=2.47,"
+ },
+ {
+  "turn": 7,
+  "tool": "submit_work",
+  "args": "{\"title\":\"Blender Schneemann\"}",
+  "result": "{\"ok\": true, \"objects\": 13}"
+ }
+]

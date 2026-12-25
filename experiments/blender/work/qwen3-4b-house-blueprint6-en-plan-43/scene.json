@@ -1,0 +1,165 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "haus_korpus",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.0,
+    -0.75,
+    0.0
+   ],
+   "bbox_max": [
+    1.0,
+    0.75,
+    1.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.75
+   ],
+   "size": [
+    2.0,
+    1.5,
+    1.5
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dach",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.0,
+    -0.75,
+    1.48
+   ],
+   "bbox_max": [
+    1.0,
+    0.75,
+    2.48
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.98
+   ],
+   "size": [
+    2.0,
+    1.5,
+    1.0
+   ],
+   "color": [
+    0.827,
+    0.827,
+    0.827
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "tor",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -1.53,
+    0.75
+   ],
+   "bbox_max": [
+    0.3,
+    -0.73,
+    1.55
+   ],
+   "center": [
+    0.0,
+    -1.13,
+    1.15
+   ],
+   "size": [
+    0.6,
+    0.8,
+    0.8
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.98,
+    -0.25,
+    1.0625
+   ],
+   "bbox_max": [
+    1.38,
+    0.25,
+    1.5625
+   ],
+   "center": [
+    1.18,
+    0.0,
+    1.3125
+   ],
+   "size": [
+    0.4,
+    0.5,
+    0.5
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "chimney",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    1.48
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    2.48
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.98
+   ],
+   "size": [
+    0.2,
+    0.2,
+    1.0
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

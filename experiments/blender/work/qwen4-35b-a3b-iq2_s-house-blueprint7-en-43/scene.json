@@ -1,0 +1,421 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "fundament",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.5,
+    -2.0,
+    0.0
+   ],
+   "bbox_max": [
+    2.5,
+    2.0,
+    0.15
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.075
+   ],
+   "size": [
+    5.0,
+    4.0,
+    0.15
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "treppenstufe",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.6,
+    -2.4,
+    0.0
+   ],
+   "bbox_max": [
+    0.6,
+    -2.0,
+    0.15
+   ],
+   "center": [
+    0.0,
+    -2.2,
+    0.075
+   ],
+   "size": [
+    1.2,
+    0.4,
+    0.15
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "haus",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.0,
+    -1.5,
+    0.13
+   ],
+   "bbox_max": [
+    2.0,
+    1.5,
+    2.63
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.38
+   ],
+   "size": [
+    4.0,
+    3.0,
+    2.5
+   ],
+   "color": [
+    0.961,
+    0.941,
+    0.882
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "dach",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -2.8,
+    -2.8,
+    2.61
+   ],
+   "bbox_max": [
+    2.8,
+    2.8,
+    4.41
+   ],
+   "center": [
+    0.0,
+    0.0,
+    3.51
+   ],
+   "size": [
+    5.6,
+    5.6,
+    1.8
+   ],
+   "color": [
+    0.545,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "tuer",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.45,
+    -1.557,
+    0.38
+   ],
+   "bbox_max": [
+    0.45,
+    -1.497,
+    2.38
+   ],
+   "center": [
+    0.0,
+    -1.527,
+    1.38
+   ],
+   "size": [
+    0.9,
+    0.06,
+    2.0
+   ],
+   "color": [
+    0.361,
+    0.2,
+    0.09
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.6,
+    -1.557,
+    1.33
+   ],
+   "bbox_max": [
+    -0.8,
+    -1.497,
+    2.03
+   ],
+   "center": [
+    -1.2,
+    -1.527,
+    1.68
+   ],
+   "size": [
+    0.8,
+    0.06,
+    0.7
+   ],
+   "color": [
+    0.529,
+    0.808,
+    0.922
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.8,
+    -1.557,
+    1.33
+   ],
+   "bbox_max": [
+    1.6,
+    -1.497,
+    2.03
+   ],
+   "center": [
+    1.2,
+    -1.527,
+    1.68
+   ],
+   "size": [
+    0.8,
+    0.06,
+    0.7
+   ],
+   "color": [
+    0.529,
+    0.808,
+    0.922
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.5,
+    1.497,
+    1.28
+   ],
+   "bbox_max": [
+    0.5,
+    1.557,
+    2.08
+   ],
+   "center": [
+    0.0,
+    1.527,
+    1.68
+   ],
+   "size": [
+    1.0,
+    0.06,
+    0.8
+   ],
+   "color": [
+    0.529,
+    0.808,
+    0.922
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schornstein",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.98,
+    -0.2,
+    1.7925
+   ],
+   "bbox_max": [
+    2.38,
+    0.2,
+    2.9925
+   ],
+   "center": [
+    2.18,
+    0.0,
+    2.3925
+   ],
+   "size": [
+    0.4,
+    0.4,
+    1.2
+   ],
+   "color": [
+    0.698,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "knauf",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.27,
+    -1.614,
+    1.35
+   ],
+   "bbox_max": [
+    0.33,
+    -1.554,
+    1.41
+   ],
+   "center": [
+    0.3,
+    -1.584,
+    1.38
+   ],
+   "size": [
+    0.06,
+    0.06,
+    0.06
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "fensterbank_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.65,
+    -1.602,
+    1.2825
+   ],
+   "bbox_max": [
+    -0.75,
+    -1.452,
+    1.3325
+   ],
+   "center": [
+    -1.2,
+    -1.527,
+    1.3075
+   ],
+   "size": [
+    0.9,
+    0.15,
+    0.05
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fensterbank_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.75,
+    -1.602,
+    1.2825
+   ],
+   "bbox_max": [
+    1.65,
+    -1.452,
+    1.3325
+   ],
+   "center": [
+    1.2,
+    -1.527,
+    1.3075
+   ],
+   "size": [
+    0.9,
+    0.15,
+    0.05
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schornstein_kappe",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.93,
+    -0.25,
+    2.9885
+   ],
+   "bbox_max": [
+    2.43,
+    0.25,
+    3.0685
+   ],
+   "center": [
+    2.18,
+    0.0,
+    3.0285
+   ],
+   "size": [
+    0.5,
+    0.5,
+    0.08
+   ],
+   "color": [
+    0.545,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

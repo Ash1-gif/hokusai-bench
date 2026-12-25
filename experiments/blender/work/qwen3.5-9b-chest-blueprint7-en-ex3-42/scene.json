@@ -1,0 +1,261 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "truhe_koerper",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.15,
+    0.0
+   ],
+   "bbox_max": [
+    0.3,
+    0.15,
+    0.2
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1
+   ],
+   "size": [
+    0.6,
+    0.3,
+    0.2
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "deckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.31,
+    0.0672,
+    0.196
+   ],
+   "bbox_max": [
+    0.31,
+    0.2273,
+    0.5258
+   ],
+   "center": [
+    0.0,
+    0.1472,
+    0.3609
+   ],
+   "size": [
+    0.62,
+    0.1601,
+    0.3298
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "scharnier_vorne",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.02,
+    0.0625,
+    0.198
+   ],
+   "bbox_max": [
+    0.02,
+    0.1625,
+    0.238
+   ],
+   "center": [
+    0.0,
+    0.1125,
+    0.218
+   ],
+   "size": [
+    0.04,
+    0.1,
+    0.04
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.137
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "scharnier_hinten",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.02,
+    -0.2,
+    0.198
+   ],
+   "bbox_max": [
+    0.02,
+    -0.1,
+    0.238
+   ],
+   "center": [
+    0.0,
+    -0.15,
+    0.218
+   ],
+   "size": [
+    0.04,
+    0.1,
+    0.04
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.137
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schloss_kasten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.04,
+    -0.226,
+    0.02
+   ],
+   "bbox_max": [
+    0.04,
+    -0.146,
+    0.14
+   ],
+   "center": [
+    0.0,
+    -0.186,
+    0.08
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.12
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "niete_links",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.195,
+    0.1125,
+    0.1993
+   ],
+   "bbox_max": [
+    -0.18,
+    0.1275,
+    0.2142
+   ],
+   "center": [
+    -0.1875,
+    0.12,
+    0.2067
+   ],
+   "size": [
+    0.015,
+    0.015,
+    0.0149
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "niete_rechts",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.18,
+    0.1125,
+    0.1993
+   ],
+   "bbox_max": [
+    0.195,
+    0.1275,
+    0.2142
+   ],
+   "center": [
+    0.1875,
+    0.12,
+    0.2067
+   ],
+   "size": [
+    0.015,
+    0.015,
+    0.0149
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "schloss_bart",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.01,
+    -0.245,
+    0.13
+   ],
+   "bbox_max": [
+    0.01,
+    -0.225,
+    0.15
+   ],
+   "center": [
+    0.0,
+    -0.235,
+    0.14
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

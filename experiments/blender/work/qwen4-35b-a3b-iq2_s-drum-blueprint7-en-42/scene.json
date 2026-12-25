@@ -1,0 +1,293 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "trommel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.275,
+    -0.275,
+    0.0285
+   ],
+   "bbox_max": [
+    0.275,
+    0.275,
+    0.6285
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.3285
+   ],
+   "size": [
+    0.55,
+    0.55,
+    0.6
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "stock_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    0.0285
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    0.3785
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.2035
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.35
+   ],
+   "color": [
+    0.871,
+    0.722,
+    0.529
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "stock_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    0.0285
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    0.3785
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.2035
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.35
+   ],
+   "color": [
+    0.871,
+    0.722,
+    0.529
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "trommelfell_oben",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.275,
+    -0.275,
+    0.6277
+   ],
+   "bbox_max": [
+    0.275,
+    0.275,
+    0.6427
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6352
+   ],
+   "size": [
+    0.55,
+    0.55,
+    0.015
+   ],
+   "color": [
+    0.961,
+    0.871,
+    0.702
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "trommelfell_unten",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.275,
+    -0.275,
+    0.0142
+   ],
+   "bbox_max": [
+    0.275,
+    0.275,
+    0.0292
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.0217
+   ],
+   "size": [
+    0.55,
+    0.55,
+    0.015
+   ],
+   "color": [
+    0.961,
+    0.871,
+    0.702
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "reifen_oben",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.28,
+    -0.28,
+    0.627
+   ],
+   "bbox_max": [
+    0.28,
+    0.28,
+    0.657
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.642
+   ],
+   "size": [
+    0.56,
+    0.56,
+    0.03
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "reifen_unten",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.28,
+    -0.28,
+    -0.0
+   ],
+   "bbox_max": [
+    0.28,
+    0.28,
+    0.03
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.015
+   ],
+   "size": [
+    0.56,
+    0.56,
+    0.03
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "kopf_links",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.376
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.426
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.401
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.961,
+    0.871,
+    0.702
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "kopf_rechts",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.376
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.426
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.401
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.961,
+    0.871,
+    0.702
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

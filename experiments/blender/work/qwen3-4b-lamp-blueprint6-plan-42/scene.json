@@ -1,0 +1,165 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "stiel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    0.0
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    0.2
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.2
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schale",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -0.05,
+    0.0
+   ],
+   "bbox_max": [
+    0.15,
+    0.05,
+    0.1
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.05
+   ],
+   "size": [
+    0.3,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "leuchte",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.195
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    0.295
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.245
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "schatten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -0.05,
+    0.095
+   ],
+   "bbox_max": [
+    0.15,
+    0.05,
+    0.195
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.145
+   ],
+   "size": [
+    0.3,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "schalter",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.0975,
+    0.05
+   ],
+   "bbox_max": [
+    0.025,
+    -0.0475,
+    0.1
+   ],
+   "center": [
+    0.0,
+    -0.0725,
+    0.075
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

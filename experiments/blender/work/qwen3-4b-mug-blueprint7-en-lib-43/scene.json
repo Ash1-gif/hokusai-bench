@@ -1,0 +1,293 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "tasse_koerper",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    0.01
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    0.21
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.11
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "boden",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    0.01
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    0.03
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.02
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.02
+   ],
+   "color": [
+    0.659,
+    0.522,
+    0.11
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "deckel",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.12,
+    0.0179,
+    0.207
+   ],
+   "bbox_max": [
+    0.12,
+    0.1564,
+    0.453
+   ],
+   "center": [
+    0.0,
+    0.0872,
+    0.33
+   ],
+   "size": [
+    0.24,
+    0.1385,
+    0.246
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "ausguss",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.02,
+    -0.214,
+    0.15
+   ],
+   "bbox_max": [
+    0.02,
+    -0.094,
+    0.19
+   ],
+   "center": [
+    0.0,
+    -0.154,
+    0.17
+   ],
+   "size": [
+    0.04,
+    0.12,
+    0.04
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "griff_oben",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.0985,
+    -0.015,
+    0.1
+   ],
+   "bbox_max": [
+    0.1285,
+    0.015,
+    0.22
+   ],
+   "center": [
+    0.1135,
+    0.0,
+    0.16
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.12
+   ],
+   "color": [
+    0.239,
+    0.169,
+    0.122
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "griff_unten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.0985,
+    -0.015,
+    0.0
+   ],
+   "bbox_max": [
+    0.1285,
+    0.015,
+    0.12
+   ],
+   "center": [
+    0.1135,
+    0.0,
+    0.06
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.12
+   ],
+   "color": [
+    0.239,
+    0.169,
+    0.122
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kaffeeflasche",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.03,
+    0.094,
+    0.14
+   ],
+   "bbox_max": [
+    0.03,
+    0.214,
+    0.2
+   ],
+   "center": [
+    0.0,
+    0.154,
+    0.17
+   ],
+   "size": [
+    0.06,
+    0.12,
+    0.06
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "deckelknauf",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.015,
+    0.1088,
+    0.3257
+   ],
+   "bbox_max": [
+    0.015,
+    0.1473,
+    0.3641
+   ],
+   "center": [
+    0.0,
+    0.128,
+    0.3449
+   ],
+   "size": [
+    0.03,
+    0.0385,
+    0.0384
+   ],
+   "color": [
+    0.545,
+    0.412,
+    0.078
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "griff_bogen",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    0.1235,
+    -0.05,
+    0.145
+   ],
+   "bbox_max": [
+    0.2235,
+    0.05,
+    0.175
+   ],
+   "center": [
+    0.1735,
+    0.0,
+    0.16
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.03
+   ],
+   "color": [
+    0.239,
+    0.169,
+    0.122
+   ],
+   "parent": null,
+   "verts": 576
+  }
+ ]
+}

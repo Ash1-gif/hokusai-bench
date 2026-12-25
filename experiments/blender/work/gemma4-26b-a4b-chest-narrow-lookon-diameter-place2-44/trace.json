@@ -1,0 +1,152 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true, \"name\": \"truhe_korpus_massiv\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#4e342e\",\"diameter\":[0.55,0.35,0.35],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"ausheber\"}",
+  "result": "{\"ok\": true, \"name\": \"ausheber\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"ausheber\",\"operation\":\"difference\",\"target\":\"truhe_korpus_massiv\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 4,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#8d6e63\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_basis\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_basis\"}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_holz\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_holz\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_oberseite\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_oberseite\"}"
+ },
+ {
+  "turn": 7,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_teil1\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_teil1\"}"
+ },
+ {
+  "turn": 8,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_komplett\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_komplett\"}"
+ },
+ {
+  "turn": 9,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_platte\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_platte\"}"
+ },
+ {
+  "turn": 10,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_korpus\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_korpus\"}"
+ },
+ {
+  "turn": 11,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_platte_neu\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_platte_neu\"}"
+ },
+ {
+  "turn": 12,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_holz_platte\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_holz_platte\"}"
+ },
+ {
+  "turn": 13,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_holz_platte_v2\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_holz_platte_v2\"}"
+ },
+ {
+  "turn": 14,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_holz_final\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_holz_final\"}"
+ },
+ {
+  "turn": 15,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_final\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_final\"}"
+ },
+ {
+  "turn": 16,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_echt\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_echt\"}"
+ },
+ {
+  "turn": 17,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_echt_v2\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_echt_v2\"}"
+ },
+ {
+  "turn": 18,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_echt_v2_v2\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_echt_v2_v2\"}"
+ },
+ {
+  "turn": 19,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_final_v2\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_final_v2\"}"
+ },
+ {
+  "turn": 20,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_final_v3\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_final_v3\"}"
+ },
+ {
+  "turn": 21,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_final_v4\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_final_v4\"}"
+ },
+ {
+  "turn": 22,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_final_v5\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_final_v5\"}"
+ },
+ {
+  "turn": 23,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_final_v6\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_final_v6\"}"
+ },
+ {
+  "turn": 24,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_final_v7\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_final_v7\"}"
+ },
+ {
+  "turn": 25,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.6,0.4,0.1],\"kind\":\"cube\",\"location\":[0,0,0.4],\"name\":\"deckel_final_v8\"}",
+  "result": "{\"ok\": true, \"name\": \"deckel_final_v8\"}"
+ }
+]

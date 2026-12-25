@@ -1,0 +1,389 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "kraftstofftank",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.0
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.5
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "motor",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.1425,
+    -0.075,
+    0.1
+   ],
+   "bbox_max": [
+    0.2925,
+    0.075,
+    0.4
+   ],
+   "center": [
+    0.2175,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.3
+   ],
+   "color": [
+    0.173,
+    0.243,
+    0.314
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kraftstoffbehälter",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.145,
+    -0.05,
+    0.15
+   ],
+   "bbox_max": [
+    0.245,
+    0.05,
+    0.35
+   ],
+   "center": [
+    0.195,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.2
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrwerk",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -0.245,
+    0.1
+   ],
+   "bbox_max": [
+    0.1,
+    -0.145,
+    0.4
+   ],
+   "center": [
+    0.0,
+    -0.195,
+    0.25
+   ],
+   "size": [
+    0.2,
+    0.1,
+    0.3
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rad_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.34,
+    -0.1,
+    0.1
+   ],
+   "bbox_max": [
+    -0.14,
+    0.1,
+    0.4
+   ],
+   "center": [
+    -0.24,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.14,
+    -0.1,
+    0.1
+   ],
+   "bbox_max": [
+    0.34,
+    0.1,
+    0.4
+   ],
+   "center": [
+    0.24,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kraftstofftank_brecher",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.495
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    0.595
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.545
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kraftstofftankschacht",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.495
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.595
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.545
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.1
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kraftstofftankschacht_2",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.495
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.595
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.545
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.1
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kraftstofftankschacht_3",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.495
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.595
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.545
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.1
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kraftstofftankschacht_4",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.495
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.595
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.545
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.1
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kraftstoffleitung",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.291,
+    -0.015,
+    0.15
+   ],
+   "bbox_max": [
+    0.321,
+    0.015,
+    0.35
+   ],
+   "center": [
+    0.306,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.2
+   ],
+   "color": [
+    0.557,
+    0.294,
+    0.137
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

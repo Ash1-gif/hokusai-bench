@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\n  \"plan\": \"Erkennbar an: zylindrischer Becher, Henkel an der Seite, Unterteller als Basis. Größe: Becher ca. 9 cm Durchmesser und 10 cm hoch, Henkel ist ein halber Torus mit 3 cm Stärke, Unterteller ist eine flache Scheibe mit 12 cm Durchmesser und 1 cm Höhe. Der Becher steht direkt auf dem Unterteller.\",\n  \"parts\": [\n    {\n      \"name\": \"unterteller\",\n      \"shape\": \"cylinder\",\n      \"diameter\": 0.12,\n      \"length\": 0.01,\n      \"color\": \"#ffffff\",\n      \"on\": \"ground\",\n      \"side\": \"top\"\n    },\n    {\n      \"name\": \"becher\",\n      \"shape\": \"cylinder\",\n      \"diameter\": 0.09,\n      \"length\": 0.1,\n      \"color\": \"#e6e6e6\",\n      \"on\": \"unterteller\",\n      \"side\": \"top\",\n      \"open_top\": true\n    },\n    {\n      \"name\": \"henkel\",\n      \"shape\": \"torus\",\n      \"diameter\": 0.04,\n      \"thickness\": 0.03,\n      \"color\": \"#e6e6e6\",\n      \"on\": \"becher\",\n      \"side\": \"right\",\n      \"shift\": [0, 0, 0.04]\n    },\n    {\n      \"name\": \"rand\",\n      \"shape\": \"cylinder\",\n      \"diameter\": 0.092,\n      \"length\": 0.005,\n      \"color\": \"#d9d9d9\",\n      \"on\": \"becher\",\n      \"side\": \"top\"\n    }\n  ]\n}",
+  "problems": []
+ }
+]

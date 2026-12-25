@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\n  \"parts\": [\n    {\n      \"name\": \"base\",\n      \"shape\": \"box\",\n      \"width\": 0.2,\n      \"depth\": 0.2,\n      \"height\": 0.2,\n      \"color\": \"#3a7d44\",\n      \"on\": \"ground\",\n      \"side\": \"top\"\n    },\n    {\n      \"name\": \"stand\",\n      \"shape\": \"cylinder\",\n      \"diameter\": 0.1,\n      \"length\": 0.5,\n      \"color\": \"#3a7d44\",\n      \"on\": \"base\",\n      \"side\": \"top\"\n    },\n    {\n      \"name\": \"lampshade\",\n      \"shape\": \"cone\",\n      \"diameter\": 0.2,\n      \"length\": 0.3,\n      \"color\": \"#ffffff\",\n      \"on\": \"stand\",\n      \"side\": \"top\"\n    },\n    {\n      \"name\": \"bulb\",\n      \"shape\": \"sphere\",\n      \"diameter\": 0.05,\n      \"color\": \"#ffff00\",\n      \"on\": \"lampshade\",\n      \"side\": \"top\"\n    },\n    {\n      \"name\": \"decorative_sphere\",\n      \"shape\": \"sphere\",\n      \"diameter\": 0.05,\n      \"color\": \"#d9d9d9\",\n      \"on\": \"base\",\n      \"side\": \"front\",\n      \"shift\": [0, 0, 0.05]\n    },\n    {\n      \"name\": \"handle\",\n      \"shape\": \"cone\",\n      \"diameter\": 0.05,\n      \"length\": 0.1,\n      \"color\": \"#1f4d2b\",\n      \"on\": \"base\",\n      \"side\": \"front\",\n      \"shift\": [0, 0, 0.05]\n    }\n  ]\n}",
+  "problems": []
+ }
+]

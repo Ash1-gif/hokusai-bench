@@ -1,0 +1,613 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "car_body",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.25,
+    -0.75,
+    0.1
+   ],
+   "bbox_max": [
+    1.25,
+    0.75,
+    1.1
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6
+   ],
+   "size": [
+    2.5,
+    1.5,
+    1.0
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "front_bumper",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -0.8925,
+    0.45
+   ],
+   "bbox_max": [
+    0.1,
+    -0.7425,
+    0.75
+   ],
+   "center": [
+    0.0,
+    -0.8175,
+    0.6
+   ],
+   "size": [
+    0.2,
+    0.15,
+    0.3
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rear_bumper",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    0.7425,
+    0.45
+   ],
+   "bbox_max": [
+    0.1,
+    0.8925,
+    0.75
+   ],
+   "center": [
+    0.0,
+    0.8175,
+    0.6
+   ],
+   "size": [
+    0.2,
+    0.15,
+    0.3
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "engine",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.25,
+    -1.23,
+    0.5
+   ],
+   "bbox_max": [
+    0.25,
+    -0.73,
+    1.1
+   ],
+   "center": [
+    0.0,
+    -0.98,
+    0.8
+   ],
+   "size": [
+    0.5,
+    0.5,
+    0.6
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "fuel_tank",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.15,
+    -1.035,
+    0.75
+   ],
+   "bbox_max": [
+    0.15,
+    -0.735,
+    1.25
+   ],
+   "center": [
+    0.0,
+    -0.885,
+    1.0
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.5
+   ],
+   "color": [
+    0.827,
+    0.827,
+    0.827
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "roof",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.25,
+    -0.75,
+    1.08
+   ],
+   "bbox_max": [
+    1.25,
+    0.75,
+    1.58
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.33
+   ],
+   "size": [
+    2.5,
+    1.5,
+    0.5
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wheel_front_left",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.63,
+    -0.2,
+    0.875
+   ],
+   "bbox_max": [
+    -1.23,
+    0.2,
+    1.075
+   ],
+   "center": [
+    -1.43,
+    0.0,
+    0.975
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.2
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "wheel_front_right",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    1.23,
+    -0.2,
+    0.875
+   ],
+   "bbox_max": [
+    1.63,
+    0.2,
+    1.075
+   ],
+   "center": [
+    1.43,
+    0.0,
+    0.975
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.2
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "wheel_back_left",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.63,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    -1.23,
+    0.2,
+    0.2
+   ],
+   "center": [
+    -1.43,
+    0.0,
+    0.1
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.2
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "wheel_back_right",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    1.23,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    1.63,
+    0.2,
+    0.2
+   ],
+   "center": [
+    1.43,
+    0.0,
+    0.1
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.2
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "door_left",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.03,
+    -0.25,
+    0.475
+   ],
+   "bbox_max": [
+    -1.23,
+    0.25,
+    1.475
+   ],
+   "center": [
+    -1.63,
+    0.0,
+    0.975
+   ],
+   "size": [
+    0.8,
+    0.5,
+    1.0
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "door_right",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.23,
+    -0.25,
+    0.475
+   ],
+   "bbox_max": [
+    2.03,
+    0.25,
+    1.475
+   ],
+   "center": [
+    1.63,
+    0.0,
+    0.975
+   ],
+   "size": [
+    0.8,
+    0.5,
+    1.0
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "window_left_front",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.535,
+    -0.1,
+    0.725
+   ],
+   "bbox_max": [
+    -1.235,
+    0.1,
+    1.225
+   ],
+   "center": [
+    -1.385,
+    0.0,
+    0.975
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.5
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "window_right_front",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.235,
+    -0.1,
+    0.725
+   ],
+   "bbox_max": [
+    1.535,
+    0.1,
+    1.225
+   ],
+   "center": [
+    1.385,
+    0.0,
+    0.975
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.5
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "headlamp_left",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -1.345,
+    -0.05,
+    0.925
+   ],
+   "bbox_max": [
+    -1.245,
+    0.05,
+    1.025
+   ],
+   "center": [
+    -1.295,
+    0.0,
+    0.975
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "headlamp_right",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    1.245,
+    -0.05,
+    0.925
+   ],
+   "bbox_max": [
+    1.345,
+    0.05,
+    1.025
+   ],
+   "center": [
+    1.295,
+    0.0,
+    0.975
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "tail_light_left",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -1.345,
+    -0.05,
+    0.05
+   ],
+   "bbox_max": [
+    -1.245,
+    0.05,
+    0.15
+   ],
+   "center": [
+    -1.295,
+    0.0,
+    0.1
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "tail_light_right",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    1.245,
+    -0.05,
+    0.05
+   ],
+   "bbox_max": [
+    1.345,
+    0.05,
+    0.15
+   ],
+   "center": [
+    1.295,
+    0.0,
+    0.1
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "engine_cover",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.25,
+    -1.08,
+    1.085
+   ],
+   "bbox_max": [
+    0.25,
+    -0.88,
+    1.385
+   ],
+   "center": [
+    0.0,
+    -0.98,
+    1.235
+   ],
+   "size": [
+    0.5,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

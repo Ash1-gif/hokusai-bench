@@ -1,0 +1,152 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.8,0.5,0.5],\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"chest_body_solid\"}",
+  "result": "{\"ok\": true, \"name\": \"chest_body_solid\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#3e2723\",\"diameter\":[0.7,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"hollow_cutter\"}",
+  "result": "{\"ok\": true, \"name\": \"hollow_cutter\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"hollow_cutter\",\"operation\":\"difference\",\"target\":\"chest_body_solid\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 4,
+  "tool": "delete",
+  "args": "{\"name\":\"hollow_cutter\"}",
+  "result": "{\"error\": \"ValueError: Objekt 'hollow_cutter' gibt es nicht. Vorhanden: ['chest_body_solid']\", \"trace\": [\"                            ~~~^^^^^^^^^^^^^^^\", \"  File \\\"experiments/blender/worker.py\\\", line 99, in get\", \"    raise ValueError(f\\\"Objekt '{name}' gibt es nicht. Vorhanden: {[o.name for o in bpy.data.objects]}\\\")\", \"ValueError: Objekt 'hollow_cutter' gibt es nicht. Vorhanden: ['chest_body_solid']\"]}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.8,0.5,0.5],\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"chest_body\"}",
+  "result": "{\"ok\": true, \"name\": \"chest_body\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#3e2723\",\"diameter\":[0.7,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"hollow_cutter_v2\"}",
+  "result": "{\"ok\": true, \"name\": \"hollow_cutter_v2\"}"
+ },
+ {
+  "turn": 7,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"hollow_cutter_v2\",\"operation\":\"difference\",\"target\":\"chest_body\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 8,
+  "tool": "delete",
+  "args": "{\"name\":\"hollow_cutter_v2\"}",
+  "result": "{\"error\": \"ValueError: Objekt 'hollow_cutter_v2' gibt es nicht. Vorhanden: ['chest_body', 'chest_body_solid']\", \"trace\": [\"                            ~~~^^^^^^^^^^^^^^^\", \"  File \\\"experiments/blender/worker.py\\\", line 99, in get\", \"    raise ValueError(f\\\"Objekt '{name}' gibt es nicht. Vorhanden: {[o.name for o in bpy.data.objects]}\\\")\", \"ValueError: Objekt 'hollow_cutter_v2' gibt es nicht. Vorhanden: ['chest_body', 'chest_body_solid']\"]}"
+ },
+ {
+  "turn": 9,
+  "tool": "delete",
+  "args": "{\"name\":\"chest_body_solid\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 10,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.8,0.5,0.5],\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"chest_body\"}",
+  "result": "{\"ok\": true, \"name\": \"chest_body.001\"}"
+ },
+ {
+  "turn": 11,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#3e2723\",\"diameter\":[0.7,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"hollow_cutter_v3\"}",
+  "result": "{\"ok\": true, \"name\": \"hollow_cutter_v3\"}"
+ },
+ {
+  "turn": 12,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"hollow_cutter_v3\",\"operation\":\"difference\",\"target\":\"chest_body.001\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 13,
+  "tool": "delete",
+  "args": "{\"name\":\"hollow_cutter_v3\"}",
+  "result": "{\"error\": \"ValueError: Objekt 'hollow_cutter_v3' gibt es nicht. Vorhanden: ['chest_body', 'chest_body.001']\", \"trace\": [\"                            ~~~^^^^^^^^^^^^^^^\", \"  File \\\"experiments/blender/worker.py\\\", line 99, in get\", \"    raise ValueError(f\\\"Objekt '{name}' gibt es nicht. Vorhanden: {[o.name for o in bpy.data.objects]}\\\")\", \"ValueError: Objekt 'hollow_cutter_v3' gibt es nicht. Vorhanden: ['chest_body', 'chest_body.001']\"]}"
+ },
+ {
+  "turn": 14,
+  "tool": "delete",
+  "args": "{\"name\":\"chest_body\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 15,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.8,0.5,0.5],\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"chest_body_final\"}",
+  "result": "{\"ok\": true, \"name\": \"chest_body_final\"}"
+ },
+ {
+  "turn": 16,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#3e2723\",\"diameter\":[0.7,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"hollow_cutter_final\"}",
+  "result": "{\"ok\": true, \"name\": \"hollow_cutter_final\"}"
+ },
+ {
+  "turn": 17,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"hollow_cutter_final\",\"operation\":\"difference\",\"target\":\"chest_body_final\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 18,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.8,0.5,0.5],\"kind\":\"cube\",\"location\":[0,0.4,0.5],\"name\":\"chest_lid_solid\"}",
+  "result": "{\"ok\": true, \"name\": \"chest_lid_solid\"}"
+ },
+ {
+  "turn": 19,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#3e2723\",\"diameter\":[0.7,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0.4,0.5],\"name\":\"lid_hollow_cutter\"}",
+  "result": "{\"ok\": true, \"name\": \"lid_hollow_cutter\"}"
+ },
+ {
+  "turn": 20,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"lid_hollow_cutter\",\"operation\":\"difference\",\"target\":\"chest_lid_solid\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 21,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.4,0.5],\"name\":\"chest_lid_solid\",\"rotation\":[0,0,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 22,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.4,0.5],\"name\":\"chest_lid_solid\",\"rotation\":[0,-45,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 23,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffd700\",\"diameter\":[0.05,0.05,0.08],\"kind\":\"cube\",\"location\":[0,-0.4,0.1],\"name\":\"gold_lock\"}",
+  "result": "{\"ok\": true, \"name\": \"gold_lock\"}"
+ },
+ {
+  "turn": 24,
+  "tool": "parent",
+  "args": "{\"child\":\"gold_lock\",\"parent\":\"chest_body_final\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 25,
+  "tool": "parent",
+  "args": "{\"child\":\"chest_lid_solid\",\"parent\":\"chest_body_final\"}",
+  "result": "{\"ok\": true}"
+ }
+]

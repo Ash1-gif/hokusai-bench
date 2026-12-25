@@ -1,0 +1,133 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "sockel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.0
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    0.05
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.025
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.05
+   ],
+   "color": [
+    0.173,
+    0.243,
+    0.314
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schaft",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.02,
+    -0.02,
+    0.03
+   ],
+   "bbox_max": [
+    0.02,
+    0.02,
+    1.63
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.83
+   ],
+   "size": [
+    0.04,
+    0.04,
+    1.6
+   ],
+   "color": [
+    0.925,
+    0.941,
+    0.945
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schirm",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    1.615
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    1.763
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.689
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.148
+   ],
+   "color": [
+    0.945,
+    0.769,
+    0.059
+   ],
+   "parent": null,
+   "verts": 120
+  },
+  {
+   "name": "birne",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    1.625
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    1.725
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.675
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

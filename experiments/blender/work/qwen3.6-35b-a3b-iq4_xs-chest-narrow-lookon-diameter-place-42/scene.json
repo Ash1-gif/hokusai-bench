@@ -1,0 +1,101 @@
+{
+ "title": "(nicht abgegeben)",
+ "objects": [
+  {
+   "name": "truhe_koerper",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.35,
+    0.0
+   ],
+   "bbox_max": [
+    0.7,
+    0.35,
+    0.7
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.35
+   ],
+   "size": [
+    1.4,
+    0.7,
+    0.7
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "schloss",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.075,
+    -0.3975,
+    0.3
+   ],
+   "bbox_max": [
+    0.075,
+    -0.3475,
+    0.4
+   ],
+   "center": [
+    0.0,
+    -0.3725,
+    0.35
+   ],
+   "size": [
+    0.15,
+    0.05,
+    0.1
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "truhe_deckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    0.0,
+    0.69
+   ],
+   "bbox_max": [
+    0.7,
+    0.7,
+    0.77
+   ],
+   "center": [
+    0.0,
+    0.35,
+    0.73
+   ],
+   "size": [
+    1.4,
+    0.7,
+    0.08
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

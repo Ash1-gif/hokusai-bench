@@ -1,0 +1,152 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"fuss\",\"location\":[0, 0, 0.3],\"diameter\":[0.6, 0.6, 0.6]}",
+  "result": "{\"ok\": true, \"name\": \"fuss\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"koerper\",\"location\":[0, 0, 0.9],\"diameter\":[0.45, 0.45, 0.45]}",
+  "result": "{\"ok\": true, \"name\": \"koerper\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"kopf\",\"location\":[0, 0, 1.5],\"diameter\":[0.3, 0.3, 0.3]}",
+  "result": "{\"ok\": true, \"name\": \"kopf\"}"
+ },
+ {
+  "turn": 4,
+  "tool": "set_color",
+  "args": "{\"name\":\"fuss\",\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 5,
+  "tool": "set_color",
+  "args": "{\"name\":\"koerper\",\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 6,
+  "tool": "set_color",
+  "args": "{\"name\":\"kopf\",\"color\":\"#ffffff\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 7,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"auge_links\",\"location\":[0, -0.15, 0],\"diameter\":[0.04, 0.04, 0.04]}",
+  "result": "{\"ok\": true, \"name\": \"auge_links\"}"
+ },
+ {
+  "turn": 8,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"auge_rechts\",\"location\":[0, 0.15, 0],\"diameter\":[0.04, 0.04, 0.04]}",
+  "result": "{\"ok\": true, \"name\": \"auge_rechts\"}"
+ },
+ {
+  "turn": 9,
+  "tool": "set_color",
+  "args": "{\"name\":\"auge_links\",\"color\":\"#000000\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 10,
+  "tool": "set_color",
+  "args": "{\"name\":\"auge_rechts\",\"color\":\"#000000\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 11,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cone\",\"name\":\"nase\",\"location\":[0, 0, 0],\"diameter\":[0.05, 0.05, 0.2],\"rotation\":[90, 0, 0]}",
+  "result": "{\"ok\": true, \"name\": \"nase\"}"
+ },
+ {
+  "turn": 12,
+  "tool": "set_color",
+  "args": "{\"name\":\"nase\",\"color\":\"#ff8800\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 13,
+  "tool": "place",
+  "args": "{\"name\":\"nase\",\"target\":\"kopf\",\"side\":\"front\",\"offset\":[0, 0, 0]}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.24, 1.5]}"
+ },
+ {
+  "turn": 14,
+  "tool": "place",
+  "args": "{\"name\":\"auge_links\",\"target\":\"kopf\",\"side\":\"front\",\"offset\":[-0.06, 0, 0.06]}",
+  "result": "{\"ok\": true, \"center\": [-0.06, -0.141, 1.56]}"
+ },
+ {
+  "turn": 15,
+  "tool": "place",
+  "args": "{\"name\":\"auge_rechts\",\"target\":\"kopf\",\"side\":\"front\",\"offset\":[0.06, 0, 0.06]}",
+  "result": "{\"ok\": true, \"center\": [0.06, -0.141, 1.56]}"
+ },
+ {
+  "turn": 16,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cylinder\",\"name\":\"hut_unten\",\"location\":[0, 0, 0],\"diameter\":[0.28, 0.28, 0.05]}",
+  "result": "{\"ok\": true, \"name\": \"hut_unten\"}"
+ },
+ {
+  "turn": 17,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cylinder\",\"name\":\"hut_oben\",\"location\":[0, 0, 0],\"diameter\":[0.18, 0.18, 0.15]}",
+  "result": "{\"ok\": true, \"name\": \"hut_oben\"}"
+ },
+ {
+  "turn": 18,
+  "tool": "set_color",
+  "args": "{\"name\":\"hut_unten\",\"color\":\"#111111\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 19,
+  "tool": "set_color",
+  "args": "{\"name\":\"hut_oben\",\"color\":\"#111111\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 20,
+  "tool": "place",
+  "args": "{\"name\":\"hut_unten\",\"target\":\"kopf\",\"side\":\"top\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 1.673]}"
+ },
+ {
+  "turn": 21,
+  "tool": "place",
+  "args": "{\"name\":\"hut_oben\",\"target\":\"hut_unten\",\"side\":\"top\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 1.765]}"
+ },
+ {
+  "turn": 22,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"knopf1\",\"location\":[0, 0, 0],\"diameter\":[0.04, 0.04, 0.04]}",
+  "result": "{\"ok\": true, \"name\": \"knopf1\"}"
+ },
+ {
+  "turn": 23,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"knopf2\",\"location\":[0, 0, 0],\"diameter\":[0.04, 0.04, 0.04]}",
+  "result": "{\"ok\": true, \"name\": \"knopf2\"}"
+ },
+ {
+  "turn": 24,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"sphere\",\"name\":\"knopf3\",\"location\":[0, 0, 0],\"diameter\":[0.04, 0.04, 0.04]}",
+  "result": "{\"ok\": true, \"name\": \"knopf3\"}"
+ },
+ {
+  "turn": 25,
+  "tool": "set_color",
+  "args": "{\"name\":\"knopf1\",\"color\":\"#000000\"}",
+  "result": "{\"ok\": true}"
+ }
+]

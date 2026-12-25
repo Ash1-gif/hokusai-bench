@@ -1,0 +1,197 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "truhe_koerper",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.25,
+    -0.15,
+    0.0
+   ],
+   "bbox_max": [
+    0.25,
+    0.15,
+    0.35
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.175
+   ],
+   "size": [
+    0.5,
+    0.3,
+    0.35
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "truhe_koerper_innen",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -0.125,
+    0.3375
+   ],
+   "bbox_max": [
+    0.2,
+    0.125,
+    0.5875
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4625
+   ],
+   "size": [
+    0.4,
+    0.25,
+    0.25
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "truhe_deckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.25,
+    0.0474,
+    0.3475
+   ],
+   "bbox_max": [
+    0.25,
+    0.197,
+    0.6465
+   ],
+   "center": [
+    0.0,
+    0.1222,
+    0.497
+   ],
+   "size": [
+    0.5,
+    0.1496,
+    0.299
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schloss",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.165,
+    -0.1785,
+    0.17
+   ],
+   "bbox_max": [
+    -0.135,
+    -0.1485,
+    0.22
+   ],
+   "center": [
+    -0.15,
+    -0.1635,
+    0.195
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.05
+   ],
+   "color": [
+    0.831,
+    0.686,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel_kante",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.01,
+    0.149,
+    0.17
+   ],
+   "bbox_max": [
+    0.01,
+    0.169,
+    0.22
+   ],
+   "center": [
+    0.0,
+    0.159,
+    0.195
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schloss_knauf",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.165,
+    -0.1785,
+    0.2185
+   ],
+   "bbox_max": [
+    -0.135,
+    -0.1485,
+    0.2485
+   ],
+   "center": [
+    -0.15,
+    -0.1635,
+    0.2335
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    0.831,
+    0.686,
+    0.216
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

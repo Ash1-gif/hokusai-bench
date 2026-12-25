@@ -1,0 +1,293 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "stiel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.02,
+    -0.02,
+    0.0475
+   ],
+   "bbox_max": [
+    0.02,
+    0.02,
+    0.2475
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1475
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.2
+   ],
+   "color": [
+    0.659,
+    0.659,
+    0.659
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "lampe",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.075,
+    -0.075,
+    0.24
+   ],
+   "bbox_max": [
+    0.075,
+    0.075,
+    0.39
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.315
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.15
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "haupt",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.03,
+    -0.03,
+    0.24
+   ],
+   "bbox_max": [
+    0.03,
+    0.03,
+    0.39
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.315
+   ],
+   "size": [
+    0.06,
+    0.06,
+    0.15
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "basis",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -0.05,
+    -0.0
+   ],
+   "bbox_max": [
+    0.1,
+    0.05,
+    0.05
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.025
+   ],
+   "size": [
+    0.2,
+    0.1,
+    0.05
+   ],
+   "color": [
+    0.659,
+    0.659,
+    0.659
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schraube",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    -0.0
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    0.05
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.025
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.05
+   ],
+   "color": [
+    0.267,
+    0.267,
+    0.267
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schirm",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.075,
+    -0.025,
+    0.3825
+   ],
+   "bbox_max": [
+    0.075,
+    0.025,
+    0.5325
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4575
+   ],
+   "size": [
+    0.15,
+    0.05,
+    0.15
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "luzerne",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.015,
+    -0.015,
+    0.3885
+   ],
+   "bbox_max": [
+    0.015,
+    0.015,
+    0.4185
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4035
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "kante_schraube",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.005,
+    -0.005,
+    0.049
+   ],
+   "bbox_max": [
+    0.005,
+    0.005,
+    0.069
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.059
+   ],
+   "size": [
+    0.01,
+    0.01,
+    0.02
+   ],
+   "color": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kante",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    0.53
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    0.58
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.555
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.05
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

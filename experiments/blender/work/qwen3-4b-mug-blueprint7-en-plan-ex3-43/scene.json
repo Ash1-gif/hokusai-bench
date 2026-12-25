@@ -1,0 +1,453 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "tasse",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    0.0
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    0.2
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "griff",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.195,
+    -0.025,
+    0.1
+   ],
+   "bbox_max": [
+    -0.095,
+    0.025,
+    0.2
+   ],
+   "center": [
+    -0.145,
+    0.0,
+    0.15
+   ],
+   "size": [
+    0.1,
+    0.05,
+    0.1
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schraube_vorne_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.06,
+    -0.025,
+    0.199
+   ],
+   "bbox_max": [
+    -0.04,
+    0.025,
+    0.219
+   ],
+   "center": [
+    -0.05,
+    0.0,
+    0.209
+   ],
+   "size": [
+    0.02,
+    0.05,
+    0.02
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube_vorne_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.04,
+    -0.025,
+    0.199
+   ],
+   "bbox_max": [
+    0.06,
+    0.025,
+    0.219
+   ],
+   "center": [
+    0.05,
+    0.0,
+    0.209
+   ],
+   "size": [
+    0.02,
+    0.05,
+    0.02
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube_hinter_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.06,
+    -0.025,
+    0.199
+   ],
+   "bbox_max": [
+    -0.04,
+    0.025,
+    0.219
+   ],
+   "center": [
+    -0.05,
+    0.0,
+    0.209
+   ],
+   "size": [
+    0.02,
+    0.05,
+    0.02
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube_hinter_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.04,
+    -0.025,
+    0.199
+   ],
+   "bbox_max": [
+    0.06,
+    0.025,
+    0.219
+   ],
+   "center": [
+    0.05,
+    0.0,
+    0.209
+   ],
+   "size": [
+    0.02,
+    0.05,
+    0.02
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube_vorne_links_2",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.119,
+    -0.025,
+    0.115
+   ],
+   "bbox_max": [
+    -0.099,
+    0.025,
+    0.135
+   ],
+   "center": [
+    -0.109,
+    0.0,
+    0.125
+   ],
+   "size": [
+    0.02,
+    0.05,
+    0.02
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube_vorne_rechts_2",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.099,
+    -0.025,
+    0.115
+   ],
+   "bbox_max": [
+    0.119,
+    0.025,
+    0.135
+   ],
+   "center": [
+    0.109,
+    0.0,
+    0.125
+   ],
+   "size": [
+    0.02,
+    0.05,
+    0.02
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube_hinter_links_2",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.119,
+    -0.025,
+    0.165
+   ],
+   "bbox_max": [
+    -0.099,
+    0.025,
+    0.185
+   ],
+   "center": [
+    -0.109,
+    0.0,
+    0.175
+   ],
+   "size": [
+    0.02,
+    0.05,
+    0.02
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube_hinter_rechts_2",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.099,
+    -0.025,
+    0.165
+   ],
+   "bbox_max": [
+    0.119,
+    0.025,
+    0.185
+   ],
+   "center": [
+    0.109,
+    0.0,
+    0.175
+   ],
+   "size": [
+    0.02,
+    0.05,
+    0.02
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube_vorne_links_3",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.06,
+    -0.025,
+    0.199
+   ],
+   "bbox_max": [
+    -0.04,
+    0.025,
+    0.219
+   ],
+   "center": [
+    -0.05,
+    0.0,
+    0.209
+   ],
+   "size": [
+    0.02,
+    0.05,
+    0.02
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube_vorne_rechts_3",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.04,
+    -0.025,
+    0.199
+   ],
+   "bbox_max": [
+    0.06,
+    0.025,
+    0.219
+   ],
+   "center": [
+    0.05,
+    0.0,
+    0.209
+   ],
+   "size": [
+    0.02,
+    0.05,
+    0.02
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube_hinter_links_3",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.06,
+    -0.025,
+    0.199
+   ],
+   "bbox_max": [
+    -0.04,
+    0.025,
+    0.219
+   ],
+   "center": [
+    -0.05,
+    0.0,
+    0.209
+   ],
+   "size": [
+    0.02,
+    0.05,
+    0.02
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube_hinter_rechts_3",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.04,
+    -0.025,
+    0.199
+   ],
+   "bbox_max": [
+    0.06,
+    0.025,
+    0.219
+   ],
+   "center": [
+    0.05,
+    0.0,
+    0.209
+   ],
+   "size": [
+    0.02,
+    0.05,
+    0.02
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

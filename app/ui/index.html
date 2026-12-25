@@ -3,58 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hokusai Bench</title>
+  <title>Hokusai</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="volta.css">
+  <link rel="stylesheet" href="darwin.css">
 </head>
 <body>
   <nav class="side">
-    <div class="brand">
-      <svg class="logo" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="20" height="1" fill="#efe6d2"/><rect x="1" y="1" width="16" height="1" fill="#efe6d2"/><rect x="17" y="1" width="4" height="1" fill="#d6483c"/><rect x="21" y="1" width="2" height="1" fill="#efe6d2"/><rect x="0" y="2" width="7" height="1" fill="#efe6d2"/><rect x="7" y="2" width="5" height="1" fill="#fbf8f0"/><rect x="12" y="2" width="4" height="1" fill="#efe6d2"/><rect x="16" y="2" width="6" height="1" fill="#d6483c"/><rect x="22" y="2" width="2" height="1" fill="#efe6d2"/><rect x="0" y="3" width="5" height="1" fill="#efe6d2"/><rect x="5" y="3" width="2" height="1" fill="#fbf8f0"/><rect x="7" y="3" width="5" height="1" fill="#2f5c96"/><rect x="12" y="3" width="2" height="1" fill="#fbf8f0"/><rect x="14" y="3" width="2" height="1" fill="#efe6d2"/><rect x="16" y="3" width="6" height="1" fill="#d6483c"/><rect x="22" y="3" width="2" height="1" fill="#efe6d2"/><rect x="0" y="4" width="4" height="1" fill="#efe6d2"/><rect x="4" y="4" width="1" height="1" fill="#fbf8f0"/><rect x="5" y="4" width="9" height="1" fill="#2f5c96"/><rect x="14" y="4" width="1" height="1" fill="#fbf8f0"/><rect x="15" y="4" width="2" height="1" fill="#efe6d2"/><rect x="17" y="4" width="4" height="1" fill="#d6483c"/><rect x="21" y="4" width="3" height="1" fill="#efe6d2"/><rect x="0" y="5" width="3" height="1" fill="#efe6d2"/><rect x="3" y="5" width="1" height="1" fill="#fbf8f0"/><rect x="4" y="5" width="2" height="1" fill="#2f5c96"/><rect x="6" y="5" width="4" height="1" fill="#78a5cd"/><rect x="10" y="5" width="5" height="1" fill="#2f5c96"/><rect x="15" y="5" width="1" height="1" fill="#fbf8f0"/><rect x="16" y="5" width="8" height="1" fill="#efe6d2"/><rect x="0" y="6" width="2" height="1" fill="#efe6d2"/><rect x="2" y="6" width="1" height="1" fill="#fbf8f0"/><rect x="3" y="6" width="2" height="1" fill="#2f5c96"/><rect x="5" y="6" width="2" height="1" fill="#78a5cd"/><rect x="7" y="6" width="4" height="1" fill="#1b2a52"/><rect x="11" y="6" width="5" height="1" fill="#2f5c96"/><rect x="16" y="6" width="1" height="1" fill="#fbf8f0"/><rect x="17" y="6" width="7" height="1" fill="#efe6d2"/><rect x="0" y="7" width="2" height="1" fill="#efe6d2"/><rect x="2" y="7" width="1" height="1" fill="#fbf8f0"/><rect x="3" y="7" width="1" height="1" fill="#2f5c96"/><rect x="4" y="7" width="2" height="1" fill="#78a5cd"/><rect x="6" y="7" width="2" height="1" fill="#1b2a52"/><rect x="8" y="7" width="3" height="1" fill="#efe6d2"/><rect x="11" y="7" width="2" height="1" fill="#1b2a52"/><rect x="13" y="7" width="4" height="1" fill="#2f5c96"/><rect x="17" y="7" width="1" height="1" fill="#fbf8f0"/><rect x="18" y="7" width="6" height="1" fill="#efe6d2"/><rect x="0" y="8" width="1" height="1" fill="#efe6d2"/><rect x="1" y="8" width="1" height="1" fill="#fbf8f0"/><rect x="2" y="8" width="2" height="1" fill="#2f5c96"/><rect x="4" y="8" width="1" height="1" fill="#78a5cd"/><rect x="5" y="8" width="1" height="1" fill="#1b2a52"/><rect x="6" y="8" width="6" height="1" fill="#efe6d2"/><rect x="12" y="8" width="2" height="1" fill="#1b2a52"/><rect x="14" y="8" width="3" height="1" fill="#2f5c96"/><rect x="17" y="8" width="1" height="1" fill="#fbf8f0"/><rect x="18" y="8" width="6" height="1" fill="#efe6d2"/><rect x="0" y="9" width="1" height="1" fill="#efe6d2"/><rect x="1" y="9" width="1" height="1" fill="#fbf8f0"/><rect x="2" y="9" width="2" height="1" fill="#2f5c96"/><rect x="4" y="9" width="1" height="1" fill="#78a5cd"/><rect x="5" y="9" width="1" height="1" fill="#1b2a52"/><rect x="6" y="9" width="7" height="1" fill="#efe6d2"/><rect x="13" y="9" width="1" height="1" fill="#1b2a52"/><rect x="14" y="9" width="3" height="1" fill="#2f5c96"/><rect x="17" y="9" width="1" height="1" fill="#fbf8f0"/><rect x="18" y="9" width="6" height="1" fill="#efe6d2"/><rect x="0" y="10" width="1" height="1" fill="#efe6d2"/><rect x="1" y="10" width="1" height="1" fill="#fbf8f0"/><rect x="2" y="10" width="2" height="1" fill="#2f5c96"/><rect x="4" y="10" width="1" height="1" fill="#78a5cd"/><rect x="5" y="10" width="1" height="1" fill="#1b2a52"/><rect x="6" y="10" width="6" height="1" fill="#efe6d2"/><rect x="12" y="10" width="1" height="1" fill="#1b2a52"/><rect x="13" y="10" width="4" height="1" fill="#2f5c96"/><rect x="17" y="10" width="1" height="1" fill="#fbf8f0"/><rect x="18" y="10" width="6" height="1" fill="#efe6d2"/><rect x="0" y="11" width="1" height="1" fill="#fbf8f0"/><rect x="1" y="11" width="3" height="1" fill="#2f5c96"/><rect x="4" y="11" width="1" height="1" fill="#78a5cd"/><rect x="5" y="11" width="1" height="1" fill="#1b2a52"/><rect x="6" y="11" width="4" height="1" fill="#efe6d2"/><rect x="10" y="11" width="1" height="1" fill="#fbf8f0"/><rect x="11" y="11" width="1" height="1" fill="#1b2a52"/><rect x="12" y="11" width="4" height="1" fill="#2f5c96"/><rect x="16" y="11" width="1" height="1" fill="#fbf8f0"/><rect x="17" y="11" width="7" height="1" fill="#efe6d2"/><rect x="0" y="12" width="1" height="1" fill="#fbf8f0"/><rect x="1" y="12" width="2" height="1" fill="#2f5c96"/><rect x="3" y="12" width="2" height="1" fill="#78a5cd"/><rect x="5" y="12" width="1" height="1" fill="#1b2a52"/><rect x="6" y="12" width="3" height="1" fill="#efe6d2"/><rect x="9" y="12" width="1" height="1" fill="#fbf8f0"/><rect x="10" y="12" width="1" height="1" fill="#2f5c96"/><rect x="11" y="12" width="1" height="1" fill="#1b2a52"/><rect x="12" y="12" width="3" height="1" fill="#2f5c96"/><rect x="15" y="12" width="1" height="1" fill="#fbf8f0"/><rect x="16" y="12" width="1" height="1" fill="#efe6d2"/><rect x="17" y="12" width="1" height="1" fill="#fbf8f0"/><rect x="18" y="12" width="6" height="1" fill="#efe6d2"/><rect x="0" y="13" width="1" height="1" fill="#fbf8f0"/><rect x="1" y="13" width="2" height="1" fill="#2f5c96"/><rect x="3" y="13" width="2" height="1" fill="#78a5cd"/><rect x="5" y="13" width="1" height="1" fill="#1b2a52"/><rect x="6" y="13" width="2" height="1" fill="#efe6d2"/><rect x="8" y="13" width="1" height="1" fill="#fbf8f0"/><rect x="9" y="13" width="1" height="1" fill="#efe6d2"/><rect x="10" y="13" width="1" height="1" fill="#fbf8f0"/><rect x="11" y="13" width="2" height="1" fill="#2f5c96"/><rect x="13" y="13" width="2" height="1" fill="#fbf8f0"/><rect x="15" y="13" width="1" height="1" fill="#efe6d2"/><rect x="16" y="13" width="1" height="1" fill="#fbf8f0"/><rect x="17" y="13" width="7" height="1" fill="#efe6d2"/><rect x="0" y="14" width="1" height="1" fill="#fbf8f0"/><rect x="1" y="14" width="3" height="1" fill="#2f5c96"/><rect x="4" y="14" width="2" height="1" fill="#78a5cd"/><rect x="6" y="14" width="1" height="1" fill="#1b2a52"/><rect x="7" y="14" width="4" height="1" fill="#efe6d2"/><rect x="11" y="14" width="2" height="1" fill="#fbf8f0"/><rect x="13" y="14" width="1" height="1" fill="#efe6d2"/><rect x="14" y="14" width="1" height="1" fill="#fbf8f0"/><rect x="15" y="14" width="9" height="1" fill="#efe6d2"/><rect x="0" y="15" width="5" height="1" fill="#2f5c96"/><rect x="5" y="15" width="2" height="1" fill="#78a5cd"/><rect x="7" y="15" width="1" height="1" fill="#1b2a52"/><rect x="8" y="15" width="4" height="1" fill="#efe6d2"/><rect x="12" y="15" width="1" height="1" fill="#fbf8f0"/><rect x="13" y="15" width="11" height="1" fill="#efe6d2"/><rect x="0" y="16" width="6" height="1" fill="#2f5c96"/><rect x="6" y="16" width="2" height="1" fill="#78a5cd"/><rect x="8" y="16" width="2" height="1" fill="#1b2a52"/><rect x="10" y="16" width="12" height="1" fill="#efe6d2"/><rect x="22" y="16" width="2" height="1" fill="#2f5c96"/><rect x="0" y="17" width="1" height="1" fill="#1b2a52"/><rect x="1" y="17" width="6" height="1" fill="#2f5c96"/><rect x="7" y="17" width="2" height="1" fill="#78a5cd"/><rect x="9" y="17" width="1" height="1" fill="#2f5c96"/><rect x="10" y="17" width="2" height="1" fill="#1b2a52"/><rect x="12" y="17" width="4" height="1" fill="#efe6d2"/><rect x="16" y="17" width="8" height="1" fill="#2f5c96"/><rect x="0" y="18" width="2" height="1" fill="#1b2a52"/><rect x="2" y="18" width="7" height="1" fill="#2f5c96"/><rect x="9" y="18" width="2" height="1" fill="#78a5cd"/><rect x="11" y="18" width="2" height="1" fill="#2f5c96"/><rect x="13" y="18" width="1" height="1" fill="#1b2a52"/><rect x="14" y="18" width="10" height="1" fill="#2f5c96"/><rect x="0" y="19" width="3" height="1" fill="#1b2a52"/><rect x="3" y="19" width="8" height="1" fill="#2f5c96"/><rect x="11" y="19" width="2" height="1" fill="#78a5cd"/><rect x="13" y="19" width="6" height="1" fill="#2f5c96"/><rect x="19" y="19" width="1" height="1" fill="#1b2a52"/><rect x="20" y="19" width="4" height="1" fill="#2f5c96"/><rect x="0" y="20" width="4" height="1" fill="#1b2a52"/><rect x="4" y="20" width="9" height="1" fill="#2f5c96"/><rect x="13" y="20" width="2" height="1" fill="#78a5cd"/><rect x="15" y="20" width="3" height="1" fill="#2f5c96"/><rect x="18" y="20" width="3" height="1" fill="#1b2a52"/><rect x="21" y="20" width="3" height="1" fill="#2f5c96"/><rect x="0" y="21" width="6" height="1" fill="#1b2a52"/><rect x="6" y="21" width="11" height="1" fill="#2f5c96"/><rect x="17" y="21" width="6" height="1" fill="#1b2a52"/><rect x="23" y="21" width="1" height="1" fill="#2f5c96"/><rect x="1" y="22" width="7" height="1" fill="#1b2a52"/><rect x="8" y="22" width="7" height="1" fill="#2f5c96"/><rect x="15" y="22" width="8" height="1" fill="#1b2a52"/><rect x="2" y="23" width="20" height="1" fill="#1b2a52"/></svg>
-      <div>
-        <strong>Hokusai Bench</strong>
-        <small>Local AI on your PC</small>
-      </div>
-    </div>
-    <button class="nav active" data-page="pc">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>My PC</button>
-    <button class="nav" data-page="models">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg>Models</button>
-    <button class="nav" data-page="run">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M10 2h4"/></svg>Benchmark</button>
-    <button class="nav" data-page="gallery">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Gallery</button>
-    <button class="nav" data-page="bestiary">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Zm0 0A2 2 0 0 0 6 22h13v-3"/><path d="M9 8h6M9 11h4"/></svg>Bestiary</button>
-    <button class="nav" data-page="ranking">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Leaderboard</button>
+    <div class="brand"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.300"/><path d="M1.800 9.500c3.500 0 4.200-4.500 7.700-4.500 2.500 0 3 3 .8 3.200M3 11.900c4 .3 7-1.900 11.100-.6"/></svg>Hokusai</div>
+    <button class="part" type="button" data-why="volta" title="Why Volta?">Volta</button>
+    <button class="nav" data-page="volta"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.500" cy="8" r="1.700"/><circle cx="12.500" cy="3.800" r="1.700"/><circle cx="12.500" cy="12.200" r="1.700"/><path d="M5.200 7.300l5.700-2.800M5.200 8.700l5.700 2.800"/></svg>Workspace</button>
+    <div id="vo-side"></div>
+    <button class="part" type="button" data-why="darwin" title="Why Darwin?">Darwin</button>
+    <button class="nav" data-page="darwin"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.800 6.500c2 0 2.300-2.200 4.200-2.200s2.200 2.200 4.100 2.200 2.200-2.200 4.100-2.200M1.800 11.500c2 0 2.300-2.200 4.200-2.200s2.200 2.200 4.100 2.200 2.200-2.200 4.100-2.200"/></svg>Optimize</button>
+    <button class="nav active" data-page="pc"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1.200"/><path d="M5.500 13.500h5M8 11v2.500"/></svg>My PC</button>
+    <button class="nav" data-page="models"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 5L8 2.200 13.500 5 8 7.800zM2.500 8L8 10.800 13.500 8M2.500 11L8 13.800 13.500 11"/></svg>Models</button>
+    <button class="part" type="button" data-why="euler" title="Why Euler?">Euler</button>
+    <button class="nav" data-page="euler"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.800l5.500 3.100v6.200L8 14.200l-5.500-3.100V4.900zM8 8v6.200M8 8l5.500-3.100M8 8L2.500 4.900"/></svg>Studio</button>
+    <button class="part" type="button" data-why="kepler" title="Why Kepler?">Kepler</button>
+    <button class="nav" data-page="run"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13V6"/></svg>Benchmark</button>
+    <button class="nav" data-page="gallery"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.500" y="3" width="11" height="10" rx="1"/><path d="M2.500 11l3.500-3.500 3 3 1.700-1.700 2.800 2.700"/></svg>Vernissage</button>
+    <button class="nav" data-page="ranking"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.500h6v4a3 3 0 0 1-6 0zM5 3.500H2.800c0 2 .8 3 2.400 3.200M11 3.500h2.200c0 2-.8 3-2.400 3.200M8 9.500v3M5.500 13.500h5"/></svg>Leaderboard</button>
     <div class="grow"></div>
     <div id="jobs" class="jobs"></div>
+    <button id="update" class="update" type="button" hidden></button>
     <small id="core-info" class="core-info"></small>
   </nav>
 
   <main>
     <!-- My PC -->
     <section id="page-pc" class="page active">
-      <header class="head">
-        <div>
-          <h1>My PC</h1>
-          <p class="lead">What this computer can do with local AI.</p>
-        </div>
-        <button id="pc-refresh" class="ghost">Scan again</button>
-      </header>
-      <div id="pc-hero" class="hero-card"><div class="muted">Scanning hardware …</div></div>
+      <div id="pc-hero"></div>
+      <div id="pc-first" hidden></div>
 
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>PC score</h2>
-            <p class="desc">How fast this PC runs local AI. Every PC measures the same model files, so points compare across PCs.</p>
-          </div>
+      <div class="part">
+        <div class="part-head">
+          <h2>Your models</h2>
+          <button class="link small" data-goto="models" id="pc-all"></button>
+        </div>
+        <div id="pc-models"></div>
+      </div>
+
+      <div class="part">
+        <div class="part-head">
+          <h2>PC score</h2>
           <div class="actions">
-            <select id="score-scope" title="Which benchmark models to measure">
+            <select id="score-scope" title="Which models to measure" aria-label="Which models to measure">
               <option value="quick">Quick set</option>
               <option value="all">All benchmark models</option>
-              <option value="own">Benchmark + my own models</option>
+              <option value="own">Also my own models</option>
             </select>
             <button id="score-start" class="primary">Measure</button>
             <button id="score-stop" class="danger" hidden>Stop</button>
@@ -62,73 +59,89 @@
         </div>
         <div id="score-body"></div>
       </div>
+    </section>
 
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>Models on this PC</h2>
-            <p class="desc">Found in your models folder. Get more under <a href="#" data-goto="models">Models</a>.</p>
+    <!-- Volta: an agent for a project folder, drawn by volta.js -->
+    <section id="page-volta" class="page"></section>
+
+    <!-- Darwin: which model fits this PC, drawn by darwin.js -->
+    <section id="page-darwin" class="page"></section>
+
+    <!-- Euler: one sentence to a 3D object -->
+    <section id="page-euler" class="page">
+      <header class="eu-top"><h1 id="eu-title">Euler</h1><span id="eu-facts">Create 3D game assets</span>
+        <div class="actions"><button id="eu-new" type="button" hidden>New object</button><button id="eu-undo" type="button" hidden>Undo</button><button id="eu-save" type="button" hidden>Export GLB</button></div>
+      </header>
+      <div class="eu-st">
+        <div class="eu-vp">
+          <canvas id="eu-sea" aria-hidden="true"></canvas><canvas id="eu-gl" aria-label="3D object, drag to rotate, scroll to zoom"></canvas><canvas id="eu-plan" aria-hidden="true" hidden></canvas>
+          <div id="eu-shots" class="eu-shots"></div>
+          <div id="eu-moves" class="seg eu-moves" hidden></div>
+          <div id="eu-empty"></div>
+          <div class="eu-foot">
+            <div id="eu-say" class="eu-say" role="status"></div>
+            <form id="eu-box" class="eu-box"><canvas id="eu-wave" class="w-wave" aria-hidden="true"></canvas>
+              <div id="eu-pop" class="eu-pop" hidden><div><section><div class="eu-lv" aria-live="polite"><b id="eu-name"></b><span id="eu-sub"></span></div>
+                <div id="eu-track" class="w-track"><input id="eu-level" class="w-level" type="range" min="1" max="4" step="0.01" value="2" aria-label="Level of detail"></div></section></div></div>
+              <textarea id="eu-text" rows="1" maxlength="500" aria-label="Describe an object or a change"></textarea>
+              <div id="eu-menu" hidden></div>
+              <div class="eu-row">
+                <button id="eu-chip" type="button" aria-expanded="false" aria-controls="eu-pop" title="Level of detail"><svg viewBox="0 0 26 16" aria-hidden="true"><path id="eu-ic"/></svg><span id="eu-cn"></span></button>
+                <button id="eu-start-b" class="eu-pickb" type="button" aria-expanded="false" aria-controls="eu-menu" title="Starting point">Euler finds a start</button><select id="eu-start" hidden></select>
+                <button id="eu-model-b" class="eu-pickb" type="button" aria-expanded="false" aria-controls="eu-menu" title="Model"><i class="sk"></i></button><select id="eu-model" hidden></select>
+                <button id="eu-send" class="primary" type="submit">Build</button>
+              </div>
+            </form>
           </div>
         </div>
-        <div id="pc-models"></div>
+        <div class="eu-aside">
+          <h2 id="eu-parts-title">Parts</h2><div id="eu-parts"></div>
+          <h2>Checks</h2><div id="eu-checks"></div>
+          <h2>Changes</h2><ol id="eu-log"></ol>
+        </div>
       </div>
     </section>
 
     <!-- Models -->
     <section id="page-models" class="page">
       <header class="head">
-        <div>
-          <h1>Models</h1>
-          <p class="lead">Benchmark models for a fair PC score, or any GGUF model from Hugging Face.</p>
-        </div>
-        <div class="tabs">
-          <button class="tab active" data-tab="ref">Benchmark models</button>
-          <button class="tab" data-tab="hf">Browse Hugging Face</button>
+        <h1>Models</h1>
+        <div class="actions">
+          <div class="tabs">
+            <button class="tab active" data-tab="ref">For this PC</button>
+            <button class="tab" data-tab="hf">Hugging Face</button>
+          </div>
+          <details class="more">
+            <summary aria-label="More">⋯</summary>
+            <div class="more-pop">
+              <button id="ref-check" type="button" title="Recompute the checksum of every benchmark model file. Finds damaged or changed files.">Check all files</button>
+              <div id="token">
+                <span id="token-text" class="muted small"></span>
+                <button id="token-edit" type="button"></button>
+                <form id="token-form" class="token-form" hidden>
+                  <input id="token-input" type="password" placeholder="hf_…" title="Create one at huggingface.co/settings/tokens, read access is enough" autocomplete="off" spellcheck="false">
+                  <button class="primary small" type="submit">Save</button>
+                  <button id="token-cancel" class="small" type="button">Cancel</button>
+                </form>
+              </div>
+            </div>
+          </details>
         </div>
       </header>
 
-      <div id="mem" class="mem"></div>
-
       <div id="tab-ref" class="tabpage active">
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h2>Same files on every PC</h2>
-              <p class="desc">Download the ones that fit. The <strong>quick set</strong> (one model per class) is enough to start.</p>
-            </div>
-            <div class="actions">
-              <button id="ref-check" class="ghost" title="Recompute the SHA-256 checksum of every benchmark model file on this PC. Finds damaged or changed files.">Check all files</button>
-              <button id="ref-quick" class="primary">Download quick set</button>
-            </div>
-          </div>
-          <div class="toolbar">
-            <span id="ref-note" class="muted small"></span>
-            <div id="token" class="token-row">
-              <span id="token-text" class="muted small"></span>
-              <button id="token-edit" class="link small" type="button"></button>
-              <form id="token-form" class="token-form" hidden>
-                <input id="token-input" type="password" placeholder="hf_… (read access is enough)"
-                       title="Create one at huggingface.co/settings/tokens" autocomplete="off" spellcheck="false">
-                <button class="primary small" type="submit">Save</button>
-                <button id="token-cancel" class="small" type="button">Cancel</button>
-              </form>
-            </div>
-          </div>
-          <div id="ref-wait" class="wait-panel" hidden></div>
-          <div id="ref-table"></div>
-        </div>
+        <div id="ref-note" class="muted small"></div>
+        <div id="ref-wait" class="wait-panel" hidden></div>
+        <button id="ref-quick" class="primary" title="One small model per size class. Enough for a first PC score."></button>
+        <div id="ref-table"></div>
       </div>
 
       <div id="tab-hf" class="tabpage">
-        <div class="panel">
-          <form id="hf-form" class="searchbar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-            <input id="hf-query" type="search" placeholder="Search models, e.g. qwen3 8b, gemma, mistral …" autocomplete="off">
-            <button class="primary" type="submit">Search</button>
-          </form>
-          <p class="desc">Every model you download can be benchmarked and gets its own speed points. Only benchmark
-            models count toward the overall PC score, because every PC has exactly the same files.</p>
-        </div>
+        <form id="hf-form" class="searchbar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="hf-query" type="search" placeholder="Search any GGUF model" autocomplete="off">
+          <button class="primary" type="submit">Search</button>
+        </form>
         <div class="split">
           <div id="hf-results" class="list"></div>
           <div id="hf-files" class="list"></div>
@@ -138,65 +151,52 @@
 
     <!-- Benchmark -->
     <section id="page-run" class="page">
-      <header class="head">
-        <div>
-          <h1>Benchmark</h1>
-          <p class="lead">Give your models the same tasks and compare speed, quality and art.</p>
+      <div class="voyage"><canvas id="run-sky" aria-hidden="true"></canvas>
+        <div role="status"><h1 id="run-title"></h1><p id="run-line"></p></div></div>
+
+      <div id="run-now" class="run-now" hidden>
+        <div class="live-easel"><canvas width="256" height="256" aria-label="Live canvas"></canvas><div class="live-cap muted small"></div></div>
+        <div class="run-side">
+          <div id="call" class="call" hidden><p><b>Your call</b><span id="call-task"></span></p>
+            <div><button type="button" data-call="1">It will pass</button><button type="button" data-call="0">It will fail</button></div>
+            <small id="call-line" class="muted" role="status"></small></div>
+          <ol id="run-recent"></ol>
         </div>
-      </header>
+      </div>
+      <div id="run-verdict" class="verdict" hidden></div>
 
       <div id="run-setup">
-        <div class="panel">
-          <div class="step"><span class="num">1</span><h2>What to test</h2></div>
-          <div id="run-suites" class="tiles">
-            <label class="tile on"><input type="checkbox" value="A" checked>
-              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg><b>Speed</b><small>Reading and answering speed, long context</small></label>
-            <label class="tile on"><input type="checkbox" value="B" checked>
-              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3Z"/></svg><b>Quality</b><small>Logic, JSON, code with hidden tests</small></label>
-            <label class="tile on"><input type="checkbox" value="C" checked>
-              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5Z"/></svg><b>Tool use</b><small>Single calls, chains, errors, injection</small></label>
-            <label class="tile on"><input type="checkbox" value="D" checked>
-              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v8H4zM8 4v4M16 4v4M7 16v4M17 16v4"/><path d="M9 11h.01M15 11h.01"/></svg><b>Pixel art</b><small>Monsters and animations on a canvas</small></label>
-            <label class="tile on"><input type="checkbox" value="E" checked>
-              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg><b>3D scenes</b><small>Scenes built from basic shapes</small></label>
-            <label class="tile on"><input type="checkbox" value="F" checked>
-              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19 7-7 3 3-7 7-3-3Z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5ZM2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg><b>Vector design</b><small>Icons and logos as SVG</small></label>
+        <div class="ask">
+          <header><h2>What should it be good at?</h2></header>
+          <div id="run-areas" class="pills">
+            <label title="Logic, code with hidden tests, following instructions, long texts"><input type="checkbox" value="B" checked>Thinking and code</label>
+            <label title="Single calls, chains, errors, hidden instructions"><input type="checkbox" value="C" checked>Using tools</label>
+            <label title="Pixel art, 3D scenes and icons"><input type="checkbox" value="art" checked>Making art</label>
+            <label title="Reading and answering speed on this PC"><input type="checkbox" value="A" checked>Being fast</label>
           </div>
+          <details class="more"><summary>Customize art</summary>
+            <div id="run-art" class="pills small">
+              <label><input type="checkbox" value="D" checked>Pixel art</label>
+              <label><input type="checkbox" value="E" checked>3D scenes</label>
+              <label><input type="checkbox" value="F" checked>Icons and logos</label>
+              <label title="After all tests a vision model looks at every picture. Its opinion is shown apart from the points."><input type="checkbox" id="run-jury" checked>Second opinion on pictures</label>
+            </div></details>
         </div>
-
-        <div class="panel">
-          <div class="step"><span class="num">2</span><h2>How deep</h2></div>
-          <div id="run-depth" class="depth">
-            <label class="opt"><input type="radio" name="depth" value="quick">
-              <b>Quick</b><small>Short task list, once each</small><span class="eta">~10 min per model</span></label>
-            <label class="opt on"><input type="radio" name="depth" value="standard" checked>
-              <b>Standard</b><small>All tasks, once each, thinking off</small><span class="eta">~45 min per model</span></label>
-            <label class="opt"><input type="radio" name="depth" value="full">
-              <b>Full</b><small>All tasks, 3 repetitions, thinking on and off</small><span class="eta">several hours per model</span></label>
-          </div>
-          <label class="check" title="After all models are done and unloaded, a local vision model looks at each picture and rates whether it shows what was asked. Shown apart from the points, as an estimate.">
-            <input type="checkbox" id="run-jury" checked> Rate pictures with a local vision model afterwards</label>
+        <div class="ask">
+          <header><h2>How thorough?</h2></header>
+          <div id="rd-box"><canvas id="rd-wave" class="w-wave" aria-hidden="true"></canvas>
+            <div class="eu-lv" aria-live="polite"><b id="rd-name"></b><span id="rd-sub"></span></div>
+            <div id="rd-track" class="w-track"><input id="rd-level" class="w-level" type="range" min="1" max="3" step="0.01" value="2" aria-label="How thorough"></div></div>
         </div>
-
-        <div class="panel">
-          <div class="step"><span class="num">3</span><h2>Which models</h2>
-            <button id="run-all" class="link small" type="button">Select all</button></div>
-          <div id="run-models" class="pick"></div>
+        <div class="ask">
+          <header><h2>Which models?</h2><button id="run-all" class="link small" type="button">Select all</button></header>
+          <div id="run-models" class="cards pick"></div>
         </div>
-
-        <div id="run-live" class="panel run-live" hidden>
-          <div class="live-easel"><canvas width="256" height="256" aria-label="Live canvas"></canvas><div class="live-cap muted small"></div></div>
-          <div id="run-wait" class="wait-panel" hidden></div>
-        </div>
-        <div class="startbar">
-          <div>
-            <strong id="run-summary">Pick at least one model</strong>
-            <div class="muted small">Plug in your charger. Only one model is loaded at a time; downloads pause benchmarks.</div>
-          </div>
-          <span id="run-state" class="muted small"></span>
-          <button id="run-stop" class="danger" hidden>Stop</button>
-          <button id="run-start" class="primary big">Start benchmark</button>
-        </div>
+      </div>
+      <div class="startbar">
+        <strong id="run-summary"></strong>
+        <button id="run-stop" class="danger" hidden>Stop</button>
+        <button id="run-start" class="primary big">Start</button>
       </div>
       <details class="logbox"><summary>Technical log</summary><pre id="run-log" class="log"></pre></details>
     </section>
@@ -205,50 +205,12 @@
     <section id="page-gallery" class="page">
       <header class="head">
         <div>
-          <h1>Gallery</h1>
-          <p class="lead">Every session with its artists, best works and duels.</p>
+          <h1>Vernissage</h1>
+          <p class="lead">What your models made. Pick a session, step closer to a picture.</p>
         </div>
         <button id="gallery-refresh" class="ghost">Refresh</button>
       </header>
-      <div id="gallery-list" class="runs"></div>
-    </section>
-
-    <!-- Bestiary -->
-    <section id="page-bestiary" class="page">
-      <header class="head">
-        <div>
-          <h1>Bestiary</h1>
-          <p class="lead">Your own monster collection. A local model invents each one, another draws it.</p>
-        </div>
-        <span id="bst-count" class="badge plain"></span>
-      </header>
-
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>Discover new monsters</h2>
-            <p class="desc">The inventor writes a profile (name, type, habitat, look, story) and avoids names and animals
-              that are already in the collection. Then the artist draws it on the canvas, and a local vision model judges
-              whether the picture matches the profile. Below 5/10 the artist gets one more try with the verdict as a hint.
-              Only one model is loaded at a time.</p>
-          </div>
-        </div>
-        <div class="bst-form">
-          <div class="field"><span>Inventor</span><select id="bst-inventor"></select></div>
-          <div class="field"><span>Artist</span><select id="bst-artist"></select></div>
-          <div class="field"><span>How many</span>
-            <div class="seg" id="bst-n"><button data-n="1" class="on">1</button><button data-n="3">3</button><button data-n="5">5</button></div></div>
-          <button id="bst-go" class="primary big">Discover</button>
-          <button id="bst-stop" class="danger" hidden>Stop</button>
-        </div>
-        <div id="bst-live" class="bst-live" hidden>
-          <div class="live-easel"><canvas width="256" height="256" aria-label="Live canvas"></canvas><div class="live-cap muted small"></div></div>
-          <div class="bst-feed"><div id="bst-status" class="wait-head"></div><ul id="bst-new" class="recent"></ul></div>
-        </div>
-      </div>
-
-      <div class="filters" id="bst-types"></div>
-      <div id="bst-grid" class="dex"></div>
+      <div id="gallery-list"></div>
     </section>
 
     <!-- Leaderboard -->
@@ -256,11 +218,6 @@
       <header class="head">
         <div>
           <h1>Leaderboard</h1>
-          <p class="lead">Your models ranked, from every session on this PC.</p>
-        </div>
-        <div class="tabs" id="board-tabs">
-          <button class="tab active" data-board="local">This PC</button>
-          <button class="tab" data-board="live">Live link</button>
         </div>
       </header>
 
@@ -281,31 +238,6 @@
           </div>
         </div>
         <div id="board-table"></div>
-        <p class="desc">Newest session per model and thinking mode. Quick uses fewer tasks than Standard and Full,
-          so the two are ranked apart. Models that were not tested in every area are marked
-          <span class="badge tight">partial</span>; in the overall ranking, models tested in more areas come first.</p>
-      </div>
-
-      <div id="board-live" hidden>
-        <div class="panel live-panel">
-          <div class="panel-head"><div><h2>Live link</h2>
-            <p class="desc">Got an invite link from a friend? Connect, and your downloads, benchmark progress and
-              results are sent live to their server. Sent: hardware (CPU, GPU, RAM), model names, progress, results and
-              reports. Never: your user name, host name, file paths or keys.</p></div></div>
-          <div id="live-off" class="live-form">
-            <input id="live-link" type="url" placeholder="https://…/j/…" spellcheck="false">
-            <input id="live-name" type="text" placeholder="Your name (shown to the server owner)" maxlength="40">
-            <button id="live-join" class="primary">Connect</button>
-          </div>
-          <div id="live-on" class="live-on" hidden>
-            <span id="live-text"></span>
-            <button id="live-leave" class="ghost">Disconnect</button>
-          </div>
-        </div>
-        <div class="panel muted-panel">
-          <p class="desc">A public online leaderboard is planned. Uploads will be opt-in per click, without user
-            name, host name, IP address or file paths.</p>
-        </div>
       </div>
     </section>
   </main>
@@ -328,6 +260,13 @@
     </div>
   </dialog>
 
+  <dialog id="vn-dlg" class="vn-dlg" aria-labelledby="vn-title">
+    <div class="vn-close"><img id="vn-img" alt=""></div>
+    <div class="vn-plate"><h2 id="vn-title"></h2><p id="vn-by"></p><p id="vn-points"></p></div>
+    <button type="button" id="vn-prev" aria-label="Previous picture">‹</button><button type="button" id="vn-next" aria-label="Next picture">›</button>
+    <button type="button" id="vn-x" class="ghost" autofocus>Close</button>
+  </dialog>
+
   <dialog id="duel-dlg" class="dlg">
     <h2>Start a duel</h2>
     <p class="small muted">Two artists, same task, replayed side by side on one clock. Recorded one after the other,
@@ -346,18 +285,17 @@
     </div>
   </dialog>
 
-  <dialog id="mon-dlg" class="dlg mon-dlg" aria-labelledby="mon-name">
-    <button type="button" id="mon-x" class="mon-x" aria-label="Close" autofocus>✕</button>
-    <div id="mon-body" class="mon-body"></div>
-    <div class="dlg-actions mon-actions">
-      <button type="button" id="mon-remove" class="ghost small">Remove from bestiary</button>
-      <div class="grow"></div>
-      <button type="button" id="mon-prev" class="small" aria-label="Previous monster">‹ Prev</button>
-      <button type="button" id="mon-next" class="small" aria-label="Next monster">Next ›</button>
-    </div>
-  </dialog>
-
   <div id="toast" class="toast" hidden></div>
+  <dialog id="why" class="why"></dialog>
+  <script src="scene.js"></script>
+<script src="wave.js"></script>
+  <script src="euler.js"></script>
+  <script src="makers.js"></script>
+  <script src="math.js"></script>
+  <script src="markdown.js"></script>
+  <script src="volta.js"></script>
+  <script src="volta-app.js"></script>
+  <script src="darwin.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

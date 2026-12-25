@@ -1,0 +1,645 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "auto",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.0,
+    -0.75,
+    0.0
+   ],
+   "bbox_max": [
+    2.0,
+    0.75,
+    1.2
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6
+   ],
+   "size": [
+    4.0,
+    1.5,
+    1.2
+   ],
+   "color": [
+    0.227,
+    0.49,
+    0.267
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kraftstofftank",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.25,
+    -0.5,
+    1.18
+   ],
+   "bbox_max": [
+    1.25,
+    0.5,
+    1.78
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.48
+   ],
+   "size": [
+    2.5,
+    1.0,
+    0.6
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "motor",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.3,
+    1.18
+   ],
+   "bbox_max": [
+    0.4,
+    0.3,
+    1.98
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.58
+   ],
+   "size": [
+    0.8,
+    0.6,
+    0.8
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrzeugkühler",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -0.1,
+    1.1925
+   ],
+   "bbox_max": [
+    0.15,
+    0.1,
+    1.3425
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.2675
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.15
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrzeugkühler2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.0,
+    -0.1,
+    1.1925
+   ],
+   "bbox_max": [
+    0.3,
+    0.1,
+    1.3425
+   ],
+   "center": [
+    0.15,
+    0.0,
+    1.2675
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.15
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrzeugkühler3",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.1,
+    1.1925
+   ],
+   "bbox_max": [
+    0.0,
+    0.1,
+    1.3425
+   ],
+   "center": [
+    -0.15,
+    0.0,
+    1.2675
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.15
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kupplung",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.075,
+    -0.05,
+    1.19
+   ],
+   "bbox_max": [
+    0.075,
+    0.05,
+    1.39
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.29
+   ],
+   "size": [
+    0.15,
+    0.1,
+    0.2
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrzeugkühler4",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.05,
+    -0.1,
+    1.1925
+   ],
+   "bbox_max": [
+    0.35,
+    0.1,
+    1.3425
+   ],
+   "center": [
+    0.2,
+    0.0,
+    1.2675
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.15
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrzeugkühler5",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.35,
+    -0.1,
+    1.1925
+   ],
+   "bbox_max": [
+    -0.05,
+    0.1,
+    1.3425
+   ],
+   "center": [
+    -0.2,
+    0.0,
+    1.2675
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.15
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrzeugkühler6",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.1,
+    -0.1,
+    1.1925
+   ],
+   "bbox_max": [
+    0.4,
+    0.1,
+    1.3425
+   ],
+   "center": [
+    0.25,
+    0.0,
+    1.2675
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.15
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrzeugkühler7",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.1,
+    1.1925
+   ],
+   "bbox_max": [
+    -0.1,
+    0.1,
+    1.3425
+   ],
+   "center": [
+    -0.25,
+    0.0,
+    1.2675
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.15
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrzeugkühler8",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.15,
+    -0.1,
+    1.1925
+   ],
+   "bbox_max": [
+    0.45,
+    0.1,
+    1.3425
+   ],
+   "center": [
+    0.3,
+    0.0,
+    1.2675
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.15
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrzeugkühler9",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.45,
+    -0.1,
+    1.1925
+   ],
+   "bbox_max": [
+    -0.15,
+    0.1,
+    1.3425
+   ],
+   "center": [
+    -0.3,
+    0.0,
+    1.2675
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.15
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrzeugkühler10",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.2,
+    -0.1,
+    1.1925
+   ],
+   "bbox_max": [
+    0.5,
+    0.1,
+    1.3425
+   ],
+   "center": [
+    0.35,
+    0.0,
+    1.2675
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.15
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrzeugkühler11",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.5,
+    -0.1,
+    1.1925
+   ],
+   "bbox_max": [
+    -0.2,
+    0.1,
+    1.3425
+   ],
+   "center": [
+    -0.35,
+    0.0,
+    1.2675
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.15
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrzeugkühler12",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.25,
+    -0.1,
+    1.1925
+   ],
+   "bbox_max": [
+    0.55,
+    0.1,
+    1.3425
+   ],
+   "center": [
+    0.4,
+    0.0,
+    1.2675
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.15
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrzeugkühler13",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.55,
+    -0.1,
+    1.1925
+   ],
+   "bbox_max": [
+    -0.25,
+    0.1,
+    1.3425
+   ],
+   "center": [
+    -0.4,
+    0.0,
+    1.2675
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.15
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrzeugkühler14",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.3,
+    -0.1,
+    1.1925
+   ],
+   "bbox_max": [
+    0.6,
+    0.1,
+    1.3425
+   ],
+   "center": [
+    0.45,
+    0.0,
+    1.2675
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.15
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrzeugkühler15",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.6,
+    -0.1,
+    1.1925
+   ],
+   "bbox_max": [
+    -0.3,
+    0.1,
+    1.3425
+   ],
+   "center": [
+    -0.45,
+    0.0,
+    1.2675
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.15
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kraftstoffleitung",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    1.2475,
+    -0.025,
+    1.63
+   ],
+   "bbox_max": [
+    1.2975,
+    0.025,
+    1.93
+   ],
+   "center": [
+    1.2725,
+    0.0,
+    1.78
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.3
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

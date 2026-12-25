@@ -1,0 +1,165 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "fussplatte",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.0
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    0.05
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.025
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.05
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "stange",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.02,
+    -0.02,
+    0.03
+   ],
+   "bbox_max": [
+    0.02,
+    0.02,
+    1.23
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.63
+   ],
+   "size": [
+    0.04,
+    0.04,
+    1.2
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "lampenschirm",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    1.215
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    1.363
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.289
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.148
+   ],
+   "color": [
+    0.961,
+    0.961,
+    0.863
+   ],
+   "parent": null,
+   "verts": 120
+  },
+  {
+   "name": "leuchtmittel",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.04,
+    -0.04,
+    1.139
+   ],
+   "bbox_max": [
+    0.04,
+    0.04,
+    1.219
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.179
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "sockel_leuchte",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    1.1675
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    1.2175
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.1925
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

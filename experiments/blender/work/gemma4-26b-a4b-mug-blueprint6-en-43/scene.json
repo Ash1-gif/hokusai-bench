@@ -1,0 +1,197 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "tassen_koerper",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.04,
+    -0.04,
+    0.0
+   ],
+   "bbox_max": [
+    0.04,
+    0.04,
+    0.1
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.05
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "tassen_boden",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.04,
+    -0.04,
+    0.0
+   ],
+   "bbox_max": [
+    0.04,
+    0.04,
+    0.01
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.005
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.01
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "griff_bogen",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    0.037,
+    -0.03,
+    0.095
+   ],
+   "bbox_max": [
+    0.097,
+    0.03,
+    0.105
+   ],
+   "center": [
+    0.067,
+    0.0,
+    0.1
+   ],
+   "size": [
+    0.06,
+    0.06,
+    0.01
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "griff_ansatz_oben",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.0393,
+    -0.0075,
+    0.0805
+   ],
+   "bbox_max": [
+    0.0543,
+    0.0075,
+    0.0955
+   ],
+   "center": [
+    0.0468,
+    0.0,
+    0.088
+   ],
+   "size": [
+    0.015,
+    0.015,
+    0.015
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "griff_ansatz_unten",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.0393,
+    -0.0075,
+    0.0525
+   ],
+   "bbox_max": [
+    0.0543,
+    0.0075,
+    0.0675
+   ],
+   "center": [
+    0.0468,
+    0.0,
+    0.06
+   ],
+   "size": [
+    0.015,
+    0.015,
+    0.015
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "kaffee",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.035,
+    -0.035,
+    0.006
+   ],
+   "bbox_max": [
+    0.035,
+    0.035,
+    0.086
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.046
+   ],
+   "size": [
+    0.07,
+    0.07,
+    0.08
+   ],
+   "color": [
+    0.235,
+    0.165,
+    0.129
+   ],
+   "parent": null,
+   "verts": 128
+  }
+ ]
+}

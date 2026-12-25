@@ -1,0 +1,421 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "steinbrunnen_körper",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    0.6
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.3
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.6
+   ],
+   "color": [
+    0.545,
+    0.412,
+    0.078
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "basiskorpus",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.175,
+    -0.175,
+    0.58
+   ],
+   "bbox_max": [
+    0.175,
+    0.175,
+    0.98
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.78
+   ],
+   "size": [
+    0.35,
+    0.35,
+    0.4
+   ],
+   "color": [
+    0.659,
+    0.522,
+    0.11
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kante",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.025,
+    0.599
+   ],
+   "bbox_max": [
+    0.01,
+    0.025,
+    0.619
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.609
+   ],
+   "size": [
+    0.02,
+    0.05,
+    0.02
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "trinksp口",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.595
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    0.695
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.645
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "trog",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.1,
+    -0.075,
+    0.59
+   ],
+   "bbox_max": [
+    0.1,
+    0.075,
+    0.79
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.69
+   ],
+   "size": [
+    0.2,
+    0.15,
+    0.2
+   ],
+   "color": [
+    0.545,
+    0.412,
+    0.078
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "griff",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.1975,
+    -0.025,
+    0.425
+   ],
+   "bbox_max": [
+    0.2475,
+    0.025,
+    0.625
+   ],
+   "center": [
+    0.2225,
+    0.0,
+    0.525
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.2
+   ],
+   "color": [
+    0.239,
+    0.169,
+    0.122
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "niete",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.035,
+    -0.2365,
+    0.505
+   ],
+   "bbox_max": [
+    0.005,
+    -0.1965,
+    0.545
+   ],
+   "center": [
+    -0.015,
+    -0.2165,
+    0.525
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.04
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "stiel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.015,
+    -0.05,
+    0.5985
+   ],
+   "bbox_max": [
+    0.015,
+    0.05,
+    0.6285
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6135
+   ],
+   "size": [
+    0.03,
+    0.1,
+    0.03
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schaufel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.075,
+    0.599
+   ],
+   "bbox_max": [
+    0.01,
+    0.075,
+    0.619
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.609
+   ],
+   "size": [
+    0.02,
+    0.15,
+    0.02
+   ],
+   "color": [
+    0.659,
+    0.522,
+    0.11
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "hals",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.075,
+    -0.025,
+    0.6875
+   ],
+   "bbox_max": [
+    0.075,
+    0.025,
+    0.8375
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.7625
+   ],
+   "size": [
+    0.15,
+    0.05,
+    0.15
+   ],
+   "color": [
+    0.659,
+    0.522,
+    0.11
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "knauf",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.015,
+    -0.015,
+    0.627
+   ],
+   "bbox_max": [
+    0.015,
+    0.015,
+    0.657
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.642
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    0.545,
+    0.412,
+    0.078
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "schaufel_knauf",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.0125,
+    -0.0125,
+    0.6177
+   ],
+   "bbox_max": [
+    0.0125,
+    0.0125,
+    0.6427
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6302
+   ],
+   "size": [
+    0.025,
+    0.025,
+    0.025
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "schaufel_knauf_knauf",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    0.6418
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    0.6618
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6518
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "color": [
+    0.788,
+    0.635,
+    0.153
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

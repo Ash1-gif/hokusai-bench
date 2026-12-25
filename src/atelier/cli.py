@@ -198,13 +198,6 @@ def cmd_run(args, cfg) -> int:
                       f"{reps} Wdh. · Denken {reasoning}{' · OFFLINE' if args.offline else ''}")
         console.print(f"[dim]Ordner: {out}[/]")
 
-    from atelier import live
-
-    live.profile(profile)
-    live.send("session_start", out.name, type="benchmark",
-              plan={k: v for k, v in plan.items() if k not in ("system_prompt", "protocol")})
-    live.rows_from(out / "runs.jsonl", out.name)  # resumed session: what is already done
-    live.state("benchmark", "starting", 0, None, session=out.name, force=True)
     session = Session(cfg, profile, tasks, artists, settings, out, console)
     try:
         session.run()
@@ -212,9 +205,6 @@ def cmd_run(args, cfg) -> int:
         console.print("\n[yellow]Abgebrochen.[/] Fertige Versuche sind gespeichert. Weiter mit: bench run --resume")
         plan["offline_proof"] = offline_mod.report() if settings.offline else None
         (out / "plan.json").write_text(json.dumps(plan, indent=1, ensure_ascii=False), encoding="utf-8")
-        live.send("session_end", out.name, type="benchmark", finished=False)
-        live.state("stopped", "benchmark stopped", session=out.name, force=True)
-        live.flush(5)
         return 130
     if any(t.grader_args.get("jury") for t in tasks) and not args.no_jury:
         from atelier.jury import run_jury
@@ -226,15 +216,7 @@ def cmd_run(args, cfg) -> int:
     if settings.offline:
         plan["offline_proof"] = offline_mod.report()
     (out / "plan.json").write_text(json.dumps(plan, indent=1, ensure_ascii=False), encoding="utf-8")
-    code = finish_report([out], cfg, out / "report.html", open_browser=not args.no_open)
-    if live.active():
-        live.state("upload", "sending report", session=out.name, force=True)
-        live.rows_from(out / "runs.jsonl", out.name)
-        live.upload(out.name, *sorted(out.glob("report*.html")), out / "summary.csv")
-        live.send("session_end", out.name, type="benchmark", finished=True)
-        live.state("idle", "benchmark finished", session=out.name, force=True)
-        live.flush(120)
-    return code
+    return finish_report([out], cfg, out / "report.html", open_browser=not args.no_open)
 
 
 def finish_report(dirs: list[Path], cfg: dict, target: Path, open_browser: bool, lang: str | None = None) -> int:
@@ -267,119 +249,6 @@ def cmd_report(args, cfg) -> int:
         dirs = [cands[0]]
     target = Path(args.output) if args.output else (dirs[0] / "report.html" if len(dirs) == 1 else rdir / "galerie.html")
     return finish_report(dirs, cfg, target, open_browser=not args.no_open, lang=args.lang)
-
-
-def cmd_bestiarium(args, cfg) -> int:
-    from atelier import bestiarium as bst
-
-    action = args.bst_cmd or "list"
-    if action == "list":
-        con = bst.connect()
-        monsters = bst.all_monsters(con)
-        if args.json:
-            print(json.dumps({"event": "bestiarium_list", "types": bst.TYPES_EN,
-                              "monsters": [bst.as_json(m) for m in monsters]}, ensure_ascii=False))
-            return 0
-        if not monsters:
-            console.print("Das Bestiarium ist leer. [dim]bench bestiarium new --inventor MODELL --artist MODELL[/]")
-            return 0
-        table = Table(title=f"Bestiarium · {len(monsters)} Monster")
-        for col in ("Nr.", "Name", "Typ", "Tier", "Punkte", "Erfinder", "Künstler"):
-            table.add_column(col)
-        for m in monsters:
-            table.add_row(f"#{m['id']:03d}", m["name"], m["type"], m["animal"] or "–",
-                          "–" if m["score"] is None else f"{m['score']:.0f}", m["inventor"] or "–", m["artist"] or "–")
-        console.print(table)
-        return 0
-    if action == "remove":
-        con = bst.connect()
-        con.execute("DELETE FROM monsters WHERE id = ?", (args.id,))
-        con.commit()
-        console.print(f"#{args.id:03d} entfernt.")
-        return 0
-
-    if action == "page":
-        out = Path(args.output) if args.output else data_dir() / "bestiarium.html"
-        out.write_text(bst.render_page(bst.all_monsters(bst.connect())), encoding="utf-8")
-        console.print(f"Bestiarium: {out}")
-        if not args.no_open:
-            webbrowser.open(out.resolve().as_uri())
-        return 0
-
-    # new / jury
-    from atelier.detect import detect
-    from atelier.runner import artists_from_profile, filter_artists
-
-    profile = detect(cfg)
-    artists = artists_from_profile(profile)
-
-    def one(spec: str, role: str):
-        found = filter_artists(artists, spec)
-        if not found:
-            raise SystemExit(f"Kein Modell passt zu '{spec}' ({role}). `bench detect` zeigt die Namen.")
-        return found[0]
-
-    def emit(e: dict) -> None:
-        if args.json:
-            print(json.dumps(e, ensure_ascii=False), flush=True)
-            return
-        ph = e["phase"]
-        if ph == "load":
-            role = {"inventor": "Erfinder", "artist": "Künstler", "jury": "Jury"}[e["role"]]
-            console.print(f"[dim]Lade {e['model']} ({role}) …[/]")
-        elif ph == "invented":
-            console.print(f"  [bold]#{e['id']:03d} {e['name']}[/] ({e['type']}): {e['lore']}")
-        elif ph == "draw":
-            console.print(f"  [dim]zeichne {e['name']} …[/]")
-        elif ph == "drawn":
-            console.print(f"  [green]✓[/] {e['name']}: {e['score']:.0f} Punkte in {e['seconds']:.0f} s")
-        elif ph == "judged":
-            own = " (eigenes Werk)" if e.get("self_judged") else ""
-            console.print(f"  Jury · {e['name']}: {e['points']}/10{' · erkennbar' if e['recognizable'] else ''}{own}"
-                          f"\n    [dim]sieht: {e['seen'][:160]}[/]")
-        elif ph == "redraw":
-            console.print(f"  [dim]zeichne {e['name']} neu (Jury {e['points']}/10, Urteil als Hinweis) …[/]")
-        elif ph == "rejudged":
-            kept = "neues Bild bleibt" if e["kept"] == "new" else "erstes Bild bleibt"
-            console.print(f"  Jury · {e['name']}: {e['before']}/10 → {e['points']}/10 · {kept}")
-        elif ph == "jury_skipped":
-            console.print(f"[yellow]Jury übersprungen: {e['message']}[/]")
-        elif ph.endswith("failed"):
-            console.print(f"  [red]✗ {e.get('message', '')}[/]")
-
-    from atelier.server import ServerError
-
-    if action == "jury":
-        try:
-            n = bst.judge(cfg, profile, args.ids or None, emit)
-        except ServerError as exc:
-            console.print(f"[red]{str(exc).splitlines()[0]}[/]")
-            return 1
-        if not args.json:
-            console.print(f"{n} Bild(er) bewertet.")
-        return 0
-    if action == "improve":
-        try:
-            n = bst.improve(cfg, profile, one(args.artist, "Künstler"), args.ids or None, emit, below=args.below)
-        except ServerError as exc:
-            console.print(f"[red]{str(exc).splitlines()[0]}[/]")
-            return 1
-        if not args.json:
-            console.print(f"{n} Bild(er) verbessert.")
-        return 0
-    inventor = one(args.inventor, "Erfinder")
-    artist = one(args.artist or args.inventor, "Künstler")
-
-    try:
-        ids = bst.discover(cfg, profile, inventor, artist, args.count, emit, seed=args.seed, with_jury=not args.no_jury,
-                           retry=not args.no_retry)
-    except ServerError as exc:
-        msg = str(exc).splitlines()[0]
-        print(json.dumps({"event": "error", "message": msg})) if args.json else console.print(f"[red]{msg}[/]")
-        return 1
-    if not args.json:
-        console.print(f"{len(ids)} neue Monster im Bestiarium. [dim]bench bestiarium list[/]")
-    return 0 if ids else 1
 
 
 def cmd_runs(args, cfg) -> int:
@@ -543,11 +412,11 @@ def cmd_tasks(args, cfg) -> int:
         console.print(f"Vorlage angelegt: {target}\nOrdner in bench.toml eintragen: [tasks] extra_dirs = [\"{target.parent}\"]")
         return 0
     t = Table()
-    for col in ("Suite", "Auftrag", "v", "quick", "braucht", "Prüfer", "Hash"):
+    for col in ("Suite", "Auftrag", "v", "Stufe", "quick", "braucht", "Prüfer", "Hash"):
         t.add_column(col)
     for task in load_tasks(cfg["tasks"].get("extra_dirs")):
         t.add_row(f"{task.suite} · {SUITES[task.suite]}", f"{task.id}\n[dim]{task.title}[/]", str(task.version),
-                  "✓" if task.quick else "", ", ".join(task.needs) or "–", task.grader or task.kind, task.hash)
+                  {"easy": "leicht", "medium": "mittel", "hard": "schwer"}[task.level], "✓" if task.quick else "", ", ".join(task.needs) or "–", task.grader or task.kind, task.hash)
     console.print(t)
     return 0
 
@@ -683,6 +552,26 @@ def cmd_models(args, cfg) -> int:
         if action == "pull":
             return _models_pull(args, cfg)
 
+        if action == "starter":
+            found = models.starters(cfg)
+            if args.json:
+                _jsonl({"event": "starter", "models": found})
+                return 0
+            for m in found:
+                console.print(f"{m['name']} · {_gb(m['size'])} · [dim]bench models pull {' '.join(m['args'])}[/]")
+            if not found:
+                console.print("Kein Modell aus unserer Liste passt auf diesen PC (Speicher oder Platz auf der Platte).")
+            return 0
+
+        if action == "logos":
+            from atelier import logos
+            got = logos.fetch() if args.fetch and not args.offline else logos.cached()
+            if args.json:
+                _jsonl({"event": "logos", "logos": got})
+            else:
+                console.print(f"{len(got)} von {len(logos.ORGS)} Firmenbildern auf diesem PC: {', '.join(got) or 'keine'}")
+            return 0
+
         if action == "token":
             return _models_token(args)
     except hub.HubError as exc:
@@ -738,7 +627,7 @@ def _models_pull(args, cfg) -> int:
     """
     import httpx
 
-    from atelier import hub, models
+    from atelier import hub
 
     sources = args.source
     if args.file and len(sources) > 1:
@@ -759,32 +648,18 @@ def _models_pull(args, cfg) -> int:
             continue
         if code == 130:
             return code
-    from atelier import live
-
-    live.state("idle", "downloads finished" + (f" ({failed} failed)" if failed else ""), force=True)
-    live.flush(10)
     return 1 if failed else 0
 
 
 def _models_pull_one(args, cfg, source: str) -> int:
     from rich.progress import BarColumn, DownloadColumn, Progress, TextColumn, TimeRemainingColumn, TransferSpeedColumn
 
-    from atelier import live, models
-
-    def tee(e: dict, show=None) -> None:
-        if e["event"] == "progress" and e.get("phase") == "download":
-            live.state("download", f"downloading {source}", e["done"], e["total"], unit="bytes", rate=e.get("rate"))
-        elif e["event"] == "progress" and e.get("phase") == "hash":
-            live.state("download", f"checking {source}")
-        elif e["event"] == "done":
-            live.send("download_done", None, model=source)
-        if show:
-            show(e)
+    from atelier import models
 
     if args.json:
         try:
             rec = models.pull(cfg, source, args.file, args.revision, not args.no_mmproj,
-                              emit=lambda e: tee(e, _jsonl), offline=args.offline)
+                              emit=_jsonl, offline=args.offline)
         except models.Cancelled as exc:
             _jsonl({"event": "cancelled", "message": str(exc)})
             return 130
@@ -808,7 +683,7 @@ def _models_pull_one(args, cfg, source: str) -> int:
 
         try:
             rec = models.pull(cfg, source, args.file, args.revision, not args.no_mmproj,
-                              emit=lambda e: tee(e, emit), offline=args.offline)
+                              emit=emit, offline=args.offline)
         except (models.Cancelled, KeyboardInterrupt):
             console.print("[yellow]Abgebrochen. Erneut `bench models pull` setzt den Download fort.[/]")
             return 130
@@ -965,12 +840,8 @@ def cmd_score(args, cfg) -> int:
             console.print("Noch kein PC-Score gemessen: bench score")
         return 0
     ids = [x.strip() for x in args.models.split(",")] if args.models else None
-    from atelier import live
-
-    sess = {"id": None, "count": 0, "cfg": cfg}
 
     def emit(e: dict) -> None:
-        _score_live(e, sess)
         if args.json:
             _jsonl(e)
             return
@@ -992,85 +863,121 @@ def cmd_score(args, cfg) -> int:
         s = score.run(cfg, ids, quick=args.quick, emit=emit, cooldown_s=args.cooldown, own=args.own)
     except RuntimeError as exc:
         _jsonl({"event": "error", "message": str(exc)}) if args.json else console.print(f"[red]{exc}[/]")
-        live.state("error", str(exc), force=True)
-        live.flush(5)
         return 1
-    except KeyboardInterrupt:
-        live.state("stopped", "PC score stopped", session=sess["id"], force=True)
-        if sess["id"]:
-            live.send("session_end", sess["id"], type="score", finished=False)
-        live.flush(5)
-        raise
-    if live.active() and sess["id"]:
-        out = results_dir(cfg) / sess["id"]
-        live.rows_from(out / "runs.jsonl", sess["id"])
-        live.upload(sess["id"], out / "score.json")
-        live.send("session_end", sess["id"], type="score", finished=True)
-        live.state("idle", "PC score finished", session=sess["id"], force=True)
-        live.flush(60)
     if not args.json:
         show_score(s)
     return 0
 
 
-def cmd_live(args, cfg) -> int:
-    """Live link to a Hokusai Bench Live server: join with an invite link, show, leave."""
-    from atelier import live
+def cmd_euler(args, cfg) -> int:
+    from atelier.euler import studio
 
-    action = args.live_cmd or "status"
+    return studio.serve(cfg)
+
+
+def cmd_darwin(args, cfg) -> int:
+    import httpx
+
+    if args.use or not args.model:
+        from atelier import darwin
+
+        def emit(event: str, **data) -> None:
+            if args.json:
+                print(json.dumps({"event": event, **data}, ensure_ascii=False), flush=True)
+            else:
+                console.print(f"[bold]{event}[/] " + " · ".join(f"{k} {v}" for k, v in data.items() if v is not None and not isinstance(v, (list, dict))))
+        if args.use:
+            darwin.use(args.use)
+            emit("used", name=args.use)
+            return 0
+        return darwin.compete(cfg, args.wish, emit)
+
+    from atelier import darwin, hub, models, tuning
+    from atelier.detect import detect
+    from atelier.detect.gguf import GGUFError
+
+    profile = detect(cfg)
+    repo = args.model
+    if "/" not in repo:
+        local = next((g for g in profile.get("models") or [] if g.get("path") and g["name"].lower() == repo.lower()), None)
+        ref = models.find_reference(repo)
+        repo = (darwin.repo_of(local) if local else None) or (ref.repo if ref else None)
     try:
-        if action == "join":
-            st = live.join(args.link, args.name or "")
-            from atelier.detect import detect
-
-            live.profile(detect(cfg))
-            live.state("idle", "connected", force=True)
-            live.flush(15)
-        elif action == "leave":
-            live.leave()
-            st = live.status()
+        if not repo:
+            raise hub.HubError(hub.tr(f"Herkunft von '{args.model}' unbekannt. Bitte das Repo angeben: besitzer/name",
+                                      f"Unknown origin of '{args.model}'. Give the repo: owner/name"))
+        found = darwin.versions(repo)
+    except (hub.HubError, httpx.HTTPError, GGUFError) as exc:
+        if args.json:
+            print(json.dumps({"event": "error", "message": str(exc)}, ensure_ascii=False))
         else:
-            st = live.status()
-    except live.LiveError as exc:
-        _jsonl({"event": "error", "message": str(exc)}) if args.json else console.print(f"[red]{exc}[/]")
+            console.print(f"[red]{exc}[/]")
         return 1
+    known = darwin.measured_here(repo, profile, tuning.TuningStore()) if profile.get("llama_cpp") else {}
+    rows = darwin.rank(found, cfg, models.memory(), args.wish, known)
+    best = rows[0] if rows and rows[0]["fits"] else None
+    why = darwin.reason(best, rows) if best else hub.tr("Keine Version passt bequem auf diesen PC.", "No version fits this PC comfortably.")
     if args.json:
-        _jsonl({"event": "live", **st})
-    elif st["active"]:
-        console.print(f"[green]Live-Link aktiv[/]: {st['server']} als „{st['name']}“ (seit {st['joined']}). "
-                      "Fortschritt und Ergebnisse gehen live an diesen Server.\n"
-                      "[dim]Beenden: bench live leave[/]")
-    else:
-        console.print("Kein Live-Link. Verbinden: bench live join <Einladungslink> --name <Name>")
+        print(json.dumps({"event": "versions", "repo": repo, "wish": args.wish, "best": best, "why": why, "versions": rows}, ensure_ascii=False))
+        return 0
+    words = {"none": "kaum", "small": "wenig", "clear": "deutlich", "heavy": "stark"}
+    t = Table(title=f"{repo} · Wunsch: {args.wish}")
+    for col in ("Version", "Größe", "Karte", "RAM", "Verlust", "Antwort t/s", ""):
+        t.add_column(col)
+    for r in rows:
+        tps = "–" if not r["tps"] else f"{r['tps']:.1f}" + ("" if r["tps_source"] == "measured" else " (geschätzt)")
+        t.add_row(r["quant"], f"{r['size'] / 1e9:.1f} GB", f"{r['card_mb'] / 1024:.1f}", f"{r['ram_mb'] / 1024:.1f}",
+                  f"{words[r['grade']]} ({r['loss']:.2f})", tps, "[green]Wahl[/]" if r is best else "" if r["fits"] else "[dim]zu groß[/]")
+    console.print(t)
+    console.print(why)
+    console.print("[dim]Verlust und Aufteilung sind aus den Dateiköpfen berechnet, nicht gemessen.[/]")
     return 0
 
 
-def _score_live(e: dict, sess: dict) -> None:
-    from atelier import live
+def cmd_volta(args, cfg) -> int:
+    from atelier.volta import studio
 
-    if not live.active():
-        return
-    ev = e["event"]
-    if ev == "plan":
-        sess["id"], sess["count"] = e["folder"], len(e["models"])
-        live.send("session_start", e["folder"], type="score", plan={"models": e["models"], "skipped": e["skipped"]})
-        try:
-            prof = json.loads((results_dir(sess["cfg"]) / e["folder"] / "profile.json").read_text(encoding="utf-8"))
-            live.profile(prof)
-        except (OSError, ValueError):
-            pass
-        live.state("score", "PC score: starting", 0, sess["count"], session=e["folder"], force=True)
-    elif ev == "model":
-        live.state("score", f"PC score · {e['id']} · llama-bench", e["index"], e["count"], session=sess["id"])
-    elif ev == "result":
-        live.send("progress", sess["id"], text=f"{e['id']} {e['case']}: {e['tps']:.1f} t/s", id=e["id"],
-                  case=e["case"], tps=e["tps"])
-    elif ev == "model_error":
-        live.send("error", sess["id"], id=e["id"], message=e["message"])
-    elif ev == "cooldown":
-        live.state("score", f"PC score · pause {e['seconds']} s", session=sess["id"])
-    elif ev == "score":
-        live.send("score", sess["id"], **{k: v for k, v in e.items() if k != "event"})
+    if args.docs or args.read or args.link or args.git or args.commit:
+        from atelier.volta import docs
+        return docs.answer(args.project, args)
+    if args.json:
+        return studio.serve(cfg)
+    if not args.text and sys.stdin.isatty() and sys.stdout.isatty():
+        from atelier.volta import terminal
+        return terminal.run(cfg, args.project, args.model, args.mode, args.think, args.resume)
+    return studio.terminal(cfg, args.project, args.text, args.model, args.mode, args.think)
+
+
+def cmd_shortcut(args, cfg) -> int:
+    from atelier import shortcut
+
+    _jsonl({"event": "shortcut", **shortcut.make()})
+    return 0
+
+
+def cmd_update(args, cfg) -> int:
+    from atelier import update
+
+    try:
+        if args.check:
+            e = update.latest(cfg, now=not args.json)
+            _jsonl({"event": "update", **e}) if args.json else console.print(
+                f"Neu: {e['version']} (hier: {e['now']}). Installieren: hokusai update" if e["new"] else f"{e['now']} · neueste Version: {e['version']}")
+            return 0
+        say = update.install()
+    except update.UpdateError as exc:
+        _jsonl({"event": "error", "message": str(exc)}) if args.json else console.print(f"[red]{exc}[/]")
+        return 1
+    _jsonl({"event": "updated", "message": say}) if args.json else console.print(say, markup=False)
+    return 0
+
+
+def cmd_serve(args, cfg) -> int:
+    from atelier import serve
+    from atelier.euler import studio as base
+
+    base.emit = lambda *a, **k: None  # no JSON lines in the terminal
+    return serve.run(cfg, args.model, args.port, args.ctx, lambda t: console.print(t, markup=False, highlight=False, soft_wrap=True))
 
 
 def cmd_later(name: str, milestone: str):
@@ -1120,37 +1027,9 @@ def build_parser() -> argparse.ArgumentParser:
     rp.add_argument("--lang", choices=["de", "en"], help="Hauptsprache des Berichts (die andere liegt daneben)")
     rp.set_defaults(fn=cmd_report)
 
-    be = sub.add_parser("bestiarium", help="Eigenes Monster-Lexikon: lokale Modelle erfinden und zeichnen")
-    bsub = be.add_subparsers(dest="bst_cmd")
-    bl = bsub.add_parser("list", help="Alle Monster")
-    bl.add_argument("--json", action="store_true")
-    bn = bsub.add_parser("new", help="Neue Monster erfinden und zeichnen")
-    bn.add_argument("--inventor", required=True, help="Modell, das Steckbriefe erfindet")
-    bn.add_argument("--artist", help="Modell, das zeichnet (Standard: der Erfinder)")
-    bn.add_argument("--count", type=int, default=1)
-    bn.add_argument("--seed", type=int, help="für wiederholbare Ideen (Standard: zufällig)")
-    bn.add_argument("--json", action="store_true")
-    bn.add_argument("--no-jury", action="store_true", help="Bilder nicht von der lokalen Bild-Jury prüfen lassen")
-    bn.add_argument("--no-retry", action="store_true",
-                    help="nicht neu zeichnen, wenn die Jury unter 5 von 10 gibt")
-    bi = bsub.add_parser("improve", help="Bilder mit schwachem Jury-Urteil neu zeichnen (Urteil als Hinweis)")
-    bi.add_argument("ids", nargs="*", type=int)
-    bi.add_argument("--artist", required=True)
-    bi.add_argument("--below", type=int, default=5, help="neu zeichnen unter so vielen Jury-Punkten (Standard 5)")
-    bi.add_argument("--json", action="store_true")
-    bj = bsub.add_parser("jury", help="Bild-Jury: passt das Bild zum Steckbrief? (ohne IDs: alle ohne Urteil)")
-    bj.add_argument("ids", nargs="*", type=int)
-    bj.add_argument("--json", action="store_true")
-    bp = bsub.add_parser("page", help="Bestiarium als HTML-Seite im Browser öffnen")
-    bp.add_argument("--output", "-o")
-    bp.add_argument("--no-open", action="store_true")
-    br = bsub.add_parser("remove", help="Ein Monster entfernen")
-    br.add_argument("id", type=int)
-    be.set_defaults(fn=cmd_bestiarium, json=False)
-
     ru = sub.add_parser("runs", help="Alle Sitzungen mit Künstlern, Punkten und besten Werken")
     ru.add_argument("--json", action="store_true", help="Maschinen-Ausgabe für die App")
-    ru.add_argument("--thumbs", type=int, default=4, help="Bilder pro Sitzung (Standard 4)")
+    ru.add_argument("--thumbs", type=int, default=8, help="Bilder pro Sitzung (Standard 8)")
     ru.set_defaults(fn=cmd_runs)
 
     du = sub.add_parser("duel", help="Duell: zwei Künstler, gleicher Auftrag, nebeneinander abgespielt")
@@ -1205,21 +1084,15 @@ def build_parser() -> argparse.ArgumentParser:
     mp.add_argument("--revision", default="main")
     mp.add_argument("--no-mmproj", action="store_true", help="Bild-Encoder (mmproj) nicht mitladen")
     mp.add_argument("--offline", action="store_true")
+    msub.add_parser("starter", help="Das passende erste Modell für diesen PC")
+    ml = msub.add_parser("logos", help="Firmenbilder für die Modell-Kacheln (von Hugging Face, einmal geladen)")
+    ml.add_argument("--fetch", action="store_true", help="fehlende Bilder laden")
+    ml.add_argument("--offline", action="store_true")
     mt = msub.add_parser("token", help="Optionalen Hugging-Face-Token setzen, entfernen oder anzeigen")
     mt_g = mt.add_mutually_exclusive_group()
     mt_g.add_argument("--set", action="store_true", help="Token eingeben (Abfrage oder stdin, nie als Argument)")
     mt_g.add_argument("--remove", action="store_true", help="gespeicherten Token löschen")
     mo.set_defaults(fn=cmd_models)
-
-    lv = sub.add_parser("live", help="Live-Link: Fortschritt und Ergebnisse an einen Server senden (Einladung)")
-    lv.add_argument("--json", action="store_true", help="Ausgabe als JSON-Zeilen (für die App)")
-    lsub = lv.add_subparsers(dest="live_cmd")
-    lj = lsub.add_parser("join", help="Mit Einladungslink verbinden")
-    lj.add_argument("link", help="https://…/j/<code>")
-    lj.add_argument("--name", help="Name, den der Server-Betreiber sieht")
-    lsub.add_parser("status", help="Stand anzeigen")
-    lsub.add_parser("leave", help="Verbindung lösen (nichts wird mehr gesendet)")
-    lv.set_defaults(fn=cmd_live)
 
     ap = sub.add_parser("apps", help="Andere Programme anzeigen und auf Wunsch schließen (vor einer Messung)")
     ap.add_argument("--json", action="store_true", help="Ausgabe als JSON-Zeilen (für die App)")
@@ -1246,6 +1119,47 @@ def build_parser() -> argparse.ArgumentParser:
     sc.add_argument("--cooldown", type=float, help=argparse.SUPPRESS)
     sc.set_defaults(fn=cmd_score)
 
+    eu = sub.add_parser("euler", help="3D-Studio für die App: Befehle als JSON-Zeilen auf stdin, Ereignisse auf stdout")
+    eu.set_defaults(fn=cmd_euler, json=True)
+
+    da = sub.add_parser("darwin", help="Welche Quantisierung eines Modells passt am besten zu diesem PC (ohne Download)")
+    da.add_argument("model", nargs="?", help="Hugging-Face-Repo (besitzer/name) oder Name eines lokalen Modells; ohne Angabe treten alle Modelle auf diesem PC an")
+    da.add_argument("--use", metavar="NAME", help="dieses Modell in Volta vorauswählen")
+    da.add_argument("--wish", choices=["fast", "balanced", "strong"], default="balanced", help="schnell, ausgewogen oder möglichst genau")
+    da.add_argument("--json", action="store_true", help="Maschinen-Ausgabe für die App")
+    da.set_defaults(fn=cmd_darwin)
+
+    vo = sub.add_parser("volta", help="Agent: arbeitet in einem Projektordner mit einem lokalen Modell")
+    vo.add_argument("project", nargs="?", default=".", help="Projektordner (Standard: dieser Ordner)")
+    vo.add_argument("text", nargs="?", help="Auftrag; ohne Angabe fragt Volta danach")
+    vo.add_argument("--model", help="Name des Modells (Standard: das beste, das in den Speicher passt)")
+    vo.add_argument("--mode", choices=["ask", "edit", "auto", "plan"], default="ask", help="ask: vor jeder Änderung fragen · edit: Dateien ohne Nachfrage ändern · auto: auch Befehle, Rückfrage nur bei gefährlichen · plan: erst ein Plan, dann Teil für Teil")
+    vo.add_argument("--think", choices=["off", "short", "long", "max"], default="short", help="Denken vor jedem Schritt: aus, kurz, lang oder max (lang und max sind deutlich langsamer)")
+    vo.add_argument("--continue", dest="resume", action="store_true", help="das letzte Gespräch in diesem Ordner fortsetzen")
+    vo.add_argument("--json", action="store_true", help="für die App: Befehle als JSON-Zeilen auf stdin, Ereignisse auf stdout")
+    vo.add_argument("--docs", action="store_true", help="für die App: Markdown-Dateien des Projekts als JSON")
+    vo.add_argument("--read", metavar="DATEI", help="für die App: eine Markdown-Datei mit ihren Bildern als JSON")
+    vo.add_argument("--link", metavar="URL", help="für die App: Weblink im Browser öffnen")
+    vo.add_argument("--git", choices=["state", "init"], help="für die App: Stand des Git-Verzeichnisses als JSON, init legt eines an")
+    vo.add_argument("--commit", metavar="TEXT", help="für die App: die mit --file genannten Dateien committen")
+    vo.add_argument("--file", action="append", metavar="DATEI", help="Datei für --commit, mehrfach möglich")
+    vo.set_defaults(fn=cmd_volta)
+
+    sc = sub.add_parser("shortcut", help="für die App: den Befehl hokusai einrichten")
+    sc.add_argument("--json", action="store_true")
+    sc.set_defaults(fn=cmd_shortcut)
+
+    up = sub.add_parser("update", help="Neueste Version von GitHub installieren")
+    up.add_argument("--check", action="store_true", help="nur nachsehen")
+    up.add_argument("--json", action="store_true", help="für die App")
+    up.set_defaults(fn=cmd_update)
+
+    se = sub.add_parser("serve", help="Ein lokales Modell für Editoren und eigene Programme bereitstellen (OpenAI-kompatibel)")
+    se.add_argument("model", nargs="?", help="Name des Modells (Standard: Darwins Wahl oder das beste, das passt)")
+    se.add_argument("--port", type=int, default=11500)
+    se.add_argument("--ctx", type=int, help="Kontext in Tokens (Standard: 32768)")
+    se.set_defaults(fn=cmd_serve)
+
     sub.add_parser("export", help="Lauf als .benchpack teilen (M3)").set_defaults(fn=cmd_later("export", "3"))
     sub.add_parser("merge", help="Ergebnisse zusammenführen (M3)").set_defaults(fn=cmd_later("merge", "3"))
     return p
@@ -1255,6 +1169,13 @@ def _on_sigterm(signum, frame) -> None:
     # Stop from the app (macOS/Linux) or `kill`: end like Ctrl+C, so finished attempts stay saved
     # and llama-server is stopped.
     raise KeyboardInterrupt
+
+
+def hokusai(argv: list[str] | None = None) -> None:
+    """The command `hokusai`: Volta in this folder. `hokusai darwin` and the other commands work as well."""
+    argv = sys.argv[1:] if argv is None else argv
+    known = next(a for a in build_parser()._actions if isinstance(a, argparse._SubParsersAction)).choices
+    main(argv if argv and (argv[0] in known or argv[0] in ("-h", "--help", "--version", "--config")) else ["volta", *argv])
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -1268,6 +1189,10 @@ def main(argv: list[str] | None = None) -> None:
         except (AttributeError, ValueError):
             pass
 
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["hokusai"]:  # from the installed app, whose core has only one program
+        return hokusai(argv[1:])
+
     from atelier.server import stop_all
 
     atexit.register(stop_all)
@@ -1278,6 +1203,6 @@ def main(argv: list[str] | None = None) -> None:
     if args.cmd != "mcp":
         from atelier.power import stay_awake
         stay_awake()
-    if args.cmd not in ("mcp",) and getattr(args, "json", None) not in (True, "-"):
+    if args.cmd not in ("mcp",) and getattr(args, "json", None) not in (True, "-") and args.cmd != "volta":
         banner()
     sys.exit(args.fn(args, cfg))

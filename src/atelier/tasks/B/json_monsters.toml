@@ -3,6 +3,7 @@ version = 1
 suite = "B"
 title = "JSON: 3 Monster nach Schema"
 quick = true
+level = "easy"
 needs = []
 max_tokens = 1500
 grader = "json_schema"

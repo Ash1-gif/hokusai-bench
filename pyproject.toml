@@ -1,6 +1,6 @@
 [project]
 name = "atelier"
-version = "0.2.12"
+version = "1.3.0"
 description = "Werkstatt mit Galerie für KI-Modelle: lokale LLMs und Agenten im Vergleich"
 license = "MIT"
 requires-python = ">=3.11"
@@ -14,9 +14,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "ruff>=0.15"]
 
 [project.scripts]
+hokusai = "atelier.cli:hokusai"
 hokusai-bench = "atelier.cli:main"
 atelier = "atelier.cli:main"
 bench = "atelier.cli:main"
@@ -30,3 +31,15 @@ packages = ["src/atelier"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 200  # not enforced
+extend-exclude = ["src/atelier/tasks", "benchmark", "experiments"]  # the text of a task belongs to its hash
+
+[tool.ruff.lint]
+select = ["F", "E9", "B", "PLE"]  # only what finds mistakes, no style
+ignore = ["B904", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/atelier/canvas/mcp_server.py" = ["F821"]  # the annotations are looked up in a table
+"tests/*" = ["F811"]  # pytest fixtures are imported and then named as arguments

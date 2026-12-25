@@ -1,0 +1,229 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "basis",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.0
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    0.15
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.075
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.15
+   ],
+   "color": [
+    0.545,
+    0.451,
+    0.333
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "stange",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.04,
+    -0.6,
+    0.146
+   ],
+   "bbox_max": [
+    0.04,
+    0.6,
+    0.226
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.186
+   ],
+   "size": [
+    0.08,
+    1.2,
+    0.08
+   ],
+   "color": [
+    0.627,
+    0.322,
+    0.176
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schirm",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -0.1,
+    0.206
+   ],
+   "bbox_max": [
+    0.2,
+    0.1,
+    0.606
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.406
+   ],
+   "size": [
+    0.4,
+    0.2,
+    0.4
+   ],
+   "color": [
+    0.957,
+    0.643,
+    0.376
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schirm_kante",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.01,
+    -0.2425,
+    0.446
+   ],
+   "bbox_max": [
+    0.01,
+    -0.0925,
+    0.466
+   ],
+   "center": [
+    0.0,
+    -0.1675,
+    0.456
+   ],
+   "size": [
+    0.02,
+    0.15,
+    0.02
+   ],
+   "color": [
+    0.957,
+    0.643,
+    0.376
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schirm_kante_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.1925,
+    -0.01,
+    0.446
+   ],
+   "bbox_max": [
+    0.3425,
+    0.01,
+    0.466
+   ],
+   "center": [
+    0.2675,
+    0.0,
+    0.456
+   ],
+   "size": [
+    0.15,
+    0.02,
+    0.02
+   ],
+   "color": [
+    0.957,
+    0.643,
+    0.376
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schirm_kante_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3425,
+    -0.01,
+    0.446
+   ],
+   "bbox_max": [
+    -0.1925,
+    0.01,
+    0.466
+   ],
+   "center": [
+    -0.2675,
+    0.0,
+    0.456
+   ],
+   "size": [
+    0.15,
+    0.02,
+    0.02
+   ],
+   "color": [
+    0.957,
+    0.643,
+    0.376
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "licht",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.04,
+    -0.04,
+    0.602
+   ],
+   "bbox_max": [
+    0.04,
+    0.04,
+    0.682
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.642
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "color": [
+    1.0,
+    0.8,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

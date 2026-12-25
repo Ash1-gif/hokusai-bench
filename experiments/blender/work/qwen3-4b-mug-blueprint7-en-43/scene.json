@@ -1,0 +1,325 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "tasse",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.075,
+    -0.075,
+    0.0475
+   ],
+   "bbox_max": [
+    0.075,
+    0.075,
+    0.2475
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1475
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.2
+   ],
+   "color": [
+    0.659,
+    0.396,
+    0.247
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "deckel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.075,
+    0.0237,
+    0.245
+   ],
+   "bbox_max": [
+    0.075,
+    0.122,
+    0.4031
+   ],
+   "center": [
+    0.0,
+    0.0728,
+    0.3241
+   ],
+   "size": [
+    0.15,
+    0.0983,
+    0.1581
+   ],
+   "color": [
+    0.659,
+    0.396,
+    0.247
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "griff",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.073,
+    -0.02,
+    0.0475
+   ],
+   "bbox_max": [
+    0.113,
+    0.02,
+    0.2475
+   ],
+   "center": [
+    0.093,
+    0.0,
+    0.1475
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.2
+   ],
+   "color": [
+    0.373,
+    0.275,
+    0.165
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kuebelle",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.015,
+    -0.1035,
+    0.1825
+   ],
+   "bbox_max": [
+    0.015,
+    -0.0735,
+    0.2125
+   ],
+   "center": [
+    0.0,
+    -0.0885,
+    0.1975
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "kuebelle_rechts",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.055,
+    -0.0549,
+    0.1825
+   ],
+   "bbox_max": [
+    0.085,
+    -0.0249,
+    0.2125
+   ],
+   "center": [
+    0.07,
+    -0.0399,
+    0.1975
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "kuebelle_links",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.085,
+    -0.0549,
+    0.1825
+   ],
+   "bbox_max": [
+    -0.055,
+    -0.0249,
+    0.2125
+   ],
+   "center": [
+    -0.07,
+    -0.0399,
+    0.1975
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "kuebelle_hintergrund",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.015,
+    0.0735,
+    0.1825
+   ],
+   "bbox_max": [
+    0.015,
+    0.1035,
+    0.2125
+   ],
+   "center": [
+    0.0,
+    0.0885,
+    0.1975
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    0.851,
+    0.851,
+    0.851
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "schraube",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    -0.0
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    0.05
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.025
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.05
+   ],
+   "color": [
+    0.373,
+    0.275,
+    0.165
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.074,
+    -0.01,
+    0.1225
+   ],
+   "bbox_max": [
+    0.094,
+    0.01,
+    0.1725
+   ],
+   "center": [
+    0.084,
+    0.0,
+    0.1475
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.05
+   ],
+   "color": [
+    0.373,
+    0.275,
+    0.165
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.094,
+    -0.01,
+    0.1225
+   ],
+   "bbox_max": [
+    -0.074,
+    0.01,
+    0.1725
+   ],
+   "center": [
+    -0.084,
+    0.0,
+    0.1475
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.05
+   ],
+   "color": [
+    0.373,
+    0.275,
+    0.165
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

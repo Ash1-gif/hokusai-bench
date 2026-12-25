@@ -12,7 +12,7 @@ Auf einer GPU läuft immer nur ein Modell (harte Regel: nie zwei Modelle gleichz
    - Der Runner legt beides als `works/<künstler>__<auftrag>__<denken>__<versuch>.timeline.json` ab, auch nach einem Zeitlimit. Die Zeiten sind Sekunden ab Start des Versuchs. In `runs.jsonl` steht der Pfad im Feld `timeline`.
 2. **Wiedergabe:** `bench duel` baut eine eigenständige HTML-Seite. Beide Zeitleisten laufen auf derselben Uhr (1×, 4×, 16×, 64×, Schieberegler). Wer auf diesem PC schneller ist, ist zuerst fertig. Am Ende steht das abgegebene Werk.
 
-Mit mehreren Ergebnisordnern lassen sich auch Läufe verschiedener PCs gegeneinander abspielen (z. B. vom Live-Link). Dann misst die Uhr Modell und Hardware zusammen. Die Seite nennt darum das Gerät.
+Mit mehreren Ergebnisordnern lassen sich auch Läufe verschiedener PCs gegeneinander abspielen. Dann misst die Uhr Modell und Hardware zusammen. Die Seite nennt darum das Gerät.
 
 ## Fair und ehrlich
 
@@ -35,5 +35,4 @@ bench duel lauf1 lauf2 --task scene.rocket --models 1:qwen3,2:qwen3   # zwei PCs
 ## Offen
 
 - Link in der Vernissage (in der App: Galerie → „Duel“).
-- Stimmen über den Live-Link sammeln (Publikumswahl, Elo), getrennt von den Punkten.
 - Suite F (SVG) hat keine Zwischenschritte. Dort erscheint nur das Endbild.

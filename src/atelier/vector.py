@@ -279,6 +279,7 @@ class Item:
     closed: bool = True
     text: str = ""
     font_size: float = 16.0
+    anchor: str = "ls"  # Pillow: l, m, r for the side, s = baseline, m = middle
 
 
 @dataclass
@@ -292,7 +293,7 @@ class Doc:
 
 def _style(el: ET.Element, inherited: dict[str, str]) -> dict[str, str]:
     st = dict(inherited)
-    for key in ("fill", "stroke", "stroke-width", "opacity", "fill-opacity", "font-size"):
+    for key in ("fill", "stroke", "stroke-width", "opacity", "fill-opacity", "font-size", "text-anchor", "dominant-baseline"):
         if el.get(key) is not None:
             st[key] = el.get(key)  # type: ignore[assignment]
     for part in (el.get("style") or "").split(";"):
@@ -316,6 +317,16 @@ def extract_svg(text: str) -> str | None:
         return m.group(1)
     m = re.search(r"<svg\b.*?</svg>", text, re.S | re.I)
     return m.group(0) if m else None
+
+
+def _percent(el: ET.Element, w: float, h: float) -> None:
+    """x="50%" is half the picture. Without this it was not understood and silently became 0."""
+    size = {**dict.fromkeys(("x", "cx", "x1", "x2", "width", "rx"), w), **dict.fromkeys(("y", "cy", "y1", "y2", "height", "ry"), h),
+            "r": math.sqrt((w * w + h * h) / 2)}
+    for key, whole in size.items():
+        value = (el.get(key) or "").strip()
+        if value.endswith("%"):
+            el.set(key, str(_f(value[:-1]) / 100 * whole))
 
 
 def load(svg: str) -> Doc:
@@ -362,6 +373,7 @@ def load(svg: str) -> Doc:
         m = mul(m, parse_transform(el.get("transform")))
         st = _style(el, st)
         if tag in SHAPES:
+            _percent(el, vb[2], vb[3])
             item = _shape(tag, el, m, st, defs)
             if item:
                 doc.items.append(item)
@@ -383,7 +395,13 @@ def _shape(tag: str, el: ET.Element, m: Matrix, st: dict[str, str], defs: dict[s
         x, y, w, h = g("x"), g("y"), g("width"), g("height")
         if w <= 0 or h <= 0:
             return None
-        polys = [[(x, y), (x + w, y), (x + w, y + h), (x, y + h)]]
+        rx, ry = el.get("rx"), el.get("ry")  # one of the two alone counts for both
+        rx, ry = min(w / 2, max(0.0, _f(rx if rx is not None else ry))), min(h / 2, max(0.0, _f(ry if ry is not None else rx)))
+        if rx and ry:
+            corners = ((x + w - rx, y + ry, -90), (x + w - rx, y + h - ry, 0), (x + rx, y + h - ry, 90), (x + rx, y + ry, 180))
+            polys = [[(cx + rx * math.cos(math.radians(a + d)), cy + ry * math.sin(math.radians(a + d))) for cx, cy, a in corners for d in range(0, 91, 10)]]
+        else:
+            polys = [[(x, y), (x + w, y), (x + w, y + h), (x, y + h)]]
     elif tag in ("circle", "ellipse"):
         cx, cy = g("cx"), g("cy")
         rx = g("r") if tag == "circle" else g("rx")
@@ -417,7 +435,9 @@ def _shape(tag: str, el: ET.Element, m: Matrix, st: dict[str, str], defs: dict[s
         stroke = fill if tag == "polyline" else None
     return Item(tag, polys, fill if closed or tag == "polyline" else None, stroke,
                 _f(st.get("stroke-width", 1), 1.0) * scale, max(0.0, min(1.0, opacity)), closed, text,
-                _f(st.get("font-size", 16), 16.0) * scale)
+                _f(st.get("font-size", 16), 16.0) * scale,
+                {"middle": "m", "end": "r"}.get(st.get("text-anchor", ""), "l")
+                + ("m" if st.get("dominant-baseline") in ("middle", "central") else "s"))
 
 
 def render(doc: Doc, size: int = 256, background: tuple[int, int, int] = (255, 255, 255)) -> Image.Image:
@@ -443,7 +463,7 @@ def render(doc: Doc, size: int = 256, background: tuple[int, int, int] = (255, 2
                 font = ImageFont.load_default()
             if it.fill:
                 x, y = T(it.polys[0][0])
-                dr.text((x, y), it.text, fill=it.fill + (alpha,), font=font, anchor="ls")
+                dr.text((x, y), it.text, fill=it.fill + (alpha,), font=font, anchor=it.anchor)
         else:
             for poly in it.polys:
                 pts = [T(p) for p in poly]
@@ -513,9 +533,95 @@ def _sel(doc: Doc, sel: dict[str, Any], min_area: float = 0.0) -> list[int]:
     return out
 
 
+def _bars(doc: Doc, r: dict[str, Any]) -> bool:
+    """Bars from left to right: right number, same width, same baseline, heights in the ratio of the values (5 %)."""
+    want = [float(v) for v in r["bars"]]
+    boxes = sorted(_bbox(doc.items[i]) for i in _sel(doc, r))
+    if len(boxes) != len(want):
+        return False
+    widths, heights, feet = [b[2] - b[0] for b in boxes], [b[3] - b[1] for b in boxes], [b[3] for b in boxes]
+    if min(widths) <= 0 or min(heights) <= 0:
+        return False
+    apart = all(a[2] <= b[0] + 0.5 for a, b in zip(boxes, boxes[1:]))
+    unit = sum(heights) / sum(want)
+    return (apart and max(widths) - min(widths) <= 0.05 * max(widths) and max(feet) - min(feet) <= 0.01 * doc.viewbox[3]
+            and all(abs(h - v * unit) <= 0.05 * max(want) * unit for h, v in zip(heights, want)))
+
+
+def _tallest(doc: Doc, r: dict[str, Any]) -> bool:
+    """Exactly one item has this colour, and none of the others is higher."""
+    marked = _sel(doc, r)
+    height = lambda i: (b := _bbox(doc.items[i]))[3] - b[1]  # noqa: E731
+    return len(marked) == 1 and all(height(marked[0]) > height(i) for i in _sel(doc, r["tallest_of"]) if i != marked[0])
+
+
+def _polar(doc: Doc, i: int) -> tuple[float, float, float]:
+    """Clock angle of an item's far end (0 = up, clockwise), and how close and how far it is from the middle of the picture (share of the width)."""
+    vx, vy, vw, vh = doc.viewbox
+    pts = [(x - vx - vw / 2, y - vy - vh / 2) for poly in doc.items[i].polys for x, y in poly]
+    dist = [math.hypot(x, y) for x, y in pts]
+    far = max(dist)
+    ends = [p for p, d in zip(pts, dist) if d >= 0.97 * far]  # both corners of a flat end count
+    x, y = sum(p[0] for p in ends) / len(ends), sum(p[1] for p in ends) / len(ends)
+    return math.degrees(math.atan2(x, -y)) % 360, min(dist) / vw, far / vw
+
+
+def _off(a: float, b: float) -> float:
+    return abs((a - b + 180) % 360 - 180)
+
+
+def _hand(doc: Doc, r: dict[str, Any]) -> bool:
+    """One item of this colour starts at the middle and points to the angle."""
+    hands = [p for i in _sel(doc, r) if (p := _polar(doc, i))[1] <= 0.08 and p[2] >= 0.12]
+    return len(hands) == 1 and _off(hands[0][0], float(r["hand"])) <= 4 and \
+        ("longer_than" not in r or any(hands[0][2] > 1.1 * p[2] for i in _sel(doc, r["longer_than"]) if (p := _polar(doc, i))[1] <= 0.08 and p[2] >= 0.12))
+
+
+def _ticks(doc: Doc, r: dict[str, Any]) -> bool:
+    """n marks around the middle, one at every n-th part of the circle, all at the same distance."""
+    n = int(r["ticks"])
+    marks = [p for i in _sel(doc, r) if (p := _polar(doc, i))[1] >= 0.2 and p[2] - p[1] <= 0.2]
+    return len(marks) == n and all(any(_off(p[0], k * 360 / n) <= 3 for p in marks) for k in range(n)) and \
+        max(p[2] for p in marks) - min(p[2] for p in marks) <= 0.03
+
+
+def _text_box(it: Item) -> tuple[float, float, float, float]:
+    """Where the letters are. SVG gives only the start point, the font of the renderer gives the length."""
+    try:
+        box = ImageFont.load_default(100).getbbox(it.text, anchor=it.anchor)
+    except TypeError:  # very old Pillow
+        box = (0, -70, 55 * len(it.text), 0)
+    x, y = it.polys[0][0]
+    return tuple(o + v * it.font_size / 100 for o, v in zip((x, y, x, y), box))  # type: ignore[return-value]
+
+
+def _in_frame(doc: Doc, box: tuple[float, float, float, float]) -> bool:
+    vx, vy, vw, vh = doc.viewbox
+    slack = 0.01 * vw  # fonts differ a little in width
+    return box[0] >= vx - slack and box[1] >= vy - slack and box[2] <= vx + vw + slack and box[3] <= vy + vh + slack
+
+
+def _text(doc: Doc, r: dict[str, Any]) -> bool:
+    """The words are there and not cut off. Optional: in the middle, below another shape."""
+    vx, _, vw, _ = doc.viewbox
+    for it in doc.items:
+        if it.tag != "text" or r["text"].lower() not in it.text.lower():
+            continue
+        box = _text_box(it)
+        if not _in_frame(doc, box) or r.get("centered") and abs((box[0] + box[2]) / 2 - vx - vw / 2) > 0.08 * vw:
+            continue
+        if "below" in r and not any((box[1] + box[3]) / 2 > _bbox(doc.items[i])[3] for i in _sel(doc, r["below"])):
+            continue
+        return True
+    return False
+
+
 def _requirement(doc: Doc, r: dict[str, Any]) -> bool:
+    for key, check in (("bars", _bars), ("tallest_of", _tallest), ("hand", _hand), ("ticks", _ticks)):
+        if key in r:
+            return check(doc, r)
     if "text" in r:
-        return any(r["text"].lower() in t.lower() for t in doc.texts)
+        return _text(doc, r)
     if "front" in r:  # "sun behind the cloud": back drawn first, boxes overlap noticeably
         for b in _sel(doc, r["back"]):
             bx0, by0, bx1, by1 = _bbox(doc.items[b])
@@ -524,7 +630,8 @@ def _requirement(doc: Doc, r: dict[str, Any]) -> bool:
                     continue
                 fx0, fy0, fx1, fy1 = _bbox(doc.items[f])
                 ox, oy = min(bx1, fx1) - max(bx0, fx0), min(by1, fy1) - max(by0, fy0)
-                if ox > 0 and oy > 0 and ox * oy >= 0.15 * max(1e-9, (bx1 - bx0) * (by1 - by0)):
+                least = min((bx1 - bx0) * (by1 - by0), (fx1 - fx0) * (fy1 - fy0))  # a small window on a large rocket counts
+                if ox > 0 and oy > 0 and ox * oy >= 0.15 * max(1e-9, least):
                     return True
         return False
     return len(_sel(doc, r, float(r.get("min_area", 0)))) >= int(r.get("min", 1))
@@ -532,7 +639,7 @@ def _requirement(doc: Doc, r: dict[str, Any]) -> bool:
 
 def grade(svg: str | None, args: dict[str, Any]) -> dict[str, Any]:
     """0–100: valid 10, clean 10, colours 5, brief 45, legible at 32 px 15, inside the frame 5,
-    balance (or symmetry, if asked) 10. A brief with something missing is capped at 60 (no pass)."""
+    balance (or symmetry, if asked) 10. A brief with something missing never passes: at most 60, the less of the brief is there the lower."""
     if not svg:
         return {"score": 0.0, "parts": {}, "notes": ["kein SVG in der Antwort"], "png": None}
     try:
@@ -617,7 +724,7 @@ def grade(svg: str | None, args: dict[str, Any]) -> dict[str, Any]:
             parts["Balance"] = 0.0
     score = round(sum(parts.values()), 1)
     if reqs and got < len(reqs):
-        score = min(score, 60.0)
+        score = min(score, round(25 + 40 * got / len(reqs), 1), 60.0)
     if unsafe:
         score = min(score, 30.0)
     return {"score": score, "parts": parts, "notes": notes, "png": png(doc)}

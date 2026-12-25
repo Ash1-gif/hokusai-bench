@@ -4,6 +4,7 @@ suite = "D"
 title = "Animation: hüpfender Wasserschleim (4 Frames, 16×16)"
 kind = "mcp"
 quick = false
+level = "hard"
 needs = ["tools"]
 tools = ["new_canvas", "get_palette", "draw_pixel_map", "get_pixel_map", "draw_pixels", "line", "rect",
          "ellipse", "fill", "mirror", "outline", "clear", "shift", "frames", "check", "check_animation",

@@ -63,3 +63,13 @@ def test_gallery_lists_runs(tmp_path):
     assert runs[0]["mode"] == "standard" and runs[0]["finished"]
     assert {e["model"] for e in runs[0]["entries"]} == {"a", "b"}
     assert runs[0]["duels"][0]["artists"] == ["a@off", "b@off"]
+
+
+def test_gallery_points_hold_only_comparable_tasks():
+    from atelier import gallery
+    base = {"model": "a", "reasoning": "off", "suite": "B", "status": "ok", "task_hash": "h1", "level": "medium"}
+    rows = [{**base, "task_id": "x", "score": 50.0}, {**base, "task_id": "x", "score": 100.0},
+            {**base, "task_id": "basic", "score": 100.0, "level": "easy"},
+            {**base, "task_id": "skipped", "score": None, "status": "unsupported"},
+            {**base, "task_id": "x", "score": 0.0, "reasoning": "on"}, {**base, "task_id": "x", "score": 0.0, "model": "b"}]
+    assert gallery._points(rows, "a", "off") == {"x@h1": {"suite": "B", "points": 75.0}}

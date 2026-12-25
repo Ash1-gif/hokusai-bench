@@ -1,0 +1,48 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cube\",\"name\":\"body\",\"location\":[0,0,0.15],\"size\":[0.6,0.4,0.3]}",
+  "result": "{\"ok\": true, \"name\": \"body\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "boolean",
+  "args": "{\"target\":\"body\",\"cutter\":\"cutter_body\",\"operation\":\"difference\"}",
+  "result": "{\"error\": \"ValueError: Objekt 'cutter_body' gibt es nicht. Vorhanden: ['body']\", \"trace\": [\"                                           ~~~^^^^^^^^^^^^^^^^^\", \"  File \\\"experiments/blender/worker.py\\\", line 99, in get\", \"    raise ValueError(f\\\"Objekt '{name}' gibt es nicht. Vorhanden: {[o.name for o in bpy.data.objects]}\\\")\", \"ValueError: Objekt 'cutter_body' gibt es nicht. Vorhanden: ['body']\"]}"
+ },
+ {
+  "turn": 3,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cube\",\"name\":\"cutter_body\",\"location\":[0,0,0.15],\"size\":[0.58,0.38,0.28]}",
+  "result": "{\"ok\": true, \"name\": \"cutter_body\"}"
+ },
+ {
+  "turn": 4,
+  "tool": "boolean",
+  "args": "{\"target\":\"body\",\"cutter\":\"cutter_body\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cube\",\"name\":\"lid\",\"location\":[0,0,0.3],\"size\":[0.6,0.4,0.05],\"rotation\":[90,0,0]}",
+  "result": "{\"ok\": true, \"name\": \"lid\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "set_color",
+  "args": "{\"name\":\"body\",\"color\":\"#8b5a2b\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 7,
+  "chat_error": "{'code': 500, 'message': 'The model produced output that does not match the expected peg-native format', 'type': 'server_error'}"
+ },
+ {
+  "turn": 9,
+  "tool": "submit_work",
+  "args": "{\"title\":\"Schatztruhe\"}",
+  "result": "{\"ok\": true, \"objects\": 2}"
+ }
+]

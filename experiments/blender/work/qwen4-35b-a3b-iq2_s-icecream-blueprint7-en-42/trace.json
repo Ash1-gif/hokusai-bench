@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"tüte\", \"shape\": \"cone\", \"diameter\": 0.12, \"length\": 0.22, \"color\": \"#d4a76a\", \"on\": \"ground\", \"side\": \"top\", \"open_top\": true}, {\"name\": \"kante_vorne\", \"shape\": \"torus\", \"diameter\": 0.12, \"thickness\": 0.008, \"color\": \"#c49a5e\", \"on\": \"tüte\", \"side\": \"front\"}, {\"name\": \"kante_hinten\", \"shape\": \"torus\", \"diameter\": 0.12, \"thickness\": 0.008, \"color\": \"#c49a5e\", \"on\": \"tüte\", \"side\": \"back\"}, {\"name\": \"kante_links\", \"shape\": \"torus\", \"diameter\": 0.12, \"thickness\": 0.008, \"color\": \"#c49a5e\", \"on\": \"tüte\", \"side\": \"left\"}, {\"name\": \"kante_rechts\", \"shape\": \"torus\", \"diameter\": 0.12, \"thickness\": 0.008, \"color\": \"#c49a5e\", \"on\": \"tüte\", \"side\": \"right\"}, {\"name\": \"kante_unten\", \"shape\": \"torus\", \"diameter\": 0.01, \"thickness\": 0.006, \"color\": \"#c49a5e\", \"on\": \"tüte\", \"side\": \"bottom\"}, {\"name\": \"eiskugel\", \"shape\": \"sphere\", \"diameter\": 0.1, \"color\": \"#f0e6d3\", \"on\": \"tüte\", \"side\": \"top\"}]}",
+  "problems": []
+ }
+]

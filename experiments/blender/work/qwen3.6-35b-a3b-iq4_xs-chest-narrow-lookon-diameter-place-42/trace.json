@@ -1,0 +1,152 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cube\",\"name\":\"truhe_koerper\",\"location\":[0, 0, 0.3],\"diameter\":[1.2, 0.6, 0.6],\"color\":\"#8b5a2b\"}",
+  "result": "{\"ok\": true, \"name\": \"truhe_koerper\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cube\",\"name\":\"truhe_deckel\",\"location\":[0, 0.3, 0.63],\"diameter\":[1.2, 0.6, 0.06],\"color\":\"#8b5a2b\"}",
+  "result": "{\"ok\": true, \"name\": \"truhe_deckel\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cube\",\"name\":\"hohl_cutter\",\"location\":[0, 0, 0.3],\"diameter\":[1.0, 0.4, 0.5],\"color\":\"#ff0000\"}",
+  "result": "{\"ok\": true, \"name\": \"hohl_cutter\"}"
+ },
+ {
+  "turn": 4,
+  "tool": "boolean",
+  "args": "{\"target\":\"truhe_koerper\",\"cutter\":\"hohl_cutter\",\"operation\":\"difference\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 5,
+  "tool": "place",
+  "args": "{\"name\":\"truhe_deckel\",\"target\":\"truhe_koerper\",\"side\":\"back\",\"offset\":[0, 0, 0.3]}",
+  "result": "{\"error\": \"ValueError: offset liegt neben truhe_koerper: von der Mitte sind höchstens ±[0.6, 0.3, 0.3] möglich, bei runden Formen weniger\", \"trace\": [\"  File \\\"experiments/blender/worker.py\\\", line 136, in place\", \"    raise ValueError(f\\\"offset liegt neben {tgt.name}: von der Mitte sind höchstens ±{half} möglich, \\\"\", \"                     \\\"bei runden Formen weniger\\\")\", \"ValueError: offset liegt neben truhe_koerper: von der Mitte sind höchstens ±[0.6, 0.3, 0.3] möglich, bei runden Formen weniger\"]}"
+ },
+ {
+  "turn": 6,
+  "tool": "place",
+  "args": "{\"name\":\"truhe_deckel\",\"target\":\"truhe_koerper\",\"side\":\"back\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.58, 0.3]}"
+ },
+ {
+  "turn": 7,
+  "tool": "transform",
+  "args": "{\"name\":\"truhe_deckel\",\"rotation\":[60, 0, 0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 8,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cube\",\"name\":\"schloss\",\"location\":[0, 0, 0.3],\"diameter\":[0.15, 0.05, 0.1],\"color\":\"#ffd700\"}",
+  "result": "{\"ok\": true, \"name\": \"schloss\"}"
+ },
+ {
+  "turn": 9,
+  "tool": "place",
+  "args": "{\"name\":\"schloss\",\"target\":\"truhe_koerper\",\"side\":\"front\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.323, 0.3]}"
+ },
+ {
+  "turn": 10,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- truhe_koerper (cube): Mitte x=0.00 y=0.00 z=0.30, Größe 1.20×0.60×0.60, unten z=0.00, oben z=0.60, #8a5a2b\n- truhe_deckel (cube): Mitte x=0.00 y=0.58 z=0.30, Größe 1.20×0.35×0.55, unten z=0.03, oben z=0.57, #8a5a2b\n- schloss (cube): Mitte x=0.00 y=-0.32 z=0.30, Größe 0.15×0.05×0.10, unten z=0.25, oben z=0.35, #ffd600"
+ },
+ {
+  "turn": 11,
+  "tool": "delete",
+  "args": "{\"name\":\"truhe_koerper\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 12,
+  "tool": "delete",
+  "args": "{\"name\":\"truhe_deckel\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 13,
+  "tool": "delete",
+  "args": "{\"name\":\"schloss\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 14,
+  "tool": "delete",
+  "args": "{\"name\":\"hohl_cutter\"}",
+  "result": "{\"error\": \"ValueError: Objekt 'hohl_cutter' gibt es nicht. Vorhanden: []\", \"trace\": [\"                            ~~~^^^^^^^^^^^^^^^\", \"  File \\\"experiments/blender/worker.py\\\", line 99, in get\", \"    raise ValueError(f\\\"Objekt '{name}' gibt es nicht. Vorhanden: {[o.name for o in bpy.data.objects]}\\\")\", \"ValueError: Objekt 'hohl_cutter' gibt es nicht. Vorhanden: []\"]}"
+ },
+ {
+  "turn": 15,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cube\",\"name\":\"truhe_koerper\",\"location\":[0, 0, 0.35],\"diameter\":[1.4, 0.7, 0.7],\"color\":\"#8b5a2b\"}",
+  "result": "{\"ok\": true, \"name\": \"truhe_koerper\"}"
+ },
+ {
+  "turn": 16,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cube\",\"name\":\"hohl_cutter\",\"location\":[0, 0, 0.35],\"diameter\":[1.2, 0.5, 0.6],\"color\":\"#ff0000\"}",
+  "result": "{\"ok\": true, \"name\": \"hohl_cutter\"}"
+ },
+ {
+  "turn": 17,
+  "tool": "boolean",
+  "args": "{\"target\":\"truhe_koerper\",\"cutter\":\"hohl_cutter\",\"operation\":\"difference\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 18,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cube\",\"name\":\"truhe_deckel\",\"location\":[0, 0, 0.73],\"diameter\":[1.4, 0.7, 0.08],\"color\":\"#8b5a2b\"}",
+  "result": "{\"ok\": true, \"name\": \"truhe_deckel\"}"
+ },
+ {
+  "turn": 19,
+  "tool": "place",
+  "args": "{\"name\":\"truhe_deckel\",\"target\":\"truhe_koerper\",\"side\":\"top\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 0.736]}"
+ },
+ {
+  "turn": 20,
+  "tool": "transform",
+  "args": "{\"name\":\"truhe_deckel\",\"rotation\":[110, 0, 0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 21,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cube\",\"name\":\"schloss\",\"location\":[0, 0, 0.35],\"diameter\":[0.15, 0.05, 0.1],\"color\":\"#ffd700\"}",
+  "result": "{\"ok\": true, \"name\": \"schloss\"}"
+ },
+ {
+  "turn": 22,
+  "tool": "place",
+  "args": "{\"name\":\"schloss\",\"target\":\"truhe_koerper\",\"side\":\"front\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.373, 0.35]}"
+ },
+ {
+  "turn": 23,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- truhe_koerper (cube): Mitte x=0.00 y=0.00 z=0.35, Größe 1.40×0.70×0.70, unten z=0.00, oben z=0.70, #8a5a2b\n- truhe_deckel (cube): Mitte x=0.00 y=0.00 z=0.74, Größe 1.40×0.31×0.69, unten z=0.39, oben z=1.08, #8a5a2b\n- schloss (cube): Mitte x=0.00 y=-0.37 z=0.35, Größe 0.15×0.05×0.10, unten z=0.30, oben z=0.40, #ffd600"
+ },
+ {
+  "turn": 24,
+  "tool": "delete",
+  "args": "{\"name\":\"truhe_deckel\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 25,
+  "tool": "add_shape",
+  "args": "{\"kind\":\"cube\",\"name\":\"truhe_deckel\",\"location\":[0, 0.35, 0.73],\"diameter\":[1.4, 0.7, 0.08],\"color\":\"#8b5a2b\"}",
+  "result": "{\"ok\": true, \"name\": \"truhe_deckel\"}"
+ }
+]

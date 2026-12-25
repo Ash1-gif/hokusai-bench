@@ -1,0 +1,357 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "rahmen",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.6,
+    -0.315,
+    0.0185
+   ],
+   "bbox_max": [
+    0.6,
+    0.315,
+    0.0985
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.0585
+   ],
+   "size": [
+    1.2,
+    0.63,
+    0.08
+   ],
+   "color": [
+    0.29,
+    0.216,
+    0.157
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bein_vorne_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.534,
+    -0.3682,
+    0.0105
+   ],
+   "bbox_max": [
+    -0.486,
+    -0.3122,
+    0.1065
+   ],
+   "center": [
+    -0.51,
+    -0.3402,
+    0.0585
+   ],
+   "size": [
+    0.048,
+    0.056,
+    0.096
+   ],
+   "color": [
+    0.173,
+    0.125,
+    0.094
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bein_vorne_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.486,
+    -0.3682,
+    0.0105
+   ],
+   "bbox_max": [
+    0.534,
+    -0.3122,
+    0.1065
+   ],
+   "center": [
+    0.51,
+    -0.3402,
+    0.0585
+   ],
+   "size": [
+    0.048,
+    0.056,
+    0.096
+   ],
+   "color": [
+    0.173,
+    0.125,
+    0.094
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bein_hinten_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.534,
+    0.3122,
+    0.0105
+   ],
+   "bbox_max": [
+    -0.486,
+    0.3682,
+    0.1065
+   ],
+   "center": [
+    -0.51,
+    0.3402,
+    0.0585
+   ],
+   "size": [
+    0.048,
+    0.056,
+    0.096
+   ],
+   "color": [
+    0.173,
+    0.125,
+    0.094
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bein_hinten_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.486,
+    0.3122,
+    0.0105
+   ],
+   "bbox_max": [
+    0.534,
+    0.3682,
+    0.1065
+   ],
+   "center": [
+    0.51,
+    0.3402,
+    0.0585
+   ],
+   "size": [
+    0.048,
+    0.056,
+    0.096
+   ],
+   "color": [
+    0.173,
+    0.125,
+    0.094
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "sitz",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.57,
+    -0.28,
+    0.0925
+   ],
+   "bbox_max": [
+    0.57,
+    0.28,
+    0.2125
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1525
+   ],
+   "size": [
+    1.14,
+    0.56,
+    0.12
+   ],
+   "color": [
+    0.553,
+    0.431,
+    0.388
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "lehnenruecken",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.57,
+    0.2747,
+    0.0
+   ],
+   "bbox_max": [
+    0.57,
+    0.3798,
+    0.4
+   ],
+   "center": [
+    0.0,
+    0.3273,
+    0.2
+   ],
+   "size": [
+    1.14,
+    0.1051,
+    0.4
+   ],
+   "color": [
+    0.843,
+    0.8,
+    0.784
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "armlehne_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.6384,
+    -0.2625,
+    0.1
+   ],
+   "bbox_max": [
+    -0.5664,
+    0.2625,
+    0.3
+   ],
+   "center": [
+    -0.6024,
+    0.0,
+    0.2
+   ],
+   "size": [
+    0.072,
+    0.525,
+    0.2
+   ],
+   "color": [
+    0.42,
+    0.561,
+    0.639
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "armlehne_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.5664,
+    -0.2625,
+    0.1
+   ],
+   "bbox_max": [
+    0.6384,
+    0.2625,
+    0.3
+   ],
+   "center": [
+    0.6024,
+    0.0,
+    0.2
+   ],
+   "size": [
+    0.072,
+    0.525,
+    0.2
+   ],
+   "color": [
+    0.42,
+    0.561,
+    0.639
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "polster_sitz",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.3,
+    0.2065
+   ],
+   "bbox_max": [
+    0.3,
+    0.3,
+    0.3265
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.2665
+   ],
+   "size": [
+    0.6,
+    0.6,
+    0.12
+   ],
+   "color": [
+    0.553,
+    0.431,
+    0.388
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "polster_ruecken",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    0.2373,
+    0.38
+   ],
+   "bbox_max": [
+    0.3,
+    0.4173,
+    0.83
+   ],
+   "center": [
+    0.0,
+    0.3273,
+    0.605
+   ],
+   "size": [
+    0.6,
+    0.18,
+    0.45
+   ],
+   "color": [
+    0.843,
+    0.8,
+    0.784
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

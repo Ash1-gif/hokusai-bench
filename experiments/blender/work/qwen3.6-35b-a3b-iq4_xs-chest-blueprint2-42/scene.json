@@ -1,0 +1,1285 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "boden",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.0
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.1
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.05
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.29,
+    0.18,
+    0.102
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.095
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.195
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.145
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.095
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.195
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.145
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.095
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.195
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.145
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.095
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.195
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.145
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_vorne_hoch",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.19
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.29
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.24
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_hinten_hoch",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.19
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.29
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.24
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_links_hoch",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.19
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.29
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.24
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_rechts_hoch",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.19
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.29
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.24
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_vorne_hoch2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.285
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.385
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.335
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_hinten_hoch2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.285
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.385
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.335
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_links_hoch2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.285
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.385
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.335
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_rechts_hoch2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.285
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.385
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.335
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_vorne_hoch3",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.38
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.48
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.43
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_hinten_hoch3",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.38
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.48
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.43
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_links_hoch3",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.38
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.48
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.43
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_rechts_hoch3",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.38
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.48
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.43
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_vorne_hoch4",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.475
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.575
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.525
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_hinten_hoch4",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.475
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.575
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.525
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_links_hoch4",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.475
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.575
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.525
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_rechts_hoch4",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.475
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.575
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.525
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_vorne_hoch5",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.57
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.67
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.62
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_hinten_hoch5",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.57
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.67
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.62
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_links_hoch5",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.57
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.67
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.62
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_rechts_hoch5",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.57
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.67
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.62
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_vorne_hoch6",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.665
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.765
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.715
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_hinten_hoch6",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.665
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.765
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.715
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_links_hoch6",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.665
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.765
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.715
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_rechts_hoch6",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.665
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.765
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.715
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_vorne_hoch7",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.76
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.86
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.81
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_hinten_hoch7",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.76
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.86
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.81
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_links_hoch7",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.76
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.86
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.81
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_rechts_hoch7",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.76
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.86
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.81
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_vorne_hoch8",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.855
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.955
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.905
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_hinten_hoch8",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.855
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.955
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.905
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_links_hoch8",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.855
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.955
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.905
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_rechts_hoch8",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.855
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    0.955
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.905
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_vorne_hoch9",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.95
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    1.05
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_hinten_hoch9",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.95
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    1.05
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kante_links_hoch9",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -0.45,
+    0.95
+   ],
+   "bbox_max": [
+    0.7,
+    0.45,
+    1.05
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    1.4,
+    0.9,
+    0.1
+   ],
+   "color": [
+    0.243,
+    0.153,
+    0.071
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

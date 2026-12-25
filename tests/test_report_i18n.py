@@ -56,7 +56,7 @@ def test_every_task_has_an_english_title():
     assert ids - TASK_TITLES_EN.keys() == set()
 
 
-def test_unknown_power_profile_is_dash_in_both_languages(tmp_path):
+def test_unknown_power_profile_is_named_in_both_languages(tmp_path):
     _fake_run(tmp_path)
     profile = tmp_path / "profile.json"
     data = json.loads(profile.read_text(encoding="utf-8"))
@@ -65,5 +65,5 @@ def test_unknown_power_profile_is_dash_in_both_languages(tmp_path):
     write_report([tmp_path], {}, tmp_path / "report.html")
     de = (tmp_path / "report.html").read_text(encoding="utf-8")
     en = (tmp_path / "report.en.html").read_text(encoding="utf-8")
-    assert "Energieprofil –" in de
-    assert "power profile –" in en
+    assert "Energieprofil unbekannt" in de
+    assert "power profile unknown" in en

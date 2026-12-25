@@ -71,9 +71,18 @@ TASK_TITLES_EN = {
     "code.dungeon_keys": "Shortest dungeon path with keys and doors",
     "follow.quest_log": "Instructions: quest log with a fixed format",
     "logic.smithy": "Smithy schedule with rejects",
+    "tools.budget": "Shopping on a budget",
+    "tools.outdated_note": "Spot an outdated note",
+    "tools.ask_back": "Ask instead of guessing",
+    "tools.stock_value": "Compare stock values",
     "tools.bulk_order": "Bulk order with stock, prices and a quantity limit",
     "scene.house_tree": "House with a tree",
     "scene.rocket": "Rocket on the launch pad",
+    "svg.clock": "Clock showing 4:40",
+    "svg.bar_chart": "Bar chart from numbers",
+    "scene.castle": "Castle with four towers",
+    "scene.temple": "Temple with six columns",
+    "scene.train": "Train with two wagons",
     "scene.snowman": "Snowman",
     "svg.logo_nova": "Logo for the NOVA coffee roastery (SVG)",
     "svg.rocket_icon": "Symmetric rocket icon (SVG)",
@@ -101,8 +110,12 @@ EN = {
     "Zeichnen auf der Leinwand über MCP: Regeln und erkennbares Motiv.":
         "Drawing on the canvas via MCP: rules and a recognizable subject.",
     # header
-    "VERNISSAGE": "VERNISSAGE",
-    "GEMEINSAME GALERIE": "SHARED GALLERY",
+    "Vernissage": "Vernissage",
+    "Gemeinsame Galerie": "Shared gallery",
+    "{a} liegt vorn": "{a} is in the lead",
+    "{a} und {b} liegen fast gleichauf": "{a} and {b} are almost level",
+    "{n} Künstler liegen fast gleichauf": "{n} artists are almost level",
+    "{a} erreicht {s} von 100 Punkten": "{a} scores {s} of 100 points",
     "Galerie": "Gallery",
     "{n} Läufe · {d} Geräte": "{n} runs · {d} devices",
     "Unbekanntes Gerät": "Unknown device",
@@ -114,9 +127,9 @@ EN = {
     "{n} Versuche mit älterer Auftragsversion ausgeblendet (fortgesetzter Lauf; Rohdaten bleiben in runs.jsonl)":
         "{n} attempts with an older task version hidden (resumed run; raw data stays in runs.jsonl)",
     # score cards
-    "GESAMTWERTUNG": "OVERALL SCORE",
-    "Ein Wert pro Künstler von 0 bis 100, gemittelt aus den getesteten Bereichen. Darunter siehst du, woraus er besteht.":
-        "One value per artist from 0 to 100, averaged over the tested areas. Below it you see what it is made of.",
+    "Gesamtwertung": "Overall score",
+    "Ein Wert pro Künstler von 0 bis 100, gemittelt aus den getesteten Bereichen. Ein Klick auf die Zeile zeigt, woraus er besteht.":
+        "One value per artist from 0 to 100, averaged over the tested areas. Click a row to see what it is made of.",
     "Wie entsteht der Score?": "How is the score made?",
     "Nicht alle Künstler wurden in denselben Bereichen getestet. Die Gesamtwerte sind dann nur bedingt vergleichbar; achte auf die Balken.":
         "Not all artists were tested in the same areas. The overall values are then only partly comparable; look at the bars.",
@@ -129,7 +142,7 @@ EN = {
     "bestes Werk": "best work",
     "teils im Akkubetrieb gemessen": "partly measured on battery",
     # works
-    "WERKE": "WORKS",
+    "Werke": "Works",
     "Auftrag": "Task",
     "kein Bild": "no image",
     "Zeitlimit": "Timeout",
@@ -142,7 +155,7 @@ EN = {
     "Punkte: automatischer Prüfer (Regeln und Motiv). Jury: Schätzung eines Bildmodells (lokal oder Cloud, steht dabei), zählt nicht zu den Punkten. Maus über ein Bild zeigt die Einzelwertung.":
         "Points: automatic grader (rules and subject). Jury: estimate by a vision model (local or cloud, shown next to it), not part of the points. Hover over an image to see the details.",
     # matrix
-    "AUFTRÄGE IM ÜBERBLICK": "ALL TASKS AT A GLANCE",
+    "Alle Aufträge im Überblick": "All tasks at a glance",
     "Punkte pro Auftrag (0–100). Kräftigere Farbe heißt mehr Punkte. ✓ bestanden. Maus über eine Zelle zeigt die Einzelwertung.":
         "Points per task (0–100). Stronger color means more points. ✓ passed. Hover over a cell to see the details.",
     "Fähigkeit fehlt, zählt nicht als 0": "capability missing, not counted as 0",
@@ -150,7 +163,7 @@ EN = {
     "n. u. = nicht unterstützt (zählt nicht als 0) · ⏱ = Zeitlimit erreicht (zählt als nicht gelöst).":
         "n/s = not supported (not counted as 0) · ⏱ = timeout reached (counts as not solved).",
     # explainer
-    "SO ENTSTEHT DER SCORE": "HOW THE SCORE WORKS",
+    "So entsteht der Score": "How the score works",
     "Der Gesamtwert ist der gewichtete Mittelwert der Bereiche, die getestet wurden. Nicht getestete Bereiche zählen nicht als 0, sondern fallen heraus (die Karte zeigt sie als „nicht getestet“). Fehlt einem Künstler eine Fähigkeit (z. B. Bilder sehen), fällt dieser Auftrag heraus. Zeitlimit zählt als nicht gelöst. Die Jury-Schätzung zählt nicht mit.":
         "The overall value is the weighted mean of the areas that were tested. Areas not tested are not counted as 0; they are left out (the card shows them as “not tested”). If an artist lacks a capability (e.g. seeing images), that task is left out. A timeout counts as not solved. The jury estimate does not count.",
     "ab {n}": "from {n}",
@@ -160,18 +173,16 @@ EN = {
     "Vergleich mit Freunden: <code>bench report ordner1 ordner2 …</code> legt mehrere Läufe in eine Galerie. Am fairsten ist der Vergleich bei gleicher Suite (z. B. alle <code>--suite quick</code>).":
         "Comparing with friends: <code>bench report folder1 folder2 …</code> puts several runs into one gallery. The comparison is fairest with the same suite (e.g. everyone uses <code>--suite quick</code>).",
     # gallery wall and plate
-    "GALERIEWAND": "GALLERY WALL",
+    "Galeriewand": "Gallery wall",
     "Werk {id}": "Work {id}",
     "noch kein Werk": "no work yet",
     "Antwort": "Answer",
     "Projekt-Score": "Project score",
     # charts
-    "TEMPO": "SPEED",
     "nicht gemessen": "not measured",
     "Antwort-Tempo (Tokens pro Sekunde, mehr ist besser)": "Answer speed (tokens per second, more is better)",
     "Prompt-Einlesen (Tokens pro Sekunde, mehr ist besser)": "Prompt reading (tokens per second, more is better)",
     "Dauerlast": "Sustained load",
-    "QUANTISIERUNG": "QUANTIZATION",
     "Gleiches Modell, verschiedene Versionen. KLD misst, wie stark die Wahrscheinlichkeiten für das "
     "nächste Wort von der genauesten Version abweichen (0 = gleich, kleiner ist besser). Gemessen mit "
     "llama-perplexity auf einem festen Text (Kafka, „Die Verwandlung“, {n} Tokens).":
@@ -179,6 +190,7 @@ EN = {
         "most precise version (0 = identical, lower is better). Measured with llama-perplexity on a fixed text "
         "(Kafka, \"Die Verwandlung\", {n} tokens).",
     "Quantisierung": "Quantization",
+    "nicht verlässlich ({ppl})": "not reliable ({ppl})",
     "Größe GB": "Size GB",
     "gleiches Top-Token": "same top token",
     "(Referenz)": "(reference)",
@@ -193,7 +205,7 @@ EN = {
     # details
     "Details und Rohdaten: Messwerte, alle Aufträge, Jury-Begründungen, Antworten, Messprotokoll":
         "Details and raw data: measurements, all tasks, jury reasons, answers, measurement protocol",
-    "RANGLISTE": "RANKING",
+    "Rangliste": "Ranking",
     "Gerät": "Device",
     "Künstler": "Artist",
     "Antwort t/s": "Answer t/s",
@@ -214,12 +226,10 @@ EN = {
     "nicht unterstützt: {x}": "not supported: {x}",
     "Leere Spalten sind ausgeblendet. * = einzelne Aufträge nicht unterstützt, nicht als 0 gewertet. Punkte/min: alle Punkte geteilt durch die gebrauchte Zeit.":
         "Empty columns are hidden. * = some tasks not supported, not counted as 0. Points/min: all points divided by the time used.",
-    "AUFTRÄGE": "TASKS",
     "Status": "Status",
     "Punkte": "Points",
     "Zeit s": "Time s",
     "Prüfer": "Grader",
-    "JURY": "JURY",
     "Schätzung eines Bildmodells (lokal oder Cloud): Wie gut zeigt das Bild das verlangte Motiv? 0–10, getrennt von den gemessenen Punkten und nicht in der Rangliste. „eigenes Werk“: Das Jury-Modell bewertet sein eigenes Bild.":
         "Estimate by a vision model (local or cloud): how well does the image show the requested subject? 0–10, kept apart from the measured points and not in the ranking. “own work”: the jury model rates its own image.",
     "Bild": "Image",
@@ -229,12 +239,11 @@ EN = {
     "Begründung": "Reason",
     "ja": "yes",
     "nein": "no",
-    "ANTWORTEN": "ANSWERS",
+    "Antworten": "Answers",
     "Jede Zahl oben lässt sich hier bis zur vollständigen Antwort zurückverfolgen (Rohdaten: runs.jsonl).":
         "Every number above can be traced back to the full answer here (raw data: runs.jsonl).",
     "Versuch": "Attempt",
     "Denken ({n} Zeichen)": "Thinking ({n} characters)",
-    "PROTOKOLL": "PROTOCOL",
     "Strom": "Power",
     "Netzteil": "AC power",
     "Akku": "Battery",
@@ -258,6 +267,24 @@ EN = {
         "Does not fully fit into GPU memory: {g} of {n} layers on the GPU, the rest runs from RAM. "
         "That is why the tasks run slower than with everything on the GPU.",
     "Sprache": "Language",
+    "unbekannt": "unknown",
+    "–": "–",
+    "Nur ein Durchgang pro Auftrag. Abstände unter {n} Punkten sind nicht belastbar.":
+        "Only one pass per task. Gaps below {n} points are not reliable.",
+    "Statt der festen Jury {j} hat {m} bewertet. Feste Jury laden: bench models pull {j}":
+        "{m} judged instead of the fixed jury {j}. Get the fixed jury: bench models pull {j}",
+    "Zu {m} fehlt die Bilddatei (mmproj). Bild-Aufträge konnten nicht laufen.":
+        "{m} has no image file (mmproj). Image tasks could not run.",
+    "Eigenes Zeitlimit: {p}. Sonst gelten {d} s.":
+        "Own time limit: {p}. Otherwise {d} s apply.",
+    "{m}, {task}: Die Jury widerspricht der Messung. Sie nennt die Bilder gleich, gemessen ist Bewegung.":
+        "{m}, {task}: the jury contradicts the measurement. It calls the frames the same, but motion was measured.",
+    "gemessene Änderung pro Bild: {d}": "measured change per frame: {d}",
+    "{x}: {p} % langsamer": "{x}: {p} % slower",
+    "{x}: {p} % schneller": "{x}: {p} % faster",
+    "{x}: gleich schnell": "{x}: same speed",
+    "{x}: lief nicht": "{x}: did not run",
+    "Auch gemessen: ": "Also measured: ",
     "nicht abschaltbar": "cannot be turned off",
     "vorläufig": "preliminary",
     "Stufe beruht nur auf einem Bereich": "Tier is based on one area only",

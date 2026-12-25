@@ -1,0 +1,517 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "unterboden",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.9,
+    -2.0,
+    0.0
+   ],
+   "bbox_max": [
+    0.9,
+    2.0,
+    0.2
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1
+   ],
+   "size": [
+    1.8,
+    4.0,
+    0.2
+   ],
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "karosserie_haupt",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.9,
+    -2.25,
+    0.18
+   ],
+   "bbox_max": [
+    0.9,
+    1.25,
+    0.78
+   ],
+   "center": [
+    0.0,
+    -0.5,
+    0.48
+   ],
+   "size": [
+    1.8,
+    3.5,
+    0.6
+   ],
+   "color": [
+    0.8,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "rad_vorne_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.48,
+    -0.7746,
+    0.0449
+   ],
+   "bbox_max": [
+    -0.88,
+    -0.1746,
+    0.3449
+   ],
+   "center": [
+    -1.18,
+    -0.4746,
+    0.1949
+   ],
+   "size": [
+    0.6,
+    0.6,
+    0.3
+   ],
+   "color": [
+    0.067,
+    0.067,
+    0.067
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_vorne_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.88,
+    -0.7746,
+    0.0449
+   ],
+   "bbox_max": [
+    1.48,
+    -0.1746,
+    0.3449
+   ],
+   "center": [
+    1.18,
+    -0.4746,
+    0.1949
+   ],
+   "size": [
+    0.6,
+    0.6,
+    0.3
+   ],
+   "color": [
+    0.067,
+    0.067,
+    0.067
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_hinten_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.48,
+    0.1746,
+    0.0449
+   ],
+   "bbox_max": [
+    -0.88,
+    0.7746,
+    0.3449
+   ],
+   "center": [
+    -1.18,
+    0.4746,
+    0.1949
+   ],
+   "size": [
+    0.6,
+    0.6,
+    0.3
+   ],
+   "color": [
+    0.067,
+    0.067,
+    0.067
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rad_hinten_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.88,
+    0.1746,
+    0.0449
+   ],
+   "bbox_max": [
+    1.48,
+    0.7746,
+    0.3449
+   ],
+   "center": [
+    1.18,
+    0.4746,
+    0.1949
+   ],
+   "size": [
+    0.6,
+    0.6,
+    0.3
+   ],
+   "color": [
+    0.067,
+    0.067,
+    0.067
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kabine",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.8,
+    -2.25,
+    0.76
+   ],
+   "bbox_max": [
+    0.8,
+    -0.75,
+    1.56
+   ],
+   "center": [
+    0.0,
+    -1.5,
+    1.16
+   ],
+   "size": [
+    1.6,
+    1.5,
+    0.8
+   ],
+   "color": [
+    0.8,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "felge_vorne_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.38,
+    -1.1546,
+    0.0199
+   ],
+   "bbox_max": [
+    -0.98,
+    -0.7546,
+    0.3699
+   ],
+   "center": [
+    -1.18,
+    -0.9546,
+    0.1949
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.35
+   ],
+   "color": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "felge_vorne_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.98,
+    -1.1546,
+    0.0199
+   ],
+   "bbox_max": [
+    1.38,
+    -0.7546,
+    0.3699
+   ],
+   "center": [
+    1.18,
+    -0.9546,
+    0.1949
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.35
+   ],
+   "color": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "felge_hinten_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.38,
+    -0.2054,
+    0.0199
+   ],
+   "bbox_max": [
+    -0.98,
+    0.1946,
+    0.3699
+   ],
+   "center": [
+    -1.18,
+    -0.0054,
+    0.1949
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.35
+   ],
+   "color": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "felge_hinten_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.98,
+    -0.2054,
+    0.0199
+   ],
+   "bbox_max": [
+    1.38,
+    0.1946,
+    0.3699
+   ],
+   "center": [
+    1.18,
+    -0.0054,
+    0.1949
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.35
+   ],
+   "color": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "scheinwerfer_links",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.675,
+    -2.3925,
+    0.605
+   ],
+   "bbox_max": [
+    -0.525,
+    -2.2425,
+    0.755
+   ],
+   "center": [
+    -0.6,
+    -2.3175,
+    0.68
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.15
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "scheinwerfer_rechts",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.525,
+    -2.3925,
+    0.605
+   ],
+   "bbox_max": [
+    0.675,
+    -2.2425,
+    0.755
+   ],
+   "center": [
+    0.6,
+    -2.3175,
+    0.68
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.15
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "ruecklicht_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.75,
+    1.2475,
+    0.68
+   ],
+   "bbox_max": [
+    -0.65,
+    1.2975,
+    0.88
+   ],
+   "center": [
+    -0.7,
+    1.2725,
+    0.78
+   ],
+   "size": [
+    0.1,
+    0.05,
+    0.2
+   ],
+   "color": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "ruecklicht_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.65,
+    1.2475,
+    0.68
+   ],
+   "bbox_max": [
+    0.75,
+    1.2975,
+    0.88
+   ],
+   "center": [
+    0.7,
+    1.2725,
+    0.78
+   ],
+   "size": [
+    0.1,
+    0.05,
+    0.2
+   ],
+   "color": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7,
+    -2.15,
+    1.54
+   ],
+   "bbox_max": [
+    0.7,
+    -0.85,
+    2.14
+   ],
+   "center": [
+    0.0,
+    -1.5,
+    1.84
+   ],
+   "size": [
+    1.4,
+    1.3,
+    0.6
+   ],
+   "color": [
+    0.667,
+    0.867,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

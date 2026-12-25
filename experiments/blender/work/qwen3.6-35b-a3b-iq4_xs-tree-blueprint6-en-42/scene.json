@@ -1,0 +1,293 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "stamm",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    3.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.5
+   ],
+   "size": [
+    0.4,
+    0.4,
+    3.0
+   ],
+   "color": [
+    0.361,
+    0.251,
+    0.2
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "krone_unten",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -1.2,
+    -1.2,
+    2.98
+   ],
+   "bbox_max": [
+    1.2,
+    1.2,
+    4.48
+   ],
+   "center": [
+    0.0,
+    0.0,
+    3.73
+   ],
+   "size": [
+    2.4,
+    2.4,
+    1.5
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "ast_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.39,
+    -0.0732,
+    1.875
+   ],
+   "bbox_max": [
+    -0.19,
+    0.85,
+    3.274
+   ],
+   "center": [
+    -0.29,
+    0.3884,
+    2.5745
+   ],
+   "size": [
+    0.2,
+    0.9232,
+    1.399
+   ],
+   "color": [
+    0.29,
+    0.216,
+    0.157
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "ast_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.19,
+    -0.0732,
+    2.1
+   ],
+   "bbox_max": [
+    0.39,
+    0.85,
+    3.499
+   ],
+   "center": [
+    0.29,
+    0.3884,
+    2.7995
+   ],
+   "size": [
+    0.2,
+    0.9232,
+    1.399
+   ],
+   "color": [
+    0.29,
+    0.216,
+    0.157
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "krone_mitte",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.9,
+    -0.9,
+    4.46
+   ],
+   "bbox_max": [
+    0.9,
+    0.9,
+    5.66
+   ],
+   "center": [
+    0.0,
+    0.0,
+    5.06
+   ],
+   "size": [
+    1.8,
+    1.8,
+    1.2
+   ],
+   "color": [
+    0.18,
+    0.545,
+    0.341
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "laubklumpen_1",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.2625,
+    -1.3403,
+    3.4113
+   ],
+   "bbox_max": [
+    0.9375,
+    -0.1403,
+    4.6112
+   ],
+   "center": [
+    0.3375,
+    -0.7403,
+    4.0113
+   ],
+   "size": [
+    1.2,
+    1.2,
+    1.1999
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "laubklumpen_2",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.8375,
+    -1.1403,
+    3.5113
+   ],
+   "bbox_max": [
+    0.1625,
+    -0.1403,
+    4.5113
+   ],
+   "center": [
+    -0.3375,
+    -0.6403,
+    4.0113
+   ],
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "color": [
+    0.196,
+    0.804,
+    0.196
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "krone_oben",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.6,
+    -0.6,
+    5.64
+   ],
+   "bbox_max": [
+    0.6,
+    0.6,
+    6.64
+   ],
+   "center": [
+    0.0,
+    0.0,
+    6.14
+   ],
+   "size": [
+    1.2,
+    1.2,
+    1.0
+   ],
+   "color": [
+    0.196,
+    0.804,
+    0.196
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "laubklumpen_3",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.4,
+    -0.78,
+    5.26
+   ],
+   "bbox_max": [
+    0.4,
+    0.02,
+    6.06
+   ],
+   "center": [
+    0.0,
+    -0.38,
+    5.66
+   ],
+   "size": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "color": [
+    0.0,
+    0.392,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

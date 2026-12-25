@@ -1,0 +1,421 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "rahmen",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.45,
+    -0.35,
+    0.0
+   ],
+   "bbox_max": [
+    0.45,
+    0.35,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.9,
+    0.7,
+    0.5
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "sitzkissen",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.3,
+    0.48
+   ],
+   "bbox_max": [
+    0.4,
+    0.3,
+    0.88
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.68
+   ],
+   "size": [
+    0.8,
+    0.6,
+    0.4
+   ],
+   "color": [
+    0.831,
+    0.686,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "armlehne_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.83,
+    -0.075,
+    0.375
+   ],
+   "bbox_max": [
+    -0.43,
+    0.075,
+    0.525
+   ],
+   "center": [
+    -0.63,
+    0.0,
+    0.45
+   ],
+   "size": [
+    0.4,
+    0.15,
+    0.15
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "armlehne_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.43,
+    -0.075,
+    0.375
+   ],
+   "bbox_max": [
+    0.83,
+    0.075,
+    0.525
+   ],
+   "center": [
+    0.63,
+    0.0,
+    0.45
+   ],
+   "size": [
+    0.4,
+    0.15,
+    0.15
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "lehne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -0.3,
+    0.48
+   ],
+   "bbox_max": [
+    0.2,
+    0.3,
+    1.18
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.83
+   ],
+   "size": [
+    0.4,
+    0.6,
+    0.7
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bezug_lehne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.175,
+    -0.325,
+    1.16
+   ],
+   "bbox_max": [
+    0.175,
+    0.325,
+    1.71
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.435
+   ],
+   "size": [
+    0.35,
+    0.65,
+    0.55
+   ],
+   "color": [
+    0.831,
+    0.686,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bezug_sitz",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.375,
+    -0.275,
+    0.1475
+   ],
+   "bbox_max": [
+    0.375,
+    0.275,
+    0.4975
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.3225
+   ],
+   "size": [
+    0.75,
+    0.55,
+    0.35
+   ],
+   "color": [
+    0.831,
+    0.686,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bezug_armlehne_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.68,
+    -0.075,
+    0.505
+   ],
+   "bbox_max": [
+    -0.58,
+    0.075,
+    0.905
+   ],
+   "center": [
+    -0.63,
+    0.0,
+    0.705
+   ],
+   "size": [
+    0.1,
+    0.15,
+    0.4
+   ],
+   "color": [
+    0.831,
+    0.686,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bezug_armlehne_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.58,
+    -0.075,
+    0.505
+   ],
+   "bbox_max": [
+    0.68,
+    0.075,
+    0.905
+   ],
+   "center": [
+    0.63,
+    0.0,
+    0.705
+   ],
+   "size": [
+    0.1,
+    0.15,
+    0.4
+   ],
+   "color": [
+    0.831,
+    0.686,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bezug_lehne_vorder",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -0.88,
+    0.855
+   ],
+   "bbox_max": [
+    0.15,
+    -0.28,
+    0.905
+   ],
+   "center": [
+    0.0,
+    -0.58,
+    0.88
+   ],
+   "size": [
+    0.3,
+    0.6,
+    0.05
+   ],
+   "color": [
+    0.831,
+    0.686,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bezug_sitz_vorder",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.35,
+    -0.78,
+    0.705
+   ],
+   "bbox_max": [
+    0.35,
+    -0.28,
+    0.755
+   ],
+   "center": [
+    0.0,
+    -0.53,
+    0.73
+   ],
+   "size": [
+    0.7,
+    0.5,
+    0.05
+   ],
+   "color": [
+    0.831,
+    0.686,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bezug_armlehne_links_vorder",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.67,
+    -0.1695,
+    0.475
+   ],
+   "bbox_max": [
+    -0.59,
+    -0.0495,
+    0.525
+   ],
+   "center": [
+    -0.63,
+    -0.1095,
+    0.5
+   ],
+   "size": [
+    0.08,
+    0.12,
+    0.05
+   ],
+   "color": [
+    0.831,
+    0.686,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bezug_armlehne_rechts_vorder",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.59,
+    -0.1695,
+    0.475
+   ],
+   "bbox_max": [
+    0.67,
+    -0.0495,
+    0.525
+   ],
+   "center": [
+    0.63,
+    -0.1095,
+    0.5
+   ],
+   "size": [
+    0.08,
+    0.12,
+    0.05
+   ],
+   "color": [
+    0.831,
+    0.686,
+    0.216
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

@@ -1,0 +1,325 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "sokkel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.8,
+    -0.8,
+    0.0
+   ],
+   "bbox_max": [
+    0.8,
+    0.8,
+    0.4
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.2
+   ],
+   "size": [
+    1.6,
+    1.6,
+    0.4
+   ],
+   "color": [
+    0.412,
+    0.412,
+    0.412
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "brunnen_koerper",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.7,
+    -0.7,
+    0.38
+   ],
+   "bbox_max": [
+    0.7,
+    0.7,
+    1.58
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.98
+   ],
+   "size": [
+    1.4,
+    1.4,
+    1.2
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "rand_unten",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.725,
+    -0.725,
+    1.576
+   ],
+   "bbox_max": [
+    0.725,
+    0.725,
+    1.656
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.616
+   ],
+   "size": [
+    1.45,
+    1.45,
+    0.08
+   ],
+   "color": [
+    0.314,
+    0.314,
+    0.314
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "rand_oben",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.725,
+    -0.725,
+    1.576
+   ],
+   "bbox_max": [
+    0.725,
+    0.725,
+    1.656
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.616
+   ],
+   "size": [
+    1.45,
+    1.45,
+    0.08
+   ],
+   "color": [
+    0.314,
+    0.314,
+    0.314
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "dach_stuetze_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.45,
+    -0.732,
+    0.68
+   ],
+   "bbox_max": [
+    -0.3,
+    -0.582,
+    2.18
+   ],
+   "center": [
+    -0.375,
+    -0.657,
+    1.43
+   ],
+   "size": [
+    0.15,
+    0.15,
+    1.5
+   ],
+   "color": [
+    0.29,
+    0.235,
+    0.192
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dach_stuetze_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.3,
+    -0.732,
+    0.68
+   ],
+   "bbox_max": [
+    0.45,
+    -0.582,
+    2.18
+   ],
+   "center": [
+    0.375,
+    -0.657,
+    1.43
+   ],
+   "size": [
+    0.15,
+    0.15,
+    1.5
+   ],
+   "color": [
+    0.29,
+    0.235,
+    0.192
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dach_balken",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.1083,
+    -0.807,
+    2.1725
+   ],
+   "bbox_max": [
+    0.4917,
+    -0.507,
+    2.3225
+   ],
+   "center": [
+    -0.3083,
+    -0.657,
+    2.2475
+   ],
+   "size": [
+    1.6,
+    0.3,
+    0.15
+   ],
+   "color": [
+    0.29,
+    0.235,
+    0.192
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dach_spitze",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.9083,
+    -1.257,
+    2.3025
+   ],
+   "bbox_max": [
+    0.2917,
+    -0.057,
+    3.1025
+   ],
+   "center": [
+    -0.3083,
+    -0.657,
+    2.7025
+   ],
+   "size": [
+    1.2,
+    1.2,
+    0.8
+   ],
+   "color": [
+    0.184,
+    0.31,
+    0.31
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "kette",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.3183,
+    -1.057,
+    2.1535
+   ],
+   "bbox_max": [
+    -0.2983,
+    -0.257,
+    2.1735
+   ],
+   "center": [
+    -0.3083,
+    -0.657,
+    2.1635
+   ],
+   "size": [
+    0.02,
+    0.8,
+    0.02
+   ],
+   "color": [
+    0.184,
+    0.184,
+    0.184
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "eimer",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.4583,
+    -1.342,
+    1.9885
+   ],
+   "bbox_max": [
+    -0.1583,
+    -1.042,
+    2.3385
+   ],
+   "center": [
+    -0.3083,
+    -1.192,
+    2.1635
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.35
+   ],
+   "color": [
+    0.361,
+    0.251,
+    0.2
+   ],
+   "parent": null,
+   "verts": 128
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 id = "svg.weather_icon"
-version = 2
+version = 5
 suite = "F"
 title = "Design-Auftrag: Wetter-App-Icon (SVG)"
 kind = "chat"

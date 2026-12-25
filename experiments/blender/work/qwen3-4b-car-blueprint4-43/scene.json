@@ -1,0 +1,581 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "auto",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.0,
+    -1.0,
+    0.48
+   ],
+   "bbox_max": [
+    2.0,
+    1.0,
+    1.98
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.23
+   ],
+   "size": [
+    4.0,
+    2.0,
+    1.5
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kraftstofftank",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.98,
+    -0.5,
+    0.83
+   ],
+   "bbox_max": [
+    4.48,
+    0.5,
+    1.63
+   ],
+   "center": [
+    3.23,
+    0.0,
+    1.23
+   ],
+   "size": [
+    2.5,
+    1.0,
+    0.8
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kühler",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.25,
+    -0.25,
+    1.96
+   ],
+   "bbox_max": [
+    0.25,
+    0.25,
+    2.96
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.46
+   ],
+   "size": [
+    0.5,
+    0.5,
+    1.0
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dach",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.75,
+    -0.75,
+    1.96
+   ],
+   "bbox_max": [
+    1.75,
+    0.75,
+    2.46
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.21
+   ],
+   "size": [
+    3.5,
+    1.5,
+    0.5
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "motorenboden",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.5,
+    -0.5,
+    0.0
+   ],
+   "bbox_max": [
+    1.5,
+    0.5,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    3.0,
+    1.0,
+    0.5
+   ],
+   "color": [
+    0.267,
+    0.267,
+    0.267
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "vordererreifen",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -1.19,
+    1.13
+   ],
+   "bbox_max": [
+    0.2,
+    -0.99,
+    1.33
+   ],
+   "center": [
+    0.0,
+    -1.09,
+    1.23
+   ],
+   "size": [
+    0.4,
+    0.2,
+    0.2
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hinterrreifen",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    0.99,
+    1.13
+   ],
+   "bbox_max": [
+    0.2,
+    1.19,
+    1.33
+   ],
+   "center": [
+    0.0,
+    1.09,
+    1.23
+   ],
+   "size": [
+    0.4,
+    0.2,
+    0.2
+   ],
+   "color": [
+    0.533,
+    0.533,
+    0.533
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "lichtvorhang",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    1.975
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    2.075
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.025
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "lichtvorhang2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.05,
+    -0.05,
+    1.975
+   ],
+   "bbox_max": [
+    0.15,
+    0.05,
+    2.075
+   ],
+   "center": [
+    0.1,
+    0.0,
+    2.025
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "lichtvorhang3",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -0.05,
+    1.975
+   ],
+   "bbox_max": [
+    -0.05,
+    0.05,
+    2.075
+   ],
+   "center": [
+    -0.1,
+    0.0,
+    2.025
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "lichtvorhang4",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    0.05,
+    1.975
+   ],
+   "bbox_max": [
+    0.05,
+    0.15,
+    2.075
+   ],
+   "center": [
+    0.0,
+    0.1,
+    2.025
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "lichtvorhang5",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.15,
+    1.975
+   ],
+   "bbox_max": [
+    0.05,
+    -0.05,
+    2.075
+   ],
+   "center": [
+    0.0,
+    -0.1,
+    2.025
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "lichtvorhang6",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    1.975
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    2.075
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.025
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "lichtvorhang7",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    1.975
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    2.075
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.025
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "motorenbalken",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    0.48
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    1.48
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.98
+   ],
+   "size": [
+    0.2,
+    0.2,
+    1.0
+   ],
+   "color": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrwerk",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.0,
+    -0.1,
+    0.48
+   ],
+   "bbox_max": [
+    0.2,
+    0.1,
+    1.48
+   ],
+   "center": [
+    0.1,
+    0.0,
+    0.98
+   ],
+   "size": [
+    0.2,
+    0.2,
+    1.0
+   ],
+   "color": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fahrwerk2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -0.1,
+    0.48
+   ],
+   "bbox_max": [
+    0.0,
+    0.1,
+    1.48
+   ],
+   "center": [
+    -0.1,
+    0.0,
+    0.98
+   ],
+   "size": [
+    0.2,
+    0.2,
+    1.0
+   ],
+   "color": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kupplung",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.48
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    0.98
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.73
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.5
+   ],
+   "color": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from atelier.tasks import variants
+
 BUILTIN = Path(__file__).parent
 SUITES = {"A": "Tempo", "B": "Qualität", "C": "Tool-Use", "D": "Pixel-Art", "E": "3D-Szenen", "F": "Vektor-Design"}
 
@@ -27,6 +29,7 @@ class Task:
     kind: str = "chat"            # chat | tools | mcp | speed
     prompt: str = ""
     quick: bool = True
+    level: str = "medium"         # easy | medium | hard; easy tasks only count as passed or not
     needs: list[str] = field(default_factory=list)
     max_tokens: int = 2048
     max_tokens_reasoning: int = 8192
@@ -55,6 +58,10 @@ def load_task(path: Path) -> Task:
         raise ValueError(f"{path.name}: unbekannte Felder {sorted(unknown)}")
     task = Task(**data)
     digest = hashlib.sha256(raw)
+    if task.level not in ("easy", "medium", "hard"):
+        raise ValueError(f"{path.name}: unbekannte Stufe {task.level}")
+    if task.id in variants.MAKERS:
+        digest.update(Path(variants.__file__).read_bytes())
     grader = task.grader
     if grader.startswith("file:"):
         gpath = path.parent / grader[5:]

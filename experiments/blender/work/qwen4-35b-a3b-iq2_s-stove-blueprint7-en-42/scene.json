@@ -1,0 +1,677 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "korpus",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.3,
+    0.0475
+   ],
+   "bbox_max": [
+    0.3,
+    0.3,
+    0.8975
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4725
+   ],
+   "size": [
+    0.6,
+    0.6,
+    0.85
+   ],
+   "color": [
+    0.169,
+    0.169,
+    0.169
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fuss_kante",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.28,
+    -0.3,
+    -0.0
+   ],
+   "bbox_max": [
+    0.28,
+    -0.26,
+    0.05
+   ],
+   "center": [
+    0.0,
+    -0.28,
+    0.025
+   ],
+   "size": [
+    0.56,
+    0.04,
+    0.05
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "arbeitsplatte",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.32,
+    -0.32,
+    0.8955
+   ],
+   "bbox_max": [
+    0.32,
+    0.32,
+    0.9355
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.9155
+   ],
+   "size": [
+    0.64,
+    0.64,
+    0.04
+   ],
+   "color": [
+    0.69,
+    0.69,
+    0.69
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "ofen_tuer",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.28,
+    -0.319,
+    0.2225
+   ],
+   "bbox_max": [
+    0.28,
+    -0.299,
+    0.7225
+   ],
+   "center": [
+    0.0,
+    -0.309,
+    0.4725
+   ],
+   "size": [
+    0.56,
+    0.02,
+    0.5
+   ],
+   "color": [
+    0.22,
+    0.22,
+    0.22
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "regal_tuer",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.28,
+    -0.319,
+    0.0625
+   ],
+   "bbox_max": [
+    0.28,
+    -0.299,
+    0.1825
+   ],
+   "center": [
+    0.0,
+    -0.309,
+    0.1225
+   ],
+   "size": [
+    0.56,
+    0.02,
+    0.12
+   ],
+   "color": [
+    0.22,
+    0.22,
+    0.22
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "zeitschaltuhr_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.22,
+    -0.3142,
+    0.8025
+   ],
+   "bbox_max": [
+    -0.18,
+    -0.2993,
+    0.8425
+   ],
+   "center": [
+    -0.2,
+    -0.3067,
+    0.8225
+   ],
+   "size": [
+    0.04,
+    0.0149,
+    0.04
+   ],
+   "color": [
+    0.816,
+    0.816,
+    0.816
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "zeitschaltuhr_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.18,
+    -0.3142,
+    0.8025
+   ],
+   "bbox_max": [
+    0.22,
+    -0.2993,
+    0.8425
+   ],
+   "center": [
+    0.2,
+    -0.3067,
+    0.8225
+   ],
+   "size": [
+    0.04,
+    0.0149,
+    0.04
+   ],
+   "color": [
+    0.816,
+    0.816,
+    0.816
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kochfeld",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.29,
+    -0.29,
+    0.935
+   ],
+   "bbox_max": [
+    0.29,
+    0.29,
+    0.945
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.94
+   ],
+   "size": [
+    0.58,
+    0.58,
+    0.01
+   ],
+   "color": [
+    0.067,
+    0.067,
+    0.067
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "ofen_fenster",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -0.3285,
+    0.3225
+   ],
+   "bbox_max": [
+    0.2,
+    -0.3185,
+    0.6225
+   ],
+   "center": [
+    0.0,
+    -0.3235,
+    0.4725
+   ],
+   "size": [
+    0.4,
+    0.01,
+    0.3
+   ],
+   "color": [
+    0.102,
+    0.082,
+    0.063
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "ofen_griff",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2,
+    -0.338,
+    0.6425
+   ],
+   "bbox_max": [
+    0.2,
+    -0.318,
+    0.6625
+   ],
+   "center": [
+    0.0,
+    -0.328,
+    0.6525
+   ],
+   "size": [
+    0.4,
+    0.02,
+    0.02
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "regal_griff",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.1,
+    -0.3333,
+    0.115
+   ],
+   "bbox_max": [
+    0.1,
+    -0.3183,
+    0.13
+   ],
+   "center": [
+    0.0,
+    -0.3258,
+    0.1225
+   ],
+   "size": [
+    0.2,
+    0.015,
+    0.015
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "griffstuetze_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.219,
+    -0.343,
+    0.6425
+   ],
+   "bbox_max": [
+    -0.199,
+    -0.313,
+    0.6625
+   ],
+   "center": [
+    -0.209,
+    -0.328,
+    0.6525
+   ],
+   "size": [
+    0.02,
+    0.03,
+    0.02
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "griffstuetze_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.199,
+    -0.343,
+    0.6425
+   ],
+   "bbox_max": [
+    0.219,
+    -0.313,
+    0.6625
+   ],
+   "center": [
+    0.209,
+    -0.328,
+    0.6525
+   ],
+   "size": [
+    0.02,
+    0.03,
+    0.02
+   ],
+   "color": [
+    0.753,
+    0.753,
+    0.753
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "brenner_vorne_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.215,
+    -0.195,
+    0.9442
+   ],
+   "bbox_max": [
+    -0.065,
+    -0.045,
+    0.9592
+   ],
+   "center": [
+    -0.14,
+    -0.12,
+    0.9517
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.015
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "brenner_vorne_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.065,
+    -0.195,
+    0.9442
+   ],
+   "bbox_max": [
+    0.215,
+    -0.045,
+    0.9592
+   ],
+   "center": [
+    0.14,
+    -0.12,
+    0.9517
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.015
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "brenner_hinten_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.24,
+    0.02,
+    0.9442
+   ],
+   "bbox_max": [
+    -0.04,
+    0.22,
+    0.9592
+   ],
+   "center": [
+    -0.14,
+    0.12,
+    0.9517
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.015
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "brenner_hinten_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.04,
+    0.02,
+    0.9442
+   ],
+   "bbox_max": [
+    0.24,
+    0.22,
+    0.9592
+   ],
+   "center": [
+    0.14,
+    0.12,
+    0.9517
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.015
+   ],
+   "color": [
+    0.133,
+    0.133,
+    0.133
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "raster_vorne_links",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.205,
+    -0.185,
+    0.9587
+   ],
+   "bbox_max": [
+    -0.075,
+    -0.055,
+    0.9687
+   ],
+   "center": [
+    -0.14,
+    -0.12,
+    0.9637
+   ],
+   "size": [
+    0.13,
+    0.13,
+    0.01
+   ],
+   "color": [
+    0.267,
+    0.267,
+    0.267
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "raster_vorne_rechts",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    0.075,
+    -0.185,
+    0.9587
+   ],
+   "bbox_max": [
+    0.205,
+    -0.055,
+    0.9687
+   ],
+   "center": [
+    0.14,
+    -0.12,
+    0.9637
+   ],
+   "size": [
+    0.13,
+    0.13,
+    0.01
+   ],
+   "color": [
+    0.267,
+    0.267,
+    0.267
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "raster_hinten_links",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    -0.23,
+    0.03,
+    0.9587
+   ],
+   "bbox_max": [
+    -0.05,
+    0.21,
+    0.9687
+   ],
+   "center": [
+    -0.14,
+    0.12,
+    0.9637
+   ],
+   "size": [
+    0.18,
+    0.18,
+    0.01
+   ],
+   "color": [
+    0.267,
+    0.267,
+    0.267
+   ],
+   "parent": null,
+   "verts": 576
+  },
+  {
+   "name": "raster_hinten_rechts",
+   "type": "MESH",
+   "kind": "torus",
+   "bbox_min": [
+    0.05,
+    0.03,
+    0.9587
+   ],
+   "bbox_max": [
+    0.23,
+    0.21,
+    0.9687
+   ],
+   "center": [
+    0.14,
+    0.12,
+    0.9637
+   ],
+   "size": [
+    0.18,
+    0.18,
+    0.01
+   ],
+   "color": [
+    0.267,
+    0.267,
+    0.267
+   ],
+   "parent": null,
+   "verts": 576
+  }
+ ]
+}

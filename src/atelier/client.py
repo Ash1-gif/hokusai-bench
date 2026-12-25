@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import time
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Callable
 
 import httpx
 
@@ -55,6 +55,7 @@ class ChatClient:
         headers = {"Content-Type": "application/json"}
         if api_key:
             headers["Authorization"] = f"Bearer {api_key}"
+        self._effort_ok = True  # False once a chat template refused reasoning_effort next to enable_thinking=false
         self.http = httpx.Client(headers=headers, timeout=httpx.Timeout(timeout_s, connect=10.0))
 
     def close(self) -> None:
@@ -78,7 +79,11 @@ class ChatClient:
              max_tokens: int = 2048, temperature: float | None = None, seed: int | None = None,
              reasoning: str = "default", response_format: dict | None = None,
              deadline: float | None = None, extra: dict[str, Any] | None = None,
-             record_token_times: bool = False) -> Completion:
+             record_token_times: bool = False,
+             on_text: Callable[[str], None] | None = None,
+             on_piece: Callable[[Completion], None] | None = None) -> Completion:
+        """on_text gets the whole answer so far after every piece of text, on_piece everything so far after every
+        piece of any kind (also reasoning and tool calls). An exception they raise ends the request."""
         body: dict[str, Any] = {
             "messages": messages,
             "max_tokens": max_tokens,
@@ -97,14 +102,25 @@ class ChatClient:
             body["response_format"] = response_format
         if reasoning == "off":
             body["chat_template_kwargs"] = {"enable_thinking": False}
-            body["reasoning_effort"] = "low"
+            if self._effort_ok:  # gpt-oss cannot switch reasoning off, only down; it ignores enable_thinking
+                body["reasoning_effort"] = "low"
         elif reasoning == "on":
             body["chat_template_kwargs"] = {"enable_thinking": True}
         if extra:
             body.update(extra)
-        return self._stream(body, deadline, record_token_times)
+        try:
+            return self._stream(body, deadline, record_token_times, on_text, on_piece)
+        except ChatError as exc:
+            # Qwen4's template rejects the pair as conflicting. Off is what we want, so send only that.
+            if "reasoning_effort" not in body or "Conflicting thinking settings" not in str(exc):
+                raise
+            self._effort_ok = False
+            del body["reasoning_effort"]
+            return self._stream(body, deadline, record_token_times, on_text, on_piece)
 
-    def _stream(self, body: dict, deadline: float | None, record: bool) -> Completion:
+    def _stream(self, body: dict, deadline: float | None, record: bool,
+                on_text: Callable[[str], None] | None = None,
+                on_piece: Callable[[Completion], None] | None = None) -> Completion:
         out = Completion()
         calls: dict[int, dict[str, Any]] = {}
         t0 = time.perf_counter()
@@ -113,7 +129,7 @@ class ChatClient:
             with self.http.stream("POST", f"{self.base_url}/v1/chat/completions", json=body) as r:
                 if r.status_code != 200:
                     r.read()
-                    raise ChatError(f"HTTP {r.status_code}: {r.text[:300]}")
+                    raise ChatError(f"HTTP {r.status_code}: {r.text[:600]}")
                 for line in r.iter_lines():
                     if deadline and time.perf_counter() > deadline:
                         out.total_s = time.perf_counter() - t0
@@ -136,6 +152,8 @@ class ChatClient:
                         if delta.get("content"):
                             out.content += delta["content"]
                             got = True
+                            if on_text:
+                                on_text(out.content)
                         rc = delta.get("reasoning_content") or delta.get("reasoning")
                         if rc:
                             out.reasoning += rc
@@ -151,6 +169,9 @@ class ChatClient:
                             slot["function"]["name"] += fn.get("name") or ""
                             slot["function"]["arguments"] += fn.get("arguments") or ""
                         if got:
+                            if on_piece:
+                                out.tool_calls = [calls[i] for i in sorted(calls)]
+                                on_piece(out)
                             now = time.perf_counter() - t0
                             if out.ttft_s is None:
                                 out.ttft_s = now

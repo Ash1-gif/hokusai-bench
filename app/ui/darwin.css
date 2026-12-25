@@ -1,0 +1,43 @@
+/* Darwin: always at night, whatever theme the app has. Sizes follow the page, not the window. */
+main:has(#page-darwin.active) { padding: 0; overflow: hidden; }
+#page-darwin { --night: #0a131c; --ink: #edf3f7; --ink2: #b9c7d2; --muted: #8799a7; --line: rgba(190, 215, 235, .16); --accent: #7db8e8; --foam: #eef5f8; color-scheme: dark;
+  position: relative; max-width: none; height: 100vh; overflow: hidden; container-type: size; background: var(--night); color: var(--ink); font-size: 15px; line-height: 1.5; }
+#page-darwin.active { animation: none; }
+#page-darwin canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#page-darwin i { font-style: normal; }
+#page-darwin button { font: inherit; font-weight: 500; height: 42px; padding: 0 20px; border-radius: 21px; border: 1px solid var(--line); background: rgba(10, 19, 28, .5); color: var(--ink); cursor: pointer; box-shadow: none; white-space: nowrap; }
+#page-darwin button:hover { border-color: var(--muted); } #page-darwin button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#page-darwin button.main { background: var(--foam); border-color: var(--foam); color: #0a131c; font-weight: 600; } #page-darwin button.main:hover { background: #fff; }
+#page-darwin button.bare { border-color: transparent; background: none; color: var(--ink2); } #page-darwin button.bare:hover { color: var(--ink); }
+#page-darwin button.text { height: auto; padding: 0; border: 0; border-radius: 3px; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; } #page-darwin button.text:disabled { color: var(--muted); text-decoration: none; }
+#page-darwin h1 { margin: 0; font-size: clamp(30px, 4.6cqw, 54px); line-height: 1.08; font-weight: 600; letter-spacing: -.028em; text-wrap: balance; color: var(--ink); }
+#page-darwin p { margin: 0; color: var(--ink2); max-width: 46ch; }
+.dw-scene { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s; } .dw-scene.on { opacity: 1; pointer-events: auto; }
+.dw-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.dw-scene > *, #dw-sea header > * { transform: translateY(12px); opacity: 0; transition: transform .8s cubic-bezier(.2,.7,.2,1), opacity .8s; } .dw-scene.on > *, #dw-sea.on header > * { transform: none; opacity: 1; }
+.dw-scene.on > :nth-child(2) { transition-delay: .12s; } .dw-scene.on > :nth-child(3) { transition-delay: .24s; } .dw-scene.on > :nth-child(4) { transition-delay: .36s; } .dw-scene.on > :nth-child(5) { transition-delay: .48s; }
+#dw-start { display: grid; justify-items: center; align-content: end; text-align: center; gap: 16px; padding: 0 24px 5cqh; }
+.dw-wish { display: flex; gap: 4px; padding: 4px; margin-top: 6px; border-radius: 21px; border: 1px solid var(--line); background: rgba(10, 19, 28, .5); }
+#page-darwin .dw-wish button { height: 32px; padding: 0 16px; border-radius: 16px; border-color: transparent; background: none; color: var(--ink2); font-size: 14px; } #page-darwin .dw-wish button.on { background: rgba(125, 184, 232, .2); color: var(--ink); }
+#dw-probe { display: grid; justify-items: center; align-content: end; text-align: center; padding: 0 24px 11cqh; gap: 6px; } #dw-probe b { font-size: 26px; font-weight: 600; letter-spacing: -.015em; min-height: 39px; } #dw-probe p { min-height: 23px; }
+#dw-sea header { position: absolute; left: 5cqw; right: 5cqw; top: 5.5cqh; display: flex; justify-content: space-between; align-items: start; gap: 24px; } #page-darwin #dw-sea h1 { font-size: clamp(24px, 3.2cqw, 36px); margin-bottom: 8px; } #page-darwin #dw-sea header p { max-width: min(50ch, 48cqw); }
+.dw-tag { position: absolute; left: 5cqw; right: 5cqw; display: flex; align-items: baseline; gap: 14px; transform: translateY(-50%); transition: opacity .5s; opacity: 0; white-space: nowrap; }
+.dw-tag.in { opacity: 1; } .dw-tag b { font-weight: 600; font-size: 16px; transition: color .5s; } .dw-tag span { color: var(--ink2); overflow: hidden; text-overflow: ellipsis; } .dw-tag output { margin-left: auto; font-size: 21px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .dw-tag small { font-size: 13px; font-weight: 400; color: var(--ink2); letter-spacing: 0; }
+.dw-tag.out b, .dw-tag.out output { color: var(--muted); font-weight: 500; } .dw-tag.out span { color: var(--muted); } .dw-tag.win span { color: var(--ink); }
+.dw-mem { position: absolute; display: grid; grid-template-columns: 1fr auto; line-height: 21px; } .dw-mem b { font-weight: 600; font-size: 16px; } .dw-mem span { grid-row: 2; color: var(--ink2); font-size: 13.5px; } .dw-mem output { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 22px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+#page-darwin #dw-say { position: absolute; left: 0; right: 0; bottom: 5.5cqh; margin: auto; padding: 0 5cqw; max-width: 760px; text-align: center; text-wrap: balance; font-size: 18px; color: var(--ink); text-shadow: 0 1px 12px rgba(7, 14, 21, .9); }
+#dw-end { display: grid; align-content: center; justify-items: start; gap: 18px; padding: 0 5cqw 6cqh; } #page-darwin #dw-end h1 { max-width: 11ch; font-size: clamp(30px, 4.4cqw, 50px); } #page-darwin #dw-end p { max-width: 40ch; }
+.dw-facts { display: flex; gap: 30px; margin: 6px 0 2px; } .dw-facts div { display: grid; } .dw-facts b { font-size: 28px; font-weight: 600; letter-spacing: -.025em; line-height: 1.2; font-variant-numeric: tabular-nums; } .dw-facts span { color: var(--ink2); font-size: 13.5px; }
+#dw-feel { display: grid; place-content: center; justify-items: center; gap: 26px; padding: 24px; background: rgba(7, 14, 21, .84); } #page-darwin #dw-feel h1 { font-size: 30px; }
+.dw-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 430px)); gap: 20px; } .dw-pane { padding: 22px 24px; border-radius: 18px; background: #101c27; border: 1px solid var(--line); min-height: 316px; } .dw-pane header { display: flex; justify-content: space-between; margin-bottom: 14px; color: var(--ink2); } .dw-pane header b { color: var(--ink); font-weight: 600; } #page-darwin #dw-feel > p { text-align: center; text-wrap: balance; max-width: 60ch; min-height: 23px; margin-top: -14px; }
+.dw-pane.pick { border-color: var(--accent); } .dw-pane header { align-items: baseline; gap: 10px; } .dw-pane header span { margin-left: auto; font-variant-numeric: tabular-nums; } .dw-pane header em { font-style: normal; font-size: 12.5px; color: var(--accent); }
+.dw-words { display: flex; flex-wrap: wrap; gap: 8px 6px; height: 166px; align-content: start; overflow: hidden; } .dw-words i { height: 9px; border-radius: 4.5px; background: rgba(125, 184, 232, .1); transition: background .15s; } .dw-words i.on { background: #5b9fd0; }
+.dw-score { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 14px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); } .dw-score small { grid-column: 1 / 3; font-size: 13.5px; color: var(--ink2); } .dw-score b { font-size: 20px; font-weight: 600; letter-spacing: -.02em; opacity: 0; transition: opacity .6s .5s; } .dw-score.in b { opacity: 1; }
+.dw-dots { display: flex; flex-wrap: wrap; gap: 5px; } .dw-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(190, 215, 235, .16); transition: background .3s, transform .3s; } .dw-score.in .dw-dots i.on { background: #efe3c6; transform: scale(1.1); }
+@container (max-width: 700px) { .dw-tag span { display: none; } .dw-tag.win span { display: inline; } .dw-pair { grid-template-columns: 1fr; gap: 10px; } .dw-pane { min-height: 0; padding: 14px 16px; } .dw-words { height: 82px; } #dw-end { align-content: start; padding-top: 6cqh; } }
+@media (prefers-reduced-motion: reduce) { .dw-scene, .dw-scene > *, #dw-sea header > *, .dw-tag, .dw-tag b { transition: none !important; } }
+#dw-probe em { font-style: normal; font-size: 16px; font-weight: 600; color: #efe3c6; min-height: 26px; margin-top: 8px; opacity: 0; transform: translateY(8px) scale(.97); transition: none; }
+#page-darwin #dw-probe em.in { opacity: 1; transform: none; transition: opacity .4s, transform .6s cubic-bezier(.2, 1.5, .4, 1); }
+#dw-probe.on em:not(.in) { opacity: 0; transform: translateY(8px) scale(.97); }
+@media (prefers-reduced-motion: reduce) { #page-darwin #dw-probe em.in { transition: none; } }
+#page-darwin #dw-sea header p { transition: opacity .4s, transform .8s cubic-bezier(.2,.7,.2,1); min-height: 45px; } #page-darwin #dw-sea header p.swap { opacity: 0; } #dw-sea header p b { color: #efe3c6; font-weight: 600; }

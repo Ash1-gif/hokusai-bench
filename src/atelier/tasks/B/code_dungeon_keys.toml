@@ -3,6 +3,7 @@ version = 1
 suite = "B"
 title = "Code: kürzester Weg im Dungeon mit Schlüsseln und Türen"
 quick = true
+level = "hard"
 max_tokens = 4096
 max_tokens_reasoning = 12000
 grader = "python_tests"

@@ -1,0 +1,48 @@
+id = "scene.train"
+version = 1
+suite = "E"
+title = "3D-Auftrag: Zug mit zwei Wagen"
+kind = "mcp"
+quick = false
+level = "hard"
+needs = ["tools"]
+tools = ["new_scene", "add_shape", "update_shape", "remove_shape", "list_scene", "check_scene", "render_scene", "submit_work"]
+max_steps = 40
+max_tokens = 4096
+timeout_s = 900
+grader = "scene3d"
+grader_args = { pass_score = 90, weights = [20, 60, 20], min_shapes = 18, max_shapes = 45, jury = "ein Spielzeugzug mit roter Lokomotive, Schornstein und zwei blauen Wagen auf schwarzen Rädern", requirements = [
+  { label = "rote Lok", kind = "box", color = "red", min = 1, max = 2 },
+  { label = "zwei blaue Wagen", kind = "box", color = "blue", min = 2, max = 2 },
+  { label = "zwölf schwarze Räder", kind = "sphere", color = "black", min = 12, max = 12 },
+  { label = "gelber Schornstein", kind = "cylinder", color = "yellow", min = 1, max = 1 },
+  { label = "zwei graue Kupplungen", kind = "box", color = "gray", min = 2, max = 2 },
+], relations = [
+  { type = "each", label = "vier Räder an der Lok", of = { kind = "box", color = "red" }, has = { kind = "sphere", color = "black" }, min = 4, count = 1 },
+  { type = "each", label = "vier Räder an jedem Wagen", of = { kind = "box", color = "blue" }, has = { kind = "sphere", color = "black" }, min = 4, count = 2 },
+  { type = "each", label = "jede Kupplung verbindet zwei Fahrzeuge", of = { kind = "box", color = "gray" }, has = { kind = "box", color = ["red", "blue"] }, min = 2, count = 2 },
+  { type = "apart", label = "Fahrzeuge stehen getrennt hintereinander", of = { kind = "box", color = ["red", "blue"] }, count = 3 },
+  { type = "on", label = "Schornstein auf der Lok", upper = { kind = "cylinder", color = "yellow" }, lower = { kind = "box", color = "red" } },
+] }
+prompt = """
+Du baust im Atelier eine 3D-Szene mit den Bühnen-Werkzeugen.
+Auftrag: ein Spielzeugzug, der in einer geraden Linie fährt: vorne die Lok, dahinter zwei Wagen.
+- Die Lok ist ein roter Quader, die Wagen sind zwei blaue Quader. Zwischen den Fahrzeugen ist eine Lücke, sie stecken nicht ineinander.
+- Jedes der drei Fahrzeuge hat genau vier Räder (schwarze Kugeln), zwei auf jeder Seite. Die Räder stehen auf dem Boden und berühren ihr Fahrzeug, der Fahrzeugboden liegt über dem Boden.
+- In jeder Lücke verbindet eine Kupplung (kleiner grauer Quader) die beiden Fahrzeuge und berührt beide.
+- Auf der Lok steht ein gelber Schornstein (Zylinder).
+
+So funktioniert die Bühne:
+- Koordinaten in Metern: x nach rechts, y nach hinten, z nach oben. Der Boden ist z = 0. Erlaubt sind x und y von -10 bis 10.
+- add_shape setzt eine Form mit der Mitte ihrer UNTERSEITE auf (x, y, z).
+  Steht eine Form auf einer anderen, ist ihr z die Oberkante der unteren (deren z + Höhe h).
+- Teile dürfen seitlich an einer Form kleben (sie müssen sie berühren).
+- Der Betrachter schaut von vorne rechts, also aus Richtung +x und +y.
+- Du darfst mehrere Werkzeuge in einer Antwort aufrufen.
+Beispiel (ein anderes Motiv, nicht abschreiben): ein Pilz
+  add_shape(kind="cylinder", x=0, y=0, z=0, w=0.4, h=0.8, color="beige")
+  add_shape(kind="sphere", x=0, y=0, z=0.6, w=1.4, color="red")
+
+Vorgehen: Formen setzen, mit check_scene prüfen, ob etwas schwebt, korrigieren (update_shape),
+dann submit_work mit einem kurzen Satz zur Szene. Ohne submit_work zählt die Szene nicht.
+"""

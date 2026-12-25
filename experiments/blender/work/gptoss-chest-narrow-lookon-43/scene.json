@@ -1,0 +1,65 @@
+{
+ "title": "Schatztruhe",
+ "objects": [
+  {
+   "name": "body",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.3,
+    0.2,
+    0.3
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.15
+   ],
+   "size": [
+    0.6,
+    0.4,
+    0.3
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "lid",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.3,
+    -0.025,
+    0.1
+   ],
+   "bbox_max": [
+    0.3,
+    0.025,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.3
+   ],
+   "size": [
+    0.6,
+    0.05,
+    0.4
+   ],
+   "color": null,
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

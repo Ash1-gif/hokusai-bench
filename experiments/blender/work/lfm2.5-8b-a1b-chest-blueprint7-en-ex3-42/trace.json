@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\n  \"parts\": [\n    {\n      \"name\": \"chest\",\n      \"shape\": \"box\",\n      \"width\": 0.6,\n      \"depth\": 0.4,\n      \"height\": 0.3,\n      \"color\": \"#b74a34\",\n      \"on\": \"ground\",\n      \"side\": \"top\",\n      \"open_top\": true\n    },\n    {\n      \"name\": \"golden_castle\",\n      \"shape\": \"sphere\",\n      \"diameter\": 0.12,\n      \"color\": \"#d9d9d9\",\n      \"on\": \"chest\",\n      \"side\": \"front\",\n      \"shift\": [0, 0, 0]\n    }\n  ]\n}",
+  "problems": []
+ }
+]

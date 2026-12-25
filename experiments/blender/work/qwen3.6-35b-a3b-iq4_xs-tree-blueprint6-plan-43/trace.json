@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\n  \"plan\": \"Erkennbar an: Ein massiver, brauner Stamm, der sich nach oben verjüngt, und eine große, kugelförmige grüne Krone, die auf dem Stamm aufliegt. \\nGrößenverhältnis: Der Baum ist etwa 5 Meter hoch. Der Stamm hat am Boden einen Durchmesser von 0,4 Metern und oben etwa 0,2 Meter. Die Krone ist eine Kugel mit 2,5 Metern Durchmesser und sitzt mittig auf dem Stamm. Die Krone ragt deutlich über den Stamm hinaus.\",\n  \"parts\": [\n    {\n      \"name\": \"stamm\",\n      \"shape\": \"cylinder\",\n      \"diameter\": 0.4,\n      \"length\": 3.0,\n      \"color\": \"#8b5a2b\",\n      \"on\": \"ground\",\n      \"side\": \"top\"\n    },\n    {\n      \"name\": \"krone\",\n      \"shape\": \"sphere\",\n      \"diameter\": 2.5,\n      \"color\": \"#228b22\",\n      \"on\": \"stamm\",\n      \"side\": \"top\",\n      \"shift\": [0, 0, 0.0]\n    }\n  ]\n}",
+  "problems": []
+ }
+]

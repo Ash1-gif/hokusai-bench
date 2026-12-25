@@ -1,0 +1,389 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "kugel_unter",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.0
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    0.3
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.15
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "kugel_mitt",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    0.29
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    0.49
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.39
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "kugel_oben",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.485
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    0.585
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.535
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "augen_links",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.0431,
+    -0.0586,
+    0.5481
+   ],
+   "bbox_max": [
+    -0.0131,
+    -0.0286,
+    0.5781
+   ],
+   "center": [
+    -0.0281,
+    -0.0436,
+    0.5631
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "augen_rechts",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    0.0131,
+    -0.0586,
+    0.5481
+   ],
+   "bbox_max": [
+    0.0431,
+    -0.0286,
+    0.5781
+   ],
+   "center": [
+    0.0281,
+    -0.0436,
+    0.5631
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "nase",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.015,
+    -0.0975,
+    0.52
+   ],
+   "bbox_max": [
+    0.015,
+    -0.0475,
+    0.55
+   ],
+   "center": [
+    0.0,
+    -0.0725,
+    0.535
+   ],
+   "size": [
+    0.03,
+    0.05,
+    0.03
+   ],
+   "color": [
+    1.0,
+    0.647,
+    0.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "hut",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.2,
+    0.0632,
+    0.575
+   ],
+   "bbox_max": [
+    0.2,
+    0.3879,
+    1.0193
+   ],
+   "center": [
+    0.0,
+    0.2256,
+    0.7972
+   ],
+   "size": [
+    0.4,
+    0.3247,
+    0.4443
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "schal",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -0.025,
+    0.58
+   ],
+   "bbox_max": [
+    0.1,
+    0.025,
+    0.68
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.63
+   ],
+   "size": [
+    0.2,
+    0.05,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "arm_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.0785,
+    -0.015,
+    0.46
+   ],
+   "bbox_max": [
+    -0.0485,
+    0.015,
+    0.61
+   ],
+   "center": [
+    -0.0635,
+    0.0,
+    0.535
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.15
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "arm_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.0485,
+    -0.015,
+    0.46
+   ],
+   "bbox_max": [
+    0.0785,
+    0.015,
+    0.61
+   ],
+   "center": [
+    0.0635,
+    0.0,
+    0.535
+   ],
+   "size": [
+    0.03,
+    0.03,
+    0.15
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "knoten_links",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.01,
+    0.1755,
+    0.8868
+   ],
+   "bbox_max": [
+    0.01,
+    0.2011,
+    0.9124
+   ],
+   "center": [
+    0.0,
+    0.1883,
+    0.8996
+   ],
+   "size": [
+    0.02,
+    0.0256,
+    0.0256
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "knoten_rechts",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.01,
+    0.1755,
+    0.8868
+   ],
+   "bbox_max": [
+    0.01,
+    0.2011,
+    0.9124
+   ],
+   "center": [
+    0.0,
+    0.1883,
+    0.8996
+   ],
+   "size": [
+    0.02,
+    0.0256,
+    0.0256
+   ],
+   "color": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

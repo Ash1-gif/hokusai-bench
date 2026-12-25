@@ -1,0 +1,485 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "Brunnenkessel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.3,
+    -0.3,
+    0.15
+   ],
+   "bbox_max": [
+    0.3,
+    0.3,
+    0.55
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.35
+   ],
+   "size": [
+    0.6,
+    0.6,
+    0.4
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "Brunnenbecken",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.4,
+    0.15
+   ],
+   "bbox_max": [
+    0.4,
+    0.4,
+    0.25
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.2
+   ],
+   "size": [
+    0.8,
+    0.8,
+    0.1
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Brunnenrand",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.35,
+    -0.025,
+    0.53
+   ],
+   "bbox_max": [
+    0.35,
+    0.025,
+    1.23
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.88
+   ],
+   "size": [
+    0.7,
+    0.05,
+    0.7
+   ],
+   "color": [
+    0.549,
+    0.549,
+    0.549
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "Brunnenpfeiler",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.15,
+    -1.08,
+    -0.0
+   ],
+   "bbox_max": [
+    0.15,
+    -0.28,
+    0.3
+   ],
+   "center": [
+    0.0,
+    -0.68,
+    0.15
+   ],
+   "size": [
+    0.3,
+    0.8,
+    0.3
+   ],
+   "color": [
+    0.549,
+    0.549,
+    0.549
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "Brunnenpfeiler_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.28,
+    -0.15,
+    -0.0
+   ],
+   "bbox_max": [
+    1.08,
+    0.15,
+    0.3
+   ],
+   "center": [
+    0.68,
+    0.0,
+    0.15
+   ],
+   "size": [
+    0.8,
+    0.3,
+    0.3
+   ],
+   "color": [
+    0.549,
+    0.549,
+    0.549
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "Brunnenpfeiler_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.08,
+    -0.15,
+    -0.0
+   ],
+   "bbox_max": [
+    -0.28,
+    0.15,
+    0.3
+   ],
+   "center": [
+    -0.68,
+    0.0,
+    0.15
+   ],
+   "size": [
+    0.8,
+    0.3,
+    0.3
+   ],
+   "color": [
+    0.549,
+    0.549,
+    0.549
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "Brunnenkante",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.025,
+    -0.395,
+    0.375
+   ],
+   "bbox_max": [
+    0.025,
+    -0.295,
+    0.425
+   ],
+   "center": [
+    0.0,
+    -0.345,
+    0.4
+   ],
+   "size": [
+    0.05,
+    0.1,
+    0.05
+   ],
+   "color": [
+    0.42,
+    0.42,
+    0.42
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "Brunnenkante_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.295,
+    -0.025,
+    0.375
+   ],
+   "bbox_max": [
+    0.395,
+    0.025,
+    0.425
+   ],
+   "center": [
+    0.345,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.1,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.42,
+    0.42,
+    0.42
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "Brunnenkante_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.395,
+    -0.025,
+    0.375
+   ],
+   "bbox_max": [
+    -0.295,
+    0.025,
+    0.425
+   ],
+   "center": [
+    -0.345,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.1,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.42,
+    0.42,
+    0.42
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "Brunnenbasis",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.25,
+    -0.4425,
+    0.0
+   ],
+   "bbox_max": [
+    0.25,
+    -0.2925,
+    0.5
+   ],
+   "center": [
+    0.0,
+    -0.3675,
+    0.25
+   ],
+   "size": [
+    0.5,
+    0.15,
+    0.5
+   ],
+   "color": [
+    0.69,
+    0.69,
+    0.69
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Brunnenbasis_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.2925,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.4425,
+    0.25,
+    0.5
+   ],
+   "center": [
+    0.3675,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.15,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.69,
+    0.69,
+    0.69
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Brunnenbasis_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4425,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    -0.2925,
+    0.25,
+    0.5
+   ],
+   "center": [
+    -0.3675,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.15,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.69,
+    0.69,
+    0.69
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Brunnenstufe_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -0.78,
+    0.285
+   ],
+   "bbox_max": [
+    0.15,
+    -0.58,
+    0.585
+   ],
+   "center": [
+    0.0,
+    -0.68,
+    0.435
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.3
+   ],
+   "color": [
+    0.549,
+    0.549,
+    0.549
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Brunnenstufe_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.58,
+    -0.15,
+    0.285
+   ],
+   "bbox_max": [
+    0.78,
+    0.15,
+    0.585
+   ],
+   "center": [
+    0.68,
+    0.0,
+    0.435
+   ],
+   "size": [
+    0.2,
+    0.3,
+    0.3
+   ],
+   "color": [
+    0.549,
+    0.549,
+    0.549
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Brunnenstufe_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.78,
+    -0.15,
+    0.285
+   ],
+   "bbox_max": [
+    -0.58,
+    0.15,
+    0.585
+   ],
+   "center": [
+    -0.68,
+    0.0,
+    0.435
+   ],
+   "size": [
+    0.2,
+    0.3,
+    0.3
+   ],
+   "color": [
+    0.549,
+    0.549,
+    0.549
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

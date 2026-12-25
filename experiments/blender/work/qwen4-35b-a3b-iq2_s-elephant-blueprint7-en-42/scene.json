@@ -1,0 +1,453 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "koerper",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.35,
+    -0.6,
+    0.0
+   ],
+   "bbox_max": [
+    0.35,
+    0.6,
+    0.8
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "size": [
+    0.7,
+    1.2,
+    0.8
+   ],
+   "color": [
+    0.42,
+    0.42,
+    0.42
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kopf",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.225,
+    -1.08,
+    0.3
+   ],
+   "bbox_max": [
+    0.225,
+    -0.58,
+    0.8
+   ],
+   "center": [
+    0.0,
+    -0.83,
+    0.55
+   ],
+   "size": [
+    0.45,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.42,
+    0.42,
+    0.42
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bein_vorne_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.3,
+    -0.79,
+    0.05
+   ],
+   "bbox_max": [
+    -0.1,
+    -0.59,
+    0.75
+   ],
+   "center": [
+    -0.2,
+    -0.69,
+    0.4
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.7
+   ],
+   "color": [
+    0.42,
+    0.42,
+    0.42
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "bein_vorne_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.1,
+    -0.79,
+    0.05
+   ],
+   "bbox_max": [
+    0.3,
+    -0.59,
+    0.75
+   ],
+   "center": [
+    0.2,
+    -0.69,
+    0.4
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.7
+   ],
+   "color": [
+    0.42,
+    0.42,
+    0.42
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "bein_hinten_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.3,
+    0.59,
+    0.05
+   ],
+   "bbox_max": [
+    -0.1,
+    0.79,
+    0.75
+   ],
+   "center": [
+    -0.2,
+    0.69,
+    0.4
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.7
+   ],
+   "color": [
+    0.42,
+    0.42,
+    0.42
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "bein_hinten_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.1,
+    0.59,
+    0.05
+   ],
+   "bbox_max": [
+    0.3,
+    0.79,
+    0.75
+   ],
+   "center": [
+    0.2,
+    0.69,
+    0.4
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.7
+   ],
+   "color": [
+    0.42,
+    0.42,
+    0.42
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schwanz",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.03,
+    0.58,
+    0.57
+   ],
+   "bbox_max": [
+    0.03,
+    0.98,
+    0.63
+   ],
+   "center": [
+    0.0,
+    0.78,
+    0.6
+   ],
+   "size": [
+    0.06,
+    0.4,
+    0.06
+   ],
+   "color": [
+    0.353,
+    0.353,
+    0.353
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "rüssel_oben",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.075,
+    -1.46,
+    0.375
+   ],
+   "bbox_max": [
+    0.075,
+    -1.06,
+    0.525
+   ],
+   "center": [
+    0.0,
+    -1.26,
+    0.45
+   ],
+   "size": [
+    0.15,
+    0.4,
+    0.15
+   ],
+   "color": [
+    0.42,
+    0.42,
+    0.42
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "ohr_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2725,
+    -0.93,
+    0.425
+   ],
+   "bbox_max": [
+    -0.2225,
+    -0.63,
+    0.775
+   ],
+   "center": [
+    -0.2475,
+    -0.78,
+    0.6
+   ],
+   "size": [
+    0.05,
+    0.3,
+    0.35
+   ],
+   "color": [
+    0.353,
+    0.353,
+    0.353
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "ohr_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.2225,
+    -0.93,
+    0.425
+   ],
+   "bbox_max": [
+    0.2725,
+    -0.63,
+    0.775
+   ],
+   "center": [
+    0.2475,
+    -0.78,
+    0.6
+   ],
+   "size": [
+    0.05,
+    0.3,
+    0.35
+   ],
+   "color": [
+    0.353,
+    0.353,
+    0.353
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schwanz_spitze",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.04,
+    0.504,
+    0.56
+   ],
+   "bbox_max": [
+    0.04,
+    0.584,
+    0.64
+   ],
+   "center": [
+    0.0,
+    0.544,
+    0.6
+   ],
+   "size": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "color": [
+    0.29,
+    0.29,
+    0.29
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "zahn_links",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.13,
+    -1.2225,
+    0.37
+   ],
+   "bbox_max": [
+    -0.07,
+    -1.0725,
+    0.43
+   ],
+   "center": [
+    -0.1,
+    -1.1475,
+    0.4
+   ],
+   "size": [
+    0.06,
+    0.15,
+    0.06
+   ],
+   "color": [
+    0.961,
+    0.961,
+    0.863
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "zahn_rechts",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    0.07,
+    -1.2225,
+    0.37
+   ],
+   "bbox_max": [
+    0.13,
+    -1.0725,
+    0.43
+   ],
+   "center": [
+    0.1,
+    -1.1475,
+    0.4
+   ],
+   "size": [
+    0.06,
+    0.15,
+    0.06
+   ],
+   "color": [
+    0.961,
+    0.961,
+    0.863
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "rüssel_unten",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.06,
+    -1.6792,
+    0.315
+   ],
+   "bbox_max": [
+    0.06,
+    -1.3792,
+    0.435
+   ],
+   "center": [
+    0.0,
+    -1.5292,
+    0.375
+   ],
+   "size": [
+    0.12,
+    0.3,
+    0.12
+   ],
+   "color": [
+    0.42,
+    0.42,
+    0.42
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

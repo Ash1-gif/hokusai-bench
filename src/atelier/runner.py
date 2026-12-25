@@ -15,7 +15,7 @@ from rich.console import Console
 
 from atelier import capabilities as capmod
 from atelier import offline as offline_mod
-from atelier import models, speed, tuning
+from atelier import memstore, models, speed, tuning
 from atelier.agent_loop import run_loop
 from atelier.client import ChatClient, ChatError
 from atelier.detect import state_snapshot, system
@@ -24,6 +24,7 @@ from atelier.mocktools import MockShop
 from atelier.server import ServerError, start_with_ctx_fallback
 from atelier.tasks import Task
 from atelier.tasks.builders import build_messages
+from atelier.tasks.variants import variant
 
 
 @dataclass
@@ -40,7 +41,10 @@ class Artist:
     @property
     def cache_key(self) -> str:
         if self.gguf:
-            return f"gguf|{self.gguf['path']}|{self.gguf['file_size']}"
+            key = f"gguf|{self.gguf['path']}|{self.gguf['file_size']}"
+            if fix := self.gguf.get("template_fix"):  # another template can give the model other skills
+                key += f"|{hashlib.sha256((Path(__file__).parent / 'templates' / fix).read_bytes()).hexdigest()[:12]}"
+            return key
         return f"server|{self.base_url}|{self.model_id}"
 
 
@@ -66,6 +70,13 @@ def filter_artists(artists: list[Artist], spec: str | None) -> list[Artist]:
             if a not in picked:
                 picked.append(a)
     return picked
+
+
+def _shown_title(task_id: str | None, german: str | None) -> str:
+    """The app is in English, the command line in German."""
+    from atelier.gallery import _title
+    from atelier.hub import tr
+    return tr(german or task_id or "", _title(task_id or "", german))
 
 
 class RunLog:
@@ -166,7 +177,7 @@ class Session:
             "run_id": self.run_id,
             "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "task_id": task.id, "task_version": task.version, "task_hash": task.hash,
-            "suite": task.suite, "task_title": task.title,
+            "suite": task.suite, "task_title": task.title, "level": task.level,
             "model": artist.name, "provider": artist.provider, "quant": artist.quant,
             "server_flags": " ".join(flags),
             "temperature": self.proto["temperature"], "seed": self.proto["seed"],
@@ -181,16 +192,6 @@ class Session:
         """Machine-readable progress for the app (ATELIER_PROGRESS=1): one JSON line on stdout."""
         if os.environ.get("ATELIER_PROGRESS") == "1":
             print(json.dumps({"event": "run_progress", **event}, ensure_ascii=False), flush=True)
-        from atelier import live
-
-        if live.active():
-            phase = event.get("phase") or "run"
-            what = " · ".join(str(x) for x in (event.get("model"), event.get("task")) if x)
-            text = {"model": f"loading {event.get('model')}", "jury": "picture jury"}.get(phase, what)
-            if event.get("status") and event.get("status") != "ok":
-                text += f" ({event['status']})"
-            live.state("benchmark" if phase in ("run", "model") else phase, text, event.get("done"),
-                       event.get("total"), session=self.run_id)
 
     def emit(self, row: dict[str, Any]) -> None:
         if self._srv is not None and self._fault_mark is not None and row.get("status") != "unsupported":
@@ -198,16 +199,15 @@ class Session:
             if now is not None:  # pages read from disk during this attempt (n-gram table rows)
                 row["major_faults"] = now - self._fault_mark
         self.log.write(row)
-        from atelier import live
-
-        live.send("row", self.run_id, **row)
         key = (row.get("model"), row.get("task_id"), row.get("reasoning"), row.get("attempt"))
         if key not in self._done_keys:
             self._done_keys.add(key)
             total = max(self._total, len(self._done_keys))
             self.progress(done=len(self._done_keys), total=total, model=row.get("model"),
-                          task=row.get("task_title") or row.get("task_id"), status=row["status"],
-                          score=row.get("score"), passed=row.get("passed"))
+                          task=_shown_title(row.get("task_id"), row.get("task_title")), status=row["status"],
+                          score=row.get("score"), passed=row.get("passed"), suite=row.get("suite"), level=row.get("level"),
+                          reason=row.get("grader_details") if row["status"] == "unsupported" else None,
+                          flag=row["status"] if row["status"] in ("timeout", "error") else next((k for k in ("made_up", "cut_off") if row.get(k)), None))
         status = row["status"]
         label = f"{row['model']} · {row['task_id']}"
         if row.get("case"):
@@ -265,7 +265,7 @@ class Session:
         if self.s.tune == "off":
             return tuning.default_flags(artist.gguf)
         found = self.tune_store.get(key)
-        if found and self.s.tune != "force" and not tuning.stale(found, llama):
+        if found and self.s.tune != "force" and not tuning.stale(found, llama, artist.gguf):
             return found
         if not llama.get("bench"):
             return tuning.default_flags(artist.gguf)
@@ -297,11 +297,15 @@ class Session:
         meta = self.meta.setdefault(artist.name, {})
         tuned = self._tuned(artist)
         meta["tuning"] = {k: tuned.get(k) for k in ("chosen", "objective", "server_args", "env", "notes", "seconds")}
+        # What else was measured, for the report. Without the error texts: they can hold paths of this PC.
+        meta["tuning"]["trials"] = [{k: v for k, v in x.items() if k != "error"} for x in tuned.get("trials") or []]
         state = state_snapshot(self.cfg)
         chat_tasks = [t for t in self.tasks if not is_bench_task(t)]
         # The image encoder (mmproj) is loaded only when a task in this session needs vision.
         vision = bool(artist.gguf.get("mmproj")) and any("vision" in t.needs for t in chat_tasks)
-        need_mb = ram_need_mb(artist.gguf, vision, self.cfg)
+        ctx_needed = max((int(n[4:]) + 2048 for t in chat_tasks for n in t.needs if n.startswith("ctx:")),
+                         default=0)
+        need_mb = ram_need_mb(artist.gguf, vision, self.cfg, ctx_needed)
         avail = state.get("ram_available_mb")
         if avail:  # a graphics card with its own memory holds part of the model
             from atelier.models import dedicated_vram_mb
@@ -338,8 +342,6 @@ class Session:
             self.save_meta()
             return
         self.console.print("[dim]Starte llama-server …[/]")
-        ctx_needed = max((int(n[4:]) + 2048 for t in chat_tasks for n in t.needs if n.startswith("ctx:")),
-                         default=0)
         srv, ctx = start_with_ctx_fallback(llama["server"], artist.gguf, self.cfg, tuned, vision,
                                            self.out / "logs" / f"server-{artist.name}.log", ctx_needed)
         try:
@@ -347,13 +349,10 @@ class Session:
             meta["ctx_size"] = ctx
             meta["load_seconds"] = round(srv.load_seconds or 0, 1)
             meta["memory"] = srv.memory_report()
+            memstore.record(artist.gguf, ctx, meta["memory"])
             meta["major_faults_load"] = srv.major_faults()
             self._srv = srv
             self.save_meta()
-            from atelier import live
-
-            live.send("artist", self.run_id, model=artist.name, ctx_size=ctx, load_seconds=meta["load_seconds"],
-                      memory=meta["memory"], text=f"{artist.name} loaded" + (" (split GPU/RAM)" if (meta["memory"] or {}).get("split") else ""))
             self.console.print(f"[dim]geladen in {srv.load_seconds:.0f} s, Kontext {ctx}[/]")
             mem = meta["memory"] or {}
             if mem.get("split"):
@@ -389,6 +388,8 @@ class Session:
             self.caps_cache.put(artist.cache_key, caps)
         caps = capmod.apply_overrides(caps, self.cfg, artist.name)
         meta["capabilities"] = caps
+        if artist.gguf:
+            meta["image_part"] = bool(artist.gguf.get("mmproj"))
         self.save_meta()
         if caps.get("error"):
             self.console.print(f"[red]{caps['error']}[/]")
@@ -423,7 +424,12 @@ class Session:
                     if not ok and not self.s.force:
                         row.update(status="unsupported", score=None, passed=None, grader_details=why)
                     else:
-                        self.execute(artist, client, task, effective, caps, row)
+                        self.progress(phase="task", model=artist.name, task=_shown_title(task.id, task.title), suite=task.suite,
+                                      done=len(self._done_keys), total=max(self._total, len(self._done_keys)))
+                        shown = variant(task, attempt)
+                        if shown is not task:
+                            row["variant"] = attempt
+                        self.execute(artist, client, shown, effective, caps, row)
                     self.emit(row)
         if energy0 is not None:
             e1 = system.battery_energy_wh()
@@ -468,7 +474,7 @@ class Session:
                                   final_turn_calls=loop.turn_calls,
                                   mock_state={"orders": shop.orders, "stopped": loop.stopped})
                 row.update(prompt_tokens=loop.prompt_tokens, output_tokens=loop.output_tokens,
-                           ttft_s=loop.ttft_s, steps=loop.turns,
+                           ttft_s=loop.ttft_s, steps=loop.turns, finish_reason=final.finish_reason if final else None,
                            decode_tps=_mean(loop.decode_tps), prefill_tps=_mean(loop.prefill_tps),
                            tool_trace=[{k: v for k, v in c.__dict__.items()} for c in shop.calls])
             elif task.kind == "mcp":
@@ -510,7 +516,8 @@ class Session:
                                               "frames": frames})
                 calls = [t for t in trace if t["name"] != "(Erinnerung)"]
                 row.update(prompt_tokens=loop.prompt_tokens, output_tokens=loop.output_tokens,
-                           ttft_s=loop.ttft_s, steps=loop.turns, decode_tps=_mean(loop.decode_tps),
+                           ttft_s=loop.ttft_s, steps=loop.turns,
+                           finish_reason=final.finish_reason if final else None, decode_tps=_mean(loop.decode_tps),
                            prefill_tps=_mean(loop.prefill_tps), tool_trace=trace,
                            tool_calls_total=len(calls), tool_calls_valid=sum(1 for t in calls if t.get("valid")),
                            tool_errors=sum(1 for t in calls if not t.get("args_ok")),
@@ -531,11 +538,15 @@ class Session:
                            prefill_tps=comp.prefill_tps, decode_tps=comp.decode_tps,
                            finish_reason=comp.finish_reason, used_response_format=bool(fmt))
             row["total_s"] = round(time.perf_counter() - t0, 2)
+            row["timeout_s"] = timeout  # the limit that actually applied (own limits per task, issue 4)
             grade = get_grader(task)(task, outcome)
             row.update(status="ok", score=grade.score, passed=grade.passed, grader_details=grade.details,
                        response=outcome.content, reasoning_content=outcome.reasoning[:20000],
                        reasoning_chars=len(outcome.reasoning), errors=[])
             row.update(grade.extra)
+            if row.get("finish_reason") == "length" and not grade.passed:  # unfinished is not the same as wrong
+                row["cut_off"] = True
+                row["grader_details"] = f"{grade.details} · Antwort am Längenlimit abgebrochen"
             if row.get("reasoning_tokens") is None and outcome.reasoning:
                 row["reasoning_tokens_est"] = round(len(outcome.reasoning) / 3.6)
             for name, data in grade.artifacts.items():
@@ -547,6 +558,7 @@ class Session:
                     row.setdefault("artifacts", {})[name] = str(rel)
         except TimeoutError as exc:
             row.update(status="timeout", score=0.0, passed=False, total_s=round(time.perf_counter() - t0, 2),
+                       timeout_s=timeout,
                        grader_details=f"Zeitlimit {timeout:.0f} s überschritten: gilt als nicht gelöst",
                        errors=["timeout"])
             partial = getattr(exc, "partial", None)
@@ -685,7 +697,7 @@ class Session:
                                     base_file=base, compare=True, env=tuned.get("env"))
                 row.update(grader_details=f"KLD {res.get('kld', 0):.4f} · gleiches Top-Token "
                                           f"{res.get('same_top', 0):.1f} % · gegen {ref.name} ({ref.quant})")
-            row.update(status="ok", **{k: res.get(k) for k in ("ppl", "ppl_err", "kld", "kld_err", "kld_99",
+            row.update(status="ok", **{k: res.get(k) for k in ("ppl", "ppl_err", "ppl_reliable", "kld", "kld_err", "kld_99",
                                                               "same_top", "tokens") if k in res})
         except Exception as exc:  # noqa: BLE001 - e.g. too big for the memory
             row.update(status="error", grader_details=f"nicht messbar: {str(exc)[:240]}")
@@ -742,20 +754,23 @@ def is_bench_task(task: Task) -> bool:
     return task.kind == "quant" or (task.kind == "speed" and task.id in ("speed.llama_bench", "speed.offload"))
 
 
-def ram_need_mb(model: dict, vision: bool, cfg: dict) -> float:
+def ram_need_mb(model: dict, vision: bool, cfg: dict, ctx: int = 0) -> float:
     """RAM a local model needs: file, image encoder if used, buffers, and the reserve for the desktop.
 
+    Uses the buffers measured at an earlier load of the same file (memstore), else a rule of thumb.
     An n-gram table is not loaded (mmap, lazy mode); instead RAM for its page cache is counted.
     """
     from atelier.models import gpu_bytes, page_cache_reserve_mb, pc_memory
-    need = gpu_bytes(model) / 2**20 * 1.05
+    measured = memstore.measured_mb(model, max(ctx, cfg["server"]["ctx_size"]))
+    need = measured if measured is not None else gpu_bytes(model) / 2**20 * 1.05
     cpu = int(model.get("cpu_tensor_bytes") or 0)
     if cpu:
         need += page_cache_reserve_mb(cpu, cfg, bool(pc_memory().get("unified")))
     if vision and model.get("mmproj"):
         mm = Path(model["mmproj"])
         need += mm.stat().st_size / 2**20 if mm.exists() else 1024
-    need += float(cfg["server"].get("overhead_mb", 2048))
+    if measured is None:
+        need += float(cfg["server"].get("overhead_mb", 2048))
     need += float(cfg["tuning"].get("ram_reserve_mb", 1536))
     return need
 

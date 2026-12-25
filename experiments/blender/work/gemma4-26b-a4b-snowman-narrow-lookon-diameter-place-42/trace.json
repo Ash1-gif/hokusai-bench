@@ -1,0 +1,152 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffffff\",\"diameter\":[0.6,0.6,0.6],\"kind\":\"sphere\",\"location\":[0,0,0.3],\"name\":\"fuss\"}",
+  "result": "{\"ok\": true, \"name\": \"fuss\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "place",
+  "args": "{\"name\":\"fuss\",\"target\":\"ground\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 0.3]}"
+ },
+ {
+  "turn": 3,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffffff\",\"diameter\":[0.4,0.4,0.4],\"kind\":\"sphere\",\"location\":[0,0,0.7],\"name\":\"bauch\"}",
+  "result": "{\"ok\": true, \"name\": \"bauch\"}"
+ },
+ {
+  "turn": 4,
+  "tool": "place",
+  "args": "{\"name\":\"bauch\",\"target\":\"fuss\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 0.78]}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffffff\",\"diameter\":[0.3,0.3,0.3],\"kind\":\"sphere\",\"location\":[0,0,1.1],\"name\":\"kopf\"}",
+  "result": "{\"ok\": true, \"name\": \"kopf\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "place",
+  "args": "{\"name\":\"kopf\",\"target\":\"bauch\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 1.115]}"
+ },
+ {
+  "turn": 7,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.04,0.04,0.04],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"auge_l\"}",
+  "result": "{\"ok\": true, \"name\": \"auge_l\"}"
+ },
+ {
+  "turn": 8,
+  "tool": "place",
+  "args": "{\"name\":\"auge_l\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 1.283]}"
+ },
+ {
+  "turn": 9,
+  "tool": "transform",
+  "args": "{\"location\":[-0.07,0,0],\"name\":\"auge_l\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 10,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.04,0.04,0.04],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"auge_r\"}",
+  "result": "{\"ok\": true, \"name\": \"auge_r\"}"
+ },
+ {
+  "turn": 11,
+  "tool": "place",
+  "args": "{\"name\":\"auge_r\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 1.283]}"
+ },
+ {
+  "turn": 12,
+  "tool": "transform",
+  "args": "{\"location\":[0.07,0,0],\"name\":\"auge_r\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 13,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffa500\",\"diameter\":[0.03,0.03,0.1],\"kind\":\"cone\",\"location\":[0,0,0],\"name\":\"nase\"}",
+  "result": "{\"ok\": true, \"name\": \"nase\"}"
+ },
+ {
+  "turn": 14,
+  "tool": "place",
+  "args": "{\"name\":\"nase\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 1.31]}"
+ },
+ {
+  "turn": 15,
+  "tool": "transform",
+  "args": "{\"name\":\"nase\",\"rotation\":[0,90,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 16,
+  "tool": "transform",
+  "args": "{\"location\":[0,-0.12,0],\"name\":\"nase\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 17,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.03,0.03,0.03],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"knopf_1\"}",
+  "result": "{\"ok\": true, \"name\": \"knopf_1\"}"
+ },
+ {
+  "turn": 18,
+  "tool": "place",
+  "args": "{\"name\":\"knopf_1\",\"target\":\"bauch\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 0.994]}"
+ },
+ {
+  "turn": 19,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.15,0],\"name\":\"knopf_1\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 20,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.03,0.03,0.03],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"knopf_2\"}",
+  "result": "{\"ok\": true, \"name\": \"knopf_2\"}"
+ },
+ {
+  "turn": 21,
+  "tool": "place",
+  "args": "{\"name\":\"knopf_2\",\"target\":\"bauch\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 0.994]}"
+ },
+ {
+  "turn": 22,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.15,0],\"name\":\"knopf_2\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 23,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.15,0],\"name\":\"knopf_2\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 24,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.15,0],\"name\":\"knopf_2\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 25,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.15,0],\"name\":\"knopf_2\"}",
+  "result": "{\"ok\": true}"
+ }
+]

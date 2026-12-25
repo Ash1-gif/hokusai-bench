@@ -27,6 +27,7 @@ from atelier.tasks.builders import image_message
 
 JURY_VERSION = 2  # 2: smooth scaling of the sprite (was hard pixel blocks)
 JURY_FILE = "jury.jsonl"
+JURY_MODEL = "jury-qwen3-vl-8b"  # the fixed reference jury; a verdict from another local model is a stand-in
 
 # What the jury is told about the picture, per suite (D pixel art, E 3D scene, F vector design).
 KINDS = {
@@ -142,9 +143,6 @@ def judge_all(client: ChatClient, run_dir: Path, rows: list[dict[str, Any]], tas
             if os.environ.get("ATELIER_PROGRESS") == "1":
                 print(json.dumps({"event": "run_progress", "phase": "jury", "done": i, "total": len(rows),
                                   "model": r["model"], "task": r["task_id"]}), flush=True)
-            from atelier import live
-
-            live.state("jury", f"picture jury · {r['model']} · {r['task_id']}", i, len(rows), session=run_dir.name)
             task = tasks[r["task_id"]]
             t0 = time.perf_counter()
             verdict: dict[str, Any] = {
@@ -208,7 +206,7 @@ def pick_jury(cfg: dict, profile: dict, console: Console, model_name: str | None
     from atelier.detect import system
     from atelier.runner import artists_from_profile, filter_artists, ram_need_mb
 
-    name = model_name or cfg.get("jury", {}).get("model", "jury-qwen3-vl-8b")
+    name = model_name or cfg.get("jury", {}).get("model", JURY_MODEL)
     found = [a for a in filter_artists(artists_from_profile(profile), name) if a.kind == "gguf"]
     artist = next((a for a in found if a.gguf.get("mmproj")), None)
     from atelier.models import dedicated_vram_mb
@@ -226,7 +224,7 @@ def pick_jury(cfg: dict, profile: dict, console: Console, model_name: str | None
                           f"nehme {fallback.name}.[/]")
             artist = fallback
     if artist is None:
-        console.print(f"[yellow]Jury übersprungen: kein lokales Bildmodell (GGUF mit mmproj) gefunden.[/]")
+        console.print("[yellow]Jury übersprungen: kein lokales Bildmodell (GGUF mit mmproj) gefunden.[/]")
     return artist
 
 

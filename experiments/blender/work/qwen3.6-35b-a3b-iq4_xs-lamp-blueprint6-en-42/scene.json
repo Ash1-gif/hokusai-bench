@@ -1,0 +1,165 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "fuss",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.0
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    0.02
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.01
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.02
+   ],
+   "color": [
+    0.173,
+    0.173,
+    0.173
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "stab",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    0.0
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    1.6
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.8
+   ],
+   "size": [
+    0.02,
+    0.02,
+    1.6
+   ],
+   "color": [
+    0.173,
+    0.173,
+    0.173
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schirm",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    1.585
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    1.733
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.659
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.148
+   ],
+   "color": [
+    0.961,
+    0.871,
+    0.702
+   ],
+   "parent": null,
+   "verts": 120
+  },
+  {
+   "name": "kappe",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.02,
+    -0.02,
+    1.598
+   ],
+   "bbox_max": [
+    0.02,
+    0.02,
+    1.638
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.618
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.04
+   ],
+   "color": [
+    0.173,
+    0.173,
+    0.173
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "birne",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    1.88
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    1.98
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.93
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    1.0,
+    1.0,
+    0.878
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

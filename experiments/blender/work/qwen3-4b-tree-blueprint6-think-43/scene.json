@@ -1,0 +1,293 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "trunk",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    0.0
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    1.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.75
+   ],
+   "size": [
+    0.2,
+    0.2,
+    1.5
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "branch1",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.05,
+    -0.25,
+    1.495
+   ],
+   "bbox_max": [
+    0.05,
+    0.25,
+    1.595
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.545
+   ],
+   "size": [
+    0.1,
+    0.5,
+    0.1
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "branch2",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.05,
+    -0.25,
+    1.495
+   ],
+   "bbox_max": [
+    0.05,
+    0.25,
+    1.595
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.545
+   ],
+   "size": [
+    0.1,
+    0.5,
+    0.1
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "canopy",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.1,
+    -0.25,
+    1.585
+   ],
+   "bbox_max": [
+    0.1,
+    0.25,
+    1.785
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.685
+   ],
+   "size": [
+    0.2,
+    0.5,
+    0.2
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "branch3",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.05,
+    -0.25,
+    1.59
+   ],
+   "bbox_max": [
+    0.05,
+    0.25,
+    1.69
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.64
+   ],
+   "size": [
+    0.1,
+    0.5,
+    0.1
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "leaf1",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    1.73
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    1.83
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.78
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "leaf2",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    1.73
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    1.83
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.78
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "leaf3",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    1.685
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    1.785
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.735
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "leaf4",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    1.685
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    1.785
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.735
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

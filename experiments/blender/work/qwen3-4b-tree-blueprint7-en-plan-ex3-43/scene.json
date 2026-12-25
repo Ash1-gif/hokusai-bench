@@ -1,0 +1,197 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "stamm",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    0.0
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    1.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "size": [
+    0.2,
+    0.2,
+    1.0
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "hauptast",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.075,
+    -0.075,
+    0.98
+   ],
+   "bbox_max": [
+    0.075,
+    0.075,
+    1.78
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.38
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.8
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "ast_1",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.07,
+    -0.05,
+    1.18
+   ],
+   "bbox_max": [
+    0.17,
+    0.05,
+    1.68
+   ],
+   "center": [
+    0.12,
+    0.0,
+    1.43
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.5
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "ast_2",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.17,
+    -0.05,
+    1.18
+   ],
+   "bbox_max": [
+    -0.07,
+    0.05,
+    1.68
+   ],
+   "center": [
+    -0.12,
+    0.0,
+    1.43
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.5
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "ast_3",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.05,
+    -0.17,
+    1.18
+   ],
+   "bbox_max": [
+    0.05,
+    -0.07,
+    1.68
+   ],
+   "center": [
+    0.0,
+    -0.12,
+    1.43
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.5
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "ast_4",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.05,
+    0.07,
+    1.18
+   ],
+   "bbox_max": [
+    0.05,
+    0.17,
+    1.68
+   ],
+   "center": [
+    0.0,
+    0.12,
+    1.43
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.5
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

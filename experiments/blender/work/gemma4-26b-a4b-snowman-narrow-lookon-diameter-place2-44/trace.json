@@ -1,0 +1,146 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffffff\",\"diameter\":[0.6,0.6,0.6],\"kind\":\"sphere\",\"location\":[0,0,0.3],\"name\":\"bauch\"}",
+  "result": "{\"ok\": true, \"name\": \"bauch\"}"
+ },
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffffff\",\"diameter\":[0.4,0.4,0.4],\"kind\":\"sphere\",\"location\":[0,0,1.1],\"name\":\"brust\"}",
+  "result": "{\"ok\": true, \"name\": \"brust\"}"
+ },
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffffff\",\"diameter\":[0.3,0.3,0.3],\"kind\":\"sphere\",\"location\":[0,0,1.6],\"name\":\"kopf\"}",
+  "result": "{\"ok\": true, \"name\": \"kopf\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "place",
+  "args": "{\"name\":\"bauch\",\"side\":\"top\",\"target\":\"ground\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 0.3]}"
+ },
+ {
+  "turn": 3,
+  "tool": "place",
+  "args": "{\"name\":\"brust\",\"side\":\"top\",\"target\":\"bauch\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 0.78]}"
+ },
+ {
+  "turn": 4,
+  "tool": "place",
+  "args": "{\"name\":\"kopf\",\"side\":\"top\",\"target\":\"brust\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 1.115]}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.04,0.04,0.04],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"auge_l\"}",
+  "result": "{\"ok\": true, \"name\": \"auge_l\"}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.04,0.04,0.04],\"kind\":\"sphere\",\"location\":[0,0,0],\"name\":\"auge_r\"}",
+  "result": "{\"ok\": true, \"name\": \"auge_r\"}"
+ },
+ {
+  "turn": 5,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffa500\",\"diameter\":[0.04,0.04,0.1],\"kind\":\"cone\",\"location\":[0,0,0],\"name\":\"nase\"}",
+  "result": "{\"ok\": true, \"name\": \"nase\"}"
+ },
+ {
+  "turn": 6,
+  "tool": "place",
+  "args": "{\"name\":\"auge_l\",\"offset\":[-0.06,0,0.05],\"side\":\"front\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [-0.06, -0.145, 1.165]}"
+ },
+ {
+  "turn": 6,
+  "tool": "place",
+  "args": "{\"name\":\"auge_r\",\"offset\":[0.06,0,0.05],\"side\":\"front\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [0.06, -0.145, 1.165]}"
+ },
+ {
+  "turn": 6,
+  "tool": "place",
+  "args": "{\"name\":\"nase\",\"offset\":[0,0,0],\"side\":\"front\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, -0.168, 1.115]}"
+ },
+ {
+  "turn": 7,
+  "tool": "transform",
+  "args": "{\"name\":\"nase\",\"rotation\":[90,0,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 8,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.2,0.2,0.1],\"kind\":\"cylinder\",\"location\":[0,0,0],\"name\":\"zylinder_hut\"}",
+  "result": "{\"ok\": true, \"name\": \"zylinder_hut\"}"
+ },
+ {
+  "turn": 8,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#000000\",\"diameter\":[0.35,0.35,0.02],\"kind\":\"cylinder\",\"location\":[0,0,0],\"name\":\"krempe_hut\"}",
+  "result": "{\"ok\": true, \"name\": \"krempe_hut\"}"
+ },
+ {
+  "turn": 9,
+  "tool": "place",
+  "args": "{\"name\":\"zylinder_hut\",\"offset\":[0,0,0.1],\"side\":\"top\",\"target\":\"kopf\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 1.31]}"
+ },
+ {
+  "turn": 10,
+  "tool": "place",
+  "args": "{\"name\":\"krempe_hut\",\"side\":\"top\",\"target\":\"zylinder_hut\"}",
+  "result": "{\"ok\": true, \"center\": [0.0, 0.0, 1.369]}"
+ },
+ {
+  "turn": 11,
+  "tool": "parent",
+  "args": "{\"child\":\"auge_l\",\"parent\":\"kopf\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 11,
+  "tool": "parent",
+  "args": "{\"child\":\"auge_r\",\"parent\":\"kopf\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 11,
+  "tool": "parent",
+  "args": "{\"child\":\"nase\",\"parent\":\"kopf\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 11,
+  "tool": "parent",
+  "args": "{\"child\":\"zylinder_hut\",\"parent\":\"kopf\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 11,
+  "tool": "parent",
+  "args": "{\"child\":\"krempe_hut\",\"parent\":\"zylinder_hut\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 12,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- bauch (sphere): Mitte x=0.00 y=0.00 z=0.30, Größe 0.60×0.60×0.60, unten z=0.00, oben z=0.60, #ffffff\n- brust (sphere): Mitte x=0.00 y=0.00 z=0.78, Größe 0.40×0.40×0.40, unten z=0.58, oben z=0.98, #ffffff\n- kopf (sphere): Mitte x=0.00 y=0.00 z=1.11, Größe 0.30×0.30×0.30, unten z=0.96, oben z=1.26, #ffffff\n- auge_l (sphere): Mitte x=-0.06 y=-0.14 z=1.17, Größe 0.04×0.04×0.04, unten z=1.15, oben z=1.19, #000000, Eltern kopf\n- auge_r (sphere): Mitte x=0.06 y=-0.14 z=1.17, Größe 0.04×0.04×0.04, unten z=1.15, oben z=1.19, #000000, Eltern kopf\n- nase (cone): Mitte x=0.00 y=-0.17 z=1.11, Größe 0.04×"
+ },
+ {
+  "turn": 13,
+  "tool": "submit_work",
+  "args": "{\"title\":\"Schneemann mit Hut\"}",
+  "result": "{\"ok\": true, \"objects\": 8}"
+ }
+]

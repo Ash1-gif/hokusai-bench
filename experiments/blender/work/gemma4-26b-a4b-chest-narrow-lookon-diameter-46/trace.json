@@ -1,0 +1,74 @@
+[
+ {
+  "turn": 1,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.8,0.5,0.5],\"kind\":\"cube\",\"location\":[0,0,0.25],\"name\":\"body_block\"}",
+  "result": "{\"ok\": true, \"name\": \"body_block\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#4e342e\",\"diameter\":[0.7,0.4,0.4],\"kind\":\"cube\",\"location\":[0,0,0.2],\"name\":\"hollow_cutter\"}",
+  "result": "{\"ok\": true, \"name\": \"hollow_cutter\"}"
+ },
+ {
+  "turn": 3,
+  "tool": "boolean",
+  "args": "{\"cutter\":\"hollow_cutter\",\"operation\":\"difference\",\"target\":\"body_block\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 4,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#5d4037\",\"diameter\":[0.8,0.3,0.4],\"kind\":\"cube\",\"location\":[0,0.2,0.45],\"name\":\"lid_block\"}",
+  "result": "{\"ok\": true, \"name\": \"lid_block\"}"
+ },
+ {
+  "turn": 5,
+  "tool": "transform",
+  "args": "{\"location\":[0,0.15,0.45],\"name\":\"lid_block\",\"rotation\":[0,-20,0]}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 6,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#ffd700\",\"diameter\":[0.08,0.1,0.08],\"kind\":\"cube\",\"location\":[0,-0.4,0.25],\"name\":\"lock\"}",
+  "result": "{\"ok\": true, \"name\": \"lock\"}"
+ },
+ {
+  "turn": 7,
+  "tool": "add_shape",
+  "args": "{\"color\":\"#8d6e63\",\"diameter\":[0.02,0.12,0.02],\"kind\":\"cylinder\",\"location\":[0,-0.4,0.25],\"name\":\"lock_bolt\"}",
+  "result": "{\"ok\": true, \"name\": \"lock_bolt\"}"
+ },
+ {
+  "turn": 8,
+  "tool": "parent",
+  "args": "{\"child\":\"lock_bolt\",\"parent\":\"lock\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 9,
+  "tool": "parent",
+  "args": "{\"child\":\"lock\",\"parent\":\"body_block\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 10,
+  "tool": "parent",
+  "args": "{\"child\":\"lid_block\",\"parent\":\"body_block\"}",
+  "result": "{\"ok\": true}"
+ },
+ {
+  "turn": 11,
+  "tool": "look",
+  "args": "{\"view\":\"iso\"}",
+  "result": "- body_block (cube): Mitte x=0.00 y=0.00 z=0.25, Größe 0.80×0.50×0.50, unten z=0.00, oben z=0.50, #5d4037\n- lid_block (cube): Mitte x=0.00 y=0.15 z=0.45, Größe 1.03×0.30×0.56, unten z=0.17, oben z=0.73, #5d4037, Eltern body_block\n- lock (cube): Mitte x=0.00 y=-0.40 z=0.25, Größe 0.08×0.10×0.08, unten z=0.21, oben z=0.29, #ffd600, Eltern body_block\n- lock_bolt (cylinder): Mitte x=0.00 y=-0.40 z=0.25, Größe 0.02×0.12×0.02, unten z=0.24, oben z=0.26, #8d6d62, Eltern lock"
+ },
+ {
+  "turn": 12,
+  "tool": "submit_work",
+  "args": "{\"title\":\"Schatztruhe aus Holz mit goldenem Schloss\"}",
+  "result": "{\"ok\": true, \"objects\": 4}"
+ }
+]

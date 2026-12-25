@@ -1,0 +1,13 @@
+[
+ {
+  "answer": "{\"parts\": [{\"name\": \"fuß\", \"shape\": \"cylinder\", \"diameter\": 0.4, \"length\": 0.05, \"color\": \"#2c3e50\", \"on\": \"ground\", \"side\": \"top\"}, {\"name\": \"schaft\", \"shape\": \"cylinder\", \"diameter\": 0.04, \"length\": 1.5, \"color\": \"#34495e\", \"on\": \"fuß\", \"side\": \"top\", \"shift\": [0, 0, 0.025]}, {\"name\": \"schattenkorb\", \"shape\": \"cylinder\", \"diameter\": 0.3, \"length\": 0.25, \"color\": \"#ecf0f1\", \"on\": \"schauf\", \"side\": \"top\", \"shift\": [0, 0, 0.02], \"open_top\": true}, {\"name\": \"birne\", \"shape\": \"sphere\", \"diameter\": 0.12, \"color\": \"#f1c40f\", \"on\": \"schauf\", \"side\": \"top\", \"shift\": [0, 0, 0.05]}, {\"name\": \"knopf\", \"shape\": \"cylinder\", \"diameter\": 0.02, \"length\": 0.01, \"color\": \"#e74c3c\", \"on\": \"schaft\", \"side\": \"front\", \"shift\": [0, 0.02, -0.6]}]}",
+  "problems": [
+   "'schattenkorb' sitzt an 'schauf', dieses Teil gibt es nicht. Vorhanden: fuß, schaft, schattenkorb, birne, knopf.",
+   "'birne' sitzt an 'schauf', dieses Teil gibt es nicht. Vorhanden: fuß, schaft, schattenkorb, birne, knopf."
+  ]
+ },
+ {
+  "answer": "{\"parts\": [{\"name\": \"fuß\", \"shape\": \"cylinder\", \"diameter\": 0.4, \"length\": 0.05, \"color\": \"#2c3e50\", \"on\": \"ground\", \"side\": \"top\"}, {\"name\": \"schaft\", \"shape\": \"cylinder\", \"diameter\": 0.04, \"length\": 1.5, \"color\": \"#34495e\", \"on\": \"fuß\", \"side\": \"top\", \"shift\": [0, 0, 0.025]}, {\"name\": \"schattenkorb\", \"shape\": \"cylinder\", \"diameter\": 0.3, \"length\": 0.25, \"color\": \"#ecf0f1\", \"on\": \"schaft\", \"side\": \"top\", \"shift\": [0, 0, 0.725], \"open_top\": true}, {\"name\": \"birne\", \"shape\": \"sphere\", \"diameter\": 0.12, \"color\": \"#f1c40f\", \"on\": \"schaft\", \"side\": \"top\", \"shift\": [0, 0, 0.65]}, {\"name\": \"knopf\", \"shape\": \"cylinder\", \"diameter\": 0.02, \"length\": 0.01, \"color\": \"#e74c3c\", \"on\": \"schaft\", \"side\": \"front\", \"shift\": [0, 0.02, -0.6]}]}",
+  "problems": []
+ }
+]

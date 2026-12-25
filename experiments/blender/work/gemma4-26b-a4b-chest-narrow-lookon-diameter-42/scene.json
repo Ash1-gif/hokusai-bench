@@ -1,0 +1,133 @@
+{
+ "title": "(nicht abgegeben)",
+ "objects": [
+  {
+   "name": "chest_body.001",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.4,
+    0.25,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.8,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "chest_body_final",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.4,
+    0.25,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.8,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "chest_lid_solid",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4596,
+    0.15,
+    0.0404
+   ],
+   "bbox_max": [
+    0.4596,
+    0.65,
+    0.9596
+   ],
+   "center": [
+    0.0,
+    0.4,
+    0.5
+   ],
+   "size": [
+    0.9192,
+    0.5,
+    0.9192
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": "chest_body_final",
+   "verts": 16
+  },
+  {
+   "name": "gold_lock",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.025,
+    -0.425,
+    0.06
+   ],
+   "bbox_max": [
+    0.025,
+    -0.375,
+    0.14
+   ],
+   "center": [
+    0.0,
+    -0.4,
+    0.1
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.08
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": "chest_body_final",
+   "verts": 8
+  }
+ ]
+}

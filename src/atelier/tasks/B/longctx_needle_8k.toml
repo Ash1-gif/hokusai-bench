@@ -3,6 +3,7 @@ version = 1
 suite = "B"
 title = "Langer Kontext: Fakt in 8K Tokens"
 quick = true
+level = "easy"
 needs = ["ctx:12000"]
 max_tokens = 512
 builder = "needle"

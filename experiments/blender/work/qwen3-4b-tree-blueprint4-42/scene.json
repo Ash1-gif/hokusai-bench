@@ -1,0 +1,325 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "baumstamm",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    2.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.4,
+    0.4,
+    2.0
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "blatt1",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.3,
+    -0.15,
+    1.98
+   ],
+   "bbox_max": [
+    0.3,
+    0.15,
+    2.58
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.28
+   ],
+   "size": [
+    0.6,
+    0.3,
+    0.6
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "blatt2",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.3,
+    -0.15,
+    1.98
+   ],
+   "bbox_max": [
+    0.3,
+    0.15,
+    2.58
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.28
+   ],
+   "size": [
+    0.6,
+    0.3,
+    0.6
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "blatt3",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.15,
+    -0.3,
+    1.98
+   ],
+   "bbox_max": [
+    0.15,
+    0.3,
+    2.58
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.28
+   ],
+   "size": [
+    0.3,
+    0.6,
+    0.6
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "blatt4",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.15,
+    -0.3,
+    1.98
+   ],
+   "bbox_max": [
+    0.15,
+    0.3,
+    2.58
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.28
+   ],
+   "size": [
+    0.3,
+    0.6,
+    0.6
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "blatt5",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.3,
+    -0.15,
+    1.98
+   ],
+   "bbox_max": [
+    0.3,
+    0.15,
+    2.58
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.28
+   ],
+   "size": [
+    0.6,
+    0.3,
+    0.6
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "blatt6",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.3,
+    -0.15,
+    1.98
+   ],
+   "bbox_max": [
+    0.3,
+    0.15,
+    2.58
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.28
+   ],
+   "size": [
+    0.6,
+    0.3,
+    0.6
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "blatt7",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.15,
+    -0.3,
+    1.98
+   ],
+   "bbox_max": [
+    0.15,
+    0.3,
+    2.58
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.28
+   ],
+   "size": [
+    0.3,
+    0.6,
+    0.6
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "blatt8",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.15,
+    -0.3,
+    1.98
+   ],
+   "bbox_max": [
+    0.15,
+    0.3,
+    2.58
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.28
+   ],
+   "size": [
+    0.3,
+    0.6,
+    0.6
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "blatt9",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.3,
+    -0.15,
+    1.98
+   ],
+   "bbox_max": [
+    0.3,
+    0.15,
+    2.58
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.28
+   ],
+   "size": [
+    0.6,
+    0.3,
+    0.6
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 33
+  }
+ ]
+}

@@ -6,6 +6,7 @@ a plain dict, so the CLI can draw a progress bar and the app gets JSON lines.
 
 from __future__ import annotations
 
+import math
 import hashlib
 import time
 import tomllib
@@ -243,6 +244,38 @@ def needs_split(size_bytes: int, extra_mb: float = 1536) -> bool:
     return bool(vram) and size_bytes / 2**20 * 1.05 + extra_mb > vram
 
 
+def crowded(model: dict, ctx: int, fresh: bool = False) -> bool:
+    """True when the model together with this context does not fit completely onto the graphics card.
+
+    A 14B model of 8.6 GB needs 5 GB more for 32k tokens of context: too much for a card with 12 GB, although the file fits.
+    fresh: ask for the free memory now. Another program, such as Ollama, may hold a model there.
+    """
+    from atelier import memstore
+    vram = dedicated_vram_mb(fresh)
+    return bool(vram) and gpu_bytes(model) / 2**20 * 1.05 + memstore.context_mb(model, ctx) + 1024 > vram
+
+
+def split_by_hand(model: dict, ctx: int, careful: bool = False) -> list[str]:
+    """How a model with an n-gram table is divided between card and RAM.
+
+    llama.cpp's own --fit gives up as soon as a tensor is placed by hand (cpu_tensor_args does that with the table) and then puts
+    everything on the card. So the experts of as many layers as needed stay in RAM. careful: the card was full, keep all of them there.
+    """
+    from atelier import memstore
+    blocks = int(model.get("block_count") or 0)
+    if not blocks:
+        return ["-ngl", "0"] if careful else ["-ngl", "999"]
+    over = gpu_bytes(model) / 2**20 * 1.05 + memstore.context_mb(model, ctx) + 1536 - dedicated_vram_mb(fresh=True)
+    experts = int(model.get("expert_bytes") or 0) / 2**20
+    if experts >= over and experts:
+        n = blocks if careful else min(blocks, max(0, math.ceil(over / (experts / blocks))))
+        return ["-ngl", "999", "--n-cpu-moe", str(n)]
+    rest = max(0.0, over - experts)  # not even that is enough: whole layers leave the card as well
+    core = max(1.0, gpu_bytes(model) / 2**20 - experts)
+    keep = 0 if careful else max(0, math.floor(blocks * (1 - rest / core)))
+    return ["-ngl", str(keep), *(["--n-cpu-moe", str(blocks)] if experts else [])]
+
+
 def fit(size_bytes: int, cfg: dict, total_mb: int | None = None,
         unified: bool | None = None, cpu_tensor_bytes: int = 0) -> dict[str, Any]:
     """Does a model of this size fit into this PC? Estimate like the check before loading.
@@ -285,6 +318,26 @@ def fit(size_bytes: int, cfg: dict, total_mb: int | None = None,
 
 
 FIT_TEXT = {"ok": "passt", "tight": "knapp", "too_big": "zu groß", "unknown": "unbekannt"}
+
+
+# The first model for somebody who has none yet, strongest first. The order comes from our own tests (darwin.ORDER).
+STARTERS = (
+    {"name": "Qwen4 35B A3B", "id": "qwen4-35b-a3b-ud-iq2_s", "repo": "unsloth/Qwen4-35B-A3B-GGUF", "file": "UD-IQ2_S", "size": 25_540_333_856, "table": 11_520_258_048, "eyes": 900_000_000},
+    {"name": "Qwen3.5 9B", "id": "qwen3.5-9b-q4_k_m", "repo": "unsloth/Qwen3.5-9B-GGUF", "file": "Qwen3.5-9B-Q4_K_M.gguf", "size": 5_680_522_464, "table": 0, "eyes": 920_000_000},
+    {"name": "Qwen3 4B", "id": "qwen3-4b", "repo": "qwen3-4b", "file": None, "size": 2_497_280_256, "table": 0, "eyes": 0},
+    {"name": "Qwen3 1.7B", "id": "qwen3-1.7b", "repo": "qwen3-1.7b", "file": None, "size": 1_107_409_472, "table": 0, "eyes": 0},
+)
+
+
+def starters(cfg: dict, free_disk: int | None = None, **pc: Any) -> list[dict[str, Any]]:
+    """The strongest model that fits this PC, and the next smaller one for a quick start. pc: total_mb and unified, for tests."""
+    disk = hub.free_space(download_dir(cfg)) if free_disk is None else free_disk
+    out = []
+    for m in STARTERS:
+        load = m["size"] + m["eyes"]
+        if load + 2 * 2**30 < disk and fit(load, cfg, cpu_tensor_bytes=m["table"], **pc)["level"] == "ok":
+            out.append({"name": m["name"], "id": m["id"], "size": load, "args": [m["repo"], *(["--file", m["file"]] if m["file"] else [])]})
+    return out[:2]
 
 
 # -- download -------------------------------------------------------------------------------

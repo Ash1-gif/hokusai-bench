@@ -1,0 +1,229 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "tasse",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.1,
+    -0.1,
+    0.095
+   ],
+   "bbox_max": [
+    0.1,
+    0.1,
+    0.295
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.195
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "color": [
+    0.659,
+    0.561,
+    0.349
+   ],
+   "parent": null,
+   "verts": 128
+  },
+  {
+   "name": "deckel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.1,
+    0.0316,
+    0.2925
+   ],
+   "bbox_max": [
+    0.1,
+    0.147,
+    0.4975
+   ],
+   "center": [
+    0.0,
+    0.0893,
+    0.395
+   ],
+   "size": [
+    0.2,
+    0.1154,
+    0.205
+   ],
+   "color": [
+    0.839,
+    0.761,
+    0.639
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "griff",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.02,
+    -0.138,
+    0.12
+   ],
+   "bbox_max": [
+    0.02,
+    -0.098,
+    0.27
+   ],
+   "center": [
+    0.0,
+    -0.118,
+    0.195
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.15
+   ],
+   "color": [
+    0.294,
+    0.18,
+    0.133
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kuebelschale",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.075,
+    -0.075,
+    -0.0
+   ],
+   "bbox_max": [
+    0.075,
+    0.075,
+    0.1
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.05
+   ],
+   "size": [
+    0.15,
+    0.15,
+    0.1
+   ],
+   "color": [
+    0.839,
+    0.761,
+    0.639
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "schraube",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    0.0975
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    0.1475
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1225
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.05
+   ],
+   "color": [
+    0.294,
+    0.18,
+    0.133
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "spitze",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.0975
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.1475
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1225
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    0.659,
+    0.561,
+    0.349
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "kupferkante",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.01,
+    -0.01,
+    0.0975
+   ],
+   "bbox_max": [
+    0.01,
+    0.01,
+    0.1475
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1225
+   ],
+   "size": [
+    0.02,
+    0.02,
+    0.05
+   ],
+   "color": [
+    0.545,
+    0.424,
+    0.376
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

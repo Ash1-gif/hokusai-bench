@@ -85,6 +85,22 @@ fn command(core: &Core, args: &[String]) -> Command {
     cmd
 }
 
+/// `Hokusai.AppImage terminal …`: the command `hokusai` from inside the AppImage, without a window.
+#[cfg(target_os = "linux")]
+fn terminal() -> ! {
+    use std::os::unix::process::CommandExt;
+    let me = std::env::current_exe().unwrap_or_default();
+    let core = me.parent().and_then(Path::parent).unwrap_or(Path::new("/usr")).join("lib/Hokusai Bench/core/bench");
+    let mut cmd = Command::new(&core);
+    cmd.arg("hokusai").args(std::env::args().skip(2));
+    if let Ok(dir) = std::env::var("OWD") {
+        cmd.current_dir(dir); // the folder in which the user typed the command
+    }
+    let e = cmd.exec(); // comes back only when it could not start
+    eprintln!("{}: {e}", core.display());
+    std::process::exit(1)
+}
+
 fn start_error(core: &Core, e: std::io::Error) -> String {
     format!(
         "Could not start the Hokusai Bench core ({}): {}. Set its path with ATELIER_BENCH.",
@@ -136,13 +152,15 @@ fn pump<R: std::io::Read + Send + 'static>(app: AppHandle, job: String, stream: 
 }
 
 /// Langer Befehl im Hintergrund. Jede Ausgabezeile kommt als `bench://line`, das Ende als `bench://exit`.
+/// Mit `talk` bleibt stdin offen, `bench_send` schickt dann Zeilen an den Befehl (Euler).
 #[tauri::command]
-fn bench_start(app: AppHandle, core: State<'_, Core>, jobs: State<'_, Jobs>, job: String, args: Vec<String>) -> Result<(), String> {
+fn bench_start(app: AppHandle, core: State<'_, Core>, jobs: State<'_, Jobs>, job: String, args: Vec<String>, talk: Option<bool>) -> Result<(), String> {
     let mut map = jobs.0.lock().unwrap();
     if map.contains_key(&job) {
         return Err(format!("{job} is already running"));
     }
     let mut child = command(&core, &args)
+        .stdin(if talk.unwrap_or(false) { Stdio::piped() } else { Stdio::null() })
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
@@ -167,6 +185,15 @@ fn bench_start(app: AppHandle, core: State<'_, Core>, jobs: State<'_, Jobs>, job
         }
     });
     Ok(())
+}
+
+/// Eine JSON-Zeile an einen laufenden Befehl schicken, der mit `talk` gestartet wurde.
+#[tauri::command]
+fn bench_send(jobs: State<'_, Jobs>, job: String, message: Value) -> Result<(), String> {
+    use std::io::Write;
+    let mut map = jobs.0.lock().unwrap();
+    let stdin = map.get_mut(&job).and_then(|c| c.stdin.as_mut()).ok_or_else(|| format!("{job} is not running"))?;
+    writeln!(stdin, "{message}").and_then(|_| stdin.flush()).map_err(|e| e.to_string())
 }
 
 /// Hintergrund-Befehl beenden. Ein Download lässt seine .part-Datei liegen und setzt später fort.
@@ -293,6 +320,10 @@ fn app_info(core: State<'_, Core>) -> Value {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(target_os = "linux")]
+    if std::env::args().nth(1).as_deref() == Some("terminal") {
+        terminal();
+    }
     tauri::Builder::default()
         .manage(Jobs::default())
         .setup(|app| {
@@ -317,7 +348,7 @@ pub fn run() {
                 }
             }
         })
-        .invoke_handler(tauri::generate_handler![bench_json, bench_start, bench_cancel, set_hf_token, list_runs, open_report, easel_state, app_info])
+        .invoke_handler(tauri::generate_handler![bench_json, bench_start, bench_send, bench_cancel, set_hf_token, list_runs, open_report, easel_state, app_info])
         .run(tauri::generate_context!())
         .expect("Hokusai Bench could not start");
 }

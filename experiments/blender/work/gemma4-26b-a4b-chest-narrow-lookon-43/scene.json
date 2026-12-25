@@ -1,0 +1,133 @@
+{
+ "title": "Schatztruhe mit goldenem Schloss",
+ "objects": [
+  {
+   "name": "lid",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.25,
+    -0.1875,
+    0.0183
+   ],
+   "bbox_max": [
+    0.25,
+    0.3125,
+    0.7317
+   ],
+   "center": [
+    0.0,
+    0.0625,
+    0.375
+   ],
+   "size": [
+    0.5,
+    0.5,
+    0.7134
+   ],
+   "color": [
+    0.553,
+    0.431,
+    0.388
+   ],
+   "parent": "chest_body",
+   "verts": 8
+  },
+  {
+   "name": "chest_body",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.4,
+    -0.25,
+    0.0
+   ],
+   "bbox_max": [
+    0.4,
+    0.25,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.8,
+    0.5,
+    0.5
+   ],
+   "color": [
+    0.365,
+    0.251,
+    0.216
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "lock",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.275,
+    0.175
+   ],
+   "bbox_max": [
+    0.05,
+    -0.225,
+    0.325
+   ],
+   "center": [
+    0.0,
+    -0.25,
+    0.25
+   ],
+   "size": [
+    0.1,
+    0.05,
+    0.15
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": "chest_body",
+   "verts": 8
+  },
+  {
+   "name": "hinge_point",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.025,
+    0.225,
+    0.475
+   ],
+   "bbox_max": [
+    0.025,
+    0.275,
+    0.525
+   ],
+   "center": [
+    0.0,
+    0.25,
+    0.5
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": "chest_body",
+   "verts": 64
+  }
+ ]
+}

@@ -1,0 +1,517 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "fuselage",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.9,
+    -7.0,
+    0.0725
+   ],
+   "bbox_max": [
+    0.9,
+    7.0,
+    1.8725
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.9725
+   ],
+   "size": [
+    1.8,
+    14.0,
+    1.8
+   ],
+   "color": [
+    0.784,
+    0.804,
+    0.827
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "nose_cone",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.9,
+    -9.48,
+    0.0725
+   ],
+   "bbox_max": [
+    0.9,
+    -6.98,
+    1.8725
+   ],
+   "center": [
+    0.0,
+    -8.23,
+    0.9725
+   ],
+   "size": [
+    1.8,
+    2.5,
+    1.8
+   ],
+   "color": [
+    0.784,
+    0.804,
+    0.827
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "tail_cone",
+   "type": "MESH",
+   "kind": "cone",
+   "bbox_min": [
+    -0.9,
+    6.98,
+    0.0725
+   ],
+   "bbox_max": [
+    0.9,
+    9.98,
+    1.8725
+   ],
+   "center": [
+    0.0,
+    8.48,
+    0.9725
+   ],
+   "size": [
+    1.8,
+    3.0,
+    1.8
+   ],
+   "color": [
+    0.784,
+    0.804,
+    0.827
+   ],
+   "parent": null,
+   "verts": 33
+  },
+  {
+   "name": "wing_left",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -6.8553,
+    -1.1,
+    0.6475
+   ],
+   "bbox_max": [
+    -0.8553,
+    1.1,
+    0.8975
+   ],
+   "center": [
+    -3.8553,
+    0.0,
+    0.7725
+   ],
+   "size": [
+    6.0,
+    2.2,
+    0.25
+   ],
+   "color": [
+    0.69,
+    0.71,
+    0.733
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "wing_right",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.8553,
+    -1.1,
+    0.6475
+   ],
+   "bbox_max": [
+    6.8553,
+    1.1,
+    0.8975
+   ],
+   "center": [
+    3.8553,
+    0.0,
+    0.7725
+   ],
+   "size": [
+    6.0,
+    2.2,
+    0.25
+   ],
+   "color": [
+    0.69,
+    0.71,
+    0.733
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "strut_left",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -2.68,
+    -0.1,
+    0.8725
+   ],
+   "bbox_max": [
+    -0.88,
+    0.1,
+    1.0725
+   ],
+   "center": [
+    -1.78,
+    0.0,
+    0.9725
+   ],
+   "size": [
+    1.8,
+    0.2,
+    0.2
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "strut_right",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.88,
+    -0.1,
+    0.8725
+   ],
+   "bbox_max": [
+    2.68,
+    0.1,
+    1.0725
+   ],
+   "center": [
+    1.78,
+    0.0,
+    0.9725
+   ],
+   "size": [
+    1.8,
+    0.2,
+    0.2
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "engine_left",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -4.4053,
+    -4.08,
+    0.2225
+   ],
+   "bbox_max": [
+    -3.3053,
+    -1.08,
+    1.3225
+   ],
+   "center": [
+    -3.8553,
+    -2.58,
+    0.7725
+   ],
+   "size": [
+    1.1,
+    3.0,
+    1.1
+   ],
+   "color": [
+    0.29,
+    0.29,
+    0.29
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "engine_right",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    3.3053,
+    -4.08,
+    0.2225
+   ],
+   "bbox_max": [
+    4.4053,
+    -1.08,
+    1.3225
+   ],
+   "center": [
+    3.8553,
+    -2.58,
+    0.7725
+   ],
+   "size": [
+    1.1,
+    3.0,
+    1.1
+   ],
+   "color": [
+    0.29,
+    0.29,
+    0.29
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "horizontal_stabilizer",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -3.25,
+    5.2,
+    0.6725
+   ],
+   "bbox_max": [
+    3.25,
+    7.0,
+    0.8725
+   ],
+   "center": [
+    0.0,
+    6.1,
+    0.7725
+   ],
+   "size": [
+    6.5,
+    1.8,
+    0.2
+   ],
+   "color": [
+    0.69,
+    0.71,
+    0.733
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "vertical_stabilizer",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    7.23,
+    1.4025
+   ],
+   "bbox_max": [
+    0.1,
+    9.73,
+    4.4025
+   ],
+   "center": [
+    0.0,
+    8.48,
+    2.9025
+   ],
+   "size": [
+    0.2,
+    2.5,
+    3.0
+   ],
+   "color": [
+    0.102,
+    0.227,
+    0.42
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "cockpit",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.6,
+    -8.33,
+    1.5825
+   ],
+   "bbox_max": [
+    0.6,
+    -7.13,
+    2.7825
+   ],
+   "center": [
+    0.0,
+    -7.73,
+    2.1825
+   ],
+   "size": [
+    1.2,
+    1.2,
+    1.2
+   ],
+   "color": [
+    0.102,
+    0.227,
+    0.42
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "wheel_left",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.93,
+    -0.4,
+    0.0925
+   ],
+   "bbox_max": [
+    -1.63,
+    0.4,
+    0.8925
+   ],
+   "center": [
+    -1.78,
+    0.0,
+    0.4925
+   ],
+   "size": [
+    0.3,
+    0.8,
+    0.8
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "wheel_right",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    1.63,
+    -0.4,
+    0.0925
+   ],
+   "bbox_max": [
+    1.93,
+    0.4,
+    0.8925
+   ],
+   "center": [
+    1.78,
+    0.0,
+    0.4925
+   ],
+   "size": [
+    0.3,
+    0.8,
+    0.8
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "tail_wheel_strut",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.075,
+    7.73,
+    0.38
+   ],
+   "bbox_max": [
+    0.075,
+    9.23,
+    0.53
+   ],
+   "center": [
+    0.0,
+    8.48,
+    0.455
+   ],
+   "size": [
+    0.15,
+    1.5,
+    0.15
+   ],
+   "color": [
+    0.333,
+    0.333,
+    0.333
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "tail_wheel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2,
+    8.38,
+    0.0
+   ],
+   "bbox_max": [
+    0.2,
+    8.58,
+    0.4
+   ],
+   "center": [
+    0.0,
+    8.48,
+    0.2
+   ],
+   "size": [
+    0.4,
+    0.2,
+    0.4
+   ],
+   "color": [
+    0.102,
+    0.102,
+    0.102
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

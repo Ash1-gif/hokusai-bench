@@ -1,0 +1,20 @@
+[
+ {
+  "turn": 1,
+  "tool": "run_bpy",
+  "args": "{\"code\":\"import bpy\\n\\n# Clear existing objects\\nbpy.ops.object.select_all(action='SELECT')\\nbpy.ops.object.delete()\\n\\n# Function to create a sphere\\ndef create_sphere(name, radius, location, color):\\n    bpy.ops.mesh.primitive_uv_sphere_add(radius=radius, location=location)\\n    obj = bpy.context.active_object\\n    obj.name = name\\n    mat = bpy.data.materials.new(name=f\\\"{name}_mat\\\")\\n    mat.use_nodes = True\\n    nodes = mat.node_tree.nodes\\n    nodes[\\\"Principled BSDF\\\"].inputs[0].default_value = color\\n    obj.data.materials.append(mat)\\n    return obj\\n\\n# 1. Bottom snowball\\n# Radius 1.0, center at z=1.0 (so bottom is at 0)\\ncreate_sphere(\\\"Snowball_Bottom\\\", 1.0, (0, 0, 1.0), (1, 1, 1, 1))\\n\\n# 2. Middle snowball\\n# Radius 0.7, center at z = 2.0 + 0.7 = 2.7\\ncreate_sphere(\\\"Snowball_Middle\\\", 0.7, (0, 0, 2.7), (1, 1, 1, 1))\\n\\n# 3. Top snowball (Head)\\n# Radius 0.4, center at z = 2.7 + 0.7 + 0.4 = 3.8\\ncreate_sphere(\\\"Snowball_Head\\\", 0.4, (0, 0, 3.8), (1, 1, 1, 1))\\n\\n# 4. Eyes (Black)\\n# Positioned on the head\\ncreate_sphere(\\\"Eye_L\\\", 0.04, (-0.15, -0.35, 3.9), (0, 0, 0, 1))\\ncreate_sphere(\\\"Eye_R\\\", 0.04, (0.15, -0.35, 3.9), (0, 0, 0, 1))\\n\\n# 5. Nose (Orange Carrot)\\n# Cone pointing towards -y\\nbpy.ops.mesh.primitive_cone_add(radius1=0.03, radius2=0, depth=0.2, location=(0, -0.4, 3.75))\\nnose = bpy.context.active_object\\nnose.name = \\\"Nose\\\"\\nnose.rotation_euler = (1.5708, 0, 0) # Rotate to face -y (roughly)\\n# Actually, cone points along Z by default. To point",
+  "result": "{\"ok\": true, \"stdout\": \"\"}"
+ },
+ {
+  "turn": 2,
+  "tool": "look",
+  "args": "{\"view\":\"front\"}",
+  "result": "- Snowball_Bottom (sphere): Mitte x=0.00 y=0.00 z=1.00, Größe 2.00×2.00×2.00, unten z=0.00, oben z=2.00, #ffffff\n- Snowball_Middle (sphere): Mitte x=0.00 y=0.00 z=2.70, Größe 1.40×1.40×1.40, unten z=2.00, oben z=3.40, #ffffff\n- Snowball_Head (sphere): Mitte x=0.00 y=0.00 z=3.80, Größe 0.80×0.80×0.80, unten z=3.40, oben z=4.20, #ffffff\n- Eye_L (sphere): Mitte x=-0.15 y=-0.35 z=3.90, Größe 0.08×0.08×0.08, unten z=3.86, oben z=3.94, #000000\n- Eye_R (sphere): Mitte x=0.15 y=-0.35 z=3.90, Größe 0.08×0.08×0.08, unten z=3.86, oben z=3.94, #000000\n- Nose (cone): Mitte x=0.00 y=-0.40 z=3.75, Größe 0.06"
+ },
+ {
+  "turn": 3,
+  "tool": "submit_work",
+  "args": "{\"title\":\"Schneemann mit Hut, Augen, Karottennase und Knöpfen\"}",
+  "result": "{\"ok\": true, \"objects\": 10}"
+ }
+]

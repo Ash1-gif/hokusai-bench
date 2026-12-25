@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<!-- Clickable draft of Darwin. The numbers are real: ~/.local/share/atelier/tuning.json of the laptop it was designed on
+     (Intel Arc, 31 GB shared memory, December 2026). They are only played faster than they were measured.
+     Open #sea, #settings (laptop), #split (PC), #end or #feel to jump to a scene, ?pc for a desktop PC (an example with 12 GB of graphics memory, not measured). -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Darwin, draft</title>
+<style>
+:root { --night: #0a131c; --ink: #edf3f7; --ink2: #b9c7d2; --muted: #8799a7; --line: rgba(190, 215, 235, .16); --accent: #7db8e8; --foam: #eef5f8; color-scheme: dark; }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--night); color: var(--ink); font: 15px/1.5 Inter, "Inter Variable", system-ui, "Segoe UI", "Noto Sans", sans-serif; -webkit-font-smoothing: antialiased; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+button { font: inherit; font-weight: 500; height: 42px; padding: 0 20px; border-radius: 21px; border: 1px solid var(--line); background: rgba(10, 19, 28, .5); color: var(--ink); cursor: pointer; }
+button:hover { border-color: var(--muted); } button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button.main { background: var(--foam); border-color: var(--foam); color: #0a131c; font-weight: 600; } button.main:hover { background: #fff; }
+button.bare { border-color: transparent; background: none; color: var(--ink2); } button.bare:hover { color: var(--ink); }
+i { font-style: normal; }
+h1 { margin: 0; font-size: clamp(30px, 4.4vw, 54px); line-height: 1.08; font-weight: 600; letter-spacing: -.028em; text-wrap: balance; }
+p { margin: 0; color: var(--ink2); max-width: 46ch; }
+.scene { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s; } .scene.on { opacity: 1; } .scene.on button { pointer-events: auto; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+.scene > *, #sea header > * { transform: translateY(12px); opacity: 0; transition: transform .8s cubic-bezier(.2,.7,.2,1), opacity .8s; } .scene.on > *, #sea.on header > * { transform: none; opacity: 1; } .scene.on > :nth-child(2) { transition-delay: .12s; } .scene.on > :nth-child(3) { transition-delay: .24s; } .scene.on > :nth-child(4) { transition-delay: .36s; } .scene.on > :nth-child(5) { transition-delay: .48s; }
+@media (prefers-reduced-motion: reduce) { .scene, .scene > *, #sea header > *, .tag { transition: none !important; } }
+#start { display: grid; justify-items: center; align-content: end; text-align: center; gap: 16px; padding: 0 24px 6vh; } #start .row { margin-top: 10px; }
+#probe { display: grid; justify-items: center; align-content: end; text-align: center; padding: 0 24px 11vh; gap: 6px; } #probe b { font-size: 26px; font-weight: 600; letter-spacing: -.015em; min-height: 39px; }
+#sea header { position: absolute; left: 5vw; right: 5vw; top: 5.5vh; display: flex; justify-content: space-between; align-items: start; gap: 24px; } #sea h1 { font-size: clamp(24px, 3vw, 36px); margin-bottom: 8px; }
+.tag { position: absolute; left: 5vw; right: 5vw; display: flex; align-items: baseline; gap: 14px; transform: translateY(-50%); transition: opacity .5s; opacity: 0; white-space: nowrap; }
+.tag.in { opacity: 1; } .tag b { font-weight: 600; font-size: 16px; } .tag span { color: var(--ink2); overflow: hidden; text-overflow: ellipsis; } .tag output { margin-left: auto; font-size: 21px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .tag small { font-size: 13px; font-weight: 400; color: var(--ink2); letter-spacing: 0; }
+.tag.out b, .tag.out output { color: var(--muted); font-weight: 500; } .tag.out span { color: var(--muted); }
+.mem { position: absolute; display: grid; grid-template-columns: 1fr auto; line-height: 21px; } .mem b { font-weight: 600; font-size: 16px; } .mem span { grid-row: 2; color: var(--ink2); font-size: 13.5px; } .mem output { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 22px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } #verdict { position: absolute; left: 0; right: 0; top: 83.5vh; margin: auto; padding: 0 5vw; max-width: 760px; text-align: center; font-size: 18px; color: var(--ink); }
+#end { display: grid; align-content: center; justify-items: start; gap: 18px; padding: 0 5vw 6vh; } #end h1 { max-width: 11ch; font-size: clamp(30px, 4vw, 50px); } #end p { max-width: 40ch; }
+.facts { display: flex; gap: 34px; margin: 6px 0 2px; } .facts div { display: grid; } .facts b { font-size: 30px; font-weight: 600; letter-spacing: -.025em; line-height: 1.2; font-variant-numeric: tabular-nums; } .facts span { color: var(--ink2); font-size: 13.5px; }
+#feel { display: grid; place-content: center; justify-items: center; gap: 26px; padding: 24px; background: rgba(7, 14, 21, .84); }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 430px)); gap: 20px; } .pane { padding: 22px 24px; border-radius: 18px; background: #101c27; border: 1px solid var(--line); min-height: 316px; } .pane header { display: flex; justify-content: space-between; margin-bottom: 14px; color: var(--ink2); } .pane header b { color: var(--ink); font-weight: 600; } .pane p { color: var(--ink); font-size: 15px; line-height: 24px; max-width: none; } .pane.done { border-color: var(--accent); }
+#note { position: fixed; right: 14px; bottom: 12px; display: flex; align-items: center; gap: 10px; padding: 5px 6px 5px 14px; border-radius: 17px; background: rgba(8, 16, 24, .82); font-size: 12px; color: var(--ink2); } #note button { height: 26px; padding: 0 12px; font-size: 12px; }
+@media (max-width: 760px) { .tag span { display: none; } .pair { grid-template-columns: 1fr; gap: 10px; } .pane { min-height: 0; padding: 14px 16px; } .pane p { font-size: 13px; line-height: 19px; } #end { align-content: start; padding-top: 6vh; } #note { display: none; } }
+</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas>
+<section class="scene" id="start"><h1>Which AI fits your <i></i>?</h1><p>Darwin lets the models on your <i></i> compete and keeps the one that suits it best. This takes about 3 minutes.</p><div class="row"><button class="main" id="go">Let them compete</button></div></section>
+<section class="scene" id="probe" aria-live="polite"><b id="pb"></b><p id="pp"></p></section>
+<section class="scene" id="sea"><header><div><h1 id="st"></h1><p id="ss"></p></div><button id="stop">Stop</button></header><div id="tags"></div><div id="split" hidden><div class="mem" id="tc"><b>Graphics card</b><span>12 GB, fast</span><output></output></div><div class="mem" id="tr"><b>Main memory</b><span>32 GB, slower</span><output></output></div><p id="verdict" aria-live="polite"></p></div></section>
+<section class="scene" id="end"><h1>Qwen3.6 35B A3B fits your <i></i> best</h1>
+  <div class="facts"><div><b id="f1"></b><span id="g1"></span></div><div><b id="f2"></b><span id="g2"></span></div></div>
+  <p id="why"></p>
+  <div class="row"><button class="main" id="use">Use this model</button><button id="see">See the difference</button></div>
+  <p>Need the memory for other things? Qwen3 4B takes 2.5 GB and runs at 41 tok/s, but it can do much less.</p></section>
+<section class="scene" id="feel"><h1 style="font-size:30px">The same answer, at their real speed</h1><div class="pair" id="pair"></div><div class="row"><button class="main" id="again">Play again</button><button id="back">Back</button></div></section>
+<div id="note"><span>Draft. Real measurements from this laptop, played faster.</span> <button id="kind"></button></div>
+<script>
+"use strict";
+const MODELS = [ // speed in tokens per second, file in GB
+  { n: "Phi-4 mini", gb: 2.5, v: 40.4, why: "Fast, but much smaller" },
+  { n: "Qwen3 4B", gb: 2.5, v: 40.8, why: "Fast, but much smaller" },
+  { n: "Qwen3.5 9B", gb: 5.7, v: 20.1, why: "Smaller than Qwen3.6, and slower" },
+  { n: "GPT-OSS 20B", gb: 12.1, v: 23.8, why: "Smaller than Qwen3.6, and slower" },
+  { n: "Qwen3.6 35B A3B", gb: 16.8, v: 34.1, win: true, why: "Biggest, and still fast" }];
+const SETTINGS = [
+  { n: "As it comes", d: "llama.cpp decides", v: 33.4, why: "Almost as good" },
+  { n: "One part on the processor", d: "saves graphics memory", v: 32.3, why: "Slower" },
+  { n: "Smaller short-term memory", d: "room for longer chats", v: 33.5, why: "Reads your files more slowly" },
+  { n: "Model fully in memory", d: "nothing is read from disk", v: 34.1, win: true, why: "Best one" }];
+const TEXT = "A tide is a very long wave. The moon pulls the water on the near side of the Earth a little more than the Earth itself, so the sea bulges there. On the far side it bulges too, because the Earth is pulled away from the water. The Earth turns below these two bulges, and that is why most coasts see high water twice a day. When sun and moon pull in one line, the tide rises higher. We call that a spring tide.";
+let KIND = location.search === "?pc" ? "PC" : "laptop"; // in the app: a battery means laptop
+const $ = id => document.getElementById(id), calm = matchMedia("(prefers-reduced-motion: reduce)").matches, TAU = Math.PI * 2;
+const c = $("c"), x = c.getContext("2d");
+let W = 0, H = 0, run = 0;
+const s = { tanks: 0, card: 0, ram: 0, over: 0, dive: 0, fill: 0, chip: 0, cores: 0, lap: 1, claw: 0, dim: 0 }, goal = { ...s }; // what is drawn, and where it is going
+let rows = [];
+const mix = (a, b, k) => a + (b - a) * k, ease = k => k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
+const rgb = (a, b, k) => `rgb(${a.map((v, i) => Math.round(mix(v, b[i], k)))})`;
+const DEEP = [13, 38, 60], BLUE = [38, 104, 152], NIGHT = [10, 19, 28], FOAM = [238, 245, 248];
+
+/** One line of water: points run in circles, so crests turn sharp. Never below base. */
+function ridge(x0, x1, base, high, len, T, k) {
+  const P = [], K = TAU / len, e = high / 2;
+  for (let u = x0 - len; u <= x1 + len; u += 5) {
+    const f = u * K - T + k * 2.1, g = .7 + .3 * Math.sin(u * K * .31 + T * .4 + k * 1.7);
+    P.push([u + Math.sin(f) * Math.min(.82 / K, e * 1.25), base - e * g * (1 - Math.cos(f)), -Math.cos(f)]);
+  }
+  return P;
+}
+function water(P, bottom, fill, foam, wide) {
+  x.beginPath(); x.moveTo(P[0][0], bottom); for (const p of P) x.lineTo(p[0], p[1]); x.lineTo(P.at(-1)[0], bottom); x.closePath();
+  x.fillStyle = fill; x.fill();
+  if (!foam) return;
+  x.globalAlpha = foam; x.strokeStyle = `rgb(${FOAM})`; x.lineWidth = wide; x.lineJoin = "round"; x.beginPath(); P.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke(); x.globalAlpha = 1;
+}
+/** Foam on the crests and streaks below them, as cut into the woodblock. */
+function carve(P, high, T, a) {
+  if (high < 7 || a < .02) return;
+  x.save(); x.globalAlpha *= a; x.lineCap = "round";
+  for (const [k, off] of [[.5, .2], [.28, .4], [.14, .62]]) { x.strokeStyle = `rgba(150,200,232,${k})`; x.lineWidth = 1.3; x.beginPath(); let on = false; for (const p of P) { if (p[2] > .1 - off * .5) { const q = [p[0], p[1] + high * off]; on ? x.lineTo(...q) : x.moveTo(...q); on = true; } else on = false; } x.stroke(); }
+  x.fillStyle = `rgb(${FOAM})`;
+  // small claws of foam that run down the front of each crest
+  P.forEach((p, i) => {
+    if (p[2] < .35) return;
+    const front = i + 3 < P.length && P[i + 3][1] > p[1], w = (p[2] - .35) / .65, b = Math.min(3.6, high * .055) * w * (front ? 1 : .35) * (.6 + .4 * Math.sin(i * 2.7 + T * 2));
+    if (b > .35) { x.beginPath(); x.arc(p[0] + (front ? b * .6 : 0), p[1] + b * .2, b, 0, TAU); x.fill(); }
+    if (front && w > .45 && i % 3 === 0) { const l = high * .13 * w; x.beginPath(); x.moveTo(p[0], p[1] - l * .3); x.quadraticCurveTo(p[0] + l * 1.5, p[1] - l * .5, p[0] + l * 1.5, p[1] + l * .9); x.quadraticCurveTo(p[0] + l * .8, p[1] + l * .1, p[0] - l * .2, p[1] + l * .5); x.fill(); }
+  });
+  x.restore();
+}
+/** A rowing boat as in the print. It sits on the water line P at u and tilts with it. */
+function boat(P, u, g, lit, a, dir = 1) {
+  let i = P.findIndex(p => p[0] >= u); if (i < 6 || i > P.length - 7) return;
+  const A = P[i - 5], B = P[i + 5], y = (P[i][1] * 2 + A[1] + B[1]) / 4, tilt = Math.atan2(B[1] - A[1], B[0] - A[0]) * .6;
+  x.save(); x.globalAlpha *= a; x.translate(u, y + 2 * g); x.rotate(tilt); x.scale(g * dir, g);
+  for (let k = 0; k < 5; k++) { const px = -13 + k * 6; x.fillStyle = "#3f7fae"; x.beginPath(); x.ellipse(px, -6.5, 2.7, 4.2, .35, 0, TAU); x.fill(); x.fillStyle = "#f0e3cc"; x.beginPath(); x.arc(px + 1.8, -11, 1.9, 0, TAU); x.fill(); }
+  x.beginPath(); x.moveTo(-30, -8); x.quadraticCurveTo(-18, -2, 0, -2.5); x.quadraticCurveTo(20, -3, 36, -13); x.quadraticCurveTo(25, 4, 6, 5); x.quadraticCurveTo(-20, 6, -30, -8); x.closePath(); x.fillStyle = rgb([128, 112, 92], [226, 190, 138], lit); x.fill(); x.strokeStyle = "#0c1d2b"; x.lineWidth = 1; x.stroke();
+  x.beginPath(); x.moveTo(-26, -3.5); x.quadraticCurveTo(0, 3, 29, -6); x.strokeStyle = "rgba(70,45,25,.55)"; x.stroke();
+  x.restore();
+}
+/** Night sky: moon, a few stars, and bands of mist that drift. */
+const STARS = Array.from({ length: 46 }, (_, i) => [(i * .6180339) % 1, ((i * .7548777) % 1) ** 1.4 * .5, .5 + (i * 37 % 10) / 12]);
+function heaven(X, Y, w, h, T, moon, a) {
+  const g = Math.min(w, h) / 100;
+  x.save(); x.globalAlpha *= a; x.fillStyle = "#dcebf4";
+  for (const [u, v, b] of STARS) { x.save(); x.globalAlpha *= .5 * (calm ? 1 : .65 + .35 * Math.sin(T * 1.3 + u * 40)); x.beginPath(); x.arc(X + u * w, Y + v * h, Math.max(.5, b * g * .16), 0, TAU); x.fill(); x.restore(); }
+  const mx = X + moon[0] * w, my = Y + moon[1] * h, R = moon[2] * g, glow = x.createRadialGradient(mx, my, R * .8, mx, my, R * 5); glow.addColorStop(0, "rgba(214,218,200,.17)"); glow.addColorStop(1, "rgba(238,226,196,0)");
+  x.fillStyle = glow; x.fillRect(mx - R * 5, my - R * 5, R * 10, R * 10); x.fillStyle = "#efe3c6"; x.beginPath(); x.arc(mx, my, R, 0, TAU); x.fill();
+  for (let i = 0; i < 4; i++) { // mist
+    const lw = w * (.26 + i * .07), lh = g * (1.5 + i * .3), px = X + ((i * .31 + T * .004 * (1 + i * .4)) % 1.4 - .3) * w, py = Y + h * (.2 + i * .105);
+    x.fillStyle = `rgba(158,190,212,${.1 - i * .012})`; for (let k = 0; k < 3; k++) { x.beginPath(); x.roundRect(px + k * lw * .16, py + k * lh * .92, lw * (1 - k * .24), lh, lh / 2); x.fill(); }
+  }
+  x.restore();
+}
+/** Fine grain, like paper under the ink. */
+const paper = document.createElement("canvas"); paper.width = paper.height = 180;
+{ const p = paper.getContext("2d"), d = p.createImageData(180, 180); for (let i = 0; i < d.data.length; i += 4) { const n = Math.random(); d.data[i] = d.data[i + 1] = d.data[i + 2] = n > .5 ? 255 : 0; d.data[i + 3] = Math.abs(n - .5) * 20; } p.putImageData(d, 0, 0); }
+function fuji(cx, base, h) {
+  const w = h * 2.5, side = (d, k) => [cx + d * (w * .055 + (w - w * .055) * k ** 1.55), base - h * (1 - k)];
+  const edge = d => Array.from({ length: 21 }, (_, i) => side(d, i / 20));
+  x.beginPath(); for (const p of [...edge(-1).reverse(), ...edge(1)]) x.lineTo(...p); x.closePath(); const rock = x.createLinearGradient(0, base - h, 0, base); rock.addColorStop(0, "#35597a"); rock.addColorStop(1, "#1a364c"); x.fillStyle = rock; x.fill();
+  x.beginPath(); for (const p of edge(-1).slice(0, 7).reverse()) x.lineTo(...p); for (const p of edge(1).slice(0, 7)) x.lineTo(...p);
+  const [r, y] = side(1, .3), l = side(-1, .3)[0]; for (let i = 1; i < 8; i++) x.lineTo(mix(r, l, i / 8), y + (i % 2 ? h * .11 : -h * .07)); x.closePath(); x.fillStyle = "#cfdfe8"; x.fill();
+}
+/** The great wave: rises from the lower right and leans to the left, over the mountain. In a box 100 wide, 100 high. */
+function great(k, T) {
+  if (k < .01) return;
+  const size = Math.min(H * .96, W * .56), g = size / 100, up = ease(k), sway = calm ? 0 : Math.sin(T * .5) * 1.1;
+  const X = u => W - (118 - u) * g + (1 - up) * 30 * g, Y = v => H + 4 - v * g * up;
+  const tip = (u, v) => [X(u + sway * v / 60), Y(v)];
+  const B = (...p) => x.bezierCurveTo(...tip(p[0], p[1]), ...tip(p[2], p[3]), ...tip(p[4], p[5]));
+  const shape = () => { x.beginPath(); x.moveTo(...tip(4, -6)); B(34, 2, 56, 20, 50, 46); B(47, 60, 34, 66, 19, 60); B(22, 80, 48, 96, 74, 86); B(96, 78, 108, 52, 126, 44); x.lineTo(...tip(126, -6)); x.closePath(); };
+  shape(); const grad = x.createLinearGradient(0, Y(92), 0, H); grad.addColorStop(0, "#2f7db3"); grad.addColorStop(.55, "#1d5784"); grad.addColorStop(1, "#103552"); x.fillStyle = grad; x.fill();
+  x.save(); shape(); x.clip(); x.lineCap = "round"; // bands inside, as cut into the woodblock
+  for (let i = 0; i < 11; i++) {
+    const q = i / 10; x.strokeStyle = i % 3 === 0 ? "rgba(222,238,246,.82)" : i % 3 === 1 ? "rgba(125,184,232,.6)" : "rgba(10,34,54,.62)"; x.lineWidth = g * mix(1.5, .8, q) * (i % 3 === 0 ? .8 : 1.3);
+    x.beginPath(); x.moveTo(...tip(16 + i * 10, -6)); B(48 + i * 7.5, 8 + i * 1.5, 63 + i * 6, 28 + i * 1.2, 57 + i * 5.2, 52 + i * 1.6); B(57 + i * 5.2 - (6 + i * .8) * .5, 52 + i * 1.6 + (24 + i * .4) * .5, 45 + i * 3.4, 75 + i * .9, 33 + i * 3.1, 72 + i * 1.25); x.stroke();
+  }
+  x.restore();
+  // foam: claws along the lip, each one splits into smaller ones
+  const at = t => { const seg = t < .5 ? [[50, 46], [47, 60], [34, 66], [19, 60]] : [[19, 60], [22, 80], [48, 96], [74, 86]], q = t < .5 ? t * 2 : t * 2 - 1, r = 1 - q; return [0, 1].map(i => r ** 3 * seg[0][i] + 3 * r * r * q * seg[1][i] + 3 * r * q * q * seg[2][i] + q ** 3 * seg[3][i]); };
+  // one finger: a tapered hook that curls towards the water
+  const hook = (u, v, a, l, bend) => {
+    const n = 7, left = [], right = []; let p = [u, v], b = a;
+    for (let i = 0; i <= n; i++) { const w = l * .19 * (1 - i / n) ** .8, sx = Math.sin(b) * w, cy = Math.cos(b) * w; left.push([p[0] + sx, p[1] - cy]); right.unshift([p[0] - sx, p[1] + cy]); p = [p[0] + Math.cos(b) * l / n, p[1] + Math.sin(b) * l / n]; b += bend / n; }
+    x.beginPath(); [...left, ...right].forEach((q, i) => i ? x.lineTo(...tip(...q)) : x.moveTo(...tip(...q))); x.closePath();
+  };
+  const fingers = [], balls = [];
+  for (let i = 0; i <= 40; i++) { const t = .13 + i / 40 * .87, [u, v] = at(t), big = Math.sin(Math.min(1, (t - .1) / .9) * Math.PI) ** .6; balls.push([u, v, (1.1 + (i * 7 % 5) * .28) * big + .25]); }
+  for (let i = 0; i < 19; i++) {
+    const q = i / 18, [u, v] = at(.2 + q * .62), a = mix(-1.75, -4.1, q) + Math.sin(i * 2.3) * .16 + (calm ? 0 : Math.sin(T * 1.1 + i * .8) * .05), l = (6 + (i * 5 % 4) * 1.1) * Math.sin(mix(.5, 2.7, q));
+    fingers.push([u, v, a, l, 1.5]); fingers.push([u + Math.cos(a) * l * .32, v + Math.sin(a) * l * .32, a - .75, l * .6, 1.7]); fingers.push([u + Math.cos(a) * l * .3, v + Math.sin(a) * l * .3, a + .8, l * .5, 1.5]);
+  }
+  x.fillStyle = `rgb(${FOAM})`; x.strokeStyle = "#1d5784"; x.lineWidth = g * .55; x.lineJoin = "round";
+  for (const fill of [false, true]) { // outline first, so that the foam is one white shape with a dark edge
+    for (const [u, v, b] of balls) { x.beginPath(); x.arc(...tip(u, v), g * b, 0, TAU); fill ? x.fill() : x.stroke(); }
+    for (const f of fingers) { hook(...f); fill ? x.fill() : x.stroke(); }
+  }
+  for (let i = 0; i < 46; i++) { const a = i * 2.399, d = calm ? .4 : (T * .09 + i * .137) % 1, u = 10 + (i * 37 % 60) * .85 - d * 14, v = 52 + (i * 23 % 44) * .95 - d * d * 34; x.globalAlpha = Math.min(1, (1 - d) * 2) * k; x.beginPath(); x.arc(...tip(u, v), g * (.22 + (i * 13 % 7) * .08), 0, TAU); x.fill(); } x.globalAlpha = 1;
+}
+function draw(T, dt) {
+  const r = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight;
+  if (c.width !== (w * r | 0) || c.height !== (h * r | 0)) { c.width = w * r; c.height = h * r; } W = w; H = h;
+  const q = calm ? 1 : Math.min(1, dt * 2.6);
+  for (const k in s) s[k] += (goal[k] - s[k]) * (k === "claw" ? q * .55 : q);
+  for (const o of rows) { o.a += (o.to - o.a) * q; o.y += (o.at - o.y) * q; o.l += (o.lit - o.l) * q; o.f += (o.fade - o.f) * q; o.go += ((o.out ? .12 : 1) - o.go) * q; }
+  x.setTransform(r, 0, 0, r, 0, 0); x.fillStyle = "#0a131c"; x.fillRect(0, 0, W, H);
+  // the laptop, and then through its screen into the sea
+  const d = ease(Math.min(1, s.dive)), lw = Math.min(W * (KIND === "PC" ? .6 : .7), H * .62, 620), lh = lw * .6, pc = KIND === "PC", lx = (W - lw * (pc ? 1.34 : 1)) / 2, ly = H * .075;
+  const S = { x: mix(lx, 0, d), y: mix(ly, 0, d), w: mix(lw, W, d), h: mix(lh, H, d) }, z = S.w / lw;
+  if (d < .98) { const m = [S.x + S.w / 2, S.y + S.h * .6], l = x.createRadialGradient(...m, S.w * .2, ...m, S.w * 1.05); l.addColorStop(0, `rgba(58,128,178,${.3 * (1 - d)})`); l.addColorStop(1, "rgba(58,128,178,0)"); x.fillStyle = l; x.fillRect(0, 0, W, H); }
+  x.save(); x.beginPath(); x.roundRect(S.x, S.y, S.w, S.h, mix(12, 0, d)); x.clip();
+  const sky = x.createLinearGradient(0, S.y, 0, S.y + S.h); sky.addColorStop(0, "#0b1824"); sky.addColorStop(.6, "#17324a"); sky.addColorStop(1, "#1c4059"); x.fillStyle = sky; x.fillRect(S.x, S.y, S.w, S.h);
+  if (d < .98) {
+    x.globalAlpha = 1 - d; const u = S.h / 100; heaven(S.x, S.y, S.w, S.h, T, [.26, .27, 6], 1);
+    fuji(S.x + S.w * .64, S.y + S.h * .8, u * 24);
+    for (let i = 0; i < 4; i++) { const base = S.y + S.h * (1 - mix(.13, .5, s.fill) * (1 - i * .2)) + i * u * 3; const P = ridge(S.x, S.x + S.w, base, u * (6 + i * 2.5), u * (34 + i * 8), T * (.8 + i * .22), i); if (i === 2) boat(P, S.x + S.w * (.3 + (calm ? 0 : T * .012) % .5), u * .26, 1, 1); water(P, S.y + S.h, rgb(BLUE, DEEP, i / 3), .75, 1.6 + i * .3); carve(P, u * (7 + i * 2.5), T, .8); }
+    x.globalAlpha = 1;
+  }
+  if (d > .02) {
+    x.globalAlpha = d; heaven(0, 0, W, H, T, [mix(.72, .43, s.claw), mix(.12, .13, s.claw), mix(3.4, 5, s.claw)], 1); x.globalAlpha = d;
+    if (s.claw > .02) { x.globalAlpha = s.claw; fuji(W * .5, H * .87, H * .13); x.globalAlpha = 1; great(s.claw, T); }
+    rows.forEach((o, i) => { if (o.f < .01) return; x.globalAlpha = o.f * d; const P = ridge(0, W, o.y, 4 + o.a, 150 + i * 14, T * (.9 + o.v / 40) + i, i); o.u = (o.u ?? W * (.3 + i * .09)) + (calm ? 0 : dt * W * o.v / 40 * .085 * o.go); if (o.u > W + 60) o.u = -60; boat(P, o.u, Math.min(1.25, gap() / 74), o.l, o.f * (.45 + .55 * o.go)); water(P, H, rgb(rgbOf(i), BLUE, o.l * .75), 0); carve(P, o.a, T, .35 + o.l * .65); x.globalAlpha = 1; x.save(); x.globalAlpha = o.f * d; line(P, .28 + o.l * .72, 1.4 + o.l * 1.8); x.restore(); });
+    if (s.claw > .02) for (let i = 0; i < 3; i++) { x.globalAlpha = s.claw; const P = ridge(0, W, H * (.9 + i * .045), H * (.035 + i * .008), 210 + i * 50, T * (.7 + i * .2), i + 5); if (i === 1) { boat(P, W * .3 + (calm ? 0 : Math.sin(T * .16) * W * .035), Math.min(1.7, H / 480), 1, 1); } water(P, H, ["#215f8d", "#184a70", "#0f3450"][i], 0); carve(P, H * (.035 + i * .008), T, .9); line(P, .85 * s.claw, 2 + i * .5); }
+    x.globalAlpha = 1; tanks(T);
+  }
+  x.restore();
+  if (d < .98) { // frame, keyboard and the parts that light up
+    x.globalAlpha = 1 - d; x.strokeStyle = "#5e7486"; x.lineWidth = 2; x.beginPath(); x.roundRect(S.x - 9 * z, S.y - 9 * z, S.w + 18 * z, S.h + 18 * z, 18 * z); x.stroke();
+    const by = S.y + S.h + 9 * z, bh = lw * .17 * z, over = lw * .1 * z, gs = z * lw / 560, lit = k => rgb([38, 54, 68], [125, 184, 232], k);
+    const chip = (px, py, pw, ph) => { x.fillStyle = lit(s.chip); x.beginPath(); x.roundRect(px, py, pw, ph, 6 * gs); x.fill(); if (s.chip > .05) { x.save(); x.clip(); water(ridge(px, px + pw, py + ph * .8, ph * .47 * s.chip, 44 * gs, T * 4, 1), py + ph, "#1d5784", .9, 1.5); x.restore(); } };
+    const cores = (px, py, per) => { for (let i = 0; i < 16; i++) { const on = Math.max(0, Math.min(1, s.cores * 17 - i)), a = calm ? 1 : .82 + .18 * Math.sin(T * 5 + i); x.fillStyle = lit(on * a); x.beginPath(); x.roundRect(px + i % per * 22 * gs, py + Math.floor(i / per) * 18 * gs, 16 * gs, 12 * gs, 3 * gs); x.fill(); } };
+    if (KIND === "PC") { // monitor on a stand, and the tower beside it
+      const mid = S.x + S.w / 2, foot = by + 62 * gs;
+      x.fillStyle = "#0e1a25"; x.beginPath(); x.moveTo(mid - 24 * gs, by); x.lineTo(mid - 32 * gs, foot); x.lineTo(mid + 32 * gs, foot); x.lineTo(mid + 24 * gs, by); x.fill(); x.stroke(); x.beginPath(); x.roundRect(mid - 92 * gs, foot, 184 * gs, 9 * gs, 4 * gs); x.fill(); x.stroke();
+      const tx = S.x + S.w + 40 * gs, ty = S.y + 8 * gs, tw = 152 * gs, th = foot + 9 * gs - ty, in_ = tx + 24 * gs;
+      x.beginPath(); x.roundRect(tx, ty, tw, th, 12 * gs); x.fill(); x.stroke();
+      x.lineWidth = 1.2; x.beginPath(); x.roundRect(tx + 12 * gs, ty + 12 * gs, tw - 24 * gs, th - 62 * gs, 7 * gs); x.stroke(); x.lineWidth = 2;
+      cores(in_, ty + 36 * gs, 4);
+      for (let i = 0; i < 4; i++) { x.fillStyle = lit(Math.max(0, Math.min(1, s.fill * 4.4 - i))); x.beginPath(); x.roundRect(in_ + i * 28 * gs, ty + 130 * gs, 18 * gs, 62 * gs, 3 * gs); x.fill(); }
+      chip(in_ - 4 * gs, ty + 216 * gs, 112 * gs, 44 * gs);
+      x.fillStyle = "#5e7486"; x.beginPath(); x.arc(tx + tw / 2, ty + th - 25 * gs, 5 * gs, 0, TAU); x.fill();
+    } else {
+      x.beginPath(); x.moveTo(S.x - 6 * z, by); x.lineTo(S.x + S.w + 6 * z, by); x.lineTo(S.x + S.w + over, by + bh); x.quadraticCurveTo(S.x + S.w + over, by + bh + 9 * z, S.x + S.w + over - 12 * z, by + bh + 9 * z); x.lineTo(S.x - over + 12 * z, by + bh + 9 * z); x.quadraticCurveTo(S.x - over, by + bh + 9 * z, S.x - over, by + bh); x.closePath(); x.fillStyle = "#0e1a25"; x.fill(); x.stroke();
+      const cx = W / 2, my = by + bh * .5;
+      cores(cx + 28 * gs, my - 15 * gs, 8); chip(cx - 206 * gs, my - 15 * gs, 176 * gs, 30 * gs);
+    }
+    x.globalAlpha = 1;
+  }
+  x.fillStyle = x.createPattern(paper, "repeat"); x.fillRect(0, 0, W, H);
+  const edge = x.createRadialGradient(W / 2, H * .46, Math.min(W, H) * .45, W / 2, H * .46, Math.hypot(W, H) * .62); edge.addColorStop(0, "rgba(5,11,17,0)"); edge.addColorStop(1, "rgba(5,11,17,.5)"); x.fillStyle = edge; x.fillRect(0, 0, W, H);
+  $("tags").childNodes.forEach((t, i) => { if (rows[i]) t.style.top = rows[i].y + gap() * .24 + "px"; });
+}
+/** Two memories, one model: the water shows how many GB of it lie in which one. */
+const CARD = 12, RAM = 32, tank = i => { const h = H * .46, w = Math.min(W * .3, 330), hh = h * (i ? 1 : .62); return { x: W / 2 + (i ? 34 : -34 - w), y: H * .8 - hh, w, h: hh, gb: i ? RAM : CARD }; };
+function tanks(T) {
+  if (s.tanks < .01) return;
+  [s.card, s.ram].forEach((gb, i) => {
+    const t = tank(i), full = Math.min(1, gb / t.gb), top = t.y + t.h * (1 - full);
+    x.save(); x.globalAlpha = s.tanks; x.beginPath(); x.roundRect(t.x, t.y, t.w, t.h, 16); x.fillStyle = "rgba(7,15,23,.62)"; x.fill();
+    x.save(); x.clip();
+    if (gb > .1) for (let k = 0; k < 3; k++) { const P = ridge(t.x, t.x + t.w, top + 14 + k * 20, 13 + k * 3, 74 + k * 18, T * (i ? .7 : 1.9) + k, k + i * 3); water(P, t.y + t.h + 20, rgb(i ? [34, 84, 120] : [52, 132, 190], DEEP, k / 3), .85, 1.8); carve(P, 13 + k * 3, T, .7); }
+    x.restore();
+    x.lineWidth = 2; x.strokeStyle = i ? "#5e7486" : rgb([94, 116, 134], [240, 147, 124], s.over); x.beginPath(); x.roundRect(t.x, t.y, t.w, t.h, 16); x.stroke(); x.restore();
+    if (!i && s.over > .05) { x.save(); x.globalAlpha = s.tanks * s.over; x.fillStyle = `rgb(${FOAM})`; for (let k = 0; k < 26; k++) { const q = calm ? .3 : (T * .7 + k * .137) % 1, side = k % 2 ? 1 : -1; x.beginPath(); x.arc(t.x + (side > 0 ? t.w : 0) + side * q * (14 + k % 5 * 6), t.y + 4 - Math.sin(q * 3) * 26 + q * q * 120, 1.4 + k % 3, 0, TAU); x.fill(); } x.restore(); }
+  });
+  [["tc", 0, s.card], ["tr", 1, s.ram]].forEach(([id, i, gb]) => { const t = tank(i), e = $(id); e.style.left = t.x + "px"; e.style.width = t.w + "px"; e.style.top = t.y - 58 + "px"; e.querySelector("output").textContent = `${gb.toFixed(1)} GB`; });
+}
+/** Only for a graphics card with its own memory: the part of the model on the card decides the speed. */
+async function share() {
+  $("st").textContent = "Where should the model live?"; $("ss").textContent = "Qwen3.6 35B A3B has 16.8 GB. The graphics card is fast but small, the main memory is big but slower.";
+  $("tags").replaceChildren(); $("split").hidden = false; show("sea"); goal.tanks = 1;
+  const at = async (card, words, over, ms) => { goal.card = card; goal.ram = Math.max(0, 16.8 - card); goal.over = over; $("verdict").textContent = words; if (fast) Object.assign(s, goal); await wait(ms); };
+  Object.assign(s, { card: 0, ram: 0 });
+  await at(16.8, "All on the card? It does not fit.", 1, 3600);
+  await at(5, "A small part on the card? It runs, but the fast memory stays half empty.", 0, 3600);
+  await at(10, "10 GB on the card, the rest in main memory. The last 2 GB stay free for your chat and the screen.", 0, 5200);
+}
+const rgbOf = i => { const k = i / Math.max(1, rows.length - 1); return [0, 1, 2].map(j => mix([24, 58, 84][j], NIGHT[j] + 3, k)); };
+const line = (P, a, w) => { x.globalAlpha *= a; x.strokeStyle = `rgb(${FOAM})`; x.lineWidth = w; x.lineJoin = "round"; x.beginPath(); P.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke(); };
+const gap = () => innerHeight * .7 / Math.max(4, rows.length);
+let last = performance.now(), clock = 3;
+(function loop(t) { const dt = Math.min(.05, (t - last) / 1000); last = t; if (!calm) clock += dt; draw(clock, dt); requestAnimationFrame(loop); })(last);
+
+const words = () => { document.querySelectorAll("h1 i, p i").forEach(e => { e.textContent = KIND; }); const pc = KIND === "PC", put = (id, t) => { $(id).textContent = t; };
+  put("f1", pc ? "10 GB" : "34 tok/s"); put("g1", pc ? "on the graphics card" : "faster than you can read"); put("f2", pc ? "6.8 GB" : "16.8 GB"); put("g2", pc ? "in main memory" : "of your 31 GB memory");
+  put("why", pc ? "It is too big for the card alone. Darwin tries different splits and keeps the fastest one that still leaves room for your chat." : "It is the biggest of the five and still faster than two smaller ones. Your settings were already good: Darwin found 2 percent more.");
+  document.querySelector("#note span").textContent = pc ? "Draft. Example PC, nothing measured on it. Speeds are from the laptop." : "Draft. Real measurements from this laptop, played faster."; $("kind").textContent = KIND === "PC" ? "Show as laptop" : "Show as PC"; };
+$("kind").onclick = () => { KIND = KIND === "PC" ? "laptop" : "PC"; words(); reset(); };
+words();
+const show = id => document.querySelectorAll(".scene").forEach(e => { e.classList.toggle("on", e.id === id); e.inert = e.id !== id; });
+const JUMP = location.hash.slice(1); let fast = !!JUMP;
+const wait = ms => new Promise((ok, no) => { const me = run; setTimeout(() => me === run ? ok() : no("stopped"), fast ? 0 : ms); });
+function cast(list) {
+  $("tags").replaceChildren(...list.map(m => { const t = document.createElement("div"), b = document.createElement("b"), d = document.createElement("span"), o = document.createElement("output"); t.className = "tag"; b.textContent = m.n; d.textContent = m.d ?? `${m.gb} GB`; t.append(b, d, o); return t; }));
+  rows = list.map(m => ({ a: 0, to: 0, l: 0, lit: 0, f: 0, fade: 0, go: 1, v: m.v, y: 0, at: 0 }));
+  rows.forEach((o, i) => { o.y = o.at = innerHeight * .3 + gap() * i + gap() * .1; });
+}
+addEventListener("resize", () => rows.forEach((o, i) => { o.at = innerHeight * .3 + gap() * i + gap() * .1; }));
+/** Each one is measured: its wave rises to its real speed. Then the slower ones calm down. */
+async function compete(list, title, sub, top) {
+  $("st").textContent = title; $("ss").textContent = sub; cast(list); show("sea"); await wait(700);
+  const tags = [...$("tags").children], high = v => gap() * .62 * Math.max(.12, (v - top[0]) / (top[1] - top[0]));
+  for (const [i, m] of list.entries()) {
+    const o = rows[i], out = tags[i].querySelector("output"); o.fade = 1; o.lit = 1; tags[i].classList.add("in");
+    for (let k = 1; k <= 14; k++) { const v = m.v * (1 - (1 - k / 14) ** 3); o.to = high(v); out.innerHTML = `${v.toFixed(k === 14 && top[0] ? 1 : 0)} <small>tok/s</small>`; await wait(95); }
+    o.lit = .35; await wait(250);
+  }
+  await wait(700);
+  const order = list.map((m, i) => i).filter(i => !list[i].win);
+  for (const i of order) { rows[i].to = 0; rows[i].lit = 0; rows[i].out = true; tags[i].classList.add("out"); tags[i].querySelector("span").textContent = list[i].why; await wait(850); }
+  const w = list.findIndex(m => m.win); rows[w].lit = 1; tags[w].querySelector("span").textContent = list[w].why; await wait(2200);
+}
+async function play() {
+  run++;
+  try {
+    show("probe"); const tell = (b, p) => { $("pb").textContent = b; $("pp").textContent = p; };
+    const pc = KIND === "PC";
+    $("split").hidden = true;
+    if (pc) { tell("12 GB on the graphics card", "Whatever fits in here runs fast"); goal.chip = 1; await wait(2500); tell("32 GB of main memory", "Bigger, but slower. The rest goes here"); goal.fill = 1; await wait(2500); }
+    else { tell("31 GB of memory", "Shared by the processor and the graphics chip"); goal.fill = 1; await wait(2300); tell("Intel Arc graphics", "This is where the models will run"); goal.chip = 1; await wait(2300); }
+    tell("16 processor cores", "Four of them are fast ones"); goal.cores = 1; await wait(2500);
+    show(""); goal.dive = 1; if (fast) s.dive = 1; await wait(1100);
+    await compete(MODELS, `Five models, one ${KIND}`, "Higher wave, faster boat: that model writes faster.", [0, 41]);
+    if (JUMP === "sea" && fast) return;
+    show(""); rows.forEach(o => { o.fade = 0; }); await wait(700);
+    if (pc) await share(); else await compete(SETTINGS, "Now the winner, four ways", "Same model, other settings. The differences are small, so this view is magnified.", [31.5, 34.3]);
+    if ((JUMP === "settings" || JUMP === "split") && fast) return;
+    show(""); rows.forEach(o => { o.fade = 0; }); goal.claw = 1; goal.tanks = 0; goal.over = 0; if (fast) { s.claw = 1; s.tanks = 0; } $("split").hidden = true; await wait(1500); show("end");
+    if (JUMP === "feel" && fast) feel();
+    fast = false;
+  } catch (e) { if (e !== "stopped") throw e; }
+}
+function reset() { run++; fast = false; rows.forEach(o => { o.fade = 0; }); Object.assign(goal, { dive: 0, fill: 0, chip: 0, cores: 0, claw: 0, tanks: 0, over: 0 }); show("start"); }
+let race = 0;
+function feel() {
+  show("feel"); const me = ++race, t0 = performance.now(), pieces = TEXT.match(/ ?[^ ]{1,5}/g);
+  const panes = [MODELS[2], MODELS[4]].map(m => { const p = document.createElement("div"); p.className = "pane"; p.innerHTML = `<header><b>${m.n}</b><span></span></header><p></p>`; return { p, m, text: p.querySelector("p"), side: p.querySelector("span") }; });
+  $("pair").replaceChildren(...panes.map(a => a.p));
+  (function go() {
+    if (me !== race || !$("feel").classList.contains("on")) return;
+    const sec = (performance.now() - t0) / 1000; let open = false;
+    for (const a of panes) { const n = Math.min(pieces.length, Math.floor(sec * a.m.v)); a.text.textContent = pieces.slice(0, n).join(""); const end = pieces.length / a.m.v; a.side.textContent = n < pieces.length ? `${Math.round(a.m.v)} tok/s` : `done in ${end.toFixed(1)} s`; a.p.classList.toggle("done", n >= pieces.length); open ||= n < pieces.length; }
+    if (open) requestAnimationFrame(go);
+  })();
+}
+$("go").onclick = play; $("stop").onclick = reset; $("see").onclick = feel; $("again").onclick = feel; $("back").onclick = () => { race++; show("end"); };
+$("use").onclick = () => { $("use").textContent = "This is only a draft"; setTimeout(reset, 1400); };
+if (JUMP) play(); else show("start");
+</script></body></html>

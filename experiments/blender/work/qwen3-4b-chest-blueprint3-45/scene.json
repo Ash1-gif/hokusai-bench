@@ -1,0 +1,165 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "truetonne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -0.1,
+    0.0
+   ],
+   "bbox_max": [
+    0.2,
+    0.1,
+    1.2
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.6
+   ],
+   "size": [
+    0.4,
+    0.2,
+    1.2
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "deckel",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    0.0316,
+    1.185
+   ],
+   "bbox_max": [
+    0.2,
+    0.3819,
+    1.4755
+   ],
+   "center": [
+    0.0,
+    0.2068,
+    1.3302
+   ],
+   "size": [
+    0.4,
+    0.3503,
+    0.2905
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hohlung",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.175,
+    -0.075,
+    1.18
+   ],
+   "bbox_max": [
+    0.175,
+    0.075,
+    2.08
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.63
+   ],
+   "size": [
+    0.35,
+    0.15,
+    0.9
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "schiebevorhang",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.2,
+    -0.025,
+    1.19
+   ],
+   "bbox_max": [
+    0.2,
+    0.025,
+    1.39
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.29
+   ],
+   "size": [
+    0.4,
+    0.05,
+    0.2
+   ],
+   "color": [
+    0.545,
+    0.271,
+    0.075
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "schloss",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.025,
+    -0.1475,
+    1.435
+   ],
+   "bbox_max": [
+    0.025,
+    -0.0975,
+    1.535
+   ],
+   "center": [
+    0.0,
+    -0.1225,
+    1.485
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.1
+   ],
+   "color": [
+    1.0,
+    0.843,
+    0.0
+   ],
+   "parent": null,
+   "verts": 64
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+[
+ {
+  "answer": "{\n  \"plan\": \"Erkennbar an: einem zylindrischen Körper mit einem Henkel an der Seite und einem hohlen Innenraum. Größe: Die Tasse hat einen Durchmesser von 0,1 m und eine Höhe von 0,12 m. Der Henkel ist ein Torus, der seitlich an der Tasse befestigt ist und etwa die Hälfte der Höhe der Tasse überspannt.\",\n  \"parts\": [\n    {\n      \"name\": \"tassen_koerper\",\n      \"shape\": \"cylinder\",\n      \"diameter\": 0.1,\n      \"length\": 0.12,\n      \"color\": \"#ffffff\",\n      \"on\": \"ground\",\n      \"side\": \"top\",\n      \"open_top\": true\n    },\n    {\n      \"name\": \"henkel\",\n      \"shape\": \"torus\",\n      \"diameter\": 0.08,\n      \"thickness\": 0.01,\n      \"color\": \"#ffffff\",\n      \"on\": \"tassen_koerper\",\n      \"side\": \"right\",\n      \"shift\": [0, 0, 0.03]\n    },\n    {\n      \"name\": \"kaffee_inhalt\",\n      \"shape\": \"cylinder\",\n      \"diameter\": 0.08,\n      \"length\": 0.1,\n      \"color\": \"#3c2a21\",\n      \"on\": \"tassen_koerper\",\n      \"side\": \"bottom\",\n      \"shift\": [0, 0, 0.01]\n    }\n  ]\n}",
+  "problems": []
+ }
+]

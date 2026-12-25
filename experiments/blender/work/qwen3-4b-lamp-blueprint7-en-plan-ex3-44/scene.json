@@ -1,0 +1,165 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "base",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.15,
+    -0.15,
+    0.0
+   ],
+   "bbox_max": [
+    0.15,
+    0.15,
+    0.1
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.05
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.1
+   ],
+   "color": [
+    0.557,
+    0.294,
+    0.137
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "socket",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.05,
+    0.0975
+   ],
+   "bbox_max": [
+    0.05,
+    0.05,
+    0.1475
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1225
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.05
+   ],
+   "color": [
+    0.824,
+    0.651,
+    0.475
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "bulb",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.145
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.1889
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1669
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.0439
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 770
+  },
+  {
+   "name": "lampenstiel",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.01,
+    -0.1,
+    0.1465
+   ],
+   "bbox_max": [
+    0.01,
+    0.1,
+    0.1665
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1565
+   ],
+   "size": [
+    0.02,
+    0.2,
+    0.02
+   ],
+   "color": [
+    0.824,
+    0.651,
+    0.475
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "lampenlicht",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.025,
+    -0.025,
+    0.164
+   ],
+   "bbox_max": [
+    0.025,
+    0.025,
+    0.2079
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.186
+   ],
+   "size": [
+    0.05,
+    0.05,
+    0.0439
+   ],
+   "color": [
+    1.0,
+    1.0,
+    0.0
+   ],
+   "parent": null,
+   "verts": 770
+  }
+ ]
+}

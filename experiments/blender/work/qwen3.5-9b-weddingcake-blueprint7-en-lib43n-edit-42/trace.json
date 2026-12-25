@@ -1,0 +1,13 @@
+[
+ {
+  "answer": "{\n  \"stretch\": [1, 1, 1],\n  \"remove\": [\"kerze_1\", \"kerze_2\", \"kerze_3\", \"kerze_4\", \"flamme_1\", \"flamme_2\", \"flamme_3\", \"flamme_4\", \"glasur\"],\n  \"change\": [],\n  \"add\": [\n    {\n      \"name\": \"herz\",\n      \"shape\": \"torus\",\n      \"diameter\": 0.08,\n      \"thickness\": 0.01,\n      \"color\": \"#ff6b8a\",\n      \"on\": \"oben\",\n      \"side\": \"top\",\n      \"shift\": [0, 0, 0],\n      \"points\": \"front\"\n    },\n    {\n      \"name\": \"ring\",\n      \"shape\": \"torus\",\n      \"diameter\": 0.05,\n      \"thickness\": 0.008,\n      \"color\": \"#ffd700\",\n      \"on\": \"herz\",\n      \"side\": \"front\",\n      \"shift\": [0, 0, 0],\n      \"points\": \"front\"\n    },\n    {\n      \"name\": \"ring_2\",\n      \"shape\": \"torus\",\n      \"diameter\": 0.04,\n      \"thickness\": 0.006,\n      \"color\": \"#ffd700\",\n      \"on\": \"ring\",\n      \"side\": \"front\",\n      \"shift\": [0, 0, 0],\n      \"points\": \"front\"\n    }\n  ]\n}",
+  "problems": [
+   "'ring' ließ sich nicht an 'herz' setzen.",
+   "'ring_2' ließ sich nicht an 'ring' setzen."
+  ]
+ },
+ {
+  "answer": "{\n  \"stretch\": [1, 1, 1],\n  \"remove\": [\"kerze_1\", \"kerze_2\", \"kerze_3\", \"kerze_4\", \"flamme_1\", \"flamme_2\", \"flamme_3\", \"flamme_4\", \"glasur\"],\n  \"change\": [\n    {\n      \"name\": \"mitte\",\n      \"color\": \"#f0c8a0\"\n    },\n    {\n      \"name\": \"oben\",\n      \"color\": \"#ff6b8a\"\n    }\n  ],\n  \"add\": [\n    {\n      \"name\": \"herz\",\n      \"shape\": \"torus\",\n      \"diameter\": 0.08,\n      \"thickness\": 0.01,\n      \"color\": \"#ff6b8a\",\n      \"on\": \"oben\",\n      \"side\": \"top\",\n      \"shift\": [0, 0, 0],\n      \"points\": \"front\"\n    },\n    {\n      \"name\": \"ring\",\n      \"shape\": \"torus\",\n      \"diameter\": 0.05,\n      \"thickness\": 0.008,\n      \"color\": \"#ffd700\",\n      \"on\": \"herz\",\n      \"side\": \"top\",\n      \"shift\": [0, 0, 0],\n      \"points\": \"front\"\n    },\n    {\n      \"name\": \"ring_2\",\n      \"shape\": \"torus\",\n      \"diameter\": 0.04,\n      \"thickness\": 0.006,\n      \"color\": \"#ffd700\",\n      \"on\": \"ring\",\n      \"side\": \"top\",\n      \"shift\": [0, 0, 0],\n      \"points\": \"front\"\n    }\n  ]\n}",
+  "problems": []
+ }
+]

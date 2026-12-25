@@ -1,0 +1,26 @@
+id = "svg.clock"
+version = 2
+suite = "F"
+title = "Design-Auftrag: Uhr, die 4:40 zeigt (SVG)"
+kind = "chat"
+quick = false
+level = "hard"
+max_tokens = 4096
+grader = "svg_design"
+grader_args = { pass_score = 80, max_colors = 5, jury = "eine runde Wanduhr mit zwölf Strichen, die 4 Uhr 40 zeigt", requirements = [
+  { label = "rundes Zifferblatt", tag = ["circle", "ellipse", "path"], min_area = 0.4 },
+  { label = "zwölf gleichmäßige graue Striche", ticks = 12, tag = ["line", "rect", "path", "polygon", "polyline"], color = "gray" },
+  { label = "blauer Stundenzeiger auf 4:40", hand = 140, tag = ["line", "rect", "path", "polygon", "polyline"], color = "blue" },
+  { label = "roter Minutenzeiger auf 40, länger als der Stundenzeiger", hand = 240, tag = ["line", "rect", "path", "polygon", "polyline"], color = "red", longer_than = { tag = ["line", "rect", "path", "polygon", "polyline"], color = "blue" } },
+] }
+prompt = """
+Zeichne eine runde Wanduhr als SVG, die genau 4:40 Uhr zeigt.
+
+Regeln:
+- viewBox="0 0 200 200", die Mitte der Uhr liegt bei (100, 100), höchstens 5 Farben, keine Schrift, keine Bilder, kein Skript.
+- Ein großes rundes Zifferblatt.
+- Zwölf kurze Striche für die Stunden am Rand, gleichmäßig verteilt, in Grau (#888888). Jeder Strich ist ein eigenes Element.
+- Ein kurzer Stundenzeiger in Blau (#1f5fd0) und ein längerer Minutenzeiger in Rot (#d02020). Beide beginnen in der Mitte.
+- Der Stundenzeiger steht so, wie er bei einer echten Uhr um 4:40 steht, also nicht genau auf der 4.
+- Antworte nur mit dem SVG in einem Codeblock ```svg … ```.
+"""

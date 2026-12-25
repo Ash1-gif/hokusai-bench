@@ -1,0 +1,261 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "stamm",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2,
+    -0.2,
+    0.0
+   ],
+   "bbox_max": [
+    0.2,
+    0.2,
+    3.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    1.5
+   ],
+   "size": [
+    0.4,
+    0.4,
+    3.0
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kronen_basis",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -1.75,
+    -1.75,
+    2.98
+   ],
+   "bbox_max": [
+    1.75,
+    1.75,
+    6.48
+   ],
+   "center": [
+    0.0,
+    0.0,
+    4.73
+   ],
+   "size": [
+    3.5,
+    3.5,
+    3.5
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "ast_links",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -1.68,
+    -0.075,
+    2.425
+   ],
+   "bbox_max": [
+    -0.18,
+    0.075,
+    2.575
+   ],
+   "center": [
+    -0.93,
+    0.0,
+    2.5
+   ],
+   "size": [
+    1.5,
+    0.15,
+    0.15
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "ast_rechts",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.18,
+    -0.075,
+    2.625
+   ],
+   "bbox_max": [
+    1.68,
+    0.075,
+    2.775
+   ],
+   "center": [
+    0.93,
+    0.0,
+    2.7
+   ],
+   "size": [
+    1.5,
+    0.15,
+    0.15
+   ],
+   "color": [
+    0.545,
+    0.353,
+    0.169
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "kronen_oben",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -1.25,
+    -1.25,
+    6.46
+   ],
+   "bbox_max": [
+    1.25,
+    1.25,
+    8.96
+   ],
+   "center": [
+    0.0,
+    0.0,
+    7.71
+   ],
+   "size": [
+    2.5,
+    2.5,
+    2.5
+   ],
+   "color": [
+    0.133,
+    0.545,
+    0.133
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "laub_links",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -2.86,
+    -0.6,
+    1.9712
+   ],
+   "bbox_max": [
+    -1.66,
+    0.6,
+    3.1712
+   ],
+   "center": [
+    -2.26,
+    0.0,
+    2.5712
+   ],
+   "size": [
+    1.2,
+    1.2,
+    1.2
+   ],
+   "color": [
+    0.196,
+    0.804,
+    0.196
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "laub_rechts",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    1.66,
+    -0.6,
+    2.1712
+   ],
+   "bbox_max": [
+    2.86,
+    0.6,
+    3.3712
+   ],
+   "center": [
+    2.26,
+    0.0,
+    2.7712
+   ],
+   "size": [
+    1.2,
+    1.2,
+    1.2
+   ],
+   "color": [
+    0.196,
+    0.804,
+    0.196
+   ],
+   "parent": null,
+   "verts": 482
+  },
+  {
+   "name": "laub_hinten",
+   "type": "MESH",
+   "kind": "sphere",
+   "bbox_min": [
+    -0.75,
+    1.73,
+    3.98
+   ],
+   "bbox_max": [
+    0.75,
+    3.23,
+    5.48
+   ],
+   "center": [
+    0.0,
+    2.48,
+    4.73
+   ],
+   "size": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "color": [
+    0.0,
+    0.392,
+    0.0
+   ],
+   "parent": null,
+   "verts": 482
+  }
+ ]
+}

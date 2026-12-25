@@ -1,0 +1,613 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "hausgrund",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.0,
+    -2.0,
+    1.9
+   ],
+   "bbox_max": [
+    2.0,
+    2.0,
+    2.1
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.0
+   ],
+   "size": [
+    4.0,
+    4.0,
+    0.2
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hauswand_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.0,
+    -2.19,
+    0.0
+   ],
+   "bbox_max": [
+    2.0,
+    -1.99,
+    4.0
+   ],
+   "center": [
+    0.0,
+    -2.09,
+    2.0
+   ],
+   "size": [
+    4.0,
+    0.2,
+    4.0
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hauswand_hinten",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.0,
+    1.99,
+    0.0
+   ],
+   "bbox_max": [
+    2.0,
+    2.19,
+    4.0
+   ],
+   "center": [
+    0.0,
+    2.09,
+    2.0
+   ],
+   "size": [
+    4.0,
+    0.2,
+    4.0
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hauswand_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.19,
+    -2.0,
+    0.0
+   ],
+   "bbox_max": [
+    -1.99,
+    2.0,
+    4.0
+   ],
+   "center": [
+    -2.09,
+    0.0,
+    2.0
+   ],
+   "size": [
+    0.2,
+    4.0,
+    4.0
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "hauswand_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.99,
+    -2.0,
+    0.0
+   ],
+   "bbox_max": [
+    2.19,
+    2.0,
+    4.0
+   ],
+   "center": [
+    2.09,
+    0.0,
+    2.0
+   ],
+   "size": [
+    0.2,
+    4.0,
+    4.0
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "dach",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.0,
+    -2.0,
+    2.08
+   ],
+   "bbox_max": [
+    2.0,
+    2.0,
+    2.48
+   ],
+   "center": [
+    0.0,
+    0.0,
+    2.28
+   ],
+   "size": [
+    4.0,
+    4.0,
+    0.4
+   ],
+   "color": [
+    0.816,
+    0.816,
+    0.816
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "treppe",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -0.5,
+    2.08
+   ],
+   "bbox_max": [
+    0.1,
+    0.5,
+    5.08
+   ],
+   "center": [
+    0.0,
+    0.0,
+    3.58
+   ],
+   "size": [
+    0.2,
+    1.0,
+    3.0
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "durchgang",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.0,
+    -0.25,
+    2.08
+   ],
+   "bbox_max": [
+    2.0,
+    0.25,
+    4.08
+   ],
+   "center": [
+    1.0,
+    0.0,
+    3.08
+   ],
+   "size": [
+    2.0,
+    0.5,
+    2.0
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kellerdurchgang",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.0,
+    -0.25,
+    2.08
+   ],
+   "bbox_max": [
+    2.0,
+    0.25,
+    4.08
+   ],
+   "center": [
+    1.0,
+    0.0,
+    3.08
+   ],
+   "size": [
+    2.0,
+    0.5,
+    2.0
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "kellerdurchgang_2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.0,
+    -0.25,
+    2.08
+   ],
+   "bbox_max": [
+    2.0,
+    0.25,
+    4.08
+   ],
+   "center": [
+    1.0,
+    0.0,
+    3.08
+   ],
+   "size": [
+    2.0,
+    0.5,
+    2.0
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_vorne",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.0,
+    -2.34,
+    3.98
+   ],
+   "bbox_max": [
+    2.0,
+    -1.84,
+    4.98
+   ],
+   "center": [
+    1.5,
+    -2.09,
+    4.48
+   ],
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_hinter",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.0,
+    1.84,
+    3.98
+   ],
+   "bbox_max": [
+    2.0,
+    2.34,
+    4.98
+   ],
+   "center": [
+    1.5,
+    2.09,
+    4.48
+   ],
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_links",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -2.34,
+    -0.5,
+    3.98
+   ],
+   "bbox_max": [
+    -1.84,
+    0.5,
+    4.98
+   ],
+   "center": [
+    -2.09,
+    0.0,
+    4.48
+   ],
+   "size": [
+    0.5,
+    1.0,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "fenster_rechts",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    1.84,
+    -0.5,
+    3.98
+   ],
+   "bbox_max": [
+    2.34,
+    0.5,
+    4.98
+   ],
+   "center": [
+    2.09,
+    0.0,
+    4.48
+   ],
+   "size": [
+    0.5,
+    1.0,
+    1.0
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "treppe_stufe_1",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -0.5,
+    5.07
+   ],
+   "bbox_max": [
+    0.1,
+    0.5,
+    5.27
+   ],
+   "center": [
+    0.0,
+    0.0,
+    5.17
+   ],
+   "size": [
+    0.2,
+    1.0,
+    0.2
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "treppe_stufe_2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -0.5,
+    5.07
+   ],
+   "bbox_max": [
+    0.1,
+    0.5,
+    5.27
+   ],
+   "center": [
+    0.0,
+    0.0,
+    5.17
+   ],
+   "size": [
+    0.2,
+    1.0,
+    0.2
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "treppe_stufe_3",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -0.5,
+    5.07
+   ],
+   "bbox_max": [
+    0.1,
+    0.5,
+    5.27
+   ],
+   "center": [
+    0.0,
+    0.0,
+    5.17
+   ],
+   "size": [
+    0.2,
+    1.0,
+    0.2
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "treppe_stufe_4",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -0.5,
+    5.07
+   ],
+   "bbox_max": [
+    0.1,
+    0.5,
+    5.27
+   ],
+   "center": [
+    0.0,
+    0.0,
+    5.17
+   ],
+   "size": [
+    0.2,
+    1.0,
+    0.2
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "treppe_stufe_5",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -0.5,
+    5.07
+   ],
+   "bbox_max": [
+    0.1,
+    0.5,
+    5.27
+   ],
+   "center": [
+    0.0,
+    0.0,
+    5.17
+   ],
+   "size": [
+    0.2,
+    1.0,
+    0.2
+   ],
+   "color": [
+    0.502,
+    0.502,
+    0.502
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

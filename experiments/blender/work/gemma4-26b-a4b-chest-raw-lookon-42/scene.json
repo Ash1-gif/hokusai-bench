@@ -1,0 +1,193 @@
+{
+ "title": "Schatztruhe aus Holz mit goldenem Schloss",
+ "objects": [
+  {
+   "name": "Chest_Body",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.0,
+    -0.6,
+    0.0
+   ],
+   "bbox_max": [
+    1.0,
+    0.6,
+    1.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "size": [
+    2.0,
+    1.2,
+    1.0
+   ],
+   "color": null,
+   "parent": null,
+   "verts": 16
+  },
+  {
+   "name": "Lid",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.0,
+    0.305,
+    1.0544
+   ],
+   "bbox_max": [
+    1.0,
+    0.833,
+    2.209
+   ],
+   "center": [
+    0.0,
+    0.569,
+    1.6317
+   ],
+   "size": [
+    2.0,
+    0.528,
+    1.1546
+   ],
+   "color": [
+    0.3,
+    0.15,
+    0.05
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Lock",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.1,
+    -0.65,
+    0.4
+   ],
+   "bbox_max": [
+    0.1,
+    -0.55,
+    0.6
+   ],
+   "center": [
+    0.0,
+    -0.6,
+    0.5
+   ],
+   "size": [
+    0.2,
+    0.1,
+    0.2
+   ],
+   "color": [
+    1.0,
+    0.8,
+    0.1
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Plank_0",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.7167,
+    -0.625,
+    0.25
+   ],
+   "bbox_max": [
+    -0.6167,
+    -0.575,
+    0.75
+   ],
+   "center": [
+    -0.6667,
+    -0.6,
+    0.5
+   ],
+   "size": [
+    0.1,
+    0.05,
+    0.5
+   ],
+   "color": [
+    0.3,
+    0.15,
+    0.05
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Plank_1",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.05,
+    -0.625,
+    0.25
+   ],
+   "bbox_max": [
+    0.05,
+    -0.575,
+    0.75
+   ],
+   "center": [
+    0.0,
+    -0.6,
+    0.5
+   ],
+   "size": [
+    0.1,
+    0.05,
+    0.5
+   ],
+   "color": [
+    0.3,
+    0.15,
+    0.05
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "Plank_2",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    0.6167,
+    -0.625,
+    0.25
+   ],
+   "bbox_max": [
+    0.7167,
+    -0.575,
+    0.75
+   ],
+   "center": [
+    0.6667,
+    -0.6,
+    0.5
+   ],
+   "size": [
+    0.1,
+    0.05,
+    0.5
+   ],
+   "color": [
+    0.3,
+    0.15,
+    0.05
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}

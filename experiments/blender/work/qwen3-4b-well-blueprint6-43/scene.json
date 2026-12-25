@@ -1,0 +1,229 @@
+{
+ "ok": true,
+ "objects": [
+  {
+   "name": "steinbrunnen",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -1.0,
+    -0.5,
+    0.19
+   ],
+   "bbox_max": [
+    1.0,
+    0.5,
+    0.69
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.44
+   ],
+   "size": [
+    2.0,
+    1.0,
+    0.5
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  },
+  {
+   "name": "brunnenkante",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.1,
+    -0.05,
+    0.68
+   ],
+   "bbox_max": [
+    0.1,
+    0.05,
+    0.88
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.78
+   ],
+   "size": [
+    0.2,
+    0.1,
+    0.2
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "brunnenkante2",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    0.0,
+    -0.05,
+    0.68
+   ],
+   "bbox_max": [
+    0.2,
+    0.05,
+    0.88
+   ],
+   "center": [
+    0.1,
+    0.0,
+    0.78
+   ],
+   "size": [
+    0.2,
+    0.1,
+    0.2
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "brunnenkante3",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.2,
+    -0.05,
+    0.68
+   ],
+   "bbox_max": [
+    0.0,
+    0.05,
+    0.88
+   ],
+   "center": [
+    -0.1,
+    0.0,
+    0.78
+   ],
+   "size": [
+    0.2,
+    0.1,
+    0.2
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "brunnenkante4",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.1,
+    0.05,
+    0.68
+   ],
+   "bbox_max": [
+    0.1,
+    0.15,
+    0.88
+   ],
+   "center": [
+    0.0,
+    0.1,
+    0.78
+   ],
+   "size": [
+    0.2,
+    0.1,
+    0.2
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "brunnenkante5",
+   "type": "MESH",
+   "kind": "cylinder",
+   "bbox_min": [
+    -0.1,
+    -0.15,
+    0.68
+   ],
+   "bbox_max": [
+    0.1,
+    -0.05,
+    0.88
+   ],
+   "center": [
+    0.0,
+    -0.1,
+    0.78
+   ],
+   "size": [
+    0.2,
+    0.1,
+    0.2
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 64
+  },
+  {
+   "name": "brunnenbasis",
+   "type": "MESH",
+   "kind": "cube",
+   "bbox_min": [
+    -0.9,
+    -0.4,
+    -0.0
+   ],
+   "bbox_max": [
+    0.9,
+    0.4,
+    0.2
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1
+   ],
+   "size": [
+    1.8,
+    0.8,
+    0.2
+   ],
+   "color": [
+    0.627,
+    0.627,
+    0.627
+   ],
+   "parent": null,
+   "verts": 8
+  }
+ ]
+}
